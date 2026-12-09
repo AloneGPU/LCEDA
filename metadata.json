@@ -1,0 +1,6 @@
+{
+  "name": "LCEDA Co-Design Agent · 嘉立创EDA智能协同设计与审查工作台",
+  "description": "AI-callable EDA Agent combining Datasheet Reader, Schematic-PCB Co-Design, ERC/DRC/DFM Review, and EasyEDA Pro Official CLI & MCP Bridge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and multi-terminal preference for PC and Mobile sync.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredTerminal": { "type": "string", "enum": ["auto", "pc", "mobile"] },
+        "lastActiveDevice": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "preferredTerminal",
+        "lastActiveDevice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EdaProjectDoc": {
+      "title": "EdaProjectDoc",
+      "description": "Cloud-synced EDA project containing schematic netlist, PCB layout, and bound datasheets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "sourceFormat": { "type": "string", "enum": ["epro", "json", "netlist", "builtin", "ai-generated"] },
+        "lastEditedTerminal": { "type": "string", "enum": ["pc", "mobile"] },
+        "board": { "type": "object" },
+        "schematic": { "type": "object" },
+        "pcb": { "type": "object" },
+        "datasheets": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "description",
+        "sourceFormat",
+        "lastEditedTerminal",
+        "board",
+        "schematic",
+        "pcb",
+        "datasheets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DatasheetDoc": {
+      "title": "DatasheetDoc",
+      "description": "Parsed component datasheet rules and electrical constraints synced across PC and Mobile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "partNumber": { "type": "string", "maxLength": 80 },
+        "manufacturer": { "type": "string", "maxLength": 80 },
+        "package": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "lcscPart": { "type": "string", "maxLength": 40 },
+        "vrefVolts": { "type": "number" },
+        "absMaxRatings": { "type": "array" },
+        "recommendedOp": { "type": "array" },
+        "pinRules": { "type": "array" },
+        "referenceCircuitNotes": { "type": "array" },
+        "pcbLayoutGuidelines": { "type": "array" },
+        "constraints": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "partNumber",
+        "manufacturer",
+        "package",
+        "summary",
+        "absMaxRatings",
+        "recommendedOp",
+        "pinRules",
+        "referenceCircuitNotes",
+        "pcbLayoutGuidelines",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomSkillDoc": {
+      "title": "CustomSkillDoc",
+      "description": "User-compiled custom hardware review skill synced across user terminals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "version": { "type": "string", "maxLength": 40 },
+        "targetDomain": { "type": "string", "maxLength": 120 },
+        "hardwareBrief": { "type": "string", "maxLength": 2000 },
+        "fabConstraints": { "type": "object" },
+        "boundPartNumbers": { "type": "array" },
+        "referenceTopologySummary": { "type": "string", "maxLength": 1000 },
+        "customRules": { "type": "array" },
+        "compiledSkillMd": { "type": "string", "maxLength": 40000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "targetDomain",
+        "hardwareBrief",
+        "fabConstraints",
+        "boundPartNumbers",
+        "referenceTopologySummary",
+        "customRules",
+        "compiledSkillMd",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TerminalSessionDoc": {
+      "title": "TerminalSessionDoc",
+      "description": "Registered PC and Mobile client sessions for cross-device status matching.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "terminalType": { "type": "string", "enum": ["pc", "mobile"] },
+        "deviceLabel": { "type": "string", "maxLength": 100 },
+        "viewportWidth": { "type": "number" },
+        "bridgeConnected": { "type": "boolean" },
+        "activeProjectId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "ownerId",
+        "terminalType",
+        "deviceLabel",
+        "viewportWidth",
+        "bridgeConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedProjectDoc": {
+      "title": "SharedProjectDoc",
+      "description": "Cross-user shared project snapshot for multi-engineer PC/Mobile collaborative review.",
+      "type": "object",
+      "properties": {
+        "shareId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerDisplayName": { "type": "string", "maxLength": 80 },
+        "sourceTerminal": { "type": "string", "enum": ["pc", "mobile"] },
+        "projectName": { "type": "string", "maxLength": 120 },
+        "projectData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shareId",
+        "ownerId",
+        "ownerDisplayName",
+        "sourceTerminal",
+        "projectName",
+        "projectData",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles and terminal preferences (owner-only)."
+    },
+    "/edaProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/EdaProjectDoc" },
+      "description": "Cloud-synced EDA projects scoped to ownerId for PC & Mobile synchronization."
+    },
+    "/datasheets/{datasheetId}": {
+      "schema": { "$ref": "#/entities/DatasheetDoc" },
+      "description": "Parsed component datasheet rule records scoped to ownerId."
+    },
+    "/customSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/CustomSkillDoc" },
+      "description": "User-compiled custom hardware skills scoped to ownerId."
+    },
+    "/terminalSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TerminalSessionDoc" },
+      "description": "Active PC and Mobile device sessions for multi-terminal presence."
+    },
+    "/sharedProjects/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedProjectDoc" },
+      "description": "Multi-user collaborative review snapshots accessible by exact shareId."
+    }
+  }
+}

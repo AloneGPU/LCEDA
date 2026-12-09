@@ -1,0 +1,435 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'preferredTerminal',
+        'lastActiveDevice',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'photoURL',
+        'preferredTerminal',
+        'lastActiveDevice',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == userId
+      && data.uid == request.auth.uid
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && data.preferredTerminal in ['auto', 'pc', 'mobile']
+      && data.lastActiveDevice is string && data.lastActiveDevice.size() >= 1 && data.lastActiveDevice.size() <= 80
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEdaProject(data, projectId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'name',
+        'description',
+        'sourceFormat',
+        'lastEditedTerminal',
+        'board',
+        'schematic',
+        'pcb',
+        'datasheets',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'name',
+        'description',
+        'sourceFormat',
+        'lastEditedTerminal',
+        'board',
+        'schematic',
+        'pcb',
+        'datasheets',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string && data.id == projectId
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.description is string && data.description.size() <= 500
+      && data.sourceFormat in ['epro', 'json', 'netlist', 'builtin', 'ai-generated']
+      && data.lastEditedTerminal in ['pc', 'mobile']
+      && data.board is map
+      && data.schematic is map
+      && data.pcb is map
+      && data.datasheets is list && data.datasheets.size() <= 30
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDatasheet(data, datasheetId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'partNumber',
+        'manufacturer',
+        'package',
+        'summary',
+        'absMaxRatings',
+        'recommendedOp',
+        'pinRules',
+        'referenceCircuitNotes',
+        'pcbLayoutGuidelines',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'partNumber',
+        'manufacturer',
+        'package',
+        'summary',
+        'lcscPart',
+        'vrefVolts',
+        'absMaxRatings',
+        'recommendedOp',
+        'pinRules',
+        'referenceCircuitNotes',
+        'pcbLayoutGuidelines',
+        'constraints',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string && data.id == datasheetId
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.partNumber is string && data.partNumber.size() >= 1 && data.partNumber.size() <= 80
+      && data.manufacturer is string && data.manufacturer.size() <= 80
+      && data.package is string && data.package.size() <= 64
+      && data.summary is string && data.summary.size() <= 1000
+      && (!('lcscPart' in data) || (data.lcscPart is string && data.lcscPart.size() <= 40))
+      && (!('vrefVolts' in data) || data.vrefVolts is number)
+      && data.absMaxRatings is list && data.absMaxRatings.size() <= 50
+      && data.recommendedOp is list && data.recommendedOp.size() <= 50
+      && data.pinRules is list && data.pinRules.size() <= 150
+      && data.referenceCircuitNotes is list && data.referenceCircuitNotes.size() <= 50
+      && data.pcbLayoutGuidelines is list && data.pcbLayoutGuidelines.size() <= 50
+      && (!('constraints' in data) || (data.constraints is list && data.constraints.size() <= 100))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomSkill(data, skillId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'name',
+        'targetDomain',
+        'hardwareBrief',
+        'fabConstraints',
+        'boundPartNumbers',
+        'referenceTopologySummary',
+        'customRules',
+        'compiledSkillMd',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'name',
+        'version',
+        'targetDomain',
+        'hardwareBrief',
+        'fabConstraints',
+        'boundPartNumbers',
+        'referenceTopologySummary',
+        'customRules',
+        'compiledSkillMd',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string && data.id == skillId
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && (!('version' in data) || (data.version is string && data.version.size() <= 40))
+      && data.targetDomain is string && data.targetDomain.size() <= 120
+      && data.hardwareBrief is string && data.hardwareBrief.size() <= 2000
+      && data.fabConstraints is map
+      && data.boundPartNumbers is list && data.boundPartNumbers.size() <= 30
+      && data.referenceTopologySummary is string && data.referenceTopologySummary.size() <= 1000
+      && data.customRules is list && data.customRules.size() <= 100
+      && data.compiledSkillMd is string && data.compiledSkillMd.size() <= 40000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTerminalSession(data, sessionId) {
+      return data.keys().hasAll([
+        'sessionId',
+        'ownerId',
+        'terminalType',
+        'deviceLabel',
+        'viewportWidth',
+        'bridgeConnected',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'sessionId',
+        'ownerId',
+        'terminalType',
+        'deviceLabel',
+        'viewportWidth',
+        'bridgeConnected',
+        'activeProjectId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.sessionId is string && data.sessionId == sessionId
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.terminalType in ['pc', 'mobile']
+      && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100
+      && data.viewportWidth is number && data.viewportWidth >= 200 && data.viewportWidth <= 8000
+      && data.bridgeConnected is bool
+      && (!('activeProjectId' in data) || (data.activeProjectId is string && data.activeProjectId.size() <= 128))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedProject(data, shareId) {
+      return data.keys().hasAll([
+        'shareId',
+        'ownerId',
+        'ownerDisplayName',
+        'sourceTerminal',
+        'projectName',
+        'projectData',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'shareId',
+        'ownerId',
+        'ownerDisplayName',
+        'sourceTerminal',
+        'projectName',
+        'projectData',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.shareId is string && data.shareId == shareId
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.ownerDisplayName is string && data.ownerDisplayName.size() >= 1 && data.ownerDisplayName.size() <= 80
+      && data.sourceTerminal in ['pc', 'mobile']
+      && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 120
+      && data.projectData is map
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Connection check document (authenticated users only)
+    match /test/{docId} {
+      allow get: if isSignedIn() && docId == 'connection';
+    }
+
+    // Private User Profiles (PII isolated strictly to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'preferredTerminal',
+          'lastActiveDevice',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+    }
+
+    // Cloud-synced EDA Projects
+    match /edaProjects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(projectId)
+        && isValidEdaProject(incoming(), projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(projectId)
+        && existing().ownerId == request.auth.uid
+        && isValidEdaProject(incoming(), projectId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'description',
+          'sourceFormat',
+          'lastEditedTerminal',
+          'board',
+          'schematic',
+          'pcb',
+          'datasheets',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Cloud-synced Parsed Datasheets
+    match /datasheets/{datasheetId} {
+      allow get: if isSignedIn() && isValidId(datasheetId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(datasheetId)
+        && isValidDatasheet(incoming(), datasheetId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(datasheetId)
+        && existing().ownerId == request.auth.uid
+        && isValidDatasheet(incoming(), datasheetId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'partNumber',
+          'manufacturer',
+          'package',
+          'summary',
+          'lcscPart',
+          'vrefVolts',
+          'absMaxRatings',
+          'recommendedOp',
+          'pinRules',
+          'referenceCircuitNotes',
+          'pcbLayoutGuidelines',
+          'constraints',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(datasheetId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Cloud-synced Custom Hardware Skills
+    match /customSkills/{skillId} {
+      allow get: if isSignedIn() && isValidId(skillId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(skillId)
+        && isValidCustomSkill(incoming(), skillId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(skillId)
+        && existing().ownerId == request.auth.uid
+        && isValidCustomSkill(incoming(), skillId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'version',
+          'targetDomain',
+          'hardwareBrief',
+          'fabConstraints',
+          'boundPartNumbers',
+          'referenceTopologySummary',
+          'customRules',
+          'compiledSkillMd',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(skillId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Active PC / Mobile Terminal Sessions
+    match /terminalSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(sessionId)
+        && isValidTerminalSession(incoming(), sessionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(sessionId)
+        && existing().ownerId == request.auth.uid
+        && isValidTerminalSession(incoming(), sessionId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'terminalType',
+          'deviceLabel',
+          'viewportWidth',
+          'bridgeConnected',
+          'activeProjectId',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Multi-User Shared Project Snapshots (read by exact shareId, no PII)
+    match /sharedProjects/{shareId} {
+      allow get: if isSignedIn() && isValidId(shareId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(shareId)
+        && isValidSharedProject(incoming(), shareId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(shareId)
+        && existing().ownerId == request.auth.uid
+        && isValidSharedProject(incoming(), shareId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerDisplayName',
+          'sourceTerminal',
+          'projectName',
+          'projectData',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(shareId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
