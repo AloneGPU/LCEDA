@@ -9,7 +9,14 @@
     "start": "tsx server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "verify": "tsx scripts/verify-core.ts && tsx scripts/verify-cli.ts && tsx scripts/verify-capture.ts",
+    "verify:api": "tsx scripts/verify-api.ts",
+    "verify:mcp": "tsx scripts/verify-mcp-e2e.ts",
+    "benchmark": "tsx scripts/benchmark-boards.ts",
+    "design:stm32-minimum": "tsx scripts/generate-stm32f103-minimum-system.ts",
+    "mcp": "node mcp/lceda-mcp-server.mjs",
+    "bridge": "node scripts/local-bridge.mjs"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

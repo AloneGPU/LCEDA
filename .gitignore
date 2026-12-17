@@ -6,3 +6,12 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# 本地临时产物 / 运行日志 / 中间采集
+.cache/
+data/logs/
+data/engine/
+data/chat-memory.json
+data/designs/**/live-*.json
+data/designs/**/final-capture*.json
+data/designs/**/offline-plan.json

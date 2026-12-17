@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-12-16T12:16:57.083Z",
+  "boardsTested": 4,
+  "boardsPassed": 4,
+  "totalOverlaps": 0,
+  "defectRecallRate": "3/3 (100%)",
+  "results": [
+    {
+      "id": "nfc_heart_bare_pads",
+      "title": "心形 NFC 发光卡（圆角矩形线圈 + 裸片焊盘）",
+      "components": 4,
+      "footprints": 4,
+      "customPads": 2,
+      "tracks": 26,
+      "vias": 7,
+      "zones": 0,
+      "overlaps": 0,
+      "layoutScore": 89,
+      "errors": 1,
+      "warnings": 4,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "5圈圆角矩形线圈 + 2颗 5x2.2mm OVAL 裸焊盘 + 0 碰撞 + 0 越界"
+      ]
+    },
+    {
+      "id": "stm32_minimal_system",
+      "title": "Type-C + STM32 + CH340C + 晶振最小系统（3 阶段递进）",
+      "components": 13,
+      "footprints": 13,
+      "customPads": 0,
+      "tracks": 55,
+      "vias": 33,
+      "zones": 1,
+      "overlaps": 0,
+      "layoutScore": 100,
+      "errors": 0,
+      "warnings": 0,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "layoutScore=100/100, J1.x=7.4mm, 0 碰撞"
+      ]
+    },
+    {
+      "id": "buck_tps54302_power",
+      "title": "TPS54302 12V→5V 降压电源模块 + 收敛自愈测试",
+      "components": 6,
+      "footprints": 6,
+      "customPads": 0,
+      "tracks": 16,
+      "vias": 3,
+      "zones": 1,
+      "overlaps": 0,
+      "layoutScore": 92,
+      "errors": 0,
+      "warnings": 4,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "safeRepairIntents=3 (setTrackWidth+createPour)"
+      ]
+    },
+    {
+      "id": "esp32_s3_rf_usb",
+      "title": "ESP32-S3 射频天线净空 + 高速差分 + 3 缺陷注入 100% 召回",
+      "components": 5,
+      "footprints": 5,
+      "customPads": 0,
+      "tracks": 0,
+      "vias": 0,
+      "zones": 1,
+      "overlaps": 0,
+      "layoutScore": 79,
+      "errors": 7,
+      "warnings": 0,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "defectRecall=3/3 (SI-DIFF-03, PWR-TRK-CONSIST-01, SI-ANT-01)"
+      ]
+    }
+  ]
+}

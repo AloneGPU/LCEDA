@@ -32,6 +32,9 @@ export interface SchematicWire {
 export interface PcbPad {
   number: string;
   net?: string;
+  /** Layer of a surface pad in board coordinates. Through-hole pads connect both outer layers. */
+  layer?: 'TOP' | 'BOTTOM';
+  throughHole?: boolean;
   x: number; // relative to footprint center (mm)
   y: number;
   width: number;
@@ -78,6 +81,20 @@ export interface PcbVia {
   outerMm: number;
 }
 
+export interface PcbCustomPad {
+  id: string;
+  padNumber: string;
+  net: string;
+  x: number; // mm center X
+  y: number; // mm center Y
+  widthMm: number;
+  heightMm: number;
+  rotation?: number;
+  shape: 'OVAL' | 'RECT' | 'ELLIPSE';
+  layer?: 'TOP' | 'BOTTOM';
+  label?: string;
+}
+
 export interface PcbZone {
   id: string;
   net: string;
@@ -86,6 +103,29 @@ export interface PcbZone {
   y: number;
   width: number;
   height: number;
+  /**
+   * True when the editor could not serialise the pour outline, so the box here
+   * is the whole board. The pour still exists and still counts for net/plane
+   * checks, but its geometry must not be used for overlap maths.
+   */
+  geometryEstimated?: boolean;
+}
+
+/**
+ * Silkscreen text primitive (designator or free text) with an approximate
+ * bounding box. Only present when the live capture could read it; the
+ * `DFM-SILK-01` rule is skipped otherwise.
+ */
+export interface PcbSilkText {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  layer: 'TOP' | 'BOTTOM';
+  /** True when the box is estimated from character count rather than real geometry. */
+  estimated?: boolean;
 }
 
 export interface DatasheetPinRule {
@@ -147,6 +187,12 @@ export interface AuditFinding {
   cliPatchScript?: string;
   patchAction?: DesignPatchAction;
   evidenceRefs?: EvidenceRef[];
+  /**
+   * `official` = reported verbatim by the editor's own DRC engine (JLC rules);
+   * `heuristic` = derived by this tool from captured geometry and only a hint.
+   */
+  source?: 'official' | 'heuristic';
+  confidence?: 'high' | 'medium' | 'low';
 }
 
 export interface AuditCoverageItem {
@@ -191,8 +237,73 @@ export interface DesignPatchAction {
     swapPins?: { designator: string; pinA: string; pinB: string };
     trimZoneOutsideKeepout?: { zoneId: string; keepoutDesignator: string };
     addPullupResistors?: { net: string; rail: string; value: string; designator: string };
+    addDecouplingCap?: {
+      targetDesignator: string;
+      rail: string;
+      value: string;
+      designator: string;
+      pcbX: number;
+      pcbY: number;
+    };
+    addTypecCcResistors?: { connectorDesignator: string; cc1Net: string; cc2Net: string };
+    addGndCopperPour?: { layer: 'TOP' | 'BOTTOM'; marginMm: number };
+    updateViaSize?: { viaId?: string; net?: string; drillMm: number; outerMm: number };
+    renamePinNet?: { designator: string; pinNumber: string; newNet: string };
   };
   cliScript: string;
+}
+
+export interface TopologyAnalysis {
+  projectName: string;
+  componentCount: number;
+  footprintCount: number;
+  detectedVoltageDomains: number[];
+  powerRails: Array<{
+    net: string;
+    nominalVolts: number | null;
+    sources: string[];
+    loads: string[];
+    decouplingCaps: string[];
+  }>;
+  buses: Array<{
+    type: 'I2C' | 'SPI' | 'UART' | 'USB' | 'CAN' | 'SWD';
+    nets: string[];
+    devices: string[];
+    notes: string;
+  }>;
+  mcuPinMap: Array<{
+    designator: string;
+    value: string;
+    totalPins: number;
+    usedPins: Array<{ number: string; name: string; net: string; type: string }>;
+    sparePins: Array<{ number: string; name: string; type: string; suggestedRole: string }>;
+  }>;
+  nextDesignators: {
+    U: string;
+    R: string;
+    C: string;
+    L: string;
+    D: string;
+    J: string;
+    Y: string;
+  };
+  suggestedFreePcbSlot: {
+    x: number;
+    y: number;
+    boardWidthMm: number;
+    boardHeightMm: number;
+  };
+}
+
+export interface CircuitBlockSummary {
+  id: string;
+  name: string;
+  category: 'POWER' | 'INTERFACE' | 'MCU' | 'SENSOR' | 'INDICATOR';
+  description: string;
+  requiredRails: string[];
+  providedRails: string[];
+  keyParts: Array<{ role: string; part: string; lcscPart: string; footprint: string }>;
+  designNotes: string[];
 }
 
 export interface EdaProject {
@@ -207,6 +318,10 @@ export interface EdaProject {
     minTraceMm: number;
     minSpaceMm: number;
     minDrillMm: number;
+    /** Optional board shape preset (rectangle | rounded | circle | heart). */
+    shape?: 'rectangle' | 'rounded' | 'circle' | 'heart';
+    /** Optional closed polygon outline in mm (origin = board top-left). */
+    outline?: Array<{ x: number; y: number }>;
   };
   schematic: {
     components: SchematicComponent[];
@@ -217,14 +332,109 @@ export interface EdaProject {
     tracks: PcbTrack[];
     vias: PcbVia[];
     zones: PcbZone[];
+    /** Standalone bare SMD pads (e.g. NFC COB 5×2.2mm oval pads without physical IC). */
+    customPads?: PcbCustomPad[];
+    /** Optional silkscreen primitives; enables `DFM-SILK-01`. */
+    silkTexts?: PcbSilkText[];
   };
   datasheets: DatasheetSpec[];
+  /**
+   * Artifacts produced by the editor itself during a live capture. They make
+   * the canvas a faithful reproduction instead of a re-drawing: `schSvg` is the
+   * official schematic export and `pcbImage` is the real PCB canvas snapshot.
+   */
+  capture?: CaptureArtifacts;
+}
+
+export interface OfficialDrcViolation {
+  errorType: string;
+  ruleName?: string;
+  layerIds?: number[];
+  /** Board-local coordinates in mm (already normalised to the board origin). */
+  x?: number;
+  y?: number;
+  objType?: string;
+  globalIndex?: string;
+}
+
+export interface CaptureArtifacts {
+  /** Official `sch_ManufactureData.getSvgFile()` output (SVG markup). */
+  schSvg?: string | null;
+  /** Fallback PNG snapshot when the multi-page export only yields a zip. */
+  schImage?: string | null;
+  /** `viewBox` declared by the exported SVG, e.g. "-10.5 -1180.5 1676 1191". */
+  schViewBox?: string | null;
+  /** Base64 data URL of `dmt_EditorControl.getCurrentRenderedAreaImage()`. */
+  pcbImage?: string | null;
+  schPageName?: string;
+  pcbDocumentName?: string;
+  officialDrc?: {
+    document: string;
+    state: string;
+    total: number;
+    violations: OfficialDrcViolation[];
+    ranAt: string;
+  } | null;
+  /**
+   * The design-rule configuration the editor's own DRC engine enforces.
+   * Heuristic checks must use these numbers instead of invented defaults.
+   */
+  rules?: OfficialRuleProfile | null;
+}
+
+export interface OfficialRuleProfile {
+  source: 'official' | 'none';
+  /** e.g. "JLCPCB Capability(Two Layers Board)" */
+  configName?: string;
+  /** Manual overrides win over whatever the editor reports. */
+  minTraceMm?: number;
+  minSpaceMm?: number;
+  minDrillMm?: number;
+  minTrackWidthMm?: number;
+  defaultTrackWidthMm?: number;
+  maxTrackWidthMm?: number;
+  /** Track↔Track clearance from the "Safe Spacing" matrix. */
+  minClearanceMm?: number;
+  /** Track↔anything-else clearance. */
+  minClearanceOtherMm?: number;
+  clearanceMatrix?: Array<{ a: string; b: string; mm: number }>;
+  viaOuterMinMm?: number;
+  viaOuterDefaultMm?: number;
+  viaInnerMinMm?: number;
+  viaInnerDefaultMm?: number;
+  stackup?: {
+    copperLayers: number;
+    totalThicknessMm?: number;
+    layers: Array<{
+      layerId: number;
+      name: string;
+      type: string;
+      kind: string;
+      material?: string;
+      thicknessMm: number;
+      permittivity: number;
+    }>;
+  };
+}
+
+export type DesignStage = 'schematic' | 'placement' | 'routing' | 'full';
+
+export interface PartVerificationItem {
+  designator: string;
+  requestedPart?: string;
+  verifiedLcscPart?: string;
+  status: 'verified' | 'enriched' | 'unverified';
+  note?: string;
 }
 
 export interface DesignDrawingAction {
   id: string;
   label: string;
   mode: 'new_project' | 'append';
+  stage?: DesignStage;
+  /** Local copper connectivity, before editor DRC and live netlist verification. */
+  routing?: { requiredConnections: number; openConnections: number; netsWithGaps: string[] };
+  partVerification?: PartVerificationItem[];
   projectName?: string;
   description: string;
   baseSnapshotId?: string;
@@ -233,6 +443,8 @@ export interface DesignDrawingAction {
     widthMm: number;
     heightMm: number;
     layers: 2 | 4;
+    shape?: 'rectangle' | 'rounded' | 'circle' | 'heart';
+    outline?: Array<{ x: number; y: number }>;
   };
   schematicComponents?: SchematicComponent[];
   schematicWires?: SchematicWire[];
@@ -240,7 +452,169 @@ export interface DesignDrawingAction {
   pcbTracks?: PcbTrack[];
   pcbVias?: PcbVia[];
   pcbZones?: PcbZone[];
+  pcbCustomPads?: PcbCustomPad[];
+  /** Official lceda-pro script to draw the Schematic (components + pins + wires + net labels). */
   cliScript: string;
+  /** Official lceda-pro script to draw the PCB (outline + footprints + coil/tracks + vias). */
+  pcbCliScript?: string;
+}
+
+export interface DesignPlanStep {
+  step: number;
+  stage: DesignStage;
+  title: string;
+  detail: string;
+  verification: string;
+}
+
+export interface DesignPlanAction {
+  id: string;
+  title: string;
+  summary: string;
+  boardSpec: {
+    widthMm: number;
+    heightMm: number;
+    layers: 2 | 4;
+    shape?: 'rectangle' | 'rounded' | 'circle' | 'heart';
+    edgeNotes: string[];
+  };
+  powerTree: string[];
+  bomPlan: Array<{
+    designator: string;
+    name: string;
+    value: string;
+    footprint: string;
+    lcscPart?: string;
+    role: string;
+  }>;
+  pinoutPlan: Array<{
+    module: string;
+    connections: string[];
+  }>;
+  /** Four-element (aipcb) default assumptions filled in for user verification or "按默认来" */
+  assumptions?: string[];
+  /** Power-on safe default states & hardware protection / creepage redlines */
+  safetyAndProtection?: string[];
+  /** Circuit-type-driven critical routing & return-path strategy */
+  routingFocus?: string[];
+  /** Synthesized compact 4-element prompt ready to copy or reuse */
+  compactPrompt?: string;
+  steps: DesignPlanStep[];
+}
+
+export type PreTapeoutAngleId =
+  | 'electrical_logic'
+  | 'symbol_footprint_polarity'
+  | 'current_decoupling_return';
+
+export interface PreTapeoutFinding {
+  id: string;
+  angle: PreTapeoutAngleId;
+  risk: 'P0' | 'P1' | 'P2';
+  title: string;
+  detail: string;
+  targets: string[];
+  verifyMethod: string;
+  fixSuggestion: string;
+}
+
+export interface PreTapeoutManualCheckItem {
+  id: string;
+  category: '供电与耐压' | '关键引脚' | '封装与方向' | '载流与过孔' | '结构与防呆';
+  risk: 'P0' | 'P1' | 'P2';
+  title: string;
+  targets: string[];
+  howToVerify: string;
+  checked?: boolean;
+}
+
+export interface PreTapeoutRedlineItem {
+  code: 'RL-1' | 'RL-2' | 'RL-3' | 'RL-4' | 'RL-5';
+  title: string;
+  status: 'pass' | 'warn' | 'fail' | 'not_verified';
+  evidence: string;
+  targets: string[];
+}
+
+export interface PreTapeoutDimensionStatus {
+  id:
+    | 'schematic_readability'
+    | 'routing_tidiness'
+    | 'pour_return_path'
+    | 'electrical'
+    | 'manufacturing'
+    | 'real_board_bringup';
+  label: string;
+  status: 'pass' | 'fail' | 'pending' | 'na';
+  evidence: string;
+}
+
+export interface PreTapeoutReviewReport {
+  id: string;
+  boardName?: string;
+  generatedAt: string;
+  disclaimer: string;
+  readinessLevel: 'ready_after_manual_check' | 'fix_before_tapeout' | 'high_risk_block';
+  ercDrcSummary: {
+    deterministicErrors: number;
+    deterministicWarnings: number;
+    liveDrcCount: number | null;
+    liveRatlinesCount: number | null;
+    liveOutOfBoardCount: number | null;
+  };
+  angles: Array<{
+    id: PreTapeoutAngleId;
+    title: string;
+    status: 'pass' | 'warn' | 'fail';
+    summary: string;
+    findingCount: number;
+  }>;
+  findings: PreTapeoutFinding[];
+  manualChecklist: PreTapeoutManualCheckItem[];
+  tidinessRedlines?: PreTapeoutRedlineItem[];
+  dimensionMatrix?: PreTapeoutDimensionStatus[];
+}
+
+export interface ConvergenceViolationDetail {
+  errorType: string;
+  ruleName: string;
+  message: string;
+  obj1?: string;
+  obj1Type?: string;
+  obj2?: string;
+  obj2Type?: string;
+  layer?: string;
+  position?: { x: number; y: number };
+  clearance?: number;
+}
+
+export interface ConvergenceRoundReport {
+  round: number;
+  strategy: string;
+  beforeDrc: number;
+  afterDrc: number;
+  beforeRatlines: number;
+  afterRatlines: number;
+  actions: string[];
+  improved: boolean;
+  drcByType: Record<string, number>;
+  durationMs: number;
+}
+
+export interface LiveOptimizationReport {
+  id: string;
+  boardName?: string;
+  converged: boolean;
+  perfect: boolean;
+  beforeDrcCount: number;
+  afterDrcCount: number;
+  beforeRatlines: number;
+  afterRatlines: number;
+  qualityScore: number;
+  rounds: ConvergenceRoundReport[];
+  remainingViolations: ConvergenceViolationDetail[];
+  drcByType: Record<string, number>;
+  stopReason: 'perfect' | 'stagnated' | 'max_rounds' | 'no_action';
 }
 
 export interface DesignIntent {
@@ -278,6 +652,9 @@ export interface AgentMessage {
   designIntent?: DesignIntent;
   proposedPatches?: DesignPatchAction[];
   proposedDrawings?: DesignDrawingAction[];
+  proposedPlan?: DesignPlanAction | null;
+  optimizationReport?: LiveOptimizationReport | null;
+  preTapeoutReport?: PreTapeoutReviewReport | null;
   cliCommands?: Array<{ label: string; command: string }>;
   degradedMode?: boolean;
 }
@@ -327,33 +704,22 @@ export interface CustomSkillProfile {
 export type TerminalType = 'pc' | 'mobile';
 export type TerminalPreference = 'auto' | 'pc' | 'mobile';
 
-export interface TerminalSession {
-  sessionId: string;
-  ownerId: string;
-  terminalType: TerminalType;
-  deviceLabel: string;
-  viewportWidth: number;
-  bridgeConnected: boolean;
-  activeProjectId?: string;
-  updatedAtLabel?: string;
-}
+export type LlmProviderType = 'gemini' | 'openai_compatible';
 
-export interface UserAccountProfile {
-  uid: string;
-  displayName: string;
-  email: string;
-  photoURL?: string;
-  preferredTerminal: TerminalPreference;
-  lastActiveDevice: string;
-}
-
-export interface SharedProjectSnapshot {
-  shareId: string;
-  ownerId: string;
-  ownerDisplayName: string;
-  sourceTerminal: TerminalType;
-  projectName: string;
-  projectData: EdaProject;
+export interface LlmClientConfig {
+  provider: LlmProviderType;
+  apiKey: string;
+  baseUrl?: string;
+  /** Primary text + function-calling model (e.g. gemini-3.5-flash-lite, gpt-4o, qwen-plus, deepseek-chat) */
+  chatModel: string;
+  /** Optional independent model used for side-by-side component interpretation. */
+  comparisonModel?: string;
+  /** Dedicated multimodal vision model for schematic/PCB image & datasheet analysis; falls back to chatModel if empty */
+  visionModel?: string;
+  /** Whether the configured visionModel (or chatModel) supports image/multimodal input */
+  supportsVision: boolean;
+  /** Whether chatModel supports OpenAI/Gemini tool/function calling */
+  supportsTools: boolean;
 }
 
 export interface BoardSelfReviewMetrics {

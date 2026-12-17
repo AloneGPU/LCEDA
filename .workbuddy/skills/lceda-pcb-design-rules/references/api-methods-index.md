@@ -1,0 +1,1749 @@
+# 官方 API 方法索引（可检索）
+
+> 源：`src/lib/officialApiCatalog.generated.json` · generatedAt `2026-12-09T16:09:19.334Z`
+> 口径：893 方法 / 118 类 / 119 命名空间 / 714 类型；有中文注释的类 109 个。
+> 完整签名只有 1 个方法（PCB_PrimitivePour）随目录导出，其余方法只有名称 + 中文注释；**不要假装有参数签名**，需要时回源 JSON 或 `lceda-pro doc api` 查。
+> 检索：`python scripts/lookup.py --api <关键词>`；本文件按行组织，一行一个方法/类型。
+
+## 方法索引（namespace.method）
+
+- `dmt_Board.createBoard` | 创建板子 | DMT_Board — 文档树 / 板子管理类 [visibility: beta]
+- `dmt_Board.modifyBoardName` | 修改板子名称 | DMT_Board — 文档树 / 板子管理类
+- `dmt_Board.copyBoard` | 复制板子 | DMT_Board — 文档树 / 板子管理类
+- `dmt_Board.getBoardInfo` | 获取板子的详细属性 | DMT_Board — 文档树 / 板子管理类
+- `dmt_Board.getAllBoardsInfo` | 获取工程内所有板子的详细属性 | DMT_Board — 文档树 / 板子管理类
+- `dmt_Board.getCurrentBoardInfo` | 获取当前板子的详细属性 | DMT_Board — 文档树 / 板子管理类
+- `dmt_Board.deleteBoard` | 删除板子 | DMT_Board — 文档树 / 板子管理类
+- `dmt_EditorControl.openDocument` | 打开文档 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.openPcb2DPreview` | 打开 PCB 2D 预览页面 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.openPcb3DPreview` | 打开 PCB 3D 预览页面 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.openLibraryDocument` | 打开库符号、封装文档 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.closeDocument` | 关闭文档 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.getSplitScreenTree` | 获取编辑器分屏属性树 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.getSplitScreenIdByTabId` | 使用标签页 ID 获取分屏 ID | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.getTabsBySplitScreenId` | 获取指定分屏 ID 下的所有标签页 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.createSplitScreen` | 创建分屏 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.moveDocumentToSplitScreen` | 将文档移动到指定分屏 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.activateDocument` | 激活文档 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.activateSplitScreen` | 激活分屏 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.tileAllDocumentToSplitScreen` | 平铺所有文档 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.mergeAllDocumentFromSplitScreen` | 合并所有分屏 | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_EditorControl.getCurrentRenderedAreaImage` | 获取画布渲染区域图像 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.zoomToRegion` | 缩放到区域 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.zoomTo` | 缩放到坐标 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.zoomToAllPrimitives` | 缩放到所有图元（适应全部） | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.zoomToSelectedPrimitives` | 缩放到已选中图元（适应选中） | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.generateIndicatorMarkers` | 生成指示标记 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.removeIndicatorMarkers` | 移除指示标记 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.waitForDocumentReady` | 等待文档就绪 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.getDocumentReadyState` | 获取文档的就绪状态 | DMT_EditorControl — 文档树 / 编辑器控制类 [visibility: beta]
+- `dmt_EditorControl.zoom` | (无中文注释) | DMT_EditorControl — 文档树 / 编辑器控制类
+- `dmt_Event.addEditorTabEventListener` | 新增编辑器标签页事件监听 | DMT_Event — 文档树 / 事件类 [visibility: beta]
+- `dmt_Event.removeEventListener` | 移除事件监听 | DMT_Event — 文档树 / 事件类
+- `dmt_Event.isEventListenerAlreadyExist` | 查询事件监听是否存在 | DMT_Event — 文档树 / 事件类
+- `dmt_Folder.createFolder` | 创建文件夹 | DMT_Folder — 文档树 / 文件夹类 [visibility: beta]
+- `dmt_Folder.modifyFolderName` | 修改文件夹名称 | DMT_Folder — 文档树 / 文件夹类
+- `dmt_Folder.modifyFolderDescription` | 修改文件夹描述 | DMT_Folder — 文档树 / 文件夹类 [visibility: beta]
+- `dmt_Folder.moveFolderToFolder` | 移动文件夹 | DMT_Folder — 文档树 / 文件夹类
+- `dmt_Folder.getAllFoldersUuid` | 获取所有文件夹的 UUID | DMT_Folder — 文档树 / 文件夹类
+- `dmt_Folder.getFolderInfo` | 获取文件夹详细属性 | DMT_Folder — 文档树 / 文件夹类
+- `dmt_Folder.deleteFolder` | 删除文件夹 | DMT_Folder — 文档树 / 文件夹类
+- `dmt_Panel.createPanel` | 创建面板 | DMT_Panel — 文档树 / 面板管理类 [visibility: beta]
+- `dmt_Panel.modifyPanelName` | 修改面板名称 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Panel.copyPanel` | 复制面板 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Panel.getPanelInfo` | 获取面板的详细属性 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Panel.getAllPanelsInfo` | 获取工程内所有面板的详细属性 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Panel.getCurrentPanelInfo` | 获取当前面板的详细属性 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Panel.deletePanel` | 删除面板 | DMT_Panel — 文档树 / 面板管理类
+- `dmt_Pcb.createPcb` | 创建 PCB | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.modifyPcbName` | 修改 PCB 名称 | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.copyPcb` | 复制 PCB | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.getPcbInfo` | 获取 PCB 的详细属性 | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.getAllPcbsInfo` | 获取工程内所有 PCB 的详细属性 | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.getCurrentPcbInfo` | 获取当前 PCB 的详细属性 | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Pcb.deletePcb` | 删除 PCB | DMT_Pcb — 文档树 / PCB 管理类
+- `dmt_Project.openProject` | 打开工程 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.createProject` | 创建工程 | DMT_Project — 文档树 / 工程管理类 [visibility: beta]
+- `dmt_Project.modifyProjectFriendlyName` | 修改工程友好名称 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.modifyProjectDescription` | 修改工程描述 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.modifyProjectCollaborationMode` | 修改工程协作模式 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.moveProject` | 移动工程 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.moveProjectToFolder` | 移动工程到文件夹 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.copyProject` | 复制工程 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.getAllProjectsUuid` | 获取所有工程的 UUID | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.getProjectInfo` | 获取工程属性 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.getCurrentProjectInfo` | 获取当前工程的详细属性 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.deleteProject` | 删除工程 | DMT_Project — 文档树 / 工程管理类
+- `dmt_Project.waitForReady` | 等待工程就绪 | DMT_Project — 文档树 / 工程管理类 [visibility: beta]
+- `dmt_Project.getReadyState` | 获取工程的就绪状态 | DMT_Project — 文档树 / 工程管理类 [visibility: beta]
+- `dmt_Schematic.createSchematic` | 创建原理图 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.createSchematicPage` | 创建原理图图页 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.modifySchematicName` | 修改原理图名称 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.modifySchematicPageName` | 修改原理图图页名称 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.modifySchematicPageTitleBlock` | 修改原理图图页明细表 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.copySchematic` | 复制原理图 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.copySchematicPage` | 复制原理图图页 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getSchematicInfo` | 获取原理图的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getSchematicPageInfo` | 获取原理图图页的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getAllSchematicsInfo` | 获取工程内所有原理图的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getAllSchematicPagesInfo` | 获取工程内所有原理图图页的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getCurrentSchematicAllSchematicPagesInfo` | 获取当前原理图内所有原理图图页的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getCurrentSchematicInfo` | 获取当前原理图的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.getCurrentSchematicPageInfo` | 获取当前原理图图页的详细属性 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.reorderSchematicPages` | 重新排序原理图图页 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.deleteSchematic` | 删除原理图 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_Schematic.deleteSchematicPage` | 删除原理图图页 | DMT_Schematic — 文档树 / 原理图管理类 [visibility: beta]
+- `dmt_SelectControl.getCurrentDocumentInfo` | 获取当前文档的属性 | DMT_SelectControl — 文档树 / 选择控制类 [visibility: beta]
+- `dmt_SourceBoard.addBoard` | (无中文注释) | DMT_SourceBoard — 
+- `dmt_SourceBoard.getBoard` | (无中文注释) | DMT_SourceBoard — 
+- `dmt_SourceBoard.getAllBoards` | (无中文注释) | DMT_SourceBoard — 
+- `dmt_SourceBoard.removeBoard` | (无中文注释) | DMT_SourceBoard — 
+- `dmt_SourcePcb.addPcb` | (无中文注释) | DMT_SourcePcb — 
+- `dmt_SourcePcb.updatePcb` | (无中文注释) | DMT_SourcePcb — 
+- `dmt_SourcePcb.removePcb` | (无中文注释) | DMT_SourcePcb — 
+- `dmt_SourceProject.virtualOpenProject` | (无中文注释) | DMT_SourceProject — 
+- `dmt_SourceProject.closeVirtualProject` | (无中文注释) | DMT_SourceProject — 
+- `dmt_SourceProject.getAllVirtualOpenedProjects` | (无中文注释) | DMT_SourceProject — 
+- `dmt_SourceSchematic.updatePage` | (无中文注释) | DMT_SourceSchematic — 
+- `dmt_SourceSchematic.addSchematic` | (无中文注释) | DMT_SourceSchematic — 
+- `dmt_SourceSchematic.addPage` | (无中文注释) | DMT_SourceSchematic — 
+- `dmt_SourceSchematic.removeSchematic` | (无中文注释) | DMT_SourceSchematic — 
+- `dmt_SourceSchematic.removePage` | (无中文注释) | DMT_SourceSchematic — 
+- `dmt_Team.getAllTeamsInfo` | 获取所有直接团队的详细属性 | DMT_Team — 文档树 / 团队类
+- `dmt_Team.getAllInvolvedTeamInfo` | 获取所有参与的团队的详细属性 | DMT_Team — 文档树 / 团队类
+- `dmt_Team.getCurrentTeamInfo` | 获取当前团队的详细属性 | DMT_Team — 文档树 / 团队类
+- `dmt_Workspace.getAllWorkspacesInfo` | 获取所有工作区的详细属性 | DMT_Workspace — 文档树 / 工作区类
+- `dmt_Workspace.toggleToWorkspace` | 切换到工作区 | DMT_Workspace — 文档树 / 工作区类
+- `dmt_Workspace.getCurrentWorkspaceInfo` | 获取当前工作区的详细属性 | DMT_Workspace — 文档树 / 工作区类
+- `dmt_Workspace.getWorkspaceTree` | 获取工作区的完整工程树 | DMT_Workspace — 文档树 / 工作区类 [visibility: beta]
+- `lib_3DModel.create` | 创建 3D 模型 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_3DModel.delete` | 删除 3D 模型 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_3DModel.modify` | 修改 3D 模型 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_3DModel.get` | 获取 3D 模型的所有属性 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_3DModel.copy` | 复制 3D 模型 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_3DModel.search` | 搜索 3D 模型 | LIB_3DModel — 综合库 / 3D 模型类 [visibility: beta]
+- `lib_Cbb.create` | 创建复用模块 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.delete` | 删除复用模块 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.modify` | 修改复用模块 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.get` | 获取复用模块的所有属性 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.copy` | 复制复用模块 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.search` | 搜索复用模块 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.openProjectInEditor` | 在编辑器打开复用模块工程 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Cbb.openSymbolInEditor` | 在编辑器打开复用模块符号 | LIB_Cbb — 综合库 / 复用模块类 [visibility: beta]
+- `lib_Classification.createPrimary` | 创建一级分类 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.createSecondary` | 创建二级分类 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.getIndexByName` | 获取指定名称的分类的分类索引 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.getNameByUuid` | 获取指定 UUID 的分类的名称 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.getNameByIndex` | 获取指定索引的分类的名称 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.getAllClassificationTree` | 获取所有分类信息组成的树 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.deleteByUuid` | 删除指定 UUID 的分类 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.deleteByIndex` | 删除指定索引的分类 | LIB_Classification — 综合库 / 库分类索引类 [visibility: beta]
+- `lib_Classification.createClassification` | (无中文注释) | LIB_Classification — 综合库 / 库分类索引类
+- `lib_Classification.deleteClassification` | (无中文注释) | LIB_Classification — 综合库 / 库分类索引类
+- `lib_Classification.getClassificationTree` | (无中文注释) | LIB_Classification — 综合库 / 库分类索引类
+- `lib_Device.create` | 创建器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.delete` | 删除器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.modify` | 修改器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.get` | 获取器件的所有属性 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.copy` | 复制器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.search` | 搜索器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.batchSearchDevices` | 批量模糊搜索器件并直接返回详情 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.searchByProperties` | 使用属性精确搜索器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.getByLcscIds` | 使用立创 C 编号获取器件 | LIB_Device — 综合库 / 器件类 [visibility: beta]
+- `lib_Device.normalizeBatchSearchQueries` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.mapBatchSearchDevice` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.searchByPropertiesByAttribute` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.searchByPropertiesByKeywordFallback` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.searchBySupplierPart` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.fetchSupplierPartDevices` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Device.mapSupplierPartDevice` | (无中文注释) | LIB_Device — 综合库 / 器件类
+- `lib_Footprint.create` | 创建封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.delete` | 删除封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.modify` | 修改封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.updateDocumentSource` | 更新封装的文档源码 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.getDocumentSource` | 获取封装的文档源码 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.getGeometry` | 获取封装的几何信息 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.get` | 获取封装的所有属性 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.copy` | 复制封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.search` | 搜索封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.searchByProperties` | 使用属性精确搜索封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.openInEditor` | 在编辑器打开文档 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.getRenderImage` | 获取封装渲染图 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_Footprint.generateFootprintByWizard` | 通过向导生成封装 | LIB_Footprint — 综合库 / 封装类 [visibility: beta]
+- `lib_LibrariesList.getSystemLibraryUuid` | 获取系统库的 UUID | LIB_LibrariesList — 综合库 / 库列表类
+- `lib_LibrariesList.getPersonalLibraryUuid` | 获取个人库的 UUID | LIB_LibrariesList — 综合库 / 库列表类
+- `lib_LibrariesList.getProjectLibraryUuid` | 获取工程库的 UUID | LIB_LibrariesList — 综合库 / 库列表类
+- `lib_LibrariesList.getFavoriteLibraryUuid` | 获取收藏库的 UUID | LIB_LibrariesList — 综合库 / 库列表类
+- `lib_LibrariesList.getAllLibrariesList` | 获取所有库的列表 | LIB_LibrariesList — 综合库 / 库列表类
+- `lib_LibrariesList.registerExtendLibrary` | 注册外部库 | LIB_LibrariesList — 综合库 / 库列表类 [visibility: beta]
+- `lib_LibrariesList.getLibrariesReadyState` | 获取库列表的就绪状态 | LIB_LibrariesList — 综合库 / 库列表类 [visibility: beta]
+- `lib_PanelLibrary.create` | 创建面板库 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.delete` | 删除面板库 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.modify` | 修改面板库 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.get` | 获取面板库的所有属性 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.copy` | 复制面板库 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.search` | 搜索面板库 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_PanelLibrary.openInEditor` | 在编辑器打开文档 | LIB_PanelLibrary — 综合库 / 面板库类 [visibility: beta]
+- `lib_SelectControl.getSelectedLibraryRowInfo` | 获取当前底部库选中行的信息 | LIB_SelectControl — 综合库 / 选择控制类 [visibility: beta]
+- `lib_SimulationModel.create` | 创建仿真模型 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_SimulationModel.delete` | 删除仿真模型 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_SimulationModel.modify` | 修改仿真模型 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_SimulationModel.get` | 获取仿真模型的所有属性 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_SimulationModel.copy` | 复制仿真模型 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_SimulationModel.search` | 搜索仿真模型 | LIB_SimulationModel — 综合库 / 仿真模型类 [visibility: beta]
+- `lib_Symbol.create` | 创建符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.delete` | 删除符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.modify` | 修改符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.updateDocumentSource` | 更新符号的文档源码 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.getDocumentSource` | 获取符号的文档源码 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.getGeometry` | 获取符号的几何信息 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.get` | 获取符号的所有属性 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.copy` | 复制符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.search` | 搜索符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.searchByProperties` | 使用属性精确搜索符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.openInEditor` | 在编辑器打开文档 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.getRenderImage` | 获取符号渲染图 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `lib_Symbol.generateSymbolByWizard` | 通过向导生成符号 | LIB_Symbol — 综合库 / 符号类 [visibility: beta]
+- `pcb_3DPreview.getEngineInfo` | 读取 3D 预览场景引擎信息 | PCB_3DPreview — PCB 3D 预览管理类 [visibility: beta]
+- `pcb_3DPreview.getCamera` | 读取 3D 预览相机姿态 | PCB_3DPreview — PCB 3D 预览管理类 [visibility: beta]
+- `pcb_3DPreview.setCamera` | 设置 3D 预览相机姿态 | PCB_3DPreview — PCB 3D 预览管理类 [visibility: beta]
+- `pcb_Dfm.getDfmRules` | 读取 DFM 规则集 | PCB_Dfm — PCB & 封装 / 可制造性设计（DFM）类 [visibility: beta]
+- `pcb_Dfm.getDfmAvailability` | 判断当前环境是否可执行 DFM 检查 | PCB_Dfm — PCB & 封装 / 可制造性设计（DFM）类 [visibility: beta]
+- `pcb_Dfm.checkDfm` | 执行 DFM 检查 | PCB_Dfm — PCB & 封装 / 可制造性设计（DFM）类 [visibility: beta]
+- `pcb_Document.importChanges` | 从原理图导入变更 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.importAutoRouteJsonFile` | 导入自动布线文件（JSON） | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.importAutoRouteSesFile` | 导入自动布线文件（SES） | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.importAutoLayoutJsonFile` | 导入自动布局文件（JSON） | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.save` | 保存文档 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.getCalculatingRatlineStatus` | 获取当前飞线计算功能状态 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.startCalculatingRatline` | 启动飞线计算功能 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.stopCalculatingRatline` | 停止飞线计算功能 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.convertCanvasOriginToDataOrigin` | 输入画布坐标返回该坐标对应的数据坐标 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.convertDataOriginToCanvasOrigin` | 输入数据坐标返回该坐标对应的画布坐标 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.getCanvasOrigin` | 获取画布原点相对于数据原点的偏移坐标 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.setCanvasOrigin` | 设置画布原点相对于数据原点的偏移坐标 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.navigateToCoordinates` | 定位到画布坐标 | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.navigateToRegion` | 定位到画布区域 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getPrimitiveAtPoint` | 获取坐标点的图元 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getPrimitivesInRegion` | 获取区域内所有图元 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getRatlines` | 分页读取飞线 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.zoomToBoardOutline` | 缩放到板框（适应板框） | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getCurrentFilterConfiguration` | 获取当前画布过滤器配置 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.clearRouting` | 清除布线 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.autoRouting` | 自动布线 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.autoLayout` | 自动布局 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.startAutoRouting` | 以作业模型启动自动布线 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.startAutoLayout` | 以作业模型启动自动布局 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getAutoJobStatus` | 查询自动布线 / 自动布局作业状态 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.cancelAutoJob` | 取消自动布线 / 自动布局作业 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.getAutoJobLog` | 获取自动布线 / 自动布局作业日志 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.beginCommandGroup` | 打开命令组 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.commitCommandGroup` | 提交命令组 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.rollbackCommandGroup` | 回滚未提交的命令组 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.undoLastCommandGroup` | 撤销最近一个命令组 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.redoLastCommandGroup` | 重做最近一个命令组 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.fanout` | 批量扇出 | PCB_Document — PCB & 封装 / 文档操作类 [visibility: beta]
+- `pcb_Document.startUltraFastAutoRouting` | (无中文注释) | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.getAutoRouteBoardSources` | (无中文注释) | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Document.getAutoRoutingUserConfig` | (无中文注释) | PCB_Document — PCB & 封装 / 文档操作类
+- `pcb_Drc.check` | 检查 DRC | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getCurrentRuleConfigurationName` | 获取当前设计规则配置名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类
+- `pcb_Drc.getCurrentRuleConfiguration` | 获取当前设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getRuleConfiguration` | 获取指定设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类
+- `pcb_Drc.getAllRuleConfigurations` | 获取所有设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.saveRuleConfiguration` | 保存设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.renameRuleConfiguration` | 重命名设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.deleteRuleConfiguration` | 删除设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getDefaultRuleConfigurationName` | 获取新建 PCB 默认设计规则配置的名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.setAsDefaultRuleConfiguration` | 设置为新建 PCB 默认设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.overwriteCurrentRuleConfiguration` | 覆写当前设计规则配置 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getNetRules` | 获取网络规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.overwriteNetRules` | 覆写网络规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getNetByNetRules` | 获取网络-网络规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.overwriteNetByNetRules` | 覆写网络-网络规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getRegionRules` | 获取区域规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.overwriteRegionRules` | 覆写区域规则 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.createNetClass` | 创建网络类 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.deleteNetClass` | 删除网络类 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyNetClassName` | 修改网络类的名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.addNetToNetClass` | 将网络添加到网络类 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.removeNetFromNetClass` | 从网络类中移除网络 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getAllNetClasses` | 获取所有网络类的详细属性 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.createDifferentialPair` | 创建差分对 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.deleteDifferentialPair` | 删除差分对 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyDifferentialPairName` | 修改差分对的名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyDifferentialPairPositiveNet` | 修改差分对正网络 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyDifferentialPairNegativeNet` | 修改差分对负网络 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getAllDifferentialPairs` | 获取所有差分对的详细属性 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.createEqualLengthNetGroup` | 创建等长网络组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.deleteEqualLengthNetGroup` | 删除等长网络组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyEqualLengthNetGroupName` | 修改等长网络组的名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.addNetToEqualLengthNetGroup` | 将网络添加到等长网络组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.removeNetFromEqualLengthNetGroup` | 从等长网络组中移除网络 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getAllEqualLengthNetGroups` | 获取所有等长网络组的详细属性 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.createPadPairGroup` | 创建焊盘对组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.deletePadPairGroup` | 删除焊盘对组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.modifyPadPairGroupName` | 修改焊盘对组的名称 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.addPadPairToPadPairGroup` | 将焊盘对添加到焊盘对组 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.removePadPairFromPadPairGroup` | 从焊盘对组中移除焊盘对 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getAllPadPairGroups` | 获取所有焊盘对组的详细属性 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getPadPairGroupMinWireLength` | 获取焊盘对组最短导线长度 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getDrcResult` | 读取最近一次 DRC 检查结果 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.checkDetailed` | 执行 DRC 检查并返回展平明细 | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类 [visibility: beta]
+- `pcb_Drc.getRealTimeDrcStatus` | (无中文注释) | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类
+- `pcb_Drc.startRealTimeDrc` | (无中文注释) | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类
+- `pcb_Drc.stopRealTimeDrc` | (无中文注释) | PCB_Drc — PCB & 封装 / 设计规则检查（DRC）类
+- `pcb_Event.addMouseEventListener` | 新增鼠标事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addPrimitiveEventListener` | 新增图元事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addNetEventListener` | 新增网络事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addCrossProbeSelectEventListener` | 新增交叉选择事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addRealTimeDrcResultEventListener` | 新增实时 DRC 结果事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addRayTracerEngine3DViewClickMaterialEventListener` | 新增光线追踪引擎 3D 预览点击材质事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.addRayTracerEngine3DViewCameraChangeEventListener` | 新增光线追踪引擎 3D 预览相机变动（拖动 3D 模型）事件监听 | PCB_Event — PCB & 封装 / 事件类 [visibility: beta]
+- `pcb_Event.removeEventListener` | 移除事件监听 | PCB_Event — PCB & 封装 / 事件类
+- `pcb_Event.isEventListenerAlreadyExist` | 查询事件监听是否存在 | PCB_Event — PCB & 封装 / 事件类
+- `pcb_Event.addRayTracerEngineRenderProgressEventListener` | (无中文注释) | PCB_Event — PCB & 封装 / 事件类
+- `pcb_Layer.selectLayer` | 选中图层 | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.setLayerVisible` | 将层设置为可见 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setLayerInvisible` | 将层设置为不可见 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.lockLayer` | 锁定层 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.unlockLayer` | 取消锁定层 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setTheNumberOfCopperLayers` | 设置铜箔层数 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setLayerColorConfiguration` | 设置层颜色配置 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setInactiveLayerTransparency` | 设置非激活层透明度 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setPcbType` | 设置 PCB 类型 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.addCustomLayer` | 新增自定义层 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.removeLayer` | 移除层 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.modifyLayer` | 修改图层属性 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.getAllLayers` | 获取所有图层的详细属性 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.setInactiveLayerDisplayMode` | 设置非激活层展示模式 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.getStackup` | 读取当前 PCB 的物理叠层与铜厚 | PCB_Layer — PCB & 封装 / 图层操作类 [visibility: beta]
+- `pcb_Layer.getCurrentLayer` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getTheNumberOfCopperLayers` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getCurrentPhysicalStackingConfigurationName` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getCurrentPhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getPhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getAllPhysicalStackingConfigurations` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.savePhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.renamePhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.deletePhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.getDefaultPhysicalStackingConfigurationName` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.setAsDefaultPhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_Layer.overwriteCurrentPhysicalStackingConfiguration` | (无中文注释) | PCB_Layer — PCB & 封装 / 图层操作类
+- `pcb_ManufactureData.getGerberFile` | 获取 PCB 制版文件（Gerber） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.get3DFile` | 获取 3D 模型文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.get3DShellFile` | 获取 3D 外壳文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPickAndPlaceFile` | 获取坐标文件（PickAndPlace） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getFlyingProbeTestFile` | 获取飞针测试文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getBomTemplates` | 获取 BOM 模板列表 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.uploadBomTemplateFile` | 上传 BOM 模板文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getBomTemplateFile` | 获取 BOM 模板文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.deleteBomTemplate` | 删除 BOM 模板 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getBomFile` | 获取 BOM 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getTestPointFile` | 获取测试点报告文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getNetlistFile` | 获取网表文件（Netlist） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getDxfFile` | 获取 DXF 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getDxfConfigFile` | 获取当前 DXF 导出配置文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.importDxfConfigFile` | 使用 DXF 导出配置文件生成 DXF 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPdfFile` | 获取 PDF 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPdfConfigFile` | 导出当前 PDF 配置文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.importPdfConfigFile` | 导入 PDF 配置文件，直接生成并返回 PDF 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getIpcD356AFile` | 获取 IPC-D-356A 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getIpc2581CFile` | 获取 IPC-2581C 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getOpenDatabaseDoublePlusFile` | 获取 ODB++ 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getInteractiveBomFile` | 获取交互式 BOM 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类
+- `pcb_ManufactureData.getDsnFile` | 获取自动布线文件（DSN） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getAutoRouteJsonFile` | 获取自动布线文件（JSON） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getAutoRouteJsonFileForJRouter` | 获取 JRouter 专用自动布线文件（JSON） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getAutoLayoutJsonFile` | 获取自动布局文件（JSON） | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getAltiumDesignerFile` | 获取 Altium Designer 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPadsFile` | 获取 PADS 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPcbInfoFile` | 获取 PCB 信息文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getIdxFile` | 获取 IDX 文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getDisaFootprintFile` | 获取 DISA 封装文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.placeComponentsOrder` | 元件下单 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.placeSmtComponentsOrder` | SMT 元件下单 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.placePcbOrder` | PCB 下单 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.place3DShellOrder` | 3D 外壳下单 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getComponentsOrderUrl` | 获取元件下单页 URL | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getSmtComponentsOrderUrl` | 获取 SMT 元件下单页 URL | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getPcbOrderUrl` | 获取 PCB 下单页 URL | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getLayoutOrderUrl` | 获取 Layout 下单页 URL | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.get3DShellOrderUrl` | 获取 3D 外壳下单页 URL | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_ManufactureData.getManufactureData` | 导出制造文件 | PCB_ManufactureData — PCB & 封装 / 生产资料类 [visibility: beta]
+- `pcb_MathPolygon.createPolygon` | 创建单多边形 | PCB_MathPolygon — PCB & 封装 / 多边形数学类
+- `pcb_MathPolygon.createComplexPolygon` | 创建复杂多边形 | PCB_MathPolygon — PCB & 封装 / 多边形数学类
+- `pcb_MathPolygon.splitPolygon` | 拆分单多边形 | PCB_MathPolygon — PCB & 封装 / 多边形数学类
+- `pcb_MathPolygon.discretize` | 将单多边形离散化为点数据 | PCB_MathPolygon — PCB & 封装 / 多边形数学类 [visibility: beta]
+- `pcb_MathPolygon.calculateWidth` | 计算复杂多边形 BBox 宽度 | PCB_MathPolygon — PCB & 封装 / 多边形数学类 [visibility: beta]
+- `pcb_MathPolygon.calculateHeight` | 计算复杂多边形 BBox 高度 | PCB_MathPolygon — PCB & 封装 / 多边形数学类 [visibility: beta]
+- `pcb_MathPolygon.calculateBBoxHeight` | (无中文注释) | PCB_MathPolygon — PCB & 封装 / 多边形数学类
+- `pcb_MathPolygon.convertImageToComplexPolygon` | 将图像转换为复杂多边形对象 | PCB_MathPolygon — PCB & 封装 / 多边形数学类 [visibility: beta]
+- `pcb_MathPolygon.calculateBBoxWidth` | (无中文注释) | PCB_MathPolygon — PCB & 封装 / 多边形数学类
+- `pcb_Net.getAllNets` | 获取所有网络的详细信息 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.getNet` | 获取指定网络的详细信息 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.getAllNetsName` | 获取所有网络的网络名称 | PCB_Net — PCB & 封装 / 网络类
+- `pcb_Net.getAllNetName` | 获取所有网络的网络名称 | PCB_Net — PCB & 封装 / 网络类
+- `pcb_Net.getNetLength` | 获取指定网络的长度 | PCB_Net — PCB & 封装 / 网络类
+- `pcb_Net.getNetColor` | 获取指定网络的颜色 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.setNetColor` | 设置指定网络的颜色 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.getAllPrimitivesByNet` | 获取关联指定网络的所有图元 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.selectNet` | 选中网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.unselectNet` | 取消选中网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.unselectAllNets` | 取消选中所有网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.highlightNet` | 高亮网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.unhighlightNet` | 取消高亮网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.unhighlightAllNets` | 取消高亮所有网络 | PCB_Net — PCB & 封装 / 网络类 [visibility: beta]
+- `pcb_Net.getNetlist` | 获取网表 | PCB_Net — PCB & 封装 / 网络类
+- `pcb_Net.setNetlist` | 更新网表 | PCB_Net — PCB & 封装 / 网络类
+- `pcb_Primitive.getPrimitivesBBox` | 获取图元的 BBox | PCB_Primitive — PCB & 封装 / 图元类 [visibility: beta]
+- `pcb_Primitive.getPrimitiveBoardLine` | 获取图元的边框线 | PCB_Primitive — PCB & 封装 / 图元类 [visibility: beta]
+- `pcb_Primitive.findPrimitives` | 按条件分页查询局部图元 | PCB_Primitive — PCB & 封装 / 图元类 [visibility: beta]
+- `pcb_Primitive.getPrimitiveTypeByPrimitiveId` | (无中文注释) | PCB_Primitive — PCB & 封装 / 图元类
+- `pcb_Primitive.getPrimitiveByPrimitiveId` | (无中文注释) | PCB_Primitive — PCB & 封装 / 图元类
+- `pcb_Primitive.getPrimitivesByPrimitiveId` | (无中文注释) | PCB_Primitive — PCB & 封装 / 图元类
+- `pcb_PrimitiveArc.create` | 创建圆弧线 | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveArc.delete` | 删除圆弧线 | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveArc.modify` | 修改圆弧线 | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveArc.get` | 获取圆弧线 | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveArc.getAllPrimitiveId` | 获取所有圆弧线的图元 ID | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveArc.getAll` | 获取所有圆弧线 | PCB_PrimitiveArc — PCB & 封装 / 圆弧线图元类 [visibility: beta]
+- `pcb_PrimitiveAttribute.create` | 创建属性 | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类
+- `pcb_PrimitiveAttribute.delete` | 删除属性 | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类 [visibility: beta]
+- `pcb_PrimitiveAttribute.modify` | 修改属性 | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类 [visibility: beta]
+- `pcb_PrimitiveAttribute.get` | 获取属性 | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类 [visibility: beta]
+- `pcb_PrimitiveAttribute.getAllPrimitiveId` | 获取所有属性的图元 ID | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类 [visibility: beta]
+- `pcb_PrimitiveAttribute.getAll` | 获取所有属性 | PCB_PrimitiveAttribute — PCB & 封装 / 属性图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.create` | 创建器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.delete` | 删除器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.modify` | 修改器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.get` | 获取器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.getAllPrimitiveId` | 获取所有器件的图元 ID | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.getAll` | 获取所有器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.getAllPinsByPrimitiveId` | 获取器件关联的所有焊盘 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.placeComponentWithMouse` | 使用鼠标放置器件 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.placeFootprintWithMouse` | 使用鼠标放置封装 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveComponent.getAllPropertyNames` | 获取所有器件的所有属性名称集合 | PCB_PrimitiveComponent — PCB & 封装 / 器件图元类 [visibility: beta]
+- `pcb_PrimitiveDimension.create` | 创建尺寸标注 | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类
+- `pcb_PrimitiveDimension.delete` | 删除尺寸标注 | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类 [visibility: beta]
+- `pcb_PrimitiveDimension.modify` | 修改尺寸标注 | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类 [visibility: beta]
+- `pcb_PrimitiveDimension.get` | 获取尺寸标注 | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类 [visibility: beta]
+- `pcb_PrimitiveDimension.getAllPrimitiveId` | 获取所有尺寸标注的图元 ID | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类 [visibility: beta]
+- `pcb_PrimitiveDimension.getAll` | 获取所有尺寸标注 | PCB_PrimitiveDimension — PCB & 封装 / 尺寸标注图元类 [visibility: beta]
+- `pcb_PrimitiveFill.create` | 创建填充 | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveFill.delete` | 删除填充 | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveFill.modify` | 修改填充 | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveFill.get` | 获取填充 | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveFill.getAllPrimitiveId` | 获取所有填充的图元 ID | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveFill.getAll` | 获取所有填充 | PCB_PrimitiveFill — PCB & 封装 / 填充图元类 [visibility: beta]
+- `pcb_PrimitiveImage.create` | 创建图像 | PCB_PrimitiveImage — PCB & 封装 / 图像图元类
+- `pcb_PrimitiveImage.delete` | 删除图像 | PCB_PrimitiveImage — PCB & 封装 / 图像图元类 [visibility: beta]
+- `pcb_PrimitiveImage.modify` | 修改图像 | PCB_PrimitiveImage — PCB & 封装 / 图像图元类 [visibility: beta]
+- `pcb_PrimitiveImage.get` | 获取图像 | PCB_PrimitiveImage — PCB & 封装 / 图像图元类 [visibility: beta]
+- `pcb_PrimitiveImage.getAllPrimitiveId` | 获取所有图像的图元 ID | PCB_PrimitiveImage — PCB & 封装 / 图像图元类 [visibility: beta]
+- `pcb_PrimitiveImage.getAll` | 获取所有图像 | PCB_PrimitiveImage — PCB & 封装 / 图像图元类 [visibility: beta]
+- `pcb_PrimitiveLine.create` | 创建直线 | PCB_PrimitiveLine — PCB & 封装 / 直线图元类
+- `pcb_PrimitiveLine.delete` | 删除直线 | PCB_PrimitiveLine — PCB & 封装 / 直线图元类 [visibility: beta]
+- `pcb_PrimitiveLine.modify` | 修改直线 | PCB_PrimitiveLine — PCB & 封装 / 直线图元类 [visibility: beta]
+- `pcb_PrimitiveLine.get` | 获取直线 | PCB_PrimitiveLine — PCB & 封装 / 直线图元类 [visibility: beta]
+- `pcb_PrimitiveLine.getAllPrimitiveId` | 获取所有直线的图元 ID | PCB_PrimitiveLine — PCB & 封装 / 直线图元类 [visibility: beta]
+- `pcb_PrimitiveLine.getAll` | 获取所有直线 | PCB_PrimitiveLine — PCB & 封装 / 直线图元类 [visibility: beta]
+- `pcb_PrimitiveObject.create` | 创建二进制内嵌对象 | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitiveObject.delete` | 删除二进制内嵌对象 | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitiveObject.modify` | 修改二进制内嵌对象 | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitiveObject.get` | 获取二进制内嵌对象 | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitiveObject.getAllPrimitiveId` | 获取所有二进制内嵌对象的图元 ID | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitiveObject.getAll` | 获取所有二进制内嵌对象 | PCB_PrimitiveObject — PCB & 封装 / 二进制内嵌对象图元类 [visibility: beta]
+- `pcb_PrimitivePad.create` | 创建焊盘 | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类
+- `pcb_PrimitivePad.delete` | 删除焊盘 | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类 [visibility: beta]
+- `pcb_PrimitivePad.modify` | 修改焊盘 | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类 [visibility: beta]
+- `pcb_PrimitivePad.get` | 获取焊盘 | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类 [visibility: beta]
+- `pcb_PrimitivePad.getAllPrimitiveId` | 获取所有焊盘的图元 ID | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类 [visibility: beta]
+- `pcb_PrimitivePad.getAll` | 获取所有焊盘 | PCB_PrimitivePad — PCB & 封装 / 焊盘图元类 [visibility: beta]
+- `pcb_PrimitivePolyline.create` | 创建折线 | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类
+- `pcb_PrimitivePolyline.delete` | 删除折线 | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类 [visibility: beta]
+- `pcb_PrimitivePolyline.modify` | 修改折线 | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类 [visibility: beta]
+- `pcb_PrimitivePolyline.get` | 获取折线 | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类 [visibility: beta]
+- `pcb_PrimitivePolyline.getAllPrimitiveId` | 获取所有折线的图元 ID | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类 [visibility: beta]
+- `pcb_PrimitivePolyline.getAll` | 获取所有折线 | PCB_PrimitivePolyline — PCB & 封装 / 折线图元类 [visibility: beta]
+- `pcb_PrimitivePour.create` | 创建覆铜边框 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.delete` | 删除覆铜边框 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.modify` | 修改覆铜边框 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.get` | 获取覆铜边框 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.getAllPrimitiveId` | 获取所有覆铜边框的图元 ID | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.getAll` | 获取所有覆铜边框图元 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.rebuildAllCopperRegions` | 重建所有覆铜区域 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.rebuildCopperRegionsByLayer` | 按层重建覆铜区域 | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类 [visibility: beta]
+- `pcb_PrimitivePour.rebuildPlaneCopperRegions` | (无中文注释) | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类
+- `pcb_PrimitivePour.rebuildCopperRegionsByIds` | (无中文注释) | PCB_PrimitivePour — PCB & 封装 / 覆铜边框图元类
+- `pcb_PrimitivePoured.create` | 创建覆铜填充 | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类
+- `pcb_PrimitivePoured.delete` | 删除覆铜填充 | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类 [visibility: beta]
+- `pcb_PrimitivePoured.modify` | 修改覆铜填充 | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类
+- `pcb_PrimitivePoured.get` | 获取覆铜填充 | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类 [visibility: beta]
+- `pcb_PrimitivePoured.getAllPrimitiveId` | 获取所有覆铜填充的图元 ID | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类 [visibility: beta]
+- `pcb_PrimitivePoured.getAll` | 获取所有覆铜填充图元 | PCB_PrimitivePoured — PCB & 封装 / 覆铜填充图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.create` | 创建区域 | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.delete` | 删除区域 | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.modify` | 修改区域 | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.get` | 获取区域 | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.getAllPrimitiveId` | 获取所有区域的图元 ID | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveRegion.getAll` | 获取所有区域 | PCB_PrimitiveRegion — PCB & 封装 / 禁止区域和约束区域图元类 [visibility: beta]
+- `pcb_PrimitiveString.create` | 创建文本 | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveString.delete` | 删除文本 | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveString.modify` | 修改文本 | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveString.get` | 获取文本 | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveString.getAllPrimitiveId` | 获取所有文本的图元 ID | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveString.getAll` | 获取所有文本 | PCB_PrimitiveString — PCB & 封装 / 文本图元类 [visibility: beta]
+- `pcb_PrimitiveVia.create` | 创建过孔 | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类
+- `pcb_PrimitiveVia.delete` | 删除过孔 | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类 [visibility: beta]
+- `pcb_PrimitiveVia.modify` | 修改过孔 | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类 [visibility: beta]
+- `pcb_PrimitiveVia.get` | 获取过孔 | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类 [visibility: beta]
+- `pcb_PrimitiveVia.getAllPrimitiveId` | 获取所有过孔图元 ID | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类 [visibility: beta]
+- `pcb_PrimitiveVia.getAll` | 获取所有过孔 | PCB_PrimitiveVia — PCB & 封装 / 过孔图元类 [visibility: beta]
+- `pcb_RayTracerEngine.init` | 初始化光线追踪引擎 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.dispose` | 停止光线追踪引擎 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.setRenderConfigurations` | 设置光线追踪渲染配置 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.getRenderConfigurations` | 获取光线追踪渲染配置 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.pauseRender` | 暂停光线追踪渲染 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.exportImage` | 导出当前画布光追渲染效果图片（PNG） | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.exportPackage` | 导出光追场景资源包 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.importPackage` | 加载光追资源包 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.getSceneElements` | 获取当前所有场景元素 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.addSceneElement` | 添加场景元素 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.removeSceneElement` | 移除场景元素 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_RayTracerEngine.setSceneElementTransform` | 修改场景元素变换参数 | PCB_RayTracerEngine — PCB & 封装 / 光线追踪引擎类 [visibility: beta]
+- `pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId` | 查询所有已选中图元的图元 ID | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.getAllSelectedPrimitives` | 查询所有已选中图元的图元对象 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.getSelectedPrimitives` | 查询选中图元的所有参数 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.doSelectPrimitives` | 使用图元 ID 选中图元 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.doCrossProbeSelect` | 进行交叉选择 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.doCrossProbeSelectByObject` | 进行交叉选择 | PCB_SelectControl — PCB & 封装 / 选择控制类
+- `pcb_SelectControl.clearSelected` | 清除选中 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SelectControl.getCurrentMousePosition` | 获取当前鼠标在画布上的位置 | PCB_SelectControl — PCB & 封装 / 选择控制类 [visibility: beta]
+- `pcb_SourcePrimitiveComponent.addFromLibraryFile` | (无中文注释) | PCB_SourcePrimitiveComponent — 
+- `pnl_Document.save` | 保存文档 | PNL_Document — 面板 / 文档操作类 [visibility: beta]
+- `sch_Document.importChanges` | 从 PCB 导入变更 | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.save` | 保存文档 | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.autoRouting` | 自动布线 | SCH_Document — 原理图 & 符号 / 文档操作类 [visibility: beta]
+- `sch_Document.autoLayout` | 自动布局 | SCH_Document — 原理图 & 符号 / 文档操作类 [visibility: beta]
+- `sch_Document.getElementsInRegion` | 获取区域内的元素 | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.renderRegion` | 渲染区域 | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.checkComponentOverlaps` | 检查当前原理图图页中的疑似器件重叠 | SCH_Document — 原理图 & 符号 / 文档操作类 [visibility: beta]
+- `sch_Document.waitForAllDocsConsistent` | 等待原理图全部文档的一致性任务完成 | SCH_Document — 原理图 & 符号 / 文档操作类 [visibility: beta]
+- `sch_Document.navigateToCoordinates` | (无中文注释) | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.navigateToRegion` | (无中文注释) | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.getPrimitiveAtPoint` | (无中文注释) | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.getPrimitivesInRegion` | (无中文注释) | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Document.getCurrentFilterConfiguration` | (无中文注释) | SCH_Document — 原理图 & 符号 / 文档操作类
+- `sch_Drc.check` | 检查 DRC | SCH_Drc — 原理图 & 符号 / 设计规则检查（DRC）类 [visibility: beta]
+- `sch_Event.addMouseEventListener` | 新增鼠标事件监听 | SCH_Event — 原理图 & 符号 / 事件类
+- `sch_Event.addPrimitiveEventListener` | 新增图元事件监听 | SCH_Event — 原理图 & 符号 / 事件类 [visibility: beta]
+- `sch_Event.addSimulationEnginePullEventListener` | 注册仿真引擎拉取事件监听 | SCH_Event — 原理图 & 符号 / 事件类 [visibility: beta]
+- `sch_Event.removeEventListener` | 移除事件监听 | SCH_Event — 原理图 & 符号 / 事件类
+- `sch_Event.isEventListenerAlreadyExist` | 查询事件监听是否存在 | SCH_Event — 原理图 & 符号 / 事件类
+- `sch_ManufactureData.getAssemblyVariantsConfigs` | 获取装配体变量配置列表 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getBomTemplates` | 获取 BOM 模板列表 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.uploadBomTemplateFile` | 上传 BOM 模板文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getBomTemplateFile` | 获取 BOM 模板文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.deleteBomTemplate` | 删除 BOM 模板 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getBomFile` | 获取 BOM 文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getNetlistFile` | 获取网表文件（Netlist） | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getSimulationNetlistFile` | 获取仿真网表文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getExportDocumentFile` | 获取导出文档文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.placeComponentsOrder` | 元件下单 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.placeSmtComponentsOrder` | SMT 元件下单 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getPngFile` | 获取 PNG 文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getSvgFile` | 获取 SVG 文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getAltiumDesignerFile` | 获取 Altium Designer 文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getDisaSymbolFile` | 获取 DISA 符号文件 | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getComponentsOrderUrl` | 获取元件下单页 URL | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_ManufactureData.getSmtComponentsOrderUrl` | 获取 SMT 元件下单页 URL | SCH_ManufactureData — 原理图 & 符号 / 生产资料类 [visibility: beta]
+- `sch_Net.getCurrentProjectAllNets` | (无中文注释) | SCH_Net — 
+- `sch_Net.getAllNets` | (无中文注释) | SCH_Net — 
+- `sch_Net.getNet` | (无中文注释) | SCH_Net — 
+- `sch_Net.getAllNetsName` | (无中文注释) | SCH_Net — 
+- `sch_Netlist.getNetlist` | 获取网表 | SCH_Netlist — 原理图 & 符号 / 网表类
+- `sch_Netlist.setNetlist` | 更新网表 | SCH_Netlist — 原理图 & 符号 / 网表类 [visibility: beta]
+- `sch_Primitive.getPrimitiveTypeByPrimitiveId` | 获取指定 ID 的图元的图元类型 | SCH_Primitive — 原理图 & 符号 / 图元类 [visibility: beta]
+- `sch_Primitive.getPrimitiveByPrimitiveId` | 获取指定 ID 的图元的所有属性 | SCH_Primitive — 原理图 & 符号 / 图元类
+- `sch_Primitive.getPrimitivesBBox` | 获取图元的 BBox | SCH_Primitive — 原理图 & 符号 / 图元类 [visibility: beta]
+- `sch_Primitive.getPrimitivesByPrimitiveId` | (无中文注释) | SCH_Primitive — 原理图 & 符号 / 图元类
+- `sch_PrimitiveArc.create` | 创建圆弧 | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveArc.delete` | 删除圆弧 | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveArc.modify` | 修改圆弧 | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveArc.get` | 获取圆弧 | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveArc.getAllPrimitiveId` | 获取所有圆弧的图元 ID | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveArc.getAll` | 获取所有圆弧 | SCH_PrimitiveArc — 原理图 & 符号 / 圆弧图元类 [visibility: beta]
+- `sch_PrimitiveAttribute.create` | 创建属性 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类
+- `sch_PrimitiveAttribute.delete` | 删除属性 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类
+- `sch_PrimitiveAttribute.modify` | 修改属性 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类 [visibility: beta]
+- `sch_PrimitiveAttribute.get` | 获取属性 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类 [visibility: beta]
+- `sch_PrimitiveAttribute.getAllPrimitiveId` | 获取所有属性的图元 ID | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类 [visibility: beta]
+- `sch_PrimitiveAttribute.getAll` | 获取所有属性 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类 [visibility: beta]
+- `sch_PrimitiveAttribute.createNetLabel` | 创建网络标签 | SCH_PrimitiveAttribute — 原理图 & 符号 / 属性图元类 [visibility: beta]
+- `sch_PrimitiveBus.create` | 创建总线 | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveBus.delete` | 删除总线 | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveBus.modify` | 修改总线 | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveBus.get` | 获取总线 | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveBus.getAllPrimitiveId` | 获取所有总线的图元 ID | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveBus.getAll` | 获取所有总线 | SCH_PrimitiveBus — 原理图 & 符号 / 总线图元类 [visibility: beta]
+- `sch_PrimitiveCircle.create` | 创建圆 | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveCircle.delete` | 删除圆 | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveCircle.modify` | 修改圆 | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveCircle.get` | 获取圆 | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveCircle.getAllPrimitiveId` | 获取所有圆的图元 ID | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveCircle.getAll` | 获取所有圆 | SCH_PrimitiveCircle — 原理图 & 符号 / 圆图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetFlagComponentUuid_Power` | 设置在扩展 API 中 Power 网络标识关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetFlagComponentUuid_Ground` | 设置在扩展 API 中 Ground 网络标识关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetFlagComponentUuid_AnalogGround` | 设置在扩展 API 中 AnalogGround 网络标识关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetFlagComponentUuid_ProtectGround` | 设置在扩展 API 中 ProtectGround 网络标识关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetPortComponentUuid_IN` | 设置在扩展 API 中 IN 网络端口关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetPortComponentUuid_OUT` | 设置在扩展 API 中 OUT 网络端口关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.setNetPortComponentUuid_BI` | 设置在扩展 API 中 BI 网络端口关联的器件 UUID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.create` | 创建器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.createNetFlag` | 创建网络标识 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.createNetPort` | 创建网络端口 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.createShortCircuitFlag` | 创建短接标识 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.createCbbSymbol` | 创建复用模块符号 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.placeCbbSchematicPage` | 放置复用模块原理图图页 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.delete` | 删除器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.modify` | 修改器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.get` | 获取器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.getAllPrimitiveId` | 获取所有器件的图元 ID | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.getAll` | 获取所有器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.getAllPinsByPrimitiveId` | 获取器件关联的所有引脚 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.placeComponentWithMouse` | 使用鼠标放置器件 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.placeSymbolWithMouse` | 使用鼠标放置符号 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.getAllPropertyNames` | 获取所有器件的所有属性名称集合 | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类 [visibility: beta]
+- `sch_PrimitiveComponent.getComponentDetail` | (无中文注释) | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类
+- `sch_PrimitiveComponent.checkComponentType` | (无中文注释) | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类
+- `sch_PrimitiveComponent.initUuid` | (无中文注释) | SCH_PrimitiveComponent — 原理图 & 符号 / 器件图元类
+- `sch_PrimitiveObject.create` | 创建二进制内嵌对象 | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitiveObject.delete` | 删除二进制内嵌对象 | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitiveObject.modify` | 修改二进制内嵌对象 | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitiveObject.get` | 获取二进制内嵌对象 | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitiveObject.getAllPrimitiveId` | 获取所有二进制内嵌对象的图元 ID | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitiveObject.getAll` | 获取所有二进制内嵌对象 | SCH_PrimitiveObject — 原理图 & 符号 / 二进制内嵌对象图元类 [visibility: beta]
+- `sch_PrimitivePin.create` | 创建引脚 | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePin.delete` | 删除引脚 | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePin.modify` | 修改引脚 | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePin.get` | 获取引脚 | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePin.getAllPrimitiveId` | 获取所有引脚的图元 ID | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePin.getAll` | 获取所有引脚 | SCH_PrimitivePin — 原理图 & 符号 / 引脚图元类 [visibility: beta]
+- `sch_PrimitivePolygon.create` | 创建多边形 | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitivePolygon.delete` | 删除多边形 | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitivePolygon.modify` | 修改多边形 | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitivePolygon.get` | 获取多边形 | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitivePolygon.getAllPrimitiveId` | 获取所有多边形的图元 ID | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitivePolygon.getAll` | 获取所有多边形 | SCH_PrimitivePolygon — 原理图 & 符号 / 多边形（折线）图元类 [visibility: beta]
+- `sch_PrimitiveRectangle.create` | 创建矩形 | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类
+- `sch_PrimitiveRectangle.delete` | 删除矩形 | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类
+- `sch_PrimitiveRectangle.modify` | 修改矩形 | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类 [visibility: beta]
+- `sch_PrimitiveRectangle.get` | 获取矩形 | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类 [visibility: beta]
+- `sch_PrimitiveRectangle.getAllPrimitiveId` | 获取所有矩形的图元 ID | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类
+- `sch_PrimitiveRectangle.getAll` | 获取所有矩形 | SCH_PrimitiveRectangle — 原理图 & 符号 / 矩形图元类
+- `sch_PrimitiveText.create` | 创建文本 | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveText.delete` | 删除文本 | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveText.modify` | 修改文本 | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveText.get` | 获取文本 | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveText.getAllPrimitiveId` | 获取所有文本的图元 ID | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveText.getAll` | 获取所有文本 | SCH_PrimitiveText — 原理图 & 符号 / 文本图元类 [visibility: beta]
+- `sch_PrimitiveWire.create` | 创建导线 | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_PrimitiveWire.delete` | 删除导线 | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_PrimitiveWire.modify` | 修改导线 | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_PrimitiveWire.get` | 获取导线 | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_PrimitiveWire.getAllPrimitiveId` | 获取所有导线的图元 ID | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_PrimitiveWire.getAll` | 获取所有导线 | SCH_PrimitiveWire — 原理图 & 符号 / 导线图元类 [visibility: beta]
+- `sch_SelectControl.getAllSelectedPrimitives_PrimitiveId` | 查询所有已选中图元的图元 ID | SCH_SelectControl — 原理图 & 符号 / 选择控制类 [visibility: beta]
+- `sch_SelectControl.getAllSelectedPrimitives` | 查询所有已选中图元的图元对象 | SCH_SelectControl — 原理图 & 符号 / 选择控制类 [visibility: beta]
+- `sch_SelectControl.getSelectedPrimitives_PrimitiveId` | 查询选中图元的图元 ID | SCH_SelectControl — 原理图 & 符号 / 选择控制类
+- `sch_SelectControl.getSelectedPrimitives` | 查询选中图元的所有参数 | SCH_SelectControl — 原理图 & 符号 / 选择控制类 [visibility: beta]
+- `sch_SelectControl.doSelectPrimitives` | 使用图元 ID 选中图元 | SCH_SelectControl — 原理图 & 符号 / 选择控制类
+- `sch_SelectControl.doCrossProbeSelect` | 进行交叉选择 | SCH_SelectControl — 原理图 & 符号 / 选择控制类
+- `sch_SelectControl.clearSelected` | 清除选中 | SCH_SelectControl — 原理图 & 符号 / 选择控制类
+- `sch_SelectControl.getCurrentMousePosition` | 获取当前鼠标在画布上的位置 | SCH_SelectControl — 原理图 & 符号 / 选择控制类 [visibility: beta]
+- `sch_SimulationEngine.pushData` | 向仿真内核发送数据 | SCH_SimulationEngine — 原理图 & 符号 / 仿真引擎类
+- `sch_SourceDocument.getFunctionGroups` | 获取功能分组 | SCH_SourceDocument — 原理图 & 符号 / 源数据文档类
+- `sch_SourceDocument.transformFunctionGroup` | 平移与旋转功能分组 | SCH_SourceDocument — 原理图 & 符号 / 源数据文档类
+- `sch_SourceDocument.removeFunctionGroup` | 删除功能分组 | SCH_SourceDocument — 原理图 & 符号 / 源数据文档类
+- `sch_SourceDocument.getPersistState` | 查询工程当前是否正在落盘 | SCH_SourceDocument — 原理图 & 符号 / 源数据文档类 [visibility: beta]
+- `sch_SourceDocument.waitForPersistReady` | 等待落盘完成 | SCH_SourceDocument — 原理图 & 符号 / 源数据文档类 [visibility: beta]
+- `sch_SourceDrc.check` | (无中文注释) | SCH_SourceDrc — 
+- `sch_SourceNet.getConnections` | (无中文注释) | SCH_SourceNet — 
+- `sch_SourceNetlist.getNetlistInRegion` | (无中文注释) | SCH_SourceNetlist — 
+- `sch_SourcePin.getGeometry` | 获取器件的引脚几何信息 | SCH_SourcePin — 原理图 & 符号 / 源数据引脚类 [visibility: beta]
+- `sch_SourcePin.setNoConnect` | 设置 / 取消引脚 No-Connect 属性 | SCH_SourcePin — 原理图 & 符号 / 源数据引脚类 [visibility: beta]
+- `sch_SourcePrimitiveArc.add` | 创建圆弧 | SCH_SourcePrimitiveArc — 原理图 & 符号 / 源数据圆弧类
+- `sch_SourcePrimitiveArc.remove` | 删除圆弧 | SCH_SourcePrimitiveArc — 原理图 & 符号 / 源数据圆弧类
+- `sch_SourcePrimitiveAttribute.addNetLabel` | 创建网络标签 | SCH_SourcePrimitiveAttribute — 原理图 & 符号 / 源数据属性类
+- `sch_SourcePrimitiveAttribute.updateNetLabel` | 修改网络标签 | SCH_SourcePrimitiveAttribute — 原理图 & 符号 / 源数据属性类
+- `sch_SourcePrimitiveAttribute.removeNetLabel` | 删除网络标签 | SCH_SourcePrimitiveAttribute — 原理图 & 符号 / 源数据属性类
+- `sch_SourcePrimitiveCircle.add` | 创建圆形 | SCH_SourcePrimitiveCircle — 原理图 & 符号 / 源数据圆形类
+- `sch_SourcePrimitiveCircle.remove` | 删除圆形 | SCH_SourcePrimitiveCircle — 原理图 & 符号 / 源数据圆形类
+- `sch_SourcePrimitiveComponent.add` | 放置器件 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.addNetFlag` | 放置网络符号 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.update` | 修改器件 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.updateAttribute` | 修改器件属性 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.replace` | 替换器件 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.remove` | 删除器件 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.removeNetFlag` | 删除网络符号 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.get` | 获取器件详细属性 | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.addFromLibraryFile` | (无中文注释) | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.addCbbSymbolFromFile` | (无中文注释) | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitiveComponent.addCbbCircuitFromFile` | (无中文注释) | SCH_SourcePrimitiveComponent — 原理图 & 符号 / 源数据器件类
+- `sch_SourcePrimitivePolygon.add` | 创建多边形 | SCH_SourcePrimitivePolygon — 原理图 & 符号 / 源数据多边形类
+- `sch_SourcePrimitivePolygon.remove` | 删除多边形 | SCH_SourcePrimitivePolygon — 原理图 & 符号 / 源数据多边形类
+- `sch_SourcePrimitiveRectangle.add` | 创建矩形 | SCH_SourcePrimitiveRectangle — 原理图 & 符号 / 源数据矩形类
+- `sch_SourcePrimitiveRectangle.remove` | 删除矩形 | SCH_SourcePrimitiveRectangle — 原理图 & 符号 / 源数据矩形类
+- `sch_SourcePrimitiveText.add` | 创建文本 | SCH_SourcePrimitiveText — 原理图 & 符号 / 源数据文本类
+- `sch_SourcePrimitiveText.remove` | 删除文本 | SCH_SourcePrimitiveText — 原理图 & 符号 / 源数据文本类
+- `sch_SourcePrimitiveWire.add` | 创建导线 | SCH_SourcePrimitiveWire — 原理图 & 符号 / 源数据导线类
+- `sch_SourcePrimitiveWire.remove` | 删除导线 | SCH_SourcePrimitiveWire — 原理图 & 符号 / 源数据导线类
+- `sch_SourcePrimitiveWire.removePinWires` | 删除指定引脚上的走线 | SCH_SourcePrimitiveWire — 原理图 & 符号 / 源数据导线类
+- `sch_Utils.splitLines` | 拆分多段线 | SCH_Utils — 原理图 & 符号 / 工具类 [visibility: beta]
+- `sys_ClientUrl.request` | 发起即时请求 | SYS_ClientUrl — 系统 / 外部请求类
+- `sys_Dialog.createDesignPortal` | 创建组件化弹出窗口的通信入口 | SYS_Dialog — 系统 / 对话框类
+- `sys_Dialog.showInformationMessage` | 弹出消息窗口 | SYS_Dialog — 系统 / 对话框类
+- `sys_Dialog.showConfirmationMessage` | 弹出确认窗口 | SYS_Dialog — 系统 / 对话框类
+- `sys_Dialog.showInputDialog` | 弹出输入窗口 | SYS_Dialog — 系统 / 对话框类 [visibility: beta]
+- `sys_Dialog.showSelectDialog` | 弹出选择窗口 | SYS_Dialog — 系统 / 对话框类 [visibility: beta]
+- `sys_Dialog.insertScriptToDialog` | 向指定原生弹窗注入函数 | SYS_Dialog — 系统 / 对话框类
+- `sys_Environment.isWeb` | 是否处于浏览器环境 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isClient` | 是否处于客户端环境 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isEasyEDAProEdition` | 是否为 EasyEDA Pro 版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isJLCEDAProEdition` | 是否为 嘉立创EDA 专业版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isProPrivateEdition` | 是否为私有化部署版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isOnlineMode` | 是否为在线模式 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isHalfOfflineMode` | 是否为半离线模式 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isOfflineMode` | 是否为全离线模式 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.getEditorCurrentVersion` | 获取编辑器当前版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isEditorCurrentVersionGreaterThanOrEqual` | 判断传入版本是否高于或等于编辑器当前版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.isEditorCurrentVersionLessThanOrEqual` | 判断传入版本是否低于或等于编辑器当前版本 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.getEditorCompliedDate` | 获取编辑器编译日期 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.getUserInfo` | 获取用户信息 | SYS_Environment — 系统 / 运行环境类
+- `sys_Environment.setKeepProjectHasOnlyOneBoard` | 设置环境：保持工程仅拥有一个板子 | SYS_Environment — 系统 / 运行环境类
+- `sys_Event.addProgressBarEventListener` | 新增进度条事件监听 | SYS_Event — 系统 / 事件类 [visibility: beta]
+- `sys_Event.removeEventListener` | 移除事件监听 | SYS_Event — 系统 / 事件类
+- `sys_Event.isEventListenerAlreadyExist` | 查询事件监听是否存在 | SYS_Event — 系统 / 事件类
+- `sys_ExternalApi.register` | 注册一个上层接口 | SYS_ExternalApi — 外部接口注入管理类
+- `sys_ExternalApi.unregister` | 注销指定接口 | SYS_ExternalApi — 外部接口注入管理类
+- `sys_FileManager.getProjectFile` | 获取工程文件 | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileManager.getDocumentFile` | 获取文档文件 | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileManager.getSchematicFile` | 获取原理图文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getDocumentSource` | 获取文档源码 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getDocumentFootprintSources` | 获取文档封装源码 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.setDocumentSource` | 修改文档源码 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getProjectFileByProjectUuid` | 使用工程 UUID 获取工程文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getDeviceFileByDeviceUuid` | 使用器件 UUID 获取器件文件 | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileManager.getSymbolFileBySymbolUuid` | 使用符号 UUID 获取符号文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getFootprintFileByFootprintUuid` | 使用封装 UUID 获取封装文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getCbbFileByCbbUuid` | 使用复用模块 UUID 获取复用模块文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.getPanelLibraryFileByPanelLibraryUuid` | 使用面板库 UUID 获取面板库文件 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.importProjectByProjectFile` | 使用工程文件导入工程 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.extractProjectInfo` | 提取文件内的工程配置信息 | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileManager.extractLibInfo` | 提取文件内的库配置信息 | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileManager.importLibrary` | 导入库文件到指定库 | SYS_FileManager — 系统 / 文件管理类 [visibility: beta]
+- `sys_FileManager.importLibraryByProjectUuid` | (无中文注释) | SYS_FileManager — 系统 / 文件管理类
+- `sys_FileSystem.getExtensionFile` | 获取扩展内的文件 | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FileSystem.openReadFileDialog` | 打开读入文件窗口 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.openReadFilePathDialog` | 打开读取文件路径窗口 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.openReadFolderPathDialog` | 打开读取目录路径窗口 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.saveFile` | 保存文件 | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FileSystem.readFileFromFileSystem` | 从文件系统读取文件 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.saveFileToFileSystem` | 向文件系统写入文件 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.listFilesOfFileSystem` | 查看文件系统路径下的文件列表 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.deleteFileInFileSystem` | 删除文件系统内的文件 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.createDirectoryInFileSystem` | 在文件系统内创建文件夹 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.existsPathInFileSystem` | 检查文件系统内的文件或目录是否存在 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.getEdaPath` | 获取 EDA 文档目录路径 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.getDocumentsPath` | 获取文档目录路径 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.getLibrariesPaths` | 获取库目录路径 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.getProjectsPaths` | 获取工程目录路径 | SYS_FileSystem — 系统 / 文件系统交互类 [visibility: beta]
+- `sys_FileSystem.createObjectURL` | 创建 ObjectURL | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FileSystem.revokeObjectURL` | 吊销 ObjectURL | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FileSystem.openReadFolderDialog` | (无中文注释) | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FileSystem.getClientDirectoryConfig` | (无中文注释) | SYS_FileSystem — 系统 / 文件系统交互类
+- `sys_FontManager.getFontsList` | 获取当前已经配置的字体列表 | SYS_FontManager — 系统 / 字体管理类
+- `sys_FontManager.addFont` | 添加字体到字体列表 | SYS_FontManager — 系统 / 字体管理类
+- `sys_FontManager.deleteFont` | 删除字体列表内的指定字体 | SYS_FontManager — 系统 / 字体管理类
+- `sys_FormatConversion.convertAltiumDesignerLibrariesToEasyEDASingleFile` | 转换 Altium Designer 库到单个嘉立创库文件 | SYS_FormatConversion — 系统 / 格式转换（Chameleon）类 [visibility: beta]
+- `sys_FormatConversion.convertAltiumDesignerLibrariesToEasyEDAMultiFiles` | 转换 Altium Designer 库到多个嘉立创库文件（每个器件一个文件） | SYS_FormatConversion — 系统 / 格式转换（Chameleon）类 [visibility: beta]
+- `sys_FormatConversion.convertDisaLibrariesToEasyEDASingleFile` | 转换 T/DISA 4001 库到单个嘉立创库文件 | SYS_FormatConversion — 系统 / 格式转换（Chameleon）类 [visibility: beta]
+- `sys_FormatConversion.convertDisaLibrariesToEasyEDAMultiFiles` | 转换 T/DISA 4001 库到多个嘉立创库文件（每个器件一个文件） | SYS_FormatConversion — 系统 / 格式转换（Chameleon）类 [visibility: beta]
+- `sys_HeaderMenu.insertHeaderMenus` | 导入顶部菜单数据 | SYS_HeaderMenu — 系统 / 顶部菜单类
+- `sys_HeaderMenu.removeHeaderMenus` | 移除顶部菜单数据 | SYS_HeaderMenu — 系统 / 顶部菜单类
+- `sys_HeaderMenu.replaceHeaderMenus` | 替换顶部菜单数据 | SYS_HeaderMenu — 系统 / 顶部菜单类
+- `sys_HeaderMenu.removeSystemHeaderMenuItem` | 移除系统顶部菜单项 | SYS_HeaderMenu — 系统 / 顶部菜单类 [visibility: beta]
+- `sys_HeaderMenu.insertSystemHeaderMenuItem` | 在指定位置插入系统顶部菜单项 | SYS_HeaderMenu — 系统 / 顶部菜单类 [visibility: beta]
+- `sys_HeaderMenu.insertSystemHeaderMenus` | 导入系统顶部菜单 **暂不开发** | SYS_HeaderMenu — 系统 / 顶部菜单类
+- `sys_Help.help` | 查询 Help 信息（渐进式） | SYS_Help — Help 渐进式披露类
+- `sys_I18n.text` | 输出语言文本 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.getCurrentLanguage` | 获取当前语言环境 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.getAllSupportedLanguages` | 查询所有支持的语言 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.isLanguageSupported` | 检查语言是否受支持 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.importMultilingual` | 导入多语言 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.importMultilingualLanguage` | 导入多语言：指定命名空间和语言 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.importMultilingualNamespace` | 导入多语言：指定命名空间 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.addLanguageChangedEventListener` | 新增语言切换事件监听 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.removeEventListener` | 移除事件监听 | SYS_I18n — 系统 / 多语言类
+- `sys_I18n.isEventListenerAlreadyExist` | 查询事件监听是否存在 | SYS_I18n — 系统 / 多语言类
+- `sys_IFrame.openIFrame` | 打开内联框架窗口 | SYS_IFrame — 系统 / 内联框架窗口类 [visibility: beta]
+- `sys_IFrame.closeIFrame` | 关闭内联框架窗口 | SYS_IFrame — 系统 / 内联框架窗口类 [visibility: beta]
+- `sys_IFrame.hideIFrame` | 隐藏内联框架窗口 | SYS_IFrame — 系统 / 内联框架窗口类 [visibility: beta]
+- `sys_IFrame.showIFrame` | 显示内联框架窗口 | SYS_IFrame — 系统 / 内联框架窗口类 [visibility: beta]
+- `sys_IFrame.modifyIFrame` | 调整内联框架窗口的标题、宽高与位置 | SYS_IFrame — 系统 / 内联框架窗口类 [visibility: beta]
+- `sys_IFrame.isIFrameAlreadyExist` | (无中文注释) | SYS_IFrame — 系统 / 内联框架窗口类
+- `sys_LoadingAndProgressBar.showProgressBar` | 显示进度条或设置进度条进度 | SYS_LoadingAndProgressBar — 系统 / 加载与进度条类
+- `sys_LoadingAndProgressBar.destroyProgressBar` | 销毁进度条 | SYS_LoadingAndProgressBar — 系统 / 加载与进度条类
+- `sys_LoadingAndProgressBar.showLoading` | 显示无进度加载覆盖 | SYS_LoadingAndProgressBar — 系统 / 加载与进度条类
+- `sys_LoadingAndProgressBar.destroyLoading` | 销毁无进度加载覆盖 | SYS_LoadingAndProgressBar — 系统 / 加载与进度条类
+- `sys_Log.add` | 添加日志条目 | SYS_Log — 系统 / 日志类
+- `sys_Log.clear` | 清空日志 | SYS_Log — 系统 / 日志类
+- `sys_Log.export` | 导出日志 | SYS_Log — 系统 / 日志类
+- `sys_Log.sort` | 筛选并获取日志条目 | SYS_Log — 系统 / 日志类
+- `sys_Log.find` | 查找条目 | SYS_Log — 系统 / 日志类
+- `sys_Math.containsPoint` | 判断点是否在多边形内部 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.distanceToPoint` | 计算点到多边形边界的最短距离 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.intersects` | 判断两个多边形是否相交 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.contains` | 判断 polygon1 是否完全包含 polygon2 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.getBBox` | 获取多边形的最小外接矩形（BBox） | SYS_Math — 系统 / 数学计算类
+- `sys_Math.bboxIntersects` | 快速判断两个 BBox 是否相交 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.calculateArea` | 计算多边形面积 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.calculatePerimeter` | 计算多边形周长 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.getCentroid` | 计算多边形质心 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.translate` | 平移多边形 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.rotate` | 旋转多边形 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.scale` | 缩放多边形 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.union` | 计算两个多边形的并集 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.subtract` | 计算两个多边形的差集（polygon1 - polygon2） | SYS_Math — 系统 / 数学计算类
+- `sys_Math.intersection` | 计算两个多边形的交集 | SYS_Math — 系统 / 数学计算类
+- `sys_Math.xor` | 计算两个多边形的对称差集（异或） | SYS_Math — 系统 / 数学计算类
+- `sys_Math.normalizeToPoints` | (无中文注释) | SYS_Math — 系统 / 数学计算类
+- `sys_Math.normalizeToRings` | (无中文注释) | SYS_Math — 系统 / 数学计算类
+- `sys_Math.normalizeToD3Polygon` | (无中文注释) | SYS_Math — 系统 / 数学计算类
+- `sys_Math.normalizeToMartinez` | (无中文注释) | SYS_Math — 系统 / 数学计算类
+- `sys_Message.showToastMessage` | 显示吐司消息 | SYS_Message — 系统 / 消息通知类
+- `sys_Message.updateToastMessage` | 按 id 更新吐司消息内容 | SYS_Message — 系统 / 消息通知类 [visibility: beta]
+- `sys_Message.closeToastMessage` | 按 id 关闭吐司消息 | SYS_Message — 系统 / 消息通知类 [visibility: beta]
+- `sys_Message.showFollowMouseTip` | 展示跟随鼠标的提示 | SYS_Message — 系统 / 消息通知类 [visibility: beta]
+- `sys_Message.removeFollowMouseTip` | 移除跟随鼠标的提示 | SYS_Message — 系统 / 消息通知类 [visibility: beta]
+- `sys_MessageBox.showInformationMessage` | 显示消息框 | SYS_MessageBox — 系统 / 消息框类
+- `sys_MessageBox.showConfirmationMessage` | 显示确认框 | SYS_MessageBox — 系统 / 消息框类
+- `sys_MessageBus.createPrivateMessageBus` | 创建私有消息总线 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.removePrivateMessageBus` | 移除私有消息总线 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.push` | 私有消息总线：推消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.pushPublic` | 公共消息总线：推消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.pull` | 私有消息总线：拉消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.pullPublic` | 公共消息总线：拉消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.pullAsync` | 私有消息总线：拉消息 Promise 版本 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.pullAsyncPublic` | 公共消息总线：拉消息 Promise 版本 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.publish` | 私有消息总线：发布消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.publishPublic` | 公共消息总线：发布消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.subscribe` | 私有消息总线：订阅消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.subscribePublic` | 公共消息总线：订阅消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.subscribeOnce` | 私有消息总线：订阅单次消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.subscribeOncePublic` | 公共消息总线：订阅单次消息 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.rpcCall` | 私有消息总线：调用 RPC 服务 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.rpcCallPublic` | 公共消息总线：调用 RPC 服务 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.rpcService` | 私有消息总线：注册 RPC 服务 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_MessageBus.rpcServicePublic` | 公共消息总线：注册 RPC 服务 | SYS_MessageBus — 系统 / 消息总线类
+- `sys_PanelControl.openLeftPanel` | 打开左侧面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.closeLeftPanel` | 关闭左侧面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.toggleLeftPanelLockState` | 切换左侧面板锁定状态 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.isLeftPanelLocked` | 查询左侧面板是否已锁定 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.openRightPanel` | 打开右侧面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.closeRightPanel` | 关闭右侧面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.toggleRightPanelLockState` | 切换右侧面板锁定状态 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.isRightPanelLocked` | 查询右侧面板是否已锁定 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.openBottomPanel` | 打开底部面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.closeBottomPanel` | 关闭底部面板 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.toggleBottomPanelLockState` | 切换底部面板锁定状态 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_PanelControl.isBottomPanelLocked` | 查询底部面板是否已锁定 | SYS_PanelControl — 系统 / 面板控制类
+- `sys_RightClickMenu.changeMenu` | 修改右键菜单 | SYS_RightClickMenu — 系统 / 右键菜单类 [visibility: beta]
+- `sys_Setting.restoreDefault` | 全局恢复默认设置 | SYS_Setting — 系统 / 设置类 [visibility: beta]
+- `sys_ShortcutKey.registerShortcutKey` | 注册快捷键 | SYS_ShortcutKey — 系统 / 快捷键类 [visibility: beta]
+- `sys_ShortcutKey.unregisterShortcutKey` | 反注册快捷键 | SYS_ShortcutKey — 系统 / 快捷键类 [visibility: beta]
+- `sys_ShortcutKey.getShortcutKeys` | 查询快捷键列表 | SYS_ShortcutKey — 系统 / 快捷键类 [visibility: beta]
+- `sys_Storage.getExtensionAllUserConfigs` | 获取扩展所有用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Storage.setExtensionAllUserConfigs` | 设置扩展所有用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Storage.clearExtensionAllUserConfigs` | 清除扩展所有用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Storage.getExtensionUserConfig` | 获取扩展用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Storage.setExtensionUserConfig` | 设置扩展用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Storage.deleteExtensionUserConfig` | 删除扩展用户配置 | SYS_Storage — 系统 / 存储类
+- `sys_Timer.setIntervalTimer` | 设置循环定时器 | SYS_Timer — 系统 / 定时器类
+- `sys_Timer.clearIntervalTimer` | 清除指定循环定时器 | SYS_Timer — 系统 / 定时器类
+- `sys_Timer.setTimeoutTimer` | 设置单次定时器 | SYS_Timer — 系统 / 定时器类
+- `sys_Timer.clearTimeoutTimer` | 清除指定单次定时器 | SYS_Timer — 系统 / 定时器类
+- `sys_ToastMessage.showMessage` | 显示吐司消息 | SYS_ToastMessage — 系统 / 吐司消息类
+- `sys_Tool.netlistComparison` | 网表对比 | SYS_Tool — 系统 / 工具类 [visibility: beta]
+- `sys_Tool.schematicComparison` | 原理图对比 | SYS_Tool — 系统 / 工具类 [visibility: beta]
+- `sys_Tool.pcbComparison` | PCB 对比 | SYS_Tool — 系统 / 工具类 [visibility: beta]
+- `sys_Unit.getFrontendDataUnit` | 获取 EDA 前端数据单位跨度 | SYS_Unit — 系统 / 单位类 [visibility: beta]
+- `sys_Unit.milToMm` | 单位转换：密尔到毫米 | SYS_Unit — 系统 / 单位类
+- `sys_Unit.milToInch` | 单位转换：密尔到英寸 | SYS_Unit — 系统 / 单位类
+- `sys_Unit.mmToMil` | 单位转换：毫米到密尔 | SYS_Unit — 系统 / 单位类
+- `sys_Unit.mmToInch` | 单位转换：毫米到英寸 | SYS_Unit — 系统 / 单位类
+- `sys_Unit.inchToMil` | 单位转换：英寸到密尔 | SYS_Unit — 系统 / 单位类
+- `sys_Unit.inchToMm` | 单位转换：英寸到毫米 | SYS_Unit — 系统 / 单位类
+- `sys_WebSocket.register` | 注册 WebSocket 连接 | SYS_WebSocket — 系统 / WebSocket 类
+- `sys_WebSocket.send` | 向 WebSocket 服务器发送数据 | SYS_WebSocket — 系统 / WebSocket 类
+- `sys_WebSocket.close` | 关闭 WebSocket 连接 | SYS_WebSocket — 系统 / WebSocket 类
+- `sys_Window.open` | 打开资源窗口 | SYS_Window — 系统 / 窗口类
+- `sys_Window.addEventListener` | 新增事件监听 | SYS_Window — 系统 / 窗口类
+- `sys_Window.removeEventListener` | 移除事件监听 | SYS_Window — 系统 / 窗口类
+- `sys_Window.openUI` | 打开 UI 窗口 | SYS_Window — 系统 / 窗口类
+- `sys_Window.getCurrentTheme` | 获取当前主题 | SYS_Window — 系统 / 窗口类
+- `sys_Window.getUrlParam` | 获取 URL 参数 | SYS_Window — 系统 / 窗口类
+- `sys_Window.getUrlAnchor` | 获取 URL 锚点 | SYS_Window — 系统 / 窗口类
+- `sys_Window.urlPushState` | 追加新的 URL 历史记录栈信息 | SYS_Window — 系统 / 窗口类
+- `sys_Window.urlReplaceState` | 修改当前的 URL 历史记录栈信息 | SYS_Window — 系统 / 窗口类
+- `sys_Window.getViewportSize` | 获取页面当前视口大小 | SYS_Window — 系统 / 窗口类
+- `sys_Window.hideStartPageSupportFloatBarItems` | 隐藏开始页支持信息悬浮组件 | SYS_Window — 系统 / 窗口类
+- `sys_Window.hideStartPageQuickStartItems` | 隐藏开始页快速启动选项 | SYS_Window — 系统 / 窗口类
+
+## 类型索引（714）
+
+- `[TYPE] EDMT_ItemType` | 文档树项目类型
+- `[TYPE] IDMT_SchematicPageItem` | 原理图图页属性
+- `[TYPE] ELIB_LibraryType` | 综合库库类型
+- `[TYPE] ILIB_ClassificationIndex` | 分类索引
+- `[TYPE] ELIB_SymbolType` | 符号类型
+- `[TYPE] ILIB_SymbolItem` | 符号属性
+- `[TYPE] IDMT_SchematicItem` | 原理图属性
+- `[TYPE] IDMT_PcbItem` | PCB 属性
+- `[TYPE] IDMT_BoardItem` | 板子属性
+- `[TYPE] DMT_Board` | 文档树 / 板子管理类
+- `[TYPE] EDMT_EditorDocumentType` | 编辑器文档类型
+- `[TYPE] IDMT_EditorTabItem` | 编辑器标签页
+- `[TYPE] EDMT_EditorSplitScreenDirection` | 编辑器分屏方向
+- `[TYPE] IDMT_EditorSplitScreenItem` | 编辑器分屏属性
+- `[TYPE] IDMT_CreateSplitScreenResult` | 创建分屏结果
+- `[TYPE] IDMT_ViewportBounds` | 画布可视区域边界
+- `[TYPE] EDMT_IndicatorMarkerType` | 指示标记类型
+- `[TYPE] IDMT_IndicatorMarkerShape` | 指示标记外形
+- `[TYPE] IDMT_IndicatorMarkerColor` | 指示标记颜色
+- `[TYPE] EDMT_ProjectReadyState` | 工程就绪状态
+- `[TYPE] DMT_EditorControl` | 文档树 / 编辑器控制类
+- `[TYPE] EDMT_EditorTabEventType` | 编辑器标签页事件类型
+- `[TYPE] DMT_Event` | 文档树 / 事件类
+- `[TYPE] IDMT_FolderItem` | 文件夹属性
+- `[TYPE] DMT_Folder` | 文档树 / 文件夹类
+- `[TYPE] IDMT_PanelItem` | 面板属性
+- `[TYPE] DMT_Panel` | 文档树 / 面板管理类
+- `[TYPE] DMT_Pcb` | 文档树 / PCB 管理类
+- `[TYPE] EDMT_ProjectCollaborationMode` | 工程协作模式
+- `[TYPE] EDMT_ProjectFileFormat` | 工程文件格式
+- `[TYPE] IDMT_BriefProjectItem` | 简略工程属性
+- `[TYPE] IDMT_ProjectItem` | 工程属性
+- `[TYPE] DMT_Project` | 文档树 / 工程管理类
+- `[TYPE] IDMT_SchematicPageTitleBlockItem` | 原理图图页明细项
+- `[TYPE] IDMT_SchematicPageTitleBlockData` | 原理图图页明细表数据
+- `[TYPE] DMT_Schematic` | 文档树 / 原理图管理类
+- `[TYPE] IDMT_EditorDocumentItem` | 编辑器文档对象
+- `[TYPE] DMT_SelectControl` | 文档树 / 选择控制类
+- `[TYPE] IDMT_SourceBoardAddOptions` | 创建板子选项
+- `[TYPE] ESCH_SourceErrorCode` | 源数据接口错误码
+- `[TYPE] ISCH_SourceError` | 源数据接口错误信息
+- `[TYPE] IDMT_SourceBoardAddResult` | 创建板子结果
+- `[TYPE] IDMT_SourceBoardGetOptions` | 板子查询选项
+- `[TYPE] IDMT_SourceBoardGetAllOptions` | 板子列表查询选项
+- `[TYPE] IDMT_SourceBoardRemoveOptions` | 删除板子选项
+- `[TYPE] IDMT_SourceBoardRemoveResult` | 删除板子结果
+- `[TYPE] IDMT_SourcePcbAddOptions` | 创建 PCB 选项
+- `[TYPE] IDMT_SourcePcbAddResult` | 创建 PCB 结果
+- `[TYPE] IDMT_SourcePcbUpdateOptions` | 修改 PCB 选项
+- `[TYPE] IDMT_SourcePcbUpdateResult` | 修改 PCB 结果
+- `[TYPE] IDMT_SourcePcbRemoveOptions` | 删除 PCB 选项
+- `[TYPE] IDMT_SourcePcbRemoveResult` | 删除 PCB 结果
+- `[TYPE] IDMT_SourceProjectVirtualOpenOptions` | 虚拟打开工程选项
+- `[TYPE] TDMT_SourceProjectDocumentTree` | 源数据工程文档树
+- `[TYPE] IDMT_SourceProjectVirtualOpenResult` | 虚拟打开工程结果
+- `[TYPE] IDMT_SourceProjectCloseVirtualOptions` | 关闭虚拟打开工程的选项
+- `[TYPE] IDMT_SourceProjectCloseVirtualResult` | 关闭虚拟打开工程的结果
+- `[TYPE] IDMT_SourceProjectVirtualOpenedItem` | 已虚拟打开的工程条目
+- `[TYPE] IDMT_SourceSchematicGrid` | 图页格栅属性
+- `[TYPE] IDMT_SourceSchematicUpdatePageOptions` | 图页属性修改选项
+- `[TYPE] IDMT_SourceSchematicUpdatePageResult` | 图页属性修改结果
+- `[TYPE] IDMT_SourceSchematicAddSchematicOptions` | 创建原理图选项
+- `[TYPE] IDMT_SourceSchematicAddSchematicResult` | 创建原理图结果
+- `[TYPE] IDMT_SourceSchematicAddPageOptions` | 创建原理图图页选项
+- `[TYPE] IDMT_SourceSchematicAddPageResult` | 创建原理图图页结果
+- `[TYPE] IDMT_SourceSchematicRemoveSchematicOptions` | 删除原理图选项
+- `[TYPE] IDMT_SourceSchematicRemoveSchematicResult` | 删除原理图结果
+- `[TYPE] IDMT_SourceSchematicRemovePageOptions` | 删除原理图图页选项
+- `[TYPE] IDMT_SourceSchematicRemovePageResult` | 删除原理图图页结果
+- `[TYPE] IDMT_TeamItem` | 团队属性
+- `[TYPE] DMT_Team` | 文档树 / 团队类
+- `[TYPE] IDMT_WorkspaceItem` | 工作区属性
+- `[TYPE] IDMT_WorkspaceTreeProjectItem` | 工作区树中的工程节点属性
+- `[TYPE] IDMT_FolderTreeItem` | 文件夹树节点属性
+- `[TYPE] IDMT_TeamTreeItem` | 团队树节点属性
+- `[TYPE] IDMT_WorkspaceTreeItem` | 工作区树节点属性
+- `[TYPE] DMT_Workspace` | 文档树 / 工作区类
+- `[TYPE] ESYS_Unit` | 单位
+- `[TYPE] ILIB_3DModelItem` | 3D 模型属性
+- `[TYPE] ILIB_3DModelSearchItem` | 搜索到的 3D 模型属性
+- `[TYPE] LIB_3DModel` | 综合库 / 3D 模型类
+- `[TYPE] ILIB_CbbItem` | 复用模块属性
+- `[TYPE] ILIB_CbbSearchItem` | 搜索到的复用模块属性
+- `[TYPE] LIB_Cbb` | 综合库 / 复用模块类
+- `[TYPE] ILIB_ClassificationNameInfo` | 分类名称信息
+- `[TYPE] ILIB_ClassificationRef` | 分类引用（名称与 UUID）
+- `[TYPE] ILIB_ClassificationTreeNode` | 分类树节点（带 UUID）
+- `[TYPE] ILIB_ClassificationNode` | 分类树节点（分类无 UUID，以名称为唯一标识）
+- `[TYPE] LIB_Classification` | 综合库 / 库分类索引类
+- `[TYPE] ILIB_DeviceAssociationItemIndex` | 器件关联元素索引
+- `[TYPE] ILIB_DeviceAssociation` | 器件创建关联参数
+- `[TYPE] ILIB_DeviceExtendPropertyItem` | 器件扩展属性
+- `[TYPE] ILIB_DeviceModifyAssociation` | 器件修改关联参数
+- `[TYPE] ILIB_DeviceModifyProperty` | 器件修改扩展属性
+- `[TYPE] ILIB_DeviceAssociationItem` | 器件关联符号、封装属性
+- `[TYPE] ILIB_DeviceItem` | 器件属性
+- `[TYPE] ILIB_DeviceSearchItem` | 搜索到的器件属性
+- `[TYPE] ILIB_DeviceBatchSearchQuery` | 批量搜索的单个查询
+- `[TYPE] ILIB_DeviceBatchSearchOptions` | 批量搜索的入参
+- `[TYPE] ILIB_DeviceBatchSearchSymbol` | 批量搜索命中的关联符号
+- `[TYPE] ILIB_DeviceBatchSearchFootprint` | 批量搜索命中的关联封装
+- `[TYPE] ILIB_DeviceBatchSearchItem` | 批量搜索命中的单个器件
+- `[TYPE] ILIB_DeviceBatchSearchGroup` | 批量搜索中单个搜索词的分组结果
+- `[TYPE] ILIB_DevicePropertiesForSearch` | 可用于精确搜索的器件参数
+- `[TYPE] LIB_Device` | 综合库 / 器件类
+- `[TYPE] ILIB_FootprintModel3D` | 封装关联 3D 模型
+- `[TYPE] IPCB_DocumentBBox` | 轴对齐包围盒
+- `[TYPE] ELIB_FootprintPadShape` | 封装焊盘形状
+- `[TYPE] ELIB_FootprintPadType` | 封装焊盘功能
+- `[TYPE] ILIB_FootprintPadGeometry` | 封装焊盘几何
+- `[TYPE] ILIB_FootprintGeometry` | 封装几何
+- `[TYPE] ILIB_FootprintItem` | 封装属性
+- `[TYPE] ILIB_FootprintSearchItem` | 搜索到的封装属性
+- `[TYPE] ILIB_FootprintPropertiesForSearch` | 可用于精确搜索的封装参数
+- `[TYPE] ILIB_FootprintRenderImageSource` | 封装渲染图来源
+- `[TYPE] ELIB_FootprintWizardOrigin` | 封装向导的封装原点位置
+- `[TYPE] ILIB_FootprintWizardCommonParams` | 封装向导的公共参数
+- `[TYPE] ELIB_FootprintWizardType` | /**  封装向导类型
+- `[TYPE] ELIB_FootprintWizardComponentType` | 封装向导的器件类型
+- `[TYPE] ELIB_FootprintWizardPadShape` | 封装向导的焊盘形状
+- `[TYPE] TLIB_FootprintWizardDimension` | 允许按最小值与最大值给出的尺寸
+- `[TYPE] ILIB_FootprintWizardAxialParams` | 轴向引线封装的向导参数
+- `[TYPE] ELIB_FootprintWizardCorner` | 封装向导的自定义锡膏层拐角类型
+- `[TYPE] ILIB_FootprintWizardCustomPasteMask` | 自定义锡膏层参数
+- `[TYPE] ELIB_FootprintWizardFirstPinPosition` | 封装向导的第一引脚位置
+- `[TYPE] ILIB_FootprintWizardBgaParams` | 球栅阵列封装的向导参数
+- `[TYPE] ILIB_FootprintWizardChipParams` | 片式元件封装的向导参数
+- `[TYPE] ILIB_FootprintWizardChipArrayParams` | 片式阵列元件封装的向导参数
+- `[TYPE] ELIB_FootprintWizardEntityColour` | 封装向导的 3D 模型本体颜色
+- `[TYPE] ILIB_FootprintWizardRadialParams` | 径向引线封装的向导参数
+- `[TYPE] ILIB_FootprintWizardDfn4Params` | 双扁平无引脚封装的向导参数
+- `[TYPE] ILIB_FootprintWizardDipParams` | 双列直插封装的向导参数
+- `[TYPE] ILIB_FootprintWizardECapParams` | 电解电容封装的向导参数
+- `[TYPE] ILIB_FootprintWizardHeaderHParams` | 卧式排针封装的向导参数
+- `[TYPE] ILIB_FootprintWizardHeaderVParams` | 立式排针封装的向导参数
+- `[TYPE] ILIB_FootprintWizardThermalPad` | 散热焊盘参数
+- `[TYPE] ILIB_FootprintWizardQfnParams` | 方形扁平无引脚封装的向导参数
+- `[TYPE] ILIB_FootprintWizardQfpParams` | 方形扁平封装的向导参数
+- `[TYPE] ILIB_FootprintWizardSodParams` | 小外形二极管封装的向导参数
+- `[TYPE] ILIB_FootprintWizardSoicSopParams` | 小外形集成电路封装的向导参数
+- `[TYPE] ILIB_FootprintWizardSot23Params` | 小外形晶体管封装的向导参数
+- `[TYPE] ILIB_FootprintWizardSot223Params` | 小外形功率晶体管封装的向导参数
+- `[TYPE] ILIB_FootprintWizardToDpakParams` | TO-DPAK 功率封装的向导参数
+- `[TYPE] TLIB_FootprintWizardParams` | 封装向导参数
+- `[TYPE] LIB_Footprint` | 综合库 / 封装类
+- `[TYPE] ILIB_LibraryInfo` | 库信息
+- `[TYPE] ILIB_ExtendLibraryClassificationIndex` | 外部库分类索引
+- `[TYPE] ILIB_ExtendLibraryFunctions` | 外部库方法
+- `[TYPE] ILIB_ExtendLibraryItemIndex` | 外部库元素索引
+- `[TYPE] ILIB_ExtendLibraryItem` | 外部库元素
+- `[TYPE] ELIB_PreviewType` | 预览视图类型
+- `[TYPE] ILIB_ExtendLibraryDeviceFunctions` | 外部库器件方法
+- `[TYPE] ILIB_ExtendLibraryUserIndex` | 外部库用户索引
+- `[TYPE] ILIB_ExtendLibrarySearchResultDataLine` | 外部库搜索结果数据行
+- `[TYPE] ILIB_ExtendLibrarySymbolFunctions` | 外部库符号方法
+- `[TYPE] ILIB_ExtendLibraryFootprintFunctions` | 外部库封装方法
+- `[TYPE] ILIB_ExtendLibraryCbbFunctions` | 外部库复用模块方法
+- `[TYPE] ILIB_ExtendLibrary3DModelFunctions` | 外部库 3D 模型方法
+- `[TYPE] ILIB_RegisterExtendLibraryFunctions` | 外部库注册的方法集合
+- `[TYPE] ILIB_RegisterExtendLibraryProps` | 注册外部库的附加配置
+- `[TYPE] ELIB_LibrariesReadyState` | 库列表就绪状态
+- `[TYPE] LIB_LibrariesList` | 综合库 / 库列表类
+- `[TYPE] ILIB_PanelLibraryItem` | 面板库属性
+- `[TYPE] ILIB_PanelLibrarySearchItem` | 搜索到的面板库属性
+- `[TYPE] LIB_PanelLibrary` | 综合库 / 面板库类
+- `[TYPE] ILIB_LibraryItem` | 库属性
+- `[TYPE] LIB_SelectControl` | 综合库 / 选择控制类
+- `[TYPE] ILIB_SimulationModelFileProps` | 仿真模型创建参数（模型文件）
+- `[TYPE] ILIB_SimulationModelDataProps` | 仿真模型创建参数（模型数据）
+- `[TYPE] ILIB_SimulationModelModifyProps` | 仿真模型修改参数
+- `[TYPE] ELIB_SimulationModelType` | 仿真模型类型
+- `[TYPE] ILIB_SimulationModelItem` | 仿真模型属性
+- `[TYPE] ILIB_SimulationModelSearchItem` | 搜索到的仿真模型属性
+- `[TYPE] LIB_SimulationModel` | 综合库 / 仿真模型类
+- `[TYPE] ISCH_DocumentBBox` | 轴对齐包围盒
+- `[TYPE] ELIB_SymbolPinSide` | 符号引脚所在边
+- `[TYPE] ESCH_PrimitivePinType` | 引脚类型
+- `[TYPE] ILIB_SymbolPinGeometry` | 符号引脚几何
+- `[TYPE] ILIB_SymbolTextAnchor` | 符号文本锚点
+- `[TYPE] ILIB_SymbolGeometry` | 符号几何
+- `[TYPE] ILIB_SymbolSearchItem` | 搜索到的符号属性
+- `[TYPE] ILIB_SymbolPropertiesForSearch` | 可用于精确搜索的符号参数
+- `[TYPE] ILIB_SymbolRenderImageSource` | 符号渲染图来源
+- `[TYPE] ELIB_SymbolWizardOrigin` | 符号向导的原点位置
+- `[TYPE] ILIB_SymbolWizardCommonParams` | 符号向导参数中与引脚排布无关的部分
+- `[TYPE] ELIB_SymbolWizardType` | /**  符号向导类型
+- `[TYPE] ELIB_SymbolWizardPinNumberDirection` | 符号向导的引脚编号方向
+- `[TYPE] ILIB_SymbolWizardDipParams` | 双列直插符号的向导参数
+- `[TYPE] ILIB_SymbolWizardQfpParams` | 四边出脚符号的向导参数
+- `[TYPE] ILIB_SymbolWizardSipParams` | 单列直插符号的向导参数
+- `[TYPE] TLIB_SymbolWizardParams` | 符号向导参数
+- `[TYPE] LIB_Symbol` | 综合库 / 符号类
+- `[TYPE] IPCB_3DPreviewEngineInfo` | PCB 3D 预览场景引擎信息
+- `[TYPE] IPCB_3DPreviewCameraPose` | PCB 3D 预览相机姿态
+- `[TYPE] PCB_3DPreview` | PCB 3D 预览管理类
+- `[TYPE] IPCB_DfmRule` | DFM 规则项
+- `[TYPE] IPCB_DfmAvailability` | DFM 可用性
+- `[TYPE] IPCB_DfmCheckOptions` | DFM 检查入参
+- `[TYPE] IPCB_ViolationBase` | 检查违规项公共字段
+- `[TYPE] IPCB_DfmIssue` | DFM 问题项
+- `[TYPE] IPCB_DfmCheckResult` | DFM 检查结果
+- `[TYPE] PCB_Dfm` | PCB & 封装 / 可制造性设计（DFM）类
+- `[TYPE] EPCB_DocumentRatlineCalculatingActiveStatus` | 文档飞线计算功能状态
+- `[TYPE] IPCB_Point` | 坐标点
+- `[TYPE] IPCB_CanvasOriginOffset` | 画布原点偏移
+- `[TYPE] EPCB_PrimitiveType` | 图元类型
+- `[TYPE] IPCB_Primitive` | PCB 图元
+- `[TYPE] IPCB_RatlineQueryOptions` | 飞线查询入参
+- `[TYPE] IPCB_Ratline` | 飞线
+- `[TYPE] EPCB_AutoRoutingCornerStyle` | 自动布线拐角风格
+- `[TYPE] EPCB_AutoRoutingExistingPrimitiveMode` | 自动布线对已有导线/过孔的处理方式
+- `[TYPE] EPCB_AutoRoutingOptimization` | 自动布线效果优先级
+- `[TYPE] IPCB_AutoRouteLayerOption` | 极速引擎单层策略
+- `[TYPE] IPCB_AutoRouteNetClass` | 极速引擎单端网络类
+- `[TYPE] IPCB_AutoRoutePairClass` | 极速引擎差分对类
+- `[TYPE] IPCB_AutoRouteEngineConfig` | 极速引擎布线配置
+- `[TYPE] EPCB_LayerId` | 图层 ID
+- `[TYPE] TPCB_LayersOfInner` | 内层
+- `[TYPE] TPCB_LayersOfCopper` | 铜箔所属层
+- `[TYPE] IPCB_AutoRoutingProps` | 自动布线入参
+- `[TYPE] IPCB_AutoRoutingResult` | 自动布线结果
+- `[TYPE] IPCB_AutoLayoutResult` | 自动布局结果
+- `[TYPE] ISYS_JobHandle` | 作业句柄
+- `[TYPE] EPCB_LayerType` | 图层类型
+- `[TYPE] EPCB_LayerStatus` | 层状态
+- `[TYPE] IPCB_LayerItem` | 图层属性
+- `[TYPE] TPCB_LayersOfPad` | 焊盘所属层
+- `[TYPE] EPCB_PrimitivePadShapeType` | 焊盘外形种类
+- `[TYPE] TPCB_PolygonSourceArray` | 单多边形源数组
+- `[TYPE] TPCB_PrimitivePadShape` | 焊盘外形
+- `[TYPE] EPCB_PrimitivePadHoleType` | 焊盘钻孔类型
+- `[TYPE] TPCB_PrimitivePadHole` | 焊盘钻孔
+- `[TYPE] EPCB_PrimitivePadType` | 焊盘类型
+- `[TYPE] TPCB_PrimitiveSpecialPadShape` | 特殊焊盘外形
+- `[TYPE] IPCB_PrimitiveSolderMaskAndPasteMaskExpansion` | 阻焊/助焊扩展
+- `[TYPE] EPCB_PrimitivePadHeatWeldingConnectionMethod` | 焊盘热焊连接方式
+- `[TYPE] IPCB_PrimitivePadHeatWelding` | 焊盘热焊优化参数
+- `[TYPE] IPCB_PrimitivePad` | 焊盘图元
+- `[TYPE] IAutoRouteBoardSources` | 构建板模型所需的扩展 API 句柄
+- `[TYPE] ESYS_JobState` | 作业状态
+- `[TYPE] ISYS_JobStatus` | 作业状态详情
+- `[TYPE] ISYS_JobLogEntry` | 作业日志条目
+- `[TYPE] IPCB_AutoRouteIterationData` | 自动布线引擎当前迭代阶段的最优解
+- `[TYPE] IPCB_AutoLayoutIterationData` | 自动布局引擎当前迭代阶段的最优解
+- `[TYPE] IPCB_AutoJobProgress` | 自动布线 / 自动布局作业进度统计
+- `[TYPE] IPCB_AutoJobSnapshot` | 自动布线作业实时快照
+- `[TYPE] IPCB_CommandGroupResult` | 命令组开启结果
+- `[TYPE] TPCB_FanoutType` | 扇出方式
+- `[TYPE] IPCB_FanoutOptions` | 扇出入参
+- `[TYPE] IPCB_FanoutResult` | 扇出结果
+- `[TYPE] PCB_Document` | PCB & 封装 / 文档操作类
+- `[TYPE] IPCB_EqualLengthNetGroupItem` | 等长网络组属性
+- `[TYPE] IPCB_NetClassItem` | 网络类属性
+- `[TYPE] IPCB_DifferentialPairItem` | 差分对属性
+- `[TYPE] IPCB_PadPairGroupItem` | 焊盘对组属性
+- `[TYPE] IPCB_PadPairMinWireLengthItem` | 焊盘对最短导线长度属性
+- `[TYPE] IPCB_DrcViolation` | DRC 违规项
+- `[TYPE] IPCB_DrcResult` | DRC 结果
+- `[TYPE] IPCB_DrcCheckDetailedOptions` | DRC 详细检查入参
+- `[TYPE] PCB_Drc` | PCB & 封装 / 设计规则检查（DRC）类
+- `[TYPE] EPCB_MouseEventType` | 鼠标事件类型
+- `[TYPE] EPCB_PrimitiveEventType` | 图元事件类型
+- `[TYPE] EPCB_NetEventType` | 网络事件类型
+- `[TYPE] PCB_Event` | PCB & 封装 / 事件类
+- `[TYPE] TPCB_LayersOfCustom` | 自定义层
+- `[TYPE] TPCB_LayersInTheSelectable` | 可选中图层
+- `[TYPE] EPCB_LayerColorConfiguration` | 图层颜色配置
+- `[TYPE] EPCB_PcbPlateType` | PCB 板材类型
+- `[TYPE] TPCB_LayerTypesOfInnerLayer` | 内层允许设置的图层类型
+- `[TYPE] IPCB_LayerModifyOptions` | 图层属性修改参数
+- `[TYPE] EPCB_InactiveLayerDisplayMode` | 非激活层展示模式
+- `[TYPE] IPCB_StackupLayer` | 物理叠层单层数据
+- `[TYPE] IPCB_Stackup` | 物理叠层数据
+- `[TYPE] PCB_Layer` | PCB & 封装 / 图层操作类
+- `[TYPE] IPCB_ManufactureDataGerberDigitalFormat` | Gerber 数字格式
+- `[TYPE] IPCB_ManufactureDataGerberOtherOptions` | Gerber 导出其它选项
+- `[TYPE] IPCB_ManufactureDataGerberLayerConfig` | Gerber 导出层配置
+- `[TYPE] IPCB_ManufactureDataBomFilterOption` | BOM 过滤规则
+- `[TYPE] IPCB_BomPropertiesTableColumns` | BOM 列的属性及排序规则
+- `[TYPE] ESYS_NetlistType` | 网表类型
+- `[TYPE] IPCB_ManufactureDataLayerSelection` | 导出层配置
+- `[TYPE] EPCB_PdfOutputMethod` | PDF 输出方式
+- `[TYPE] IPCB_ManufactureDataPdfContentConfig` | PDF 内容配置
+- `[TYPE] IPCB_ManufactureDataPdfWatermarkFontSize` | PDF 水印字号
+- `[TYPE] IPCB_ManufactureDataPdfWatermarkFontStyle` | PDF 水印字体样式
+- `[TYPE] IPCB_ManufactureDataPdfWatermarkStyleConfig` | PDF 水印样式配置
+- `[TYPE] IPCB_ManufactureDataPdfWatermarkOptions` | PDF 水印配置
+- `[TYPE] IPCB_ManufactureDataPdfGraphPageConfig` | PDF 图页配置
+- `[TYPE] IPCB_ManufactureDataOdbOtherData` | ODB++ 导出其它选项
+- `[TYPE] IPCB_ManufactureDataObjectConfig` | 导出对象配置
+- `[TYPE] PCB_ManufactureData` | PCB & 封装 / 生产资料类
+- `[TYPE] ISYS_MathPoint` | 离散点
+- `[TYPE] IPCB_DiscretizeOptions` | 离散化选项
+- `[TYPE] IPCB_DiscretizedPoint` | 离散化点
+- `[TYPE] IPCB_Polygon` | 单多边形
+- `[TYPE] IPCB_ComplexPolygon` | 复杂多边形
+- `[TYPE] PCB_MathPolygon` | PCB & 封装 / 多边形数学类
+- `[TYPE] IPCB_NetInfo` | 网络属性
+- `[TYPE] PCB_Net` | PCB & 封装 / 网络类
+- `[TYPE] IPCB_PrimitiveBBox` | 图元包围盒
+- `[TYPE] IPCB_BBox` | 包围盒
+- `[TYPE] IPCB_FindPrimitivesOptions` | 空间查询入参
+- `[TYPE] IPCB_PrimitiveSummary` | 图元摘要
+- `[TYPE] PCB_Primitive` | PCB & 封装 / 图元类
+- `[TYPE] IPCB_PrimitiveAPI` | PCB 图元接口
+- `[TYPE] TPCB_LayersOfLine` | 线所属层
+- `[TYPE] EPCB_PrimitiveArcInteractiveMode` | 圆弧交互模式
+- `[TYPE] EPCB_PrimitiveViaType` | 过孔类型
+- `[TYPE] IPCB_PrimitiveVia` | 过孔图元
+- `[TYPE] IPCB_PrimitiveLine` | 直线图元
+- `[TYPE] IPCB_PrimitiveArc` | 圆弧线图元
+- `[TYPE] IPCB_PrimitiveArcModifyOptions` | 圆弧线图元修改参数
+- `[TYPE] PCB_PrimitiveArc` | PCB & 封装 / 圆弧线图元类
+- `[TYPE] TPCB_LayersOfImage` | 复杂多边形图（SVG 图像、文本）所属层
+- `[TYPE] EPCB_PrimitiveStringAlignMode` | 文本对齐模式
+- `[TYPE] IPCB_PrimitiveAttribute` | 属性图元
+- `[TYPE] IPCB_PrimitiveAttributeModifyOptions` | 属性图元修改参数
+- `[TYPE] PCB_PrimitiveAttribute` | PCB & 封装 / 属性图元类
+- `[TYPE] IPCB_PrimitiveComponentLibraryItem` | 关联库器件或封装的定位
+- `[TYPE] IPCB_PrimitiveComponentFootprintLibraryItem` | 以封装身份放置的库项定位
+- `[TYPE] TPCB_LayersOfComponent` | 器件所属层
+- `[TYPE] IPCB_PrimitiveComponentLibraryItemInfo` | 器件关联的库项信息
+- `[TYPE] IPCB_PrimitiveComponentPadInfo` | 器件焊盘摘要
+- `[TYPE] TPCB_LayersOfFill` | 填充所属层
+- `[TYPE] EPCB_PrimitiveFillMode` | 填充图元填充模式
+- `[TYPE] EPCB_PrimitivePourFillMethod` | 覆铜填充方法
+- `[TYPE] IPCB_PrimitivePouredPourFill` | 覆铜填充区域
+- `[TYPE] IPCB_PrimitivePoured` | 覆铜填充图元
+- `[TYPE] TPCB_LayersOfRegion` | 区域所属层
+- `[TYPE] EPCB_PrimitiveRegionRuleType` | 区域图元区域规则类型
+- `[TYPE] IPCB_PrimitiveRegion` | 区域图元
+- `[TYPE] IPCB_PrimitivePour` | 覆铜边框图元
+- `[TYPE] IPCB_PrimitiveFill` | 填充图元
+- `[TYPE] IPCB_PrimitivePolyline` | 折线图元
+- `[TYPE] IPCB_PrimitiveComponentPad` | 器件焊盘图元
+- `[TYPE] IPCB_PrimitiveComponent` | 器件图元
+- `[TYPE] IPCB_PrimitiveComponentModifyOptions` | 器件修改参数
+- `[TYPE] PCB_PrimitiveComponent` | PCB & 封装 / 器件图元类
+- `[TYPE] EPCB_PrimitiveDimensionType` | 尺寸标注类型
+- `[TYPE] TPCB_PrimitiveDimensionCoordinateSet` | 尺寸标注坐标集
+- `[TYPE] TPCB_LayersOfDimension` | 尺寸标注所属层
+- `[TYPE] IPCB_PrimitiveDimension` | 尺寸标注图元
+- `[TYPE] IPCB_PrimitiveDimensionModifyOptions` | 尺寸标注修改参数
+- `[TYPE] PCB_PrimitiveDimension` | PCB & 封装 / 尺寸标注图元类
+- `[TYPE] IPCB_PrimitiveFillModifyOptions` | 填充图元修改参数
+- `[TYPE] PCB_PrimitiveFill` | PCB & 封装 / 填充图元类
+- `[TYPE] IPCB_PrimitiveImage` | 图像图元
+- `[TYPE] IPCB_PrimitiveImageModifyOptions` | 图像修改参数
+- `[TYPE] PCB_PrimitiveImage` | PCB & 封装 / 图像图元类
+- `[TYPE] IPCB_PrimitiveLineModifyOptions` | 直线修改参数
+- `[TYPE] PCB_PrimitiveLine` | PCB & 封装 / 直线图元类
+- `[TYPE] TPCB_LayersOfObject` | 二进制内嵌对象所属层
+- `[TYPE] IPCB_PrimitiveObject` | 二进制内嵌对象图元
+- `[TYPE] IPCB_PrimitiveObjectModifyOptions` | 二进制内嵌对象图元修改参数
+- `[TYPE] PCB_PrimitiveObject` | PCB & 封装 / 二进制内嵌对象图元类
+- `[TYPE] IPCB_PrimitivePadModifyOptions` | 焊盘图元修改参数
+- `[TYPE] PCB_PrimitivePad` | PCB & 封装 / 焊盘图元类
+- `[TYPE] IPCB_PrimitivePolylineModifyOptions` | 折线图元修改参数
+- `[TYPE] PCB_PrimitivePolyline` | PCB & 封装 / 折线图元类
+- `[TYPE] IPCB_PrimitivePourModifyOptions` | 覆铜边框图元修改参数
+- `[TYPE] PCB_PrimitivePour` | PCB & 封装 / 覆铜边框图元类
+- `[TYPE] PCB_PrimitivePoured` | PCB & 封装 / 覆铜填充图元类
+- `[TYPE] IPCB_PrimitiveRegionModifyOptions` | 区域图元修改参数
+- `[TYPE] PCB_PrimitiveRegion` | PCB & 封装 / 禁止区域和约束区域图元类
+- `[TYPE] IPCB_PrimitiveString` | 文本图元
+- `[TYPE] IPCB_PrimitiveStringModifyOptions` | 文本图元修改参数
+- `[TYPE] PCB_PrimitiveString` | PCB & 封装 / 文本图元类
+- `[TYPE] IPCB_PrimitiveViaModifyOptions` | 过孔图元修改参数
+- `[TYPE] PCB_PrimitiveVia` | PCB & 封装 / 过孔图元类
+- `[TYPE] IPCB_RayTracerBackgroundConfig` | 光追背景配置
+- `[TYPE] IPCB_RayTracerRendererConfig` | 光追渲染器配置
+- `[TYPE] IPCB_RayTracerLightConfig` | 光追光源配置
+- `[TYPE] IPCB_RayTracerTexture` | 光追贴图（名称 + 缩放）
+- `[TYPE] IPCB_RayTracerMaterialConfig` | 光追选中材质（PBR）配置
+- `[TYPE] IPCB_RayTracerPcbMaterialConfig` | 光追 PCB 材质配置
+- `[TYPE] IPCB_RayTracerRenderConfigurations` | 光追渲染配置
+- `[TYPE] IPCB_RayTracerSceneElementTransform` | 光追场景元素变换参数
+- `[TYPE] IPCB_RayTracerSceneElement` | 光追场景元素
+- `[TYPE] PCB_RayTracerEngine` | PCB & 封装 / 光线追踪引擎类
+- `[TYPE] PCB_SelectControl` | PCB & 封装 / 选择控制类
+- `[TYPE] ISPCB_SourcePrimitiveComponentAddFromLibraryFileOptions` | 从库文件放置器件选项
+- `[TYPE] ISPCB_SourcePrimitiveResult` | PCB 图元结果
+- `[TYPE] ISPCB_SourcePrimitiveComponentAddResult` | PCB 器件放置结果
+- `[TYPE] PNL_Document` | 面板 / 文档操作类
+- `[TYPE] ESCH_PrimitiveType` | 图元类型
+- `[TYPE] ISCH_Primitive` | 原理图图元
+- `[TYPE] ISCH_DocumentAutoRoutingOptions` | 自动布线参数
+- `[TYPE] ISCH_DocumentAutoLayoutOptions` | 自动布局参数
+- `[TYPE] ISCH_SourceIdentity` | 源数据接口目标标识
+- `[TYPE] ISCH_SourceRegion` | 源数据区域
+- `[TYPE] ESCH_SourceElementType` | 源数据元素类型
+- `[TYPE] ISCH_DocumentGetElementsInRegionOptions` | 区域查询选项
+- `[TYPE] ISCH_DocumentRegionGeometry` | 区域查询图形几何
+- `[TYPE] ISCH_DocumentRegionElement` | 区域查询结果条目
+- `[TYPE] ISCH_DocumentRenderRegionOptions` | 区域渲染选项
+- `[TYPE] ISCH_DocumentOverlapComponent` | 重叠检查中的器件实例
+- `[TYPE] ISCH_DocumentComponentOverlap` | 原理图器件的疑似重叠条目
+- `[TYPE] ISCH_DocumentComponentOverlapResult` | 原理图图页的器件重叠检查结果
+- `[TYPE] ISCH_DocumentWaitForAllDocsConsistentParams` | 文档一致性等待参数
+- `[TYPE] ISCH_DocumentWaitForAllDocsConsistentDocDetail` | 文档一致性超时诊断条目
+- `[TYPE] ISCH_DocumentWaitForAllDocsConsistentResult` | 文档一致性等待结果
+- `[TYPE] SCH_Document` | 原理图 & 符号 / 文档操作类
+- `[TYPE] ISCH_DrcErrorPrimitive` | DRC 错误涉及的图元
+- `[TYPE] ISCH_DrcError` | DRC 错误条目
+- `[TYPE] SCH_Drc` | 原理图 & 符号 / 设计规则检查（DRC）类
+- `[TYPE] ESCH_MouseEventType` | 鼠标事件类型
+- `[TYPE] ESCH_PrimitiveEventType` | 图元事件类型
+- `[TYPE] ESCH_DynamicSimulationEnginePullEventType` | 动态仿真引擎拉取事件类型
+- `[TYPE] ESCH_SpiceSimulationEnginePullEventType` | Spice 仿真引擎拉取事件类型
+- `[TYPE] SCH_Event` | 原理图 & 符号 / 事件类
+- `[TYPE] ISCH_AssemblyVariantsConfig` | 装配体变量配置
+- `[TYPE] ISCH_BomFilterRule` | BOM 筛选规则
+- `[TYPE] ESCH_SimulationNetlistType` | 仿真网表类型
+- `[TYPE] ESCH_ExportDocumentFileType` | 导出文档文件类型
+- `[TYPE] ISCH_ExportDocumentSize` | 导出文档尺寸
+- `[TYPE] ISCH_ExportDocumentTypeSpecificParams` | 导出文档类型特定参数
+- `[TYPE] ISCH_ExportDocumentObjectSpecificParams` | 导出文档对象特定参数
+- `[TYPE] ISCH_ExportPngResolution` | 导出 PNG 分辨率
+- `[TYPE] SCH_ManufactureData` | 原理图 & 符号 / 生产资料类
+- `[TYPE] ISCH_WireInfo` | 导线属性
+- `[TYPE] ISCH_NetInfo` | 网络属性
+- `[TYPE] ISCH_ProjectNetInfo` | 工程网络属性
+- `[TYPE] ESCH_NetlistImportNetType` | 网表导入时的网络处理方式
+- `[TYPE] SCH_Netlist` | 原理图 & 符号 / 网表类
+- `[TYPE] ISCH_PrimitiveBBox` | 图元包围盒
+- `[TYPE] SCH_Primitive` | 原理图 & 符号 / 图元类
+- `[TYPE] ISCH_PrimitiveAPI` | 原理图图元接口
+- `[TYPE] ESCH_PrimitiveLineType` | 线型
+- `[TYPE] ISCH_PrimitiveArc` | 圆弧图元
+- `[TYPE] ISCH_PrimitiveArcModifyOptions` | 圆弧图元修改参数
+- `[TYPE] SCH_PrimitiveArc` | 原理图 & 符号 / 圆弧图元类
+- `[TYPE] ESCH_PrimitiveTextAlignMode` | 文本对齐模式
+- `[TYPE] ISCH_PrimitiveAttribute` | 属性图元
+- `[TYPE] ISCH_PrimitiveAttributeModifyOptions` | 属性图元修改参数
+- `[TYPE] SCH_PrimitiveAttribute` | 原理图 & 符号 / 属性图元类
+- `[TYPE] ISCH_PrimitiveBus` | 总线图元
+- `[TYPE] ISCH_PrimitiveBusModifyOptions` | 总线图元修改参数
+- `[TYPE] SCH_PrimitiveBus` | 原理图 & 符号 / 总线图元类
+- `[TYPE] ESCH_PrimitiveFillStyle` | 填充样式
+- `[TYPE] ISCH_PrimitiveCircle` | 圆图元
+- `[TYPE] ISCH_PrimitiveCircleModifyOptions` | 圆图元修改参数
+- `[TYPE] SCH_PrimitiveCircle` | 原理图 & 符号 / 圆图元类
+- `[TYPE] ISCH_PrimitiveComponentRef` | 关联库器件或符号的标识
+- `[TYPE] ISCH_PrimitiveComponentDeviceRef` | 关联库器件标识
+- `[TYPE] ISCH_PrimitiveComponentSymbolRef` | 关联库符号标识
+- `[TYPE] ESCH_PrimitiveComponentType` | 器件类型
+- `[TYPE] ISCH_LibraryObjectInfo` | 关联库对象信息
+- `[TYPE] ESCH_PrimitivePinShape` | 引脚形状
+- `[TYPE] ISCH_PrimitivePin` | 引脚图元
+- `[TYPE] ISCH_PrimitiveComponentPin` | 器件引脚图元
+- `[TYPE] ISCH_PrimitiveComponent` | 器件图元
+- `[TYPE] ISCH_CbbSymbolRef` | 关联库复用模块符号标识
+- `[TYPE] ISCH_CbbInfo` | 关联复用模块信息
+- `[TYPE] ISCH_CbbSymbolInfo` | 关联复用模块符号信息
+- `[TYPE] ISCH_PrimitiveCbbSymbolComponent` | 复用模块符号图元
+- `[TYPE] ISCH_CbbSchematicPageRef` | 复用模块原理图图页标识
+- `[TYPE] ISCH_PrimitiveComponentModifyOptions` | 器件修改参数
+- `[TYPE] ISCH_PrimitiveComponentPropertyMap` | 器件属性键值对
+- `[TYPE] NetportDeviceName` | 网络端口符号对应的器件名称
+- `[TYPE] SchToolBarDeviceName` | 悬浮框特殊符号对应的器件名称
+- `[TYPE] SCH_PrimitiveComponent` | 原理图 & 符号 / 器件图元类
+- `[TYPE] ISCH_PrimitivePinModifyOptions` | 引脚图元修改参数
+- `[TYPE] SCH_PrimitivePin` | 原理图 & 符号 / 引脚图元类
+- `[TYPE] ISCH_PrimitivePolygon` | 多边形（折线）图元
+- `[TYPE] ISCH_PrimitivePolygonModifyOptions` | 多边形图元修改参数
+- `[TYPE] SCH_PrimitivePolygon` | 原理图 & 符号 / 多边形（折线）图元类
+- `[TYPE] ISCH_PrimitiveRectangle` | 矩形图元
+- `[TYPE] ISCH_PrimitiveRectangleModifyOptions` | 矩形图元修改参数
+- `[TYPE] SCH_PrimitiveRectangle` | 原理图 & 符号 / 矩形图元类
+- `[TYPE] ISCH_PrimitiveText` | 文本图元
+- `[TYPE] ISCH_PrimitiveTextModifyOptions` | 文本图元修改参数
+- `[TYPE] SCH_PrimitiveText` | 原理图 & 符号 / 文本图元类
+- `[TYPE] ISCH_PrimitiveWire` | 导线图元
+- `[TYPE] ISCH_PrimitiveWireModifyOptions` | 导线图元修改参数
+- `[TYPE] SCH_PrimitiveWire` | 原理图 & 符号 / 导线图元类
+- `[TYPE] ISCH_CanvasPoint` | 画布坐标点
+- `[TYPE] SCH_SelectControl` | 原理图 & 符号 / 选择控制类
+- `[TYPE] ESCH_DynamicSimulationEnginePushEventType` | 动态仿真引擎推送事件类型
+- `[TYPE] ESCH_SpiceSimulationEnginePushEventType` | Spice 仿真引擎推送事件类型
+- `[TYPE] SCH_SimulationEngine` | 原理图 & 符号 / 仿真引擎类
+- `[TYPE] ISCH_SourceDocumentFunctionGroup` | 功能分组信息
+- `[TYPE] ISCH_SourceDocumentTransformFunctionGroupOptions` | 功能分组转换选项
+- `[TYPE] ISCH_SourceDocumentTransformFunctionGroupResult` | 功能分组转换结果
+- `[TYPE] ISCH_SourceDocumentRemoveFunctionGroupOptions` | 功能分组删除选项
+- `[TYPE] ISCH_SourceDocumentRemoveFunctionGroupResult` | 功能分组删除结果
+- `[TYPE] ISCH_SourceDocumentPersistState` | 落盘状态快照
+- `[TYPE] ISCH_SourceDocumentWaitPersistOptions` | 等待落盘完成的选项
+- `[TYPE] SCH_SourceDocument` | 原理图 & 符号 / 源数据文档类
+- `[TYPE] ISCH_SourceDrcViolation` | 业务层 DRC 违规项
+- `[TYPE] ISCH_SourceDrcCheckResult` | 业务层 DRC 检查结果
+- `[TYPE] ISCH_SourcePrimitiveIdOptions` | 源数据接口目标标识（含单个图元 ID）
+- `[TYPE] ISCH_SourceNetConnection` | 网络连接点
+- `[TYPE] ISCH_SourceNetConnectionsResult` | 网络连接关系
+- `[TYPE] ISCH_SourceNetlistGetNetlistInRegionOptions` | 区域网表查询选项
+- `[TYPE] ISCH_SourceNetlistNetPin` | 网表网络中的连接引脚
+- `[TYPE] ISCH_SourceNetlistNetFlag` | 网表网络中的网络符号
+- `[TYPE] ISCH_SourceNetlistNet` | 网表网络
+- `[TYPE] ISCH_SourceNetlistRegionResult` | 网表查询结果
+- `[TYPE] ISCH_SourcePinGetGeometryOptions` | 引脚几何查询选项
+- `[TYPE] ESCH_SourcePinSide` | 引脚所在边
+- `[TYPE] ISCH_SourcePinGeometryItem` | 引脚几何信息
+- `[TYPE] ISCH_SourcePinNoConnectOptions` | 设置引脚 No-Connect 属性选项
+- `[TYPE] ISCH_SourcePinNoConnectResult` | 引脚 No-Connect 属性结果
+- `[TYPE] SCH_SourcePin` | 原理图 & 符号 / 源数据引脚类
+- `[TYPE] ISCH_SourcePrimitiveArcAddOptions` | 圆弧创建选项
+- `[TYPE] ISCH_SourcePrimitiveResult` | 源数据图元标识结果
+- `[TYPE] SCH_SourcePrimitiveArc` | 原理图 & 符号 / 源数据圆弧类
+- `[TYPE] ISCH_SourcePrimitiveAttributeAddNetLabelOptions` | 网络标签创建选项
+- `[TYPE] ISCH_SourcePrimitiveAttributeNetLabelResult` | 网络标签结果
+- `[TYPE] ISCH_SourcePrimitiveAttributeUpdateNetLabelOptions` | 网络标签修改选项
+- `[TYPE] SCH_SourcePrimitiveAttribute` | 原理图 & 符号 / 源数据属性类
+- `[TYPE] ISCH_SourcePrimitiveCircleAddOptions` | 圆形创建选项
+- `[TYPE] SCH_SourcePrimitiveCircle` | 原理图 & 符号 / 源数据圆形类
+- `[TYPE] ISCH_SourcePrimitiveComponentAddOptions` | 器件放置选项
+- `[TYPE] ISCH_SourcePrimitiveComponentAddResult` | 器件放置结果
+- `[TYPE] ISCH_SourcePrimitiveComponentAddFromLibraryFileOptions` | 从库文件放置器件选项
+- `[TYPE] ESCH_SourcePrimitiveComponentCbbNameConflict` | 同名复用模块处理策略
+- `[TYPE] ISCH_SourcePrimitiveComponentCbbFromFileOptions` | 从复用模块文件放置的公共选项
+- `[TYPE] ISCH_SourcePrimitiveComponentCbbSymbolFromFileOptions` | 从复用模块文件放置模块符号的选项
+- `[TYPE] ISCH_SourcePrimitiveComponentCbbSymbolResult` | 模块符号放置结果
+- `[TYPE] ISCH_SourcePrimitiveComponentCbbCircuitResult` | 电路放置结果
+- `[TYPE] ESCH_SourcePrimitiveComponentNetFlagType` | 网络符号类型
+- `[TYPE] ISCH_SourcePrimitiveComponentAddNetFlagOptions` | 网络符号放置选项
+- `[TYPE] ISCH_SourcePrimitiveComponentUpdateOptions` | 器件修改选项
+- `[TYPE] ISCH_SourcePrimitiveComponentUpdateAttributeOptions` | 器件属性显示与位置修改选项
+- `[TYPE] ISCH_SourcePrimitiveComponentUpdateAttributeResult` | 器件属性修改结果
+- `[TYPE] ISCH_SourcePrimitiveComponentReplaceOptions` | 器件替换选项
+- `[TYPE] ISCH_SourcePrimitiveComponentRemoveOptions` | 器件删除选项
+- `[TYPE] ISCH_SourcePrimitiveComponentRemoveResult` | 器件删除结果
+- `[TYPE] ISCH_SourcePrimitiveComponentGetOptions` | 器件查询选项
+- `[TYPE] ISCH_SourcePrimitiveComponentPinItem` | 器件引脚属性
+- `[TYPE] ISCH_SourcePrimitiveComponentDetail` | 器件详细属性
+- `[TYPE] SCH_SourcePrimitiveComponent` | 原理图 & 符号 / 源数据器件类
+- `[TYPE] ISCH_SourcePrimitivePolygonAddOptions` | 多边形创建选项
+- `[TYPE] SCH_SourcePrimitivePolygon` | 原理图 & 符号 / 源数据多边形类
+- `[TYPE] ISCH_SourcePrimitiveRectangleAddOptions` | 矩形创建选项
+- `[TYPE] SCH_SourcePrimitiveRectangle` | 原理图 & 符号 / 源数据矩形类
+- `[TYPE] ISCH_SourcePrimitiveTextAddOptions` | 文本创建选项
+- `[TYPE] SCH_SourcePrimitiveText` | 原理图 & 符号 / 源数据文本类
+- `[TYPE] ISCH_SourcePrimitiveWireAddOptions` | 导线创建选项
+- `[TYPE] ISCH_SourcePrimitiveWireAddResult` | 导线创建结果
+- `[TYPE] ISCH_SourcePrimitiveWireRemovePinWiresOptions` | 引脚走线删除选项
+- `[TYPE] ISCH_SourcePrimitiveWireRemovePinWiresResult` | 引脚走线删除结果
+- `[TYPE] SCH_SourcePrimitiveWire` | 原理图 & 符号 / 源数据导线类
+- `[TYPE] SCH_Utils` | 原理图 & 符号 / 工具类
+- `[TYPE] ISCH_PrimitiveObject` | 二进制内嵌对象图元
+- `[TYPE] ISCH_PrimitiveObjectModifyOptions` | 二进制内嵌对象图元修改参数
+- `[TYPE] SCH_PrimitiveObject` | 原理图 & 符号 / 二进制内嵌对象图元类
+- `[TYPE] ISYS_ClientUrlRequestOptions` | 外部请求参数
+- `[TYPE] SYS_ClientUrl` | 系统 / 外部请求类
+- `[TYPE] IconProps` | 图标配置：通过 URL 或 CSS class 指定图标
+- `[TYPE] ButtonProps` | 按钮组件：可点击触发的操作按钮
+- `[TYPE] ListChildren` | 列表项：支持多级嵌套分组
+- `[TYPE] InputProps` | 输入框组件：支持下拉、搜索、清除、前后缀等多种形态
+- `[TYPE] TextProps` | 文本组件：静态文本展示
+- `[TYPE] StyleProps` | 通用样式属性：可被布局容器等组件继承的样式集合
+- `[TYPE] FlexProps` | 布局容器：灵活的 Flex 布局容器
+- `[TYPE] FlexItemProps` | Flex 子项：Flex 布局中的单个子元素
+- `[TYPE] GridProps` | 布局容器：固定列数的网格布局容器
+- `[TYPE] GridItemProps` | Grid 子项：网格中的单个子元素
+- `[TYPE] ListProps` | 列表组件：支持多级嵌套、图标、展开的列表
+- `[TYPE] CheckBoxProps` | 复选框组件：可勾选的状态控件
+- `[TYPE] RadioItem` | 单选组中的单个选项
+- `[TYPE] RadioGroupProps` | 单选组组件：一组互斥的单选选项
+- `[TYPE] TextAreaProps` | 多行文本输入组件
+- `[TYPE] SliderProps` | 滑杆组件：基于浏览器原生 range 输入
+- `[TYPE] ModalProps` | 模态弹窗：可拖拽、可调整大小的顶层弹窗
+- `[TYPE] DialogProps` | 对话框组件：带标题栏、可拖拽缩放的组合弹窗
+- `[TYPE] SlotProps` | 插槽组件：为父组件提供具名内容占位
+- `[TYPE] SelectListItem` | 下拉选项：支持多级嵌套分组
+- `[TYPE] SelectProps` | 下拉选择器：基于输入框的下拉选择控件
+- `[TYPE] BoardProps` | 分组面板：带标题的可折叠/分组容器
+- `[TYPE] ImageProps` | 图片组件：展示单张图片
+- `[TYPE] ScrollerProps` | 滚动组件：虚拟滚动列表，仅渲染可见行
+- `[TYPE] ColorPickerProps` | 颜色拾取组件：复用 Input color 类型，点击弹出内置固定色板，支持预览/应用/手输/清除/默认/关闭
+- `[TYPE] ColumnType` | 列数据类型，默认 'text'。决定默认排序类型（sortType）和筛选匹配模式（filterMatchMode）
+- `[TYPE] Align` | 对齐方式
+- `[TYPE] FilterMatchMode` | 筛选匹配模式
+- `[TYPE] ColumnEditTrigger` | 编辑触发方式
+- `[TYPE] SelectOption` | 下拉选项
+- `[TYPE] ValidationRule` | 校验规则（声明式，纯数据，可序列化）
+- `[TYPE] SerializablePrimitive` | 可序列化纯数据（可跨 BroadcastChannel 结构化克隆）。 编译期拒绝函数 / Date / React 元素等不可序列化值——slotProps 等跨广播字段必须用它。
+- `[TYPE] Serializable` | (无中文注释)
+- `[TYPE] BorderConfig` | 边框配置
+- `[TYPE] RowMetaConfig` | 行元数据配置，独立于业务数据（挂在 row.rowMeta 上）
+- `[TYPE] SelectionConfig` | 选择配置
+- `[TYPE] SortOrder` | 排序方向
+- `[TYPE] SortState` | 排序状态
+- `[TYPE] SortingConfig` | 排序配置
+- `[TYPE] FilteringConfig` | 筛选配置
+- `[TYPE] InputEditConfig` | (无中文注释)
+- `[TYPE] NumberEditConfig` | (无中文注释)
+- `[TYPE] SelectEditConfig` | (无中文注释)
+- `[TYPE] TextareaEditConfig` | (无中文注释)
+- `[TYPE] CheckboxEditConfig` | (无中文注释)
+- `[TYPE] ColumnEditConfig` | 五种编辑器类型配置
+- `[TYPE] EditingConfig` | 编辑配置
+- `[TYPE] CellContentType` | 剪贴板单元格内容类型（决定粘贴时的解析策略）
+- `[TYPE] ClipboardCellData` | 剪贴板单元格数据
+- `[TYPE] CellCoord` | 单元格坐标（rowKey + colKey 定位一个单元格）
+- `[TYPE] ClipboardConfig` | 剪贴板配置
+- `[TYPE] KeyboardConfig` | 键盘导航配置
+- `[TYPE] VirtualScrollConfig` | 虚拟滚动配置
+- `[TYPE] ColumnResizeConfig` | 列宽拖拽配置
+- `[TYPE] DragSortConfig` | 拖拽排序配置
+- `[TYPE] FixedColumnConfig` | 固定列配置（也可通过 ColumnDef.fixed 逐列声明）
+- `[TYPE] CustomHeaderConfig` | 自定义表头配置（列可见性管理）
+- `[TYPE] DataChangeType` | 数据变更类型
+- `[TYPE] CheckChangeDetail` | 勾选变更详情
+- `[TYPE] ComponentPropsMap` | 组件名 → Props 类型映射 作为 createComponent 泛型约束的唯一来源 新增组件：在此加一行（其余环节自动从本映射派生）
+- `[TYPE] ISYS_DialogShowInputOptions` | 输入窗口附加属性
+- `[TYPE] ISYS_DialogSelectOption` | 选择窗口选项
+- `[TYPE] SYS_Dialog` | 系统 / 对话框类
+- `[TYPE] ISYS_UserInfo` | 用户信息
+- `[TYPE] SYS_Environment` | 系统 / 运行环境类
+- `[TYPE] ESYS_ProgressBarAction` | 进度条事件操作类型
+- `[TYPE] ISYS_ProgressBarEventProps` | 进度条事件参数
+- `[TYPE] SYS_Event` | 系统 / 事件类
+- `[TYPE] ISYS_ExternalApiHelp` | 扩展注入的上层接口 Help 元数据
+- `[TYPE] SYS_ExternalApi` | 外部接口注入管理类
+- `[TYPE] ISYS_FileManagerDocumentFootprintSourceItem` | 文档封装源码项
+- `[TYPE] ISYS_FileManagerCbbFileOptions` | 复用模块文件参数
+- `[TYPE] ESYS_ImportProjectImportOption` | 导入工程导入选项
+- `[TYPE] ESYS_ImportProjectViaSolderMaskExpansion` | 导入工程过孔阻焊扩展
+- `[TYPE] ESYS_ImportProjectBoardOutlineSource` | 导入工程板边框来源
+- `[TYPE] ESYS_ImportProjectSchematicObjectStyle` | 导入工程原理图图元样式
+- `[TYPE] ISYS_FileManagerImportProjectOptions` | 导入工程导入参数
+- `[TYPE] ISYS_FileManagerImportProjectSaveToNewProject` | 导入工程保存位置：新建工程
+- `[TYPE] ISYS_FileManagerImportProjectSaveToExistingProject` | 导入工程保存位置：已有工程
+- `[TYPE] ISYS_FileManagerImportProjectSaveToOfflineClient` | 导入工程保存位置：离线客户端本地路径
+- `[TYPE] TSYS_FileManagerImportProjectSaveTo` | 导入工程保存位置
+- `[TYPE] ISYS_FileManagerLibrariesImportOptions` | 导入工程库导入配置
+- `[TYPE] ESYS_LibraryFileImportMode` | 库文件导入方式（条目级）
+- `[TYPE] ILIB_LibraryFileImportResult` | 库文件导入结果
+- `[TYPE] SYS_FileManager` | 系统 / 文件管理类
+- `[TYPE] ISYS_FileSystemFolderFileItem` | 文件夹读取结果项
+- `[TYPE] ISYS_FileSystemFileList` | 文件系统文件路径
+- `[TYPE] SYS_FileSystem` | 系统 / 文件系统交互类
+- `[TYPE] SYS_FontManager` | 系统 / 字体管理类
+- `[TYPE] SYS_FormatConversion` | 系统 / 格式转换（Chameleon）类
+- `[TYPE] ISYS_HeaderMenuSub2MenuItem` | 顶部三级菜单项
+- `[TYPE] ISYS_HeaderMenuSub1MenuItem` | 顶部二级菜单项
+- `[TYPE] ISYS_HeaderMenuTopMenuItem` | 顶部一级菜单项
+- `[TYPE] ISYS_HeaderMenus` | 顶部菜单项
+- `[TYPE] ISYS_HeaderMenuRemoveSystemMenuItemOptions` | 移除系统顶部菜单项参数
+- `[TYPE] ESYS_HeaderMenuEnvironment` | 顶部菜单环境
+- `[TYPE] ISYS_HeaderMenuInsertSystemMenuItemOptions` | 插入系统顶部菜单项参数
+- `[TYPE] SYS_HeaderMenu` | 系统 / 顶部菜单类
+- `[TYPE] ISYS_HelpData` | lc-build 生成的 API jsonSchema（d.ts 的 JSON 形态）
+- `[TYPE] ISYS_HelpClassSummary` | 由 help 查询返回的类摘要
+- `[TYPE] ISYS_HelpAudienceEntry` | 受众推荐条目（对应 `@recommendedFor` / `@notRecommendedFor` 标签）
+- `[TYPE] ISYS_HelpMethodDetail` | Help 查询返回的方法详情
+- `[TYPE] SYS_Help` | Help 渐进式披露类
+- `[TYPE] ISYS_LanguageKeyValuePairs` | 语言数据键值对
+- `[TYPE] ISYS_MultilingualLanguagesData` | 多语言数据
+- `[TYPE] SYS_I18n` | 系统 / 多语言类
+- `[TYPE] ISYS_IFrameOpenOptions` | 内联框架窗口打开参数
+- `[TYPE] SYS_IFrame` | 系统 / 内联框架窗口类
+- `[TYPE] SYS_LoadingAndProgressBar` | 系统 / 加载与进度条类
+- `[TYPE] ESYS_LogType` | 日志类型
+- `[TYPE] ISYS_LogLine` | 日志行
+- `[TYPE] ISYS_LogFindAttr` | 日志查找附加属性
+- `[TYPE] ISYS_LogFindCondition` | 日志查找条件
+- `[TYPE] SYS_Log` | 系统 / 日志类
+- `[TYPE] ISYS_MathPolygonWithHoles` | 带孔洞的多边形
+- `[TYPE] TSYS_MathPolygonGroup` | 多边形组
+- `[TYPE] TSYS_MathPolygonInput` | 多边形输入类型
+- `[TYPE] ISYS_MathBBox` | BBox（最小外接矩形）
+- `[TYPE] SYS_Math` | 系统 / 数学计算类
+- `[TYPE] ESYS_ToastMessageType` | 吐司消息类型
+- `[TYPE] ESYS_BottomPanelTab` | 底部面板标签页
+- `[TYPE] SYS_Message` | 系统 / 消息通知类
+- `[TYPE] SYS_MessageBox` | 系统 / 消息框类
+- `[TYPE] ISYS_MessageBusTask` | 消息总线任务
+- `[TYPE] SYS_MessageBus` | 系统 / 消息总线类
+- `[TYPE] ESYS_LeftPanelTab` | 左侧面板标签页
+- `[TYPE] ESYS_RightPanelTab` | 右侧面板标签页
+- `[TYPE] SYS_PanelControl` | 系统 / 面板控制类
+- `[TYPE] ISYS_RightClickMenuItem` | 右键菜单项
+- `[TYPE] SYS_RightClickMenu` | 系统 / 右键菜单类
+- `[TYPE] SYS_Setting` | 系统 / 设置类
+- `[TYPE] TSYS_ShortcutKeys` | 快捷键按键
+- `[TYPE] ESYS_ShortcutKeyEffectiveEditorDocumentType` | 快捷键生效页面范围
+- `[TYPE] ESYS_ShortcutKeyEffectiveEditorScene` | 快捷键生效场景范围
+- `[TYPE] ISYS_ShortcutKeyData` | 快捷键数据
+- `[TYPE] SYS_ShortcutKey` | 系统 / 快捷键类
+- `[TYPE] SYS_Storage` | 系统 / 存储类
+- `[TYPE] SYS_Timer` | 系统 / 定时器类
+- `[TYPE] SYS_ToastMessage` | 系统 / 吐司消息类
+- `[TYPE] ISYS_ToolNetlistSource` | 网表来源（其它工程）
+- `[TYPE] ISYS_ToolNetlistComparisonItem` | 网表对比差异项
+- `[TYPE] TSYS_ComparisonErrorCode` | 对比失败错误码
+- `[TYPE] ISYS_ComparisonResponse` | 对比响应返回结果
+- `[TYPE] ISYS_ToolPcbSource` | PCB 来源（其它工程）
+- `[TYPE] ISYS_ToolPcbComparisonOptions` | PCB 对比参数
+- `[TYPE] SYS_Tool` | 系统 / 工具类
+- `[TYPE] SYS_Unit` | 系统 / 单位类
+- `[TYPE] SYS_WebSocket` | 系统 / WebSocket 类
+- `[TYPE] ESYS_WindowOpenTarget` | 打开窗口上下文目标
+- `[TYPE] ESYS_WindowEventType` | 窗口事件类型
+- `[TYPE] ISYS_WindowAddEventListenerOptions` | 窗口事件监听参数
+- `[TYPE] ISYS_WindowEventListenerRemovableObject` | 窗口事件监听可移除对象
+- `[TYPE] ESYS_Theme` | 主题
+- `[TYPE] ISYS_ViewportSize` | 视口大小
+- `[TYPE] ESYS_StartPageQuickStartItem` | 开始页快速启动项
+- `[TYPE] SYS_Window` | 系统 / 窗口类
+- `[TYPE] EDA` | 嘉立创 EDA 专业版用户 API 接口
+- `[TYPE] eda` | (无中文注释)
+- `[TYPE] ESYS_ApiErrorCode` | 扩展 API 错误码
+- `[TYPE] SYS_ApiError` | 扩展 API 错误
+- `[TYPE] ISYS_ExternalApiRegistration` | 扩展注入的上层接口注册条目
+- `[TYPE] ISYS_ExtensionExternalApiIndex` | external API 扁平索引（按命名空间分组）
+- `[TYPE] ISYS_ExtensionRegisteredExternalApis` | 扩展注入的上层接口注册表（按扩展分组）
+- `[TYPE] ELIB_DeviceJlcLibraryCategory` | 嘉立创贴片库类别
+
+## 命名空间 / runtime 索引（119）
+
+- `[NS] dmt_Board` | kind: object
+- `[NS] dmt_EditorControl` | kind: object
+- `[NS] dmt_Event` | kind: object
+- `[NS] dmt_Folder` | kind: object
+- `[NS] dmt_Panel` | kind: object
+- `[NS] dmt_Pcb` | kind: object
+- `[NS] dmt_Project` | kind: object
+- `[NS] dmt_Schematic` | kind: object
+- `[NS] dmt_SelectControl` | kind: object
+- `[NS] dmt_SourceBoard` | kind: object
+- `[NS] dmt_SourcePcb` | kind: object
+- `[NS] dmt_SourceProject` | kind: object
+- `[NS] dmt_SourceSchematic` | kind: object
+- `[NS] dmt_Team` | kind: object
+- `[NS] dmt_Workspace` | kind: object
+- `[NS] extensionUuid` | kind: string
+- `[NS] lib_3DModel` | kind: object
+- `[NS] lib_Cbb` | kind: object
+- `[NS] lib_Classification` | kind: object
+- `[NS] lib_Device` | kind: object
+- `[NS] lib_Footprint` | kind: object
+- `[NS] lib_LibrariesList` | kind: object
+- `[NS] lib_PanelLibrary` | kind: object
+- `[NS] lib_SelectControl` | kind: object
+- `[NS] lib_SimulationModel` | kind: object
+- `[NS] lib_Symbol` | kind: object
+- `[NS] pcb_3DPreview` | kind: object
+- `[NS] pcb_Dfm` | kind: object
+- `[NS] pcb_Document` | kind: object
+- `[NS] pcb_Drc` | kind: object
+- `[NS] pcb_Event` | kind: object
+- `[NS] pcb_Layer` | kind: object
+- `[NS] pcb_ManufactureData` | kind: object
+- `[NS] pcb_MathPolygon` | kind: object
+- `[NS] pcb_Net` | kind: object
+- `[NS] pcb_Primitive` | kind: object
+- `[NS] pcb_PrimitiveArc` | kind: object
+- `[NS] pcb_PrimitiveAttribute` | kind: object
+- `[NS] pcb_PrimitiveComponent` | kind: object
+- `[NS] pcb_PrimitiveDimension` | kind: object
+- `[NS] pcb_PrimitiveFill` | kind: object
+- `[NS] pcb_PrimitiveImage` | kind: object
+- `[NS] pcb_PrimitiveLine` | kind: object
+- `[NS] pcb_PrimitiveObject` | kind: object
+- `[NS] pcb_PrimitivePad` | kind: object
+- `[NS] pcb_PrimitivePolyline` | kind: object
+- `[NS] pcb_PrimitivePour` | kind: object
+- `[NS] pcb_PrimitivePoured` | kind: object
+- `[NS] pcb_PrimitiveRegion` | kind: object
+- `[NS] pcb_PrimitiveString` | kind: object
+- `[NS] pcb_PrimitiveVia` | kind: object
+- `[NS] pcb_RayTracerEngine` | kind: object
+- `[NS] pcb_SelectControl` | kind: object
+- `[NS] pcb_SourcePrimitiveComponent` | kind: object
+- `[NS] pnl_Document` | kind: object
+- `[NS] sch_Document` | kind: object
+- `[NS] sch_Drc` | kind: object
+- `[NS] sch_Event` | kind: object
+- `[NS] sch_ManufactureData` | kind: object
+- `[NS] sch_Net` | kind: object
+- `[NS] sch_Netlist` | kind: object
+- `[NS] sch_Primitive` | kind: object
+- `[NS] sch_PrimitiveArc` | kind: object
+- `[NS] sch_PrimitiveAttribute` | kind: object
+- `[NS] sch_PrimitiveBus` | kind: object
+- `[NS] sch_PrimitiveCircle` | kind: object
+- `[NS] sch_PrimitiveComponent` | kind: object
+- `[NS] sch_PrimitiveObject` | kind: object
+- `[NS] sch_PrimitivePin` | kind: object
+- `[NS] sch_PrimitivePolygon` | kind: object
+- `[NS] sch_PrimitiveRectangle` | kind: object
+- `[NS] sch_PrimitiveText` | kind: object
+- `[NS] sch_PrimitiveWire` | kind: object
+- `[NS] sch_SelectControl` | kind: object
+- `[NS] sch_SimulationEngine` | kind: object
+- `[NS] sch_SourceDocument` | kind: object
+- `[NS] sch_SourceDrc` | kind: object
+- `[NS] sch_SourceNet` | kind: object
+- `[NS] sch_SourceNetlist` | kind: object
+- `[NS] sch_SourcePin` | kind: object
+- `[NS] sch_SourcePrimitiveArc` | kind: object
+- `[NS] sch_SourcePrimitiveAttribute` | kind: object
+- `[NS] sch_SourcePrimitiveCircle` | kind: object
+- `[NS] sch_SourcePrimitiveComponent` | kind: object
+- `[NS] sch_SourcePrimitivePolygon` | kind: object
+- `[NS] sch_SourcePrimitiveRectangle` | kind: object
+- `[NS] sch_SourcePrimitiveText` | kind: object
+- `[NS] sch_SourcePrimitiveWire` | kind: object
+- `[NS] sch_Utils` | kind: object
+- `[NS] sys_ClientUrl` | kind: object
+- `[NS] sys_Dialog` | kind: object
+- `[NS] sys_Environment` | kind: object
+- `[NS] sys_Event` | kind: object
+- `[NS] sys_ExternalApi` | kind: object
+- `[NS] sys_FileManager` | kind: object
+- `[NS] sys_FileSystem` | kind: object
+- `[NS] sys_FontManager` | kind: object
+- `[NS] sys_FormatConversion` | kind: object
+- `[NS] sys_HeaderMenu` | kind: object
+- `[NS] sys_Help` | kind: object
+- `[NS] sys_I18n` | kind: object
+- `[NS] sys_IFrame` | kind: object
+- `[NS] sys_LoadingAndProgressBar` | kind: object
+- `[NS] sys_Log` | kind: object
+- `[NS] sys_Math` | kind: object
+- `[NS] sys_Message` | kind: object
+- `[NS] sys_MessageBox` | kind: object
+- `[NS] sys_MessageBus` | kind: object
+- `[NS] sys_PanelControl` | kind: object
+- `[NS] sys_RightClickMenu` | kind: object
+- `[NS] sys_Setting` | kind: object
+- `[NS] sys_ShortcutKey` | kind: object
+- `[NS] sys_Storage` | kind: object
+- `[NS] sys_Timer` | kind: object
+- `[NS] sys_ToastMessage` | kind: object
+- `[NS] sys_Tool` | kind: object
+- `[NS] sys_Unit` | kind: object
+- `[NS] sys_WebSocket` | kind: object
+- `[NS] sys_Window` | kind: object
+
+## 完整签名（目录内仅此一项）
+
+- `PCB_PrimitivePour.create` | 参数: net:string(必填), layer:TPCB_LayersOfCopper(必填), complexPolygon:IPCB_Polygon(必填), pourFillMethod:EPCB_PrimitivePourFillMethod, preserveSilos:boolean, pourName:string, pourPriority:number, lineWidth:number, primitiveLock:boolean | 返回: IPCB_PrimitivePour
+  - 说明: 创建覆铜边框
+
+---
+生成口径校验：方法 893 / 类型 714 / 命名空间 119 / 类 118

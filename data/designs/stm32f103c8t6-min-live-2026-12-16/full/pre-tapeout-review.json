@@ -1,0 +1,762 @@
+{
+  "ok": true,
+  "report": {
+    "id": "pretapeout-1797432676334",
+    "boardName": "DSH",
+    "generatedAt": "2026/12/16 22:51:16",
+    "disclaimer": "ERC/DRC 0 报错 ≠ 可直接打板；请务必按以下三维交叉核对、工整度五条红线及人工终检清单逐项确认后再导出 Gerber 发板。",
+    "readinessLevel": "ready_after_manual_check",
+    "ercDrcSummary": {
+      "deterministicErrors": 0,
+      "deterministicWarnings": 0,
+      "liveDrcCount": 0,
+      "liveRatlinesCount": 0,
+      "liveOutOfBoardCount": 0
+    },
+    "angles": [
+      {
+        "id": "electrical_logic",
+        "title": "角度 1 · 原理图电气逻辑与上电安全",
+        "status": "pass",
+        "summary": "检出 1 项重点（P0:0 / P1:0 / P2:1），首项：外部 USB/供电接口未检出专用 ESD/TVS 防护器件",
+        "findingCount": 1
+      },
+      {
+        "id": "symbol_footprint_polarity",
+        "title": "角度 2 · 符号-封装-极性-丝印与朝向",
+        "status": "pass",
+        "summary": "本维度未发现自动检出的风险，仍需结合实物尺寸人工终检。",
+        "findingCount": 0
+      },
+      {
+        "id": "current_decoupling_return",
+        "title": "角度 3 · 载流-去耦-净空与地回流",
+        "status": "pass",
+        "summary": "检出 45 项重点（P0:0 / P1:0 / P2:45），首项：[DFM-DIAG-01] 存在 3.5mm 长斜线: 网络 NRST (TOP)",
+        "findingCount": 45
+      }
+    ],
+    "findings": [
+      {
+        "id": "pt-DFM-DIAG-01-1",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.5mm 长斜线: 网络 NRST (TOP)",
+        "detail": "走线为 3.5mm 的斜线段（dx=2.50mm, dy=2.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "NRST"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 NRST 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-2",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.4mm 长斜线: 网络 NRST (BOTTOM)",
+        "detail": "走线为 4.4mm 的斜线段（dx=3.10mm, dy=3.10mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "NRST"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 NRST 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-3",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 24.7mm 长斜线: 网络 PB11 (TOP)",
+        "detail": "走线为 24.7mm 的斜线段（dx=17.50mm, dy=17.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB11"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB11 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-4",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.1mm 长斜线: 网络 PA12 (TOP)",
+        "detail": "走线为 4.1mm 的斜线段（dx=2.90mm, dy=2.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA12"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA12 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-5",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 6.4mm 长斜线: 网络 USB_CC2 (TOP)",
+        "detail": "走线为 6.4mm 的斜线段（dx=4.50mm, dy=4.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "USB_CC2"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 USB_CC2 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-6",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 5.7mm 长斜线: 网络 PC13 (TOP)",
+        "detail": "走线为 5.7mm 的斜线段（dx=4.00mm, dy=4.00mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PC13"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PC13 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-7",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.5mm 长斜线: 网络 PC13 (BOTTOM)",
+        "detail": "走线为 3.5mm 的斜线段（dx=2.50mm, dy=2.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PC13"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PC13 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-8",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.4mm 长斜线: 网络 PC14 (BOTTOM)",
+        "detail": "走线为 4.4mm 的斜线段（dx=3.10mm, dy=3.10mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PC14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PC14 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-9",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 7.9mm 长斜线: 网络 PC14 (TOP)",
+        "detail": "走线为 7.9mm 的斜线段（dx=5.60mm, dy=5.60mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PC14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PC14 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-10",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 7.6mm 长斜线: 网络 PA0 (BOTTOM)",
+        "detail": "走线为 7.6mm 的斜线段（dx=5.40mm, dy=5.40mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA0 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-11",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.8mm 长斜线: 网络 PA1 (BOTTOM)",
+        "detail": "走线为 3.8mm 的斜线段（dx=2.70mm, dy=2.70mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA1"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA1 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-12",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.3mm 长斜线: 网络 PA1 (TOP)",
+        "detail": "走线为 3.3mm 的斜线段（dx=2.30mm, dy=2.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA1"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA1 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-13",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.3mm 长斜线: 网络 PA2 (TOP)",
+        "detail": "走线为 3.3mm 的斜线段（dx=2.30mm, dy=2.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA2"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA2 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-14",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.0mm 长斜线: 网络 PA3 (TOP)",
+        "detail": "走线为 4.0mm 的斜线段（dx=2.80mm, dy=2.80mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA3 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-15",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 7.4mm 长斜线: 网络 PA4 (TOP)",
+        "detail": "走线为 7.4mm 的斜线段（dx=5.20mm, dy=5.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA4"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA4 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-16",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 10.7mm 长斜线: 网络 PA5 (TOP)",
+        "detail": "走线为 10.7mm 的斜线段（dx=7.60mm, dy=7.60mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA5"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA5 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-17",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 14.1mm 长斜线: 网络 PA6 (TOP)",
+        "detail": "走线为 14.1mm 的斜线段（dx=10.00mm, dy=10.00mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA6"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA6 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-18",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 17.7mm 长斜线: 网络 PA7 (TOP)",
+        "detail": "走线为 17.7mm 的斜线段（dx=12.50mm, dy=12.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA7"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA7 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-19",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 21.2mm 长斜线: 网络 PB0 (TOP)",
+        "detail": "走线为 21.2mm 的斜线段（dx=15.00mm, dy=15.00mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB0 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-20",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 17.7mm 长斜线: 网络 PB1 (TOP)",
+        "detail": "走线为 17.7mm 的斜线段（dx=12.50mm, dy=12.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB1"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB1 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-21",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 18.0mm 长斜线: 网络 PB2 (TOP)",
+        "detail": "走线为 18.0mm 的斜线段（dx=12.70mm, dy=12.70mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB2"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB2 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-22",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 22.5mm 长斜线: 网络 PB10 (TOP)",
+        "detail": "走线为 22.5mm 的斜线段（dx=15.90mm, dy=15.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB10"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB10 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-23",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 18.7mm 长斜线: 网络 PB12 (TOP)",
+        "detail": "走线为 18.7mm 的斜线段（dx=13.20mm, dy=13.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB12"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB12 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-24",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 15.8mm 长斜线: 网络 PB13 (TOP)",
+        "detail": "走线为 15.8mm 的斜线段（dx=11.20mm, dy=11.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB13"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB13 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-25",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 12.9mm 长斜线: 网络 PB14 (TOP)",
+        "detail": "走线为 12.9mm 的斜线段（dx=9.10mm, dy=9.10mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB14 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-26",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 9.9mm 长斜线: 网络 PB15 (TOP)",
+        "detail": "走线为 9.9mm 的斜线段（dx=7.00mm, dy=7.00mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB15"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB15 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-27",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 7.1mm 长斜线: 网络 PA8 (TOP)",
+        "detail": "走线为 7.1mm 的斜线段（dx=5.00mm, dy=5.00mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA8"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA8 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-28",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.1mm 长斜线: 网络 PA9 (TOP)",
+        "detail": "走线为 4.1mm 的斜线段（dx=2.90mm, dy=2.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PA9"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PA9 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-29",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.7mm 长斜线: 网络 SWDIO (TOP)",
+        "detail": "走线为 4.7mm 的斜线段（dx=3.30mm, dy=3.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "SWDIO"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 SWDIO 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-30",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.7mm 长斜线: 网络 PB3 (TOP)",
+        "detail": "走线为 4.7mm 的斜线段（dx=3.30mm, dy=3.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB3 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-31",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 8.3mm 长斜线: 网络 PB4 (TOP)",
+        "detail": "走线为 8.3mm 的斜线段（dx=5.90mm, dy=5.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB4"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB4 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-32",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 5.5mm 长斜线: 网络 PB5 (TOP)",
+        "detail": "走线为 5.5mm 的斜线段（dx=3.90mm, dy=3.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB5"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB5 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-33",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 13.3mm 长斜线: 网络 PB6 (BOTTOM)",
+        "detail": "走线为 13.3mm 的斜线段（dx=9.40mm, dy=9.40mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB6"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB6 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-34",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 5.8mm 长斜线: 网络 PB7 (BOTTOM)",
+        "detail": "走线为 5.8mm 的斜线段（dx=4.10mm, dy=4.10mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB7"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB7 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-35",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 9.6mm 长斜线: 网络 BOOT0 (BOTTOM)",
+        "detail": "走线为 9.6mm 的斜线段（dx=6.80mm, dy=6.80mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "BOOT0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 BOOT0 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-36",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.7mm 长斜线: 网络 BOOT0 (TOP)",
+        "detail": "走线为 4.7mm 的斜线段（dx=3.30mm, dy=3.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "BOOT0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 BOOT0 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-37",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 7.5mm 长斜线: 网络 PB8 (TOP)",
+        "detail": "走线为 7.5mm 的斜线段（dx=5.30mm, dy=5.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB8"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB8 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-38",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 13.7mm 长斜线: 网络 PB8 (BOTTOM)",
+        "detail": "走线为 13.7mm 的斜线段（dx=9.70mm, dy=9.70mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB8"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB8 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-39",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 12.3mm 长斜线: 网络 PB9 (BOTTOM)",
+        "detail": "走线为 12.3mm 的斜线段（dx=8.70mm, dy=8.70mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "PB9"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 PB9 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-40",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 10.2mm 长斜线: 网络 GND (BOTTOM)",
+        "detail": "走线为 10.2mm 的斜线段（dx=7.20mm, dy=7.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "GND"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 GND 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-41",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 5.9mm 长斜线: 网络 GND (TOP)",
+        "detail": "走线为 5.9mm 的斜线段（dx=4.20mm, dy=4.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "GND"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 GND 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-42",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.1mm 长斜线: 网络 USB_5V (BOTTOM)",
+        "detail": "走线为 4.1mm 的斜线段（dx=2.90mm, dy=2.90mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "USB_5V"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 USB_5V 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-43",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.7mm 长斜线: 网络 USB_5V (TOP)",
+        "detail": "走线为 3.7mm 的斜线段（dx=2.60mm, dy=2.60mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "USB_5V"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 USB_5V 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-44",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 3.5mm 长斜线: 网络 3V3 (BOTTOM)",
+        "detail": "走线为 3.5mm 的斜线段（dx=2.50mm, dy=2.50mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "3V3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 3V3 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-DFM-DIAG-01-45",
+        "angle": "current_decoupling_return",
+        "risk": "P2",
+        "title": "[DFM-DIAG-01] 存在 4.0mm 长斜线: 网络 3V3 (TOP)",
+        "detail": "走线为 4.0mm 的斜线段（dx=2.80mm, dy=2.80mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+        "targets": [
+          "3V3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "将网络 3V3 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。"
+      },
+      {
+        "id": "pt-external-esd",
+        "angle": "electrical_logic",
+        "risk": "P2",
+        "title": "外部 USB/供电接口未检出专用 ESD/TVS 防护器件",
+        "detail": "直接插拔接口缺少 VBUS/D+/D- TVS 防护时，人体静电或热插拔浪涌可能击穿串口桥或 MCU IO。",
+        "targets": [
+          "J1"
+        ],
+        "verifyMethod": "核对产品是否需要裸板热插拔；量产或经常插拔建议在 USB D+/D-/VBUS 靠近接口处加低容值 ESD/TVS。",
+        "fixSuggestion": "可在接口紧邻位置追加 USBLC6-2SC6 等低结电容 ESD 保护器件，并串联防反接/PTC。"
+      }
+    ],
+    "manualChecklist": [
+      {
+        "id": "chk-power-rating",
+        "category": "供电与耐压",
+        "risk": "P1",
+        "title": "核对所有输入电源、LDO/DC-DC 耐压余量及电容额定电压（建议 ≥ 2× 工作电压）",
+        "targets": [
+          "3V3",
+          "USB_5V",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "打开原理图逐个核对供电树前后级耐压、MLCC 降额余量，确认无 5V 误接入 3.3V IO 域。",
+        "checked": false
+      },
+      {
+        "id": "chk-key-pins",
+        "category": "关键引脚",
+        "risk": "P0",
+        "title": "核对 BOOT0/NRST/EN 上下拉、UART TXD↔RXD 交叉与 USB CC1/CC2 独立 5.1kΩ 下拉",
+        "targets": [
+          "U1"
+        ],
+        "howToVerify": "按芯片手册引脚真值表逐条勾选：上电默认状态确定、下载/复位可正常工作、通信线未直连同向反接。",
+        "checked": false
+      },
+      {
+        "id": "chk-footprint-polarity",
+        "category": "封装与方向",
+        "risk": "P0",
+        "title": "交叉核对器件 LCSC 料号、1脚方向、LED/二极管极性丝印与 Type-C/排针板边朝向",
+        "targets": [
+          "J1",
+          "J2",
+          "Y1",
+          "SW1",
+          "C1",
+          "C2"
+        ],
+        "howToVerify": "开启 PCB 3D 预览检查 Type-C 开口朝板外、LED 阴极丝印方向正确、晶振 2/4 脚对应封装一致。",
+        "checked": false
+      },
+      {
+        "id": "chk-current-via",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "确认 VBUS/电源主干线宽（≥0.4~0.8mm）、换层多过孔及芯片 100nF 去耦贴近引脚（≤5mm）",
+        "targets": [
+          "3V3",
+          "USB_5V",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "在 PCB 中用测量工具实测电源线宽与去耦回流路径，确认每颗去耦电容紧贴 VDD/VSS 引脚且地过孔就近打孔。",
+        "checked": false
+      },
+      {
+        "id": "chk-mech-pokayoke",
+        "category": "结构与防呆",
+        "risk": "P1",
+        "title": "确认定位孔/外框尺寸、丝印不压焊盘、接插件防呆与插拔不干涉相邻器件",
+        "targets": [
+          "BoardOutline",
+          "J1",
+          "J2",
+          "Y1"
+        ],
+        "howToVerify": "检查 3D 模型与实物外壳/杜邦线/Type-C 公头包胶尺寸，确认无立碑焊盘不对称、无丝印压露铜焊盘。",
+        "checked": false
+      },
+      {
+        "id": "chk-rf-osc-keepout",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "核对天线/NFC 线圈净空区无铺铜遮挡，晶振下方地平面连续不跨分割",
+        "targets": [
+          "Y1"
+        ],
+        "howToVerify": "检查 Top/Bottom 铺铜边界是否与天线/线圈保持足够净空，高速晶振走线尽量短直且包地不穿缝。",
+        "checked": false
+      }
+    ],
+    "tidinessRedlines": [
+      {
+        "code": "RL-1",
+        "title": "无依据碎折、绕回或冗余换层",
+        "status": "warn",
+        "evidence": "单信号多次换层(USB_5V:8孔)，请结合真实拓扑核查是否确有避让/屏蔽依据。",
+        "targets": [
+          "USB_5V"
+        ]
+      },
+      {
+        "code": "RL-2",
+        "title": "总线散乱或不受控耦合",
+        "status": "pass",
+        "evidence": "已检测 USB、SWD 总线，未触发 SI/间距违规（请图面目视确认同组走向整齐）。",
+        "targets": [
+          "USB_CC1",
+          "USB_CC2",
+          "SWCLK",
+          "SWDIO"
+        ]
+      },
+      {
+        "code": "RL-3",
+        "title": "薄弱接入（焊盘交接铜宽 / 盘中孔风险）",
+        "status": "pass",
+        "evidence": "走线线宽/过孔孔径/非盘中孔校验通过（579 线 / 82 孔）。",
+        "targets": []
+      },
+      {
+        "code": "RL-4",
+        "title": "无依据的供电窄颈",
+        "status": "pass",
+        "evidence": "未检出电源同层细颈断层或载流线宽告警。",
+        "targets": []
+      },
+      {
+        "code": "RL-5",
+        "title": "丝印居中跨座歧义与同名混淆",
+        "status": "pass",
+        "evidence": "已检 6 条丝印无压焊盘报错（仍请人工确认排针 1 脚与正负极标注无歧义）。",
+        "targets": [
+          "J1",
+          "J2",
+          "D1"
+        ]
+      }
+    ],
+    "dimensionMatrix": [
+      {
+        "id": "schematic_readability",
+        "label": "1. 原理图可读性与逻辑",
+        "status": "pass",
+        "evidence": "24 器件网表通过（终检请核对图面标注清晰度）"
+      },
+      {
+        "id": "routing_tidiness",
+        "label": "2. 布局与布线工整度",
+        "status": "pending",
+        "evidence": "红线存在待核验项（0 项未采集全几何），需图面复核"
+      },
+      {
+        "id": "pour_return_path",
+        "label": "3. 铺铜、接地与回流",
+        "status": "pass",
+        "evidence": "GND 铺铜与回流路径检查通过（终检请核晶振下不跨缝）"
+      },
+      {
+        "id": "electrical",
+        "label": "4. 电气 ERC / DRC 连通",
+        "status": "pass",
+        "evidence": "确定性 0 错 · 真机 DRC=0 / 飞线=0"
+      },
+      {
+        "id": "manufacturing",
+        "label": "5. 制造与 DFM / BOM 条件",
+        "status": "pass",
+        "evidence": "DFM 工艺与基础物料条件通过（发板前请复核导出 Gerber/CPL）"
+      },
+      {
+        "id": "real_board_bringup",
+        "label": "6. 实板性能与首板验证",
+        "status": "pending",
+        "evidence": "尚未执行实物打板、受控限流上电与示波器/功能实测（电脑验证不可替代实板验证）。"
+      }
+    ]
+  }
+}

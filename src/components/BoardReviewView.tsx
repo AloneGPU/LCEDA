@@ -21,11 +21,13 @@ import type {
   CustomSkillProfile,
   DesignPatchAction,
   EdaProject,
+  LlmClientConfig,
 } from '../types/eda';
 
 interface BoardReviewViewProps {
   project: EdaProject | null;
   activeSkill: CustomSkillProfile | null;
+  llmConfig?: LlmClientConfig | null;
   onFocusFinding: (finding: AuditFinding) => void;
   onApplyPatch: (patch: DesignPatchAction) => void;
   onRequestImportProject: () => void;
@@ -34,6 +36,7 @@ interface BoardReviewViewProps {
 export const BoardReviewView: React.FC<BoardReviewViewProps> = ({
   project,
   activeSkill,
+  llmConfig = null,
   onFocusFinding,
   onApplyPatch,
   onRequestImportProject,
@@ -53,8 +56,8 @@ export const BoardReviewView: React.FC<BoardReviewViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const liveDeterministic = useMemo(
-    () => (project ? evaluateBoardSelfReview(project) : null),
-    [project]
+    () => (project ? evaluateBoardSelfReview(project, activeSkill) : null),
+    [project, activeSkill]
   );
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +99,7 @@ export const BoardReviewView: React.FC<BoardReviewViewProps> = ({
           imageMimeType: uploadedFile?.mimeType,
           fileName: uploadedFile?.name,
           customSkill: activeSkill,
+          llmConfig,
         }),
       });
       const data = await resp.json();
@@ -329,7 +333,7 @@ export const BoardReviewView: React.FC<BoardReviewViewProps> = ({
                     <span className="text-xs font-normal text-slate-400"> / 100</span>
                   </div>
                   <div className="mt-1 text-[11px] text-slate-600 tabular-nums">
-                    碰撞 {metrics.footprintCollisions.length} · 板边越界 {metrics.boardEdgeViolations.length} · 最小线距{' '}
+                    碰撞 {metrics.footprintCollisions.length} · 板边越界 {metrics.boardEdgeViolations.length} · 最小线距(估算){' '}
                     {metrics.minTrackClearanceMm !== null ? `${metrics.minTrackClearanceMm}mm` : '—'}
                   </div>
                 </div>

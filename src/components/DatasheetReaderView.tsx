@@ -1,14 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { FileUp, FileText, Loader2, ShieldAlert, Cpu } from 'lucide-react';
-import type { DatasheetSpec } from '../types/eda';
+import type { DatasheetSpec, LlmClientConfig } from '../types/eda';
 
 interface DatasheetReaderViewProps {
   datasheets: DatasheetSpec[];
+  llmConfig?: LlmClientConfig | null;
   onAddDatasheet: (spec: DatasheetSpec) => void;
 }
 
 export const DatasheetReaderView: React.FC<DatasheetReaderViewProps> = ({
   datasheets,
+  llmConfig = null,
   onAddDatasheet,
 }) => {
   const [selectedId, setSelectedId] = useState<string>(datasheets[0]?.id ?? '');
@@ -27,7 +29,7 @@ export const DatasheetReaderView: React.FC<DatasheetReaderViewProps> = ({
       const resp = await fetch('/api/datasheet/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileName: 'Pasted Datasheet Excerpt', rawText }),
+        body: JSON.stringify({ fileName: 'Pasted Datasheet Excerpt', rawText, llmConfig }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || '解析失败');
@@ -69,6 +71,7 @@ export const DatasheetReaderView: React.FC<DatasheetReaderViewProps> = ({
           fileName: file.name,
           mimeType: file.type || 'application/pdf',
           base64Data,
+          llmConfig,
         }),
       });
       const data = await resp.json();

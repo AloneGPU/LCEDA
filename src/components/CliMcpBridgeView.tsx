@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Terminal, Download, Check, Copy, Play, RefreshCw, ExternalLink } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronRight, Copy, Download, ExternalLink, ListChecks, Plug, RefreshCw, ScanSearch, Terminal, Workflow } from 'lucide-react';
 import { buildAgentSkillFiles, downloadAgentSkillZip } from '../lib/skillBundleBuilder';
 import type { CustomSkillProfile, EdaProject } from '../types/eda';
 
@@ -13,6 +13,8 @@ interface CliMcpBridgeViewProps {
   onCheckBridge: () => Promise<void>;
   cliLogs: Array<{ id: string; command: string; output: string; ok: boolean }>;
   onRunCliArgs: (args: string[], labelCommand: string) => Promise<void>;
+  /** Capture the live editor project through the server (/api/live/capture). */
+  onLiveCapture?: () => Promise<void>;
 }
 
 export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
@@ -25,255 +27,191 @@ export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
   onCheckBridge,
   cliLogs,
   onRunCliArgs,
+  onLiveCapture,
 }) => {
-  const [activeFile, setActiveFile] = useState<
-    | 'skillMd'
-    | 'hardwareContextJson'
-    | 'mcpServerJs'
-    | 'mcpConfigJson'
-    | 'localBridgeJs'
-    | 'subagentApiDoc'
-    | 'cliCheatsheetMd'
-  >('skillMd');
+
+  const [expanded, setExpanded] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [notice, setNotice] = useState('');
+  const [includeProject, setIncludeProject] = useState(false);
+  const [backend, setBackend] = useState('检测中');
+  const [readiness, setReadiness] = useState('');
+  const [caps, setCaps] = useState<Record<string, { status: string }> | null>(null);
+  const [file, setFile] = useState<keyof typeof previews>('mcpConfigJson');
+  const [preview, setPreview] = useState(false);
+  const [script, setScript] = useState('');
   const [copied, setCopied] = useState(false);
-  const [customJs, setCustomJs] = useState("return eda.sys_Environment.getEditorCurrentVersion()");
-  const [downloading, setDownloading] = useState(false);
+  const context = includeProject ? project : null;
+  const files = useMemo(() => expanded && preview ? buildAgentSkillFiles(49731, activeSkill, context) : null,
+    [expanded, preview, activeSkill, context]);
 
-  const files = buildAgentSkillFiles(49731, activeSkill, project);
-  const activeContent = files[activeFile];
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/health', { signal: controller.signal }).then(r => r.json())
+      .then(data => setBackend(data.ok ? '工作台在线' : '工作台不可用'))
+      .catch(() => { if (!controller.signal.aborted) setBackend('工作台不可用'); });
+    return () => controller.abort();
+  }, []);
 
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(activeContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
+  useEffect(() => {
+    if (!expanded) return;
+    const controller = new AbortController();
+    fetch('/api/engine/status', { signal: controller.signal }).then(r => r.json())
+      .then(data => setCaps(data.capabilities?.capabilities ?? {}))
+      .catch(() => { if (!controller.signal.aborted) setCaps({}); });
+    return () => controller.abort();
+  }, [expanded]);
 
-  const handleDownloadZip = async () => {
-    setDownloading(true);
+  useEffect(() => {
+    setIncludeProject(false);
+    setReadiness('');
+  }, [project?.id, activeSkill?.id]);
+
+  const run = async (label: string, action: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(label);
+    setNotice('');
     try {
-      const blob = await downloadAgentSkillZip(49731, activeSkill, project);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'lceda-codesign-agent-skill.zip';
-      a.click();
-      URL.revokeObjectURL(url);
+      await action();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : '操作未完成');
     } finally {
-      setDownloading(false);
+      setBusy('');
     }
   };
 
+  const download = async () => {
+    const url = URL.createObjectURL(await downloadAgentSkillZip(49731, activeSkill, context));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'lceda-codesign-agent-skill.zip';
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const checkCoverage = async () => {
+    const resp = await fetch('/api/v1/live-readiness');
+    const result = await resp.json();
+    setReadiness((result.ready ? '采集就绪' : '采集受限') + ' · ' +
+      (result.blockers?.join('、') || result.level || '请检查当前工程'));
+  };
+
+  const unavailable = Boolean(busy) || !bridgeConnected || isMobileTerminal;
+  const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed';
+  const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50';
+  const field = 'min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-800';
+  const row = 'flex flex-wrap items-center justify-between gap-4 py-5';
+  const heading = 'flex items-center gap-2 text-sm font-semibold text-slate-900';
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full">
-      {/* Left: Local EasyEDA Pro CLI Bridge & Live Runner */}
-      <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl flex flex-col overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+    <div className="mx-auto max-w-4xl min-w-0 text-sm lg:h-full lg:overflow-y-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 pt-2">
+        <h2 className="text-lg font-semibold text-slate-900">连接与集成</h2>
+        <span className="text-xs text-slate-500" role="status">{backend}</span>
+      </div>
+      <div className="divide-y divide-slate-200 border-y border-slate-200">
+        <section className={row}>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">嘉立创EDA专业版官方 CLI 桥接台</h2>
-            <p className="text-xs text-slate-500">对接 easyeda-pro status / doc / exec 原生指令</p>
-          </div>
-          <a
-            href="https://prodocs.lceda.cn/cn/api/guide/cli.html"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline whitespace-nowrap shrink-0"
-          >
-            <span>官方文档</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
-
-        <div className="p-4 space-y-4 flex-1 lg:overflow-y-auto">
-          {isMobileTerminal && (
-            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-              当前处于移动端视图：本地 <code className="font-mono">127.0.0.1:49731</code> CLI 桥接需在运行嘉立创EDA客户端的 PC 端使用；你在手机端仍可查看导出脚本或通过云端同步与 PC 端联动。
-            </div>
-          )}
-
-          {/* Bridge Connection Config */}
-          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-800">本地 CLI Relay 地址</span>
-              <span className={`text-xs font-medium ${bridgeConnected ? 'text-emerald-700' : 'text-slate-500'}`}>
-                {bridgeConnected ? '已连接客户端' : '未连接本地桥接'}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={bridgeUrl}
-                onChange={(e) => onBridgeUrlChange(e.target.value)}
-                className="flex-1 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-              />
-              <button
-                type="button"
-                onClick={onCheckBridge}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 whitespace-nowrap shrink-0"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>检测</span>
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              下载集成包后，在 PC 本地终端执行 <code className="font-mono text-slate-800">node local-bridge.mjs</code>，即可让本工作台与运行中的嘉立创EDA专业版客户端直连。
+            <h3 className={heading}><Plug size={17} />嘉立创 EDA 专业版</h3>
+            <p role="status" className={'mt-2 text-xs ' + (bridgeConnected ? 'text-emerald-700' : 'text-slate-500')}>
+              {isMobileTerminal ? '移动端只读' : bridgeConnected ? '客户端已连接' : '客户端未连接'}
             </p>
-            <ol className="text-[11px] text-slate-600 space-y-1 pt-1 border-t border-slate-200 list-decimal list-inside">
-              <li>在电脑上打开嘉立创EDA专业版并打开目标工程（v2.2+ 内置 CLI）。</li>
-              <li>点击右侧「下载完整 Skill + MCP (.zip)」，解压并在本机运行 <code className="font-mono text-slate-800">node local-bridge.mjs</code>。</li>
-              <li>点击上方「检测」显示已连接后，回画布顶部点「同步客户端工程」即可实时拉取与写回。</li>
-            </ol>
           </div>
-
-          {/* Preset Official CLI Quick Actions */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-800">官方 CLI 实机指令执行</div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onRunCliArgs(['status'], 'easyeda-pro status')}
-                className="px-3 py-2 text-left text-xs font-mono border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-800"
-              >
-                easyeda-pro status
-              </button>
-              <button
-                type="button"
-                onClick={() => onRunCliArgs(['doc', 'api', 'sch_PrimitiveComponent'], 'easyeda-pro doc api sch_PrimitiveComponent')}
-                className="px-3 py-2 text-left text-xs font-mono border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-800"
-              >
-                doc api sch_Primitive...
-              </button>
-              <button
-                type="button"
-                onClick={() => onRunCliArgs(['doc', 'format'], 'easyeda-pro doc format')}
-                className="px-3 py-2 text-left text-xs font-mono border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-800"
-              >
-                easyeda-pro doc format
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  onRunCliArgs(
-                    ['exec', 'return await eda.pcb_Drc.check()'],
-                    'easyeda-pro exec "return await eda.pcb_Drc.check()"'
-                  )
-                }
-                className="px-3 py-2 text-left text-xs font-mono border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-800"
-              >
-                exec pcb_Drc.check()
-              </button>
-            </div>
-          </div>
-
-          {/* Custom JS Execution */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-800">执行自定义 eda.* 脚本 (easyeda-pro exec)</div>
-            <textarea
-              rows={3}
-              value={customJs}
-              onChange={(e) => setCustomJs(e.target.value)}
-              className="w-full p-2.5 text-xs font-mono rounded-lg border border-slate-200 bg-slate-900 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/30"
-            />
-            <button
-              type="button"
-              onClick={() => onRunCliArgs(['exec', customJs], `easyeda-pro exec "${customJs}"`)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white"
-            >
-              <Play className="w-3.5 h-3.5" />
-              <span>运行 exec 脚本</span>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={button} disabled={!!busy || isMobileTerminal} onClick={() => void run('check', onCheckBridge)}>
+              <RefreshCw size={15} className={busy === 'check' ? 'animate-spin' : ''} />{busy === 'check' ? '检测中' : '检测连接'}
+            </button>
+            <button type="button" className={primary} disabled={unavailable || !onLiveCapture} onClick={() => onLiveCapture && void run('capture', onLiveCapture)}>
+              <ScanSearch size={15} />{busy === 'capture' ? '采集中' : '采集当前工程'}
             </button>
           </div>
-
-          {/* Execution Logs */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-800">客户端返回输出 (JSON Output)</div>
-            <div className="rounded-lg bg-slate-950 text-slate-200 p-3 font-mono text-[11px] max-h-48 overflow-y-auto space-y-2.5">
-              {cliLogs.length === 0 ? (
-                <div className="text-slate-500">连接本地桥接服务后，点击上方指令将实时输出嘉立创EDA客户端执行结果...</div>
-              ) : (
-                cliLogs.map((log) => (
-                  <div key={log.id} className="space-y-1 border-b border-slate-800 pb-2 last:border-b-0 last:pb-0">
-                    <div className="text-blue-400">$ {log.command}</div>
-                    <pre className={`whitespace-pre-wrap break-all ${log.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
-                      {log.output}
-                    </pre>
-                  </div>
-                ))
-              )}
-            </div>
+        </section>
+        <section className={row}>
+          <div className="min-w-0 break-words">
+            <h3 className={heading}><Workflow size={17} />MCP 与 Skill</h3>
+            <p className="mt-2 text-xs text-slate-500">{activeSkill?.name || '标准 Skill'} · stdio · 未检测宿主连接</p>
+            {project && <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
+              <input type="checkbox" checked={includeProject} onChange={e => setIncludeProject(e.target.checked)} />
+              附带工程数据（BOM、引脚网络、手册参数）
+            </label>}
           </div>
-        </div>
+          <button type="button" disabled={!!busy} onClick={() => void run('zip', download)} className={button}>
+            <Download size={15} />{busy === 'zip' ? '打包中' : '下载集成包'}
+          </button>
+        </section>
+        <button type="button" className="flex w-full items-center gap-2 py-4 text-sm font-medium text-slate-700 hover:text-blue-700" aria-expanded={expanded} aria-controls="bridge-advanced" onClick={() => setExpanded(!expanded)}>
+          <ChevronRight size={16} className={expanded ? 'rotate-90' : ''} />高级设置与诊断
+        </button>
       </div>
-
-      {/* Right: AI-Callable MCP Server, Sub-Agent HTTP API & Skill Bundle Generator */}
-      <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl flex flex-col overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">子 Agent / MCP Server / Skill 集成包</h2>
-            <p className="text-xs text-slate-500">
-              {activeSkill
-                ? `已封装专属 Skill「${activeSkill.name}」与硬件上下文，支持主 Agent / MCP 直连`
-                : '支持主 Agent 通过 HTTP 子智能体接口或 MCP 协议直接调用'}
-            </p>
+      {notice && <p role="alert" className="py-2 text-xs text-rose-700">{notice}</p>}
+      <div id="bridge-advanced" hidden={!expanded}>
+        {expanded && <div className="divide-y divide-slate-200 text-xs text-slate-700">
+          <div className={row}>
+            <label className="flex min-w-0 flex-1 flex-col gap-2 font-medium">桥接地址
+              <input className={field} value={bridgeUrl} onChange={e => onBridgeUrlChange(e.target.value)} />
+            </label>
+            <a className="inline-flex items-center gap-1 text-blue-700" href="https://prodocs.lceda.cn/cn/api/guide/cli.html" target="_blank" rel="noreferrer">CLI 文档<ExternalLink size={13} /></a>
           </div>
-          <button
-            type="button"
-            disabled={downloading}
-            onClick={handleDownloadZip}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{downloading ? '打包中...' : '下载完整 Skill + MCP (.zip)'}</span>
-          </button>
-        </div>
-
-        {/* File Tabs */}
-        <div className="px-4 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1">
-            {(
-              [
-                ['skillMd', 'SKILL.md'],
-                ['hardwareContextJson', 'hardware-context.json'],
-                ['mcpServerJs', 'mcp-server.mjs'],
-                ['mcpConfigJson', 'mcp.json'],
-                ['localBridgeJs', 'local-bridge.mjs'],
-                ['subagentApiDoc', 'Sub-Agent API'],
-                ['cliCheatsheetMd', 'CLI 速查手册'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveFile(key)}
-                className={`px-2.5 py-1.5 text-xs font-mono rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  activeFile === key
-                    ? 'bg-white text-slate-900 border border-slate-200 shadow-xs font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? '已复制' : '复制代码'}</span>
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-auto bg-slate-950 p-4">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 mb-2">
-            <Terminal className="w-3.5 h-3.5" />
-            <span>{activeFile}</span>
-          </div>
-          <pre className="text-xs font-mono text-slate-100 leading-relaxed whitespace-pre-wrap">
-            {activeContent}
-          </pre>
-        </div>
+          <details className="py-4">
+            <summary className="cursor-pointer font-medium">会话与只读诊断</summary>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {diagnostics.map(([label, ...args]) => <button key={label} type="button" className={button}
+                disabled={!!busy || isMobileTerminal}
+                onClick={() => void run(label, () => onRunCliArgs(args, 'lceda-pro ' + args.join(' ')))}>
+                <Terminal size={14} />{label}
+              </button>)}
+              <button type="button" className={button} disabled={unavailable} onClick={() => void run('coverage',checkCoverage)}><ListChecks size={14} />检查覆盖度</button>
+            </div>
+            {readiness && <p className="mt-2" role="status">{readiness}</p>}
+            <dl className="mt-4 grid gap-1 sm:grid-cols-2">
+              {caps && Object.entries(caps).map(([name, cap]) => <div key={name} className="flex flex-wrap justify-between gap-1 border-b border-slate-100 py-1 sm:mr-4">
+                <dt className="font-mono">{name}</dt><dd>{cap.status}</dd>
+              </div>)}
+            </dl>
+          </details>
+          <details className="py-4">
+            <summary className="cursor-pointer font-medium">脚本预览</summary>
+            <textarea className={field + ' mt-3 w-full'} rows={4} aria-label="脚本草稿" value={script} onChange={e => setScript(e.target.value)} />
+            <p className="mt-2">{new Blob([script]).size} 字节 · 仅本地预览 · 原生自动布线已禁用</p>
+          </details>
+          <details className="py-4">
+            <summary className="cursor-pointer font-medium">执行日志（{cliLogs.length}）</summary>
+            {!cliLogs.length && <p className="mt-3">暂无记录</p>}
+            {cliLogs.map(log => <div key={log.id} className="mt-3 break-all">
+              <div className={log.ok ? 'text-emerald-700' : 'text-rose-700'}>{log.command}</div>
+              <pre className="mt-1 max-h-52 overflow-auto whitespace-pre-wrap bg-slate-100 p-3">{log.output}</pre>
+            </div>)}
+          </details>
+          <details className="py-4" onToggle={e => setPreview(e.currentTarget.open)}>
+            <summary className="cursor-pointer font-medium">集成文件预览</summary>
+            {files && <>
+              <div className="my-3 flex flex-wrap gap-2">
+                <select aria-label="集成文件" className={field + ' flex-1'} value={file} onChange={e => { setFile(e.target.value as keyof typeof previews); setCopied(false); }}>
+                  {Object.entries(previews).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+                <button type="button" className={button} disabled={!!busy} onClick={() => void run('copy', async () => {
+                  await navigator.clipboard.writeText(files[file]);
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 1500);
+                })}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? '已复制' : '复制'}</button>
+              </div>
+              <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-slate-950 p-4 leading-relaxed text-slate-100">{files[file]}</pre>
+            </>}
+          </details>
+        </div>}
       </div>
     </div>
   );
+};
+
+const diagnostics = [
+  ['客户端诊断', 'doctor'], ['会话列表', 'session', 'list'], ['工作模式', 'mode', 'query'],
+  ['原理图接口', 'doc', 'api', '--class-name', 'SCH_SourcePrimitiveComponent'],
+  ['DRC 接口', 'doc', 'api', '--search', 'pcb_Drc'], ['文件格式', 'doc', 'format'],
+];
+
+const previews = {
+  mcpConfigJson: 'mcp.json', subagentApiDoc: 'Sub-Agent API', skillMd: 'SKILL.md',
+  hardwareContextJson: 'hardware-context.json', mcpServerJs: 'mcp-server.mjs',
+  localBridgeJs: 'local-bridge.mjs', cliCheatsheetMd: 'CLI 速查手册',
 };

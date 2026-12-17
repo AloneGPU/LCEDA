@@ -1,0 +1,140 @@
+{
+  "skill": "pcb-revision-release",
+  "source": "最新版 pcbSKILL2026年12月10日_修订10.md (2026.12.10.1)",
+  "source_bytes": 388819,
+  "source_lines": 3203,
+  "headings_outside_fences": 120,
+  "anchors": 37,
+  "scripts": [
+    {
+      "path": "scripts/kicad_connect.py",
+      "kind": "embedded",
+      "source_lines": "1705-2080",
+      "encoding": "utf-8",
+      "bytes": 18146,
+      "sha256": "c39f7530577b395b0c4c2cdc07149177434530a0352737ec30f177226dcae387",
+      "usage": "python kicad_connect.py [--cli <path>] [--smoke] [--ipc]",
+      "run_check": "--help 实跑通过；未做 EDA 探测/启动",
+      "declared_sha256": "c39f7530577b395b0c4c2cdc07149177434530a0352737ec30f177226dcae387",
+      "hash_matches_original": true
+    },
+    {
+      "path": "scripts/altium_connect.ps1",
+      "kind": "embedded",
+      "source_lines": "2089-2314",
+      "encoding": "utf-8-sig",
+      "bytes": 12336,
+      "sha256": "4be5db1a9164c561d22f329ef94fb1c4d3ff22be47fa24e121039c93eddef2b6",
+      "usage": "PowerShell -File altium_connect.ps1 -Action Detect|Launch|PrepareProbe|VerifyProbe",
+      "run_check": "仅静态校验哈希，未拉起 AD",
+      "declared_sha256": "4be5db1a9164c561d22f329ef94fb1c4d3ff22be47fa24e121039c93eddef2b6",
+      "hash_matches_original": true
+    },
+    {
+      "path": "scripts/altium_probe.pas",
+      "kind": "embedded",
+      "source_lines": "2322-2372",
+      "encoding": "utf-8",
+      "bytes": 1631,
+      "sha256": "471fb5eed574ed02197c1f4168fe7342b1a8ed961360049c05fd1cf75d95a04c",
+      "usage": "由 altium_connect.ps1 -Action PrepareProbe 生成实例后使用",
+      "run_check": "模板不可直接运行（原文明确）",
+      "declared_sha256": "471fb5eed574ed02197c1f4168fe7342b1a8ed961360049c05fd1cf75d95a04c",
+      "hash_matches_original": true
+    },
+    {
+      "path": "scripts/cli_connect.py",
+      "kind": "embedded",
+      "source_lines": "2380-2618",
+      "encoding": "utf-8",
+      "bytes": 11392,
+      "sha256": "93f395f9ea81cada8225c7cc335eb24821463792a50070bca588e669b30bfbc5",
+      "usage": "python cli_connect.py [--exe <path>] [--project <abs>]",
+      "run_check": "--help 实跑通过；未做端点探测",
+      "declared_sha256": "93f395f9ea81cada8225c7cc335eb24821463792a50070bca588e669b30bfbc5",
+      "hash_matches_original": true
+    },
+    {
+      "path": "scripts/cli_release.py",
+      "kind": "embedded",
+      "source_lines": "2626-2904",
+      "encoding": "utf-8",
+      "bytes": 12022,
+      "sha256": "d243013f37e793eba7fc6e6d05a23ce5a7195ba151fd935de122d6c17023a79b",
+      "usage": "python cli_release.py --download-dir <dir> [--min-version V]",
+      "run_check": "--help 实跑通过；未下载安装包",
+      "declared_sha256": "d243013f37e793eba7fc6e6d05a23ce5a7195ba151fd935de122d6c17023a79b",
+      "hash_matches_original": true
+    },
+    {
+      "path": "scripts/check_allegro_constraints.py",
+      "kind": "sample",
+      "source_lines": "269-372",
+      "encoding": "utf-8",
+      "bytes": 4783,
+      "sha256": "18c992e740651a4b8c179e35a086aada09f799b5a1d5b99fc9c41956dd6f5e5e",
+      "usage": "python check_allegro_constraints.py [expected.csv actual.csv]",
+      "run_check": "无参合成样例实跑通过：查出漏项/多项/禁用/限值不符"
+    },
+    {
+      "path": "scripts/check_adc_upgrade.py",
+      "kind": "sample",
+      "source_lines": "582-617",
+      "encoding": "utf-8",
+      "bytes": 1523,
+      "sha256": "749caaf4693855a22888dc490004a301a5fa9f774faffc80c106638b4500bad6",
+      "usage": "python check_adc_upgrade.py",
+      "run_check": "实跑通过：CH4 输出「冲突待决」与「保留实例修改」"
+    },
+    {
+      "path": "scripts/check_s21.py",
+      "kind": "sample",
+      "source_lines": "1006-1088",
+      "encoding": "utf-8",
+      "bytes": 3475,
+      "sha256": "8130e74fe82dcf819f21d4e7f429ad3e31e14786e52b1652be80d001f3fb37d0",
+      "usage": "python check_s21.py filter.s2p 1e9 3.1 --z0-ohm 50",
+      "run_check": "未实跑：本机无 scikit-rf（原文要求 NumPy + scikit-rf 环境）"
+    },
+    {
+      "path": "scripts/check_hdi_stack.py",
+      "kind": "sample",
+      "source_lines": "2920-3164",
+      "encoding": "utf-8",
+      "bytes": 11055,
+      "sha256": "248a2030f66ade894dfab7f631e804accb64b12b33ac22cba03ca4880249f912",
+      "usage": "python check_hdi_stack.py --self-test | design.json --fab fab.json | hdi_fixture.json",
+      "run_check": "--self-test 实跑通过"
+    },
+    {
+      "path": "scripts/lookup.py",
+      "kind": "tool",
+      "source_lines": "—",
+      "encoding": "utf-8",
+      "bytes": 4358,
+      "sha256": "df25f13baefbaff8d9b6f54dd9616f974063ff89e3e3bea5b85ab00edf6a4bcb",
+      "usage": "python scripts/lookup.py <关键词> | --anchor | --chapter | --script",
+      "run_check": "本 Skill 新增工具"
+    },
+    {
+      "path": "scripts/verify-skill.py",
+      "kind": "tool",
+      "source_lines": "—",
+      "encoding": "utf-8",
+      "bytes": 6196,
+      "sha256": "4d93b00cedd5cd3b14442ebe14d03ca00776c487fbb96964b2aa0dea2daea2b3",
+      "usage": "python scripts/verify-skill.py",
+      "run_check": "本 Skill 新增工具"
+    },
+    {
+      "path": "scripts/extract-embedded.py",
+      "kind": "tool",
+      "source_lines": "—",
+      "encoding": "utf-8",
+      "bytes": 5253,
+      "sha256": "d4f9de74fb9f820f7377ce2902fb43efc6794706f33d4875dcde092d4c0c67d7",
+      "usage": "python scripts/extract-embedded.py --output-dir <dir>",
+      "run_check": "本 Skill 新增工具"
+    }
+  ]
+}

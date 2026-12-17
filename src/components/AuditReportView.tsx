@@ -19,6 +19,12 @@ interface AuditReportViewProps {
   reportBundle?: AuditReportBundle;
   onFocusFinding: (finding: AuditFinding) => void;
   onApplyPatch: (patch: DesignPatchAction) => void;
+  /** Highlight + pan to the real object inside 嘉立创EDA (official APIs). */
+  onLocateInEditor?: (finding: AuditFinding) => void;
+  /** Ask the official repair engine for a plan, then apply it after confirmation. */
+  onRepairInEditor?: (finding: AuditFinding) => void;
+  /** True while an editor round-trip is running, to disable buttons. */
+  editorBusy?: boolean;
 }
 
 const DOMAIN_LABELS: Record<AuditFinding['domain'], string> = {
@@ -35,6 +41,9 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
   reportBundle,
   onFocusFinding,
   onApplyPatch,
+  onLocateInEditor,
+  onRepairInEditor,
+  editorBusy,
 }) => {
   const [domainFilter, setDomainFilter] = useState<'ALL' | AuditFinding['domain']>('ALL');
   const [severityFilter, setSeverityFilter] = useState<'ALL' | 'error' | 'warning'>('ALL');
@@ -129,7 +138,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
           <span className="font-mono font-medium text-slate-900">
             {project.pcb.footprints.length} 封装 ·{' '}
             {bundle.geometryMetrics.minTrackClearanceMm !== null
-              ? `最小线距 ${bundle.geometryMetrics.minTrackClearanceMm}mm`
+              ? `最小线距(估算) ${bundle.geometryMetrics.minTrackClearanceMm}mm`
               : `${project.pcb.tracks.length} 走线`}
           </span>
         </div>
@@ -263,6 +272,30 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
                       <Crosshair className="w-3.5 h-3.5" />
                       <span>定位画布</span>
                     </button>
+                    {onLocateInEditor && (
+                      <button
+                        type="button"
+                        disabled={editorBusy}
+                        onClick={() => onLocateInEditor(finding)}
+                        title="调用官方 API：pcb_SelectControl.doSelectPrimitives + pcb_Document.navigateToCoordinates"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 whitespace-nowrap shrink-0 disabled:opacity-50"
+                      >
+                        <Crosshair className="w-3.5 h-3.5" />
+                        <span>EDA 精确定位</span>
+                      </button>
+                    )}
+                    {onRepairInEditor && (
+                      <button
+                        type="button"
+                        disabled={editorBusy}
+                        onClick={() => onRepairInEditor(finding)}
+                        title="生成官方 API 修复计划，确认后在编辑器内真实执行（命令组内可一键撤销）"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap shrink-0 disabled:opacity-50"
+                      >
+                        <Wrench className="w-3.5 h-3.5" />
+                        <span>EDA 修复</span>
+                      </button>
+                    )}
                     {finding.patchAction && (
                       <button
                         type="button"
@@ -270,7 +303,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
                         className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0"
                       >
                         <Wrench className="w-3.5 h-3.5" />
-                        <span>一键修复</span>
+                        <span>本地修复</span>
                       </button>
                     )}
                   </div>

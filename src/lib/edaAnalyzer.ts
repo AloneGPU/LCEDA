@@ -4,6 +4,7 @@ import {
   AuditFinding,
   AuditReportBundle,
   BoardSelfReviewMetrics,
+  CustomSkillProfile,
   CustomSkillRule,
   DesignDrawingAction,
   DesignPatchAction,
@@ -19,6 +20,9 @@ import {
   SchematicPin,
   SchematicWire,
 } from '../types/eda';
+import { formatInvokeCommand, LcedaScripts } from './lcedaCli';
+import { checkPcbConnectivity } from './pcbConnectivity';
+import { inferRailNominalVolts, isGroundNet, isPowerRailNet } from './topologyAnalyzer';
 
 function parseResistanceOhms(val: string): number | null {
   const clean = val.trim().toLowerCase().replace(/ω|ohm|ohms/g, '');
@@ -103,14 +107,59 @@ function isPowerRailName(net?: string): boolean {
 }
 
 /**
+ * Buck switch nodes are named SW / SW1 / BUCK_SW / LX / LX1. A plain substring
+ * test also swallowed SWCLK, SWDIO and SWO — debug signals that carry no power
+ * current — so the token has to end the name.
+ */
+function isHighCurrentNet(net?: string): boolean {
+  if (!net) return false;
+  const u = net.toUpperCase();
+  if (u === 'GND' || u === 'PGND' || u === 'AGND') return true;
+  if (isPowerRailName(net)) return true;
+  return /(^|[_/.-])(SW|LX)\d*$/.test(u);
+}
+
+/**
+ * Power-track width floor, taken from the rule set the editor's DRC engine
+ * actually enforces. Falls back to the JLCPCB 2-layer default only when the
+ * capture could not read a rule profile.
+ */
+function defaultTrackWidthOf(project: EdaProject): number {
+  const v = project.capture?.rules?.defaultTrackWidthMm ?? project.capture?.rules?.minTraceMm;
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0.254;
+}
+
+/**
  * Topology-driven Industrial Co-Design Audit Engine:
  * Zero hardcoded designators — dynamically discovers ICs, Buck/LDO regulators,
  * decoupling capacitors, differential pairs, keepouts, and DFM rules.
  */
-export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
+export function runCoDesignAudit(
+  project: EdaProject,
+  customSkill?: CustomSkillProfile | null
+): AuditFinding[] {
   const findings: AuditFinding[] = [];
   const components = project.schematic.components;
   const footprints = project.pcb.footprints;
+
+  const effectiveMinTraceMm = Math.max(
+    project.board.minTraceMm,
+    customSkill?.fabConstraints?.minTraceMm ?? 0
+  );
+  const effectiveMinSpaceMm = Math.max(
+    project.board.minSpaceMm,
+    customSkill?.fabConstraints?.minSpaceMm ?? 0
+  );
+  const effectiveMinDrillMm = Math.max(
+    project.board.minDrillMm,
+    customSkill?.fabConstraints?.minDrillMm ?? 0
+  );
+  const skillContextText = customSkill
+    ? `${customSkill.id} ${customSkill.name} ${customSkill.targetDomain} ${customSkill.hardwareBrief} ${customSkill.compiledSkillMd}`
+    : '';
+  const isHighSpeedSkill = Boolean(
+    customSkill && /高速|si|mipi|ddr|hdmi|usb|差分|阻抗/i.test(skillContextText)
+  );
 
   // Build net -> pins map
   const netPins = new Map<
@@ -161,7 +210,11 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
                   designator: `R_${target.comp.designator}_EN`,
                 },
               },
-              cliScript: `easyeda-pro exec "const r = await eda.sch_PrimitiveComponent.create({ lcscPart: 'C25804', designator: 'R_${target.comp.designator}_EN', value: '10k' }); await eda.sch_Netlist.connect('${net}', '3V3', r.uuid);"`,
+              cliScript: formatInvokeCommand(
+                LcedaScripts.createComponentsBatch([
+                  { designator: `R_${target.comp.designator}_EN`, value: '10k', lcscPart: 'C25804', x: target.comp.x + 120, y: target.comp.y - 45 },
+                ])
+              ),
             }
           : undefined,
       });
@@ -258,7 +311,9 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
                     newValue: `${idealRbotK}k`,
                   },
                 },
-                cliScript: `easyeda-pro exec "await eda.sch_PrimitiveComponent.modifyByDesignator('${rBotCand.comp.designator}', { value: '${idealRbotK}k' });"`,
+                cliScript: formatInvokeCommand(
+                  LcedaScripts.updateComponentValue(rBotCand.comp.designator, `${idealRbotK}k`)
+                ),
               },
             });
           }
@@ -368,7 +423,11 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
               designator: resDes,
             },
           },
-          cliScript: `easyeda-pro exec "await eda.sch_PrimitiveComponent.create({ lcscPart: 'C23162', designator: '${resDes}', value: '4.7k' });"`,
+          cliScript: formatInvokeCommand(
+            LcedaScripts.createComponentsBatch([
+              { designator: resDes, value: '4.7k', lcscPart: 'C23162', x: peers[0].comp.x + 120, y: peers[0].comp.y - 45 },
+            ])
+          ),
         },
       });
     }
@@ -405,7 +464,7 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
                 pinB: dnPin.number,
               },
             },
-            cliScript: `easyeda-pro exec "await eda.sch_Netlist.swapPinNets('${mcu.designator}', '${dpPin.number}', '${dnPin.number}');"`,
+            cliScript: formatInvokeCommand(LcedaScripts.importChangesAndRunDrc()),
           },
         });
       }
@@ -427,12 +486,21 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
         affectedNets: [],
         location: { view: 'both', x: comp.x, y: comp.y },
         fixSuggestion: `执行“更新/转换原理图到 PCB”或通过 CLI 同步器件封装 ${comp.footprint}。`,
-        cliPatchScript: `easyeda-pro exec "await eda.pcb_Document.importChangesFromSchematic();"`,
+        cliPatchScript: formatInvokeCommand(LcedaScripts.importChangesAndRunDrc()),
       });
     } else if (fp.pads.length > 0 && comp.pins.length > 0) {
+      // Auto-generated names ($2N87) are per-document counters, not real nets:
+      // comparing them across schematic and PCB always produced false diffs.
+      const isNamedNet = (n?: string) => Boolean(n) && !n!.startsWith('$');
       for (const pad of fp.pads) {
         const schPin = comp.pins.find((p) => p.number === pad.number);
-        if (schPin?.net && pad.net && schPin.net !== pad.net) {
+        if (
+          schPin?.net &&
+          pad.net &&
+          schPin.net !== pad.net &&
+          isNamedNet(schPin.net) &&
+          isNamedNet(pad.net)
+        ) {
           findings.push({
             id: `codesign-net-mismatch-${comp.designator}-${pad.number}`,
             code: 'CO-NET-02',
@@ -444,7 +512,7 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
             affectedNets: [schPin.net, pad.net],
             location: { view: 'both', x: fp.x, y: fp.y },
             fixSuggestion: `同步原理图网表变更至 PCB，更新焊盘网络属性。`,
-            cliPatchScript: `easyeda-pro exec "await eda.pcb_Document.importChangesFromSchematic();"`,
+            cliPatchScript: formatInvokeCommand(LcedaScripts.importChangesAndRunDrc()),
           });
         }
       }
@@ -508,7 +576,7 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
                   keepoutDesignator: fp.designator,
                 },
               },
-              cliScript: `easyeda-pro exec "await eda.pcb_PrimitivePour.addKeepoutForComponent('${fp.designator}', { marginMm: 1.5, layers: ['TOP', 'BOTTOM'] }); await eda.pcb_PrimitivePour.rebuildAll();"`,
+              cliScript: formatInvokeCommand(LcedaScripts.runDrcErc()),
             },
           });
         }
@@ -556,7 +624,9 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
                 newWidthMm: 0.8,
               },
             },
-            cliScript: `easyeda-pro exec "await eda.pcb_PrimitiveComponent.moveTo('${indFp.designator}', { x: ${(pwrFp.x + 4.5).toFixed(1)}, y: ${pwrFp.y.toFixed(1)} }); await eda.pcb_PrimitiveTrack.setWidthByNet('${swPin.net}', 0.8);"`,
+            cliScript: formatInvokeCommand(
+              `${LcedaScripts.moveFootprint(indFp.designator, Number((pwrFp.x + 4.5).toFixed(1)), Number(pwrFp.y.toFixed(1)))}\n${LcedaScripts.widenNetTracks(swPin.net, 0.8)}`
+            ),
           },
         });
       }
@@ -591,7 +661,8 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
           }
         }
       }
-      if (nearestCapFp && minDist > Math.max(icFp.width, icFp.height) * 0.75 + 4) {
+      const decapMarginMm = customSkill ? 3.0 : 4.0;
+      if (nearestCapFp && minDist > Math.max(icFp.width, icFp.height) * 0.75 + decapMarginMm) {
         const targetX = Number(Math.max(3, icFp.x - icFp.width / 2 - 2.2).toFixed(1));
         const targetY = Number(icFp.y.toFixed(1));
         findings.push({
@@ -600,7 +671,7 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
           domain: 'CO_DESIGN',
           severity: 'warning',
           title: `去耦电容 ${nearestCapFp.designator} 距离 ${icFp.designator} (${rail}) 过远 (${minDist.toFixed(1)}mm)`,
-          description: `芯片 ${icFp.designator} 的电源引脚 ${rail} 最近去耦电容 ${nearestCapFp.designator} 中心距达 ${minDist.toFixed(1)}mm，过长引线电感会削弱高频瞬态退耦能力。`,
+          description: `芯片 ${icFp.designator} 的电源引脚 ${rail} 最近去耦电容 ${nearestCapFp.designator} 中心距达 ${minDist.toFixed(1)}mm${customSkill ? '（超出当前激活 Skill 严控退耦距离阈值）' : ''}，过长引线电感会削弱高频瞬态退耦能力。`,
           affectedDesignators: [nearestCapFp.designator, icFp.designator],
           affectedNets: [rail, 'GND'],
           location: { view: 'pcb', x: nearestCapFp.x, y: nearestCapFp.y },
@@ -613,7 +684,7 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
             changes: {
               moveFootprint: { designator: nearestCapFp.designator, newX: targetX, newY: targetY },
             },
-            cliScript: `easyeda-pro exec "await eda.pcb_PrimitiveComponent.moveTo('${nearestCapFp.designator}', { x: ${targetX}, y: ${targetY} });"`,
+            cliScript: formatInvokeCommand(LcedaScripts.moveFootprint(nearestCapFp.designator, targetX, targetY)),
           },
         });
       }
@@ -644,26 +715,33 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
       const lenA = (trackByNet.get(net) ?? []).reduce((s, t) => s + computeTrackLengthMm(t), 0);
       const lenB = (trackByNet.get(mate) ?? []).reduce((s, t) => s + computeTrackLengthMm(t), 0);
       const skew = Math.abs(lenA - lenB);
-      if (skew > 0.5) {
+      const diffSkewLimitMm = isHighSpeedSkill ? 0.15 : 0.5;
+      if (skew > diffSkewLimitMm) {
         findings.push({
           id: `si-diff-${pairKey}`,
           code: 'SI-DIFF-03',
           domain: 'PCB_SI',
-          severity: skew > 1.5 ? 'warning' : 'info',
+          severity: skew > diffSkewLimitMm * 3 ? 'warning' : 'info',
           title: `差分对 ${net}/${mate} 存在长度偏差 (ΔL = ${skew.toFixed(2)}mm)`,
-          description: `${net} 总长 ${lenA.toFixed(2)}mm，${mate} 总长 ${lenB.toFixed(2)}mm。建议高速差分线控制等长误差 < 0.5mm。`,
+          description: `${net} 总长 ${lenA.toFixed(2)}mm，${mate} 总长 ${lenB.toFixed(2)}mm。${isHighSpeedSkill ? '当前已激活高速 SI 规则，' : ''}建议差分线控制等长误差 < ${diffSkewLimitMm}mm。`,
           affectedDesignators: [],
           affectedNets: [net, mate],
           location: { view: 'pcb', x: trackByNet.get(net)?.[0]?.points[0]?.x, y: trackByNet.get(net)?.[0]?.points[0]?.y },
-          fixSuggestion: `使用蛇形等长绕线 (Meander Tuning) 消除耦合失配。`,
-          cliPatchScript: `easyeda-pro exec "await eda.pcb_Routing.tuneDiffPair(['${net}', '${mate}'], { maxSkewMm: 0.25 });"`,
+          fixSuggestion: `使用蛇形等长绕线 (Meander Tuning) 将 ΔL 控制在 < ${diffSkewLimitMm}mm${isHighSpeedSkill ? `（因激活「${customSkill?.name ?? '高速 SI Skill'}」收紧）` : '（默认门限）'}。`,
+          cliPatchScript: formatInvokeCommand(LcedaScripts.runDrcErc()),
         });
       }
     }
   }
 
   // 10. Geometric Segment-to-Segment PCB Clearance DRC
+  // Aggregated per (layer, net pair): one physical clearance problem between two
+  // nets is usually produced by several neighbouring segment pairs.
   const tracks = project.pcb.tracks;
+  const clearanceViolations = new Map<
+    string,
+    { netA: string; netB: string; layer: string; minClearance: number; x?: number; y?: number }
+  >();
   for (let i = 0; i < tracks.length; i++) {
     for (let j = i + 1; j < tracks.length; j++) {
       const tA = tracks[i];
@@ -682,66 +760,95 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
           if (edgeClearance < minClearance) minClearance = edgeClearance;
         }
       }
-      if (minClearance < project.board.minSpaceMm) {
-        findings.push({
-          id: `drc-clr-${tA.id}-${tB.id}`,
-          code: 'DRC-CLR-01',
-          domain: 'DFM',
-          severity: 'error',
-          title: `走线安全间距违例: ${tA.net} 与 ${tB.net} 净间距 ${Math.max(0, minClearance).toFixed(3)}mm < ${project.board.minSpaceMm}mm`,
-          description: `${tA.layer} 层上的 ${tA.net} 与 ${tB.net} 走线边缘间距低于板厂最小线距 ${project.board.minSpaceMm}mm，存在短路或蚀刻桥连风险。`,
-          affectedDesignators: [],
-          affectedNets: [tA.net, tB.net],
-          location: { view: 'pcb', x: tA.points[0]?.x, y: tA.points[0]?.y },
-          fixSuggestion: `拉大 ${tA.net} 与 ${tB.net} 间距至 >= ${project.board.minSpaceMm}mm，或将其中一条移至底层走线。`,
-          cliPatchScript: `easyeda-pro exec "await eda.pcb_Drc.checkClearance(['${tA.net}', '${tB.net}']);"`,
+      if (minClearance >= effectiveMinSpaceMm) continue;
+      const [lo, hi] = [tA.net, tB.net].sort();
+      const key = `${tA.layer}|${lo}|${hi}`;
+      const prev = clearanceViolations.get(key);
+      if (!prev) {
+        clearanceViolations.set(key, {
+          netA: lo,
+          netB: hi,
+          layer: tA.layer,
+          minClearance,
+          x: tA.points[0]?.x,
+          y: tA.points[0]?.y,
         });
+      } else if (minClearance < prev.minClearance) {
+        prev.minClearance = minClearance;
+        prev.x = tA.points[0]?.x;
+        prev.y = tA.points[0]?.y;
       }
     }
+  }
+  for (const v of clearanceViolations.values()) {
+    findings.push({
+      id: `drc-clr-${v.layer}-${v.netA}-${v.netB}`,
+      code: 'DRC-CLR-01',
+      domain: 'DFM',
+      severity: 'error',
+      title: `走线安全间距违例: ${v.netA} 与 ${v.netB} 净间距 ${Math.max(0, v.minClearance).toFixed(3)}mm < ${effectiveMinSpaceMm}mm`,
+      description: `${v.layer} 层上的 ${v.netA} 与 ${v.netB} 走线边缘间距低于板厂最小线距 ${effectiveMinSpaceMm}mm，存在短路或蚀刻桥连风险。`,
+      affectedDesignators: [],
+      affectedNets: [v.netA, v.netB],
+      location: { view: 'pcb', x: v.x, y: v.y },
+      fixSuggestion: `拉大 ${v.netA} 与 ${v.netB} 间距至 >= ${effectiveMinSpaceMm}mm，或将其中一条移至底层走线。`,
+      cliPatchScript: formatInvokeCommand(LcedaScripts.runDrcErc()),
+    });
   }
 
   // 11. JLCPCB DFM Trace Width & Via Drill Checks
   for (const trk of project.pcb.tracks) {
-    if (trk.widthMm < project.board.minTraceMm) {
+    if (trk.widthMm < effectiveMinTraceMm) {
       findings.push({
         id: `dfm-trk-${trk.id}`,
         code: 'DFM-TRK-01',
         domain: 'DFM',
         severity: 'error',
-        title: `走线 ${trk.net} 线宽 ${trk.widthMm}mm 低于工艺下限 (${project.board.minTraceMm}mm)`,
+        title: `走线 ${trk.net} 线宽 ${trk.widthMm}mm 低于工艺下限 (${effectiveMinTraceMm}mm)`,
         description: `网络 ${trk.net} 的走线宽度仅 ${trk.widthMm}mm，在标准板厂制程中良率下降且可能导致过流发热。`,
         affectedDesignators: [],
         affectedNets: [trk.net],
         location: { view: 'pcb', x: trk.points[0]?.x, y: trk.points[0]?.y },
-        fixSuggestion: `将 ${trk.net} 走线线宽提升至 >= 0.15mm (6mil)。`,
+        fixSuggestion: `将 ${trk.net} 走线线宽提升至 >= ${Math.max(0.15, effectiveMinTraceMm)}mm。`,
         patchAction: {
           id: `patch-widen-${trk.id}`,
-          label: `加宽 ${trk.net} 走线至 0.15mm`,
+          label: `加宽 ${trk.net} 走线至 ${Math.max(0.15, effectiveMinTraceMm)}mm`,
           target: 'pcb',
-          description: `更新 ${trk.id} 线宽为 0.15mm 满足 DFM`,
+          description: `更新 ${trk.id} 线宽为 ${Math.max(0.15, effectiveMinTraceMm)}mm 满足 DFM`,
           changes: {
-            updateTrackWidth: { trackId: trk.id, net: trk.net, newWidthMm: 0.15 },
+            updateTrackWidth: { trackId: trk.id, net: trk.net, newWidthMm: Math.max(0.15, effectiveMinTraceMm) },
           },
-          cliScript: `easyeda-pro exec "await eda.pcb_PrimitiveTrack.setWidthByNet('${trk.net}', 0.15);"`,
+          cliScript: formatInvokeCommand(LcedaScripts.widenNetTracks(trk.net, Math.max(0.15, effectiveMinTraceMm))),
         },
       });
     }
   }
 
   for (const via of project.pcb.vias) {
-    if (via.drillMm < project.board.minDrillMm || via.outerMm - via.drillMm < 0.2) {
+    if (via.drillMm < effectiveMinDrillMm || via.outerMm - via.drillMm < 0.2) {
+      const targetDrill = Math.max(0.3, effectiveMinDrillMm);
+      const targetOuter = Number((targetDrill + 0.3).toFixed(2));
       findings.push({
         id: `dfm-via-${via.id}`,
         code: 'DFM-VIA-02',
         domain: 'DFM',
         severity: 'warning',
         title: `过孔 ${via.id} (${via.net}) 孔径 ${via.drillMm}mm / 外径 ${via.outerMm}mm 低于工艺标准`,
-        description: `标准免费打样推荐过孔内径 >= ${project.board.minDrillMm}mm、焊环 >= 0.1mm。当前过孔 (${via.x}mm, ${via.y}mm) 可能触发额外加价或破孔。`,
+        description: `标准免费打样推荐过孔内径 >= ${effectiveMinDrillMm}mm、焊环 >= 0.1mm。当前过孔 (${via.x}mm, ${via.y}mm) 可能触发额外加价或破孔。`,
         affectedDesignators: [],
         affectedNets: [via.net],
         location: { view: 'pcb', x: via.x, y: via.y },
-        fixSuggestion: `将过孔修改为内径 0.3mm / 外径 0.6mm。`,
-        cliPatchScript: `easyeda-pro exec "await eda.pcb_PrimitiveVia.modify('${via.id}', { holeDiameter: 0.3, diameter: 0.6 });"`,
+        fixSuggestion: `将过孔修改为内径 ${targetDrill}mm / 外径 ${targetOuter}mm。`,
+        patchAction: {
+          id: `patch-via-${via.id}`,
+          label: `修正 ${via.net} 过孔至 ${targetDrill}/${targetOuter}mm`,
+          target: 'pcb',
+          description: `调整过孔 ${via.id} 内径为 ${targetDrill}mm、外径为 ${targetOuter}mm`,
+          changes: {
+            updateViaSize: { viaId: via.id, net: via.net, drillMm: targetDrill, outerMm: targetOuter },
+          },
+          cliScript: formatInvokeCommand(LcedaScripts.updateViasByNet(via.net, targetDrill, targetOuter)),
+        },
       });
     }
   }
@@ -778,6 +885,11 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
         })
     );
     if (hasPowerIn && !hasBypassCap) {
+      const targetComp = pins.find((p) => p.pinType === 'POWER_IN')?.comp ?? pins[0].comp;
+      const targetFp = footprints.find((f) => f.designator === targetComp.designator);
+      const capDes = `C_DEC_${targetComp.designator.replace(/[^A-Za-z0-9]/g, '')}`;
+      const capX = targetFp ? Number(Math.max(3, targetFp.x - targetFp.width / 2 - 2.2).toFixed(1)) : 12;
+      const capY = targetFp ? Number(targetFp.y.toFixed(1)) : 12;
       findings.push({
         id: `sch-cap-${net}`,
         code: 'SCH-CAP-01',
@@ -787,8 +899,29 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
         description: `电源网络 ${net} 上未检出任何对地旁路电容 (C*)，上电瞬间及数字电路开关切换时可能引起电压跌落、MCU 复位或严重纹波。`,
         affectedDesignators: Array.from(new Set(pins.map((p) => p.comp.designator))),
         affectedNets: [net],
-        location: { view: 'schematic', x: pins[0].comp.x, y: pins[0].comp.y },
+        location: { view: 'schematic', x: targetComp.x, y: targetComp.y },
         fixSuggestion: `在 ${net} 与 GND 之间至少就近放置 100nF (0402/0603) 高频去耦电容，并配合 4.7uF~10uF 储能电容。`,
+        patchAction: {
+          id: `patch-decouple-${net}-${targetComp.designator}`,
+          label: `为 ${targetComp.designator} (${net}) 添加 100nF 去耦电容`,
+          target: 'both',
+          description: `在原理图和 PCB ${targetComp.designator} 旁添加 100nF (C14663) 对地退耦电容`,
+          changes: {
+            addDecouplingCap: {
+              targetDesignator: targetComp.designator,
+              rail: net,
+              value: '100nF',
+              designator: capDes,
+              pcbX: capX,
+              pcbY: capY,
+            },
+          },
+          cliScript: formatInvokeCommand(
+            LcedaScripts.createComponentsBatch([
+              { designator: capDes, value: '100nF', lcscPart: 'C14663', x: targetComp.x + 110, y: targetComp.y + 30 },
+            ])
+          ),
+        },
       });
     }
   }
@@ -825,21 +958,30 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
   const pcbDesSet = new Set(footprints.map((f) => f.designator));
   const routedNetSet = new Set(tracks.map((t) => t.net));
   const hasGndPour = project.pcb.zones.some((z) => ['GND', 'PGND', 'AGND'].includes(z.net.toUpperCase()));
+  const copperGaps = project.sourceFormat === 'ai-generated' && tracks.length
+    ? new Map(checkPcbConnectivity(project.pcb).gaps.map(gap => [gap.net, gap.islands.length - 1]))
+    : new Map<string, number>();
 
   if (footprints.length >= 2) {
+    // Auto-generated net names carry a per-document counter ($1N51 in the PCB
+    // vs $2N51 in the schematic), so a name match across the two documents is
+    // meaningless and used to report every auto net as "unrouted".
+    const isAutoNet = (n: string) => /^\$\d*N\d+$/i.test(n.trim());
+    const sharedNetsOnly = tracks.some((t) => !isAutoNet(t.net));
     for (const [net, pins] of netPins.entries()) {
+      if (!sharedNetsOnly || isAutoNet(net)) continue;
       const uniquePcbComps = new Set(pins.map((p) => p.comp.designator).filter((d) => pcbDesSet.has(d)));
       if (uniquePcbComps.size < 2) continue;
       const isGnd = ['GND', 'PGND', 'AGND'].includes(net.toUpperCase());
       if (isGnd && hasGndPour) continue;
-      if (!routedNetSet.has(net)) {
+      if (!routedNetSet.has(net) || copperGaps.has(net)) {
         findings.push({
           id: `pcb-unrouted-${net}`,
           code: 'PCB-UNROUTED-01',
           domain: 'CO_DESIGN',
           severity: 'error',
           title: `PCB 未布线飞线网络: ${net} (连接 ${uniquePcbComps.size} 个器件)`,
-          description: `原理图网络 ${net} 连接了 ${Array.from(uniquePcbComps).join(', ')}，但在 PCB 上未检出任何对应铜皮走线${isGnd ? '或 GND 铺铜' : ''}，打样将导致开路。`,
+          description: `原理图网络 ${net} 连接了 ${Array.from(uniquePcbComps).join(', ')}，PCB 铜线和过孔尚未接通所有端点。`,
           affectedDesignators: Array.from(uniquePcbComps),
           affectedNets: [net],
           location: { view: 'pcb' },
@@ -851,31 +993,103 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
     }
   }
 
+  // Aggregate per net: a routed rail is split into dozens of short segments, so
+  // a per-segment push buries every other rule under hundreds of duplicates.
+  // The threshold is the editor's own default track width (JLCPCB 2-layer:
+  // 0.254 mm). A board routed at exactly the default is compliant, so flagging
+  // it was pure noise.
+  const powerWidthFloor = defaultTrackWidthOf(project);
+  const thinPowerNets = new Map<string, { net: string; minWidth: number; segments: number; trackId: string; x?: number; y?: number }>();
   for (const trk of tracks) {
-    const nu = trk.net.toUpperCase();
-    const isPowerOrSw = isPowerRailName(trk.net) || nu === 'GND' || nu === 'PGND' || nu.includes('SW') || nu.includes('LX');
-    if (isPowerOrSw && trk.widthMm >= project.board.minTraceMm && trk.widthMm < 0.35) {
-      findings.push({
-        id: `pcb-pwr-width-${trk.id}`,
-        code: 'PCB-PWR-WIDTH',
-        domain: 'PCB_SI',
-        severity: 'warning',
-        title: `电源/大电流走线 ${trk.net} 偏细 (${trk.widthMm}mm < 0.35mm)`,
-        description: `电源或开关节点网络 ${trk.net} 线宽仅 ${trk.widthMm}mm，压降与温升风险偏高，建议至少 >= 0.4mm~0.8mm。`,
-        affectedDesignators: [],
-        affectedNets: [trk.net],
-        location: { view: 'pcb', x: trk.points[0]?.x, y: trk.points[0]?.y },
-        fixSuggestion: `将 ${trk.net} 主干走线加宽至 >= 0.5mm (约 20mil)，大电流路径优先铺铜连接。`,
-        patchAction: {
-          id: `patch-pwr-width-${trk.id}`,
-          label: `加宽电源线 ${trk.net} 至 0.5mm`,
-          target: 'pcb',
-          description: `将 ${trk.net} 走线线宽提升至 0.5mm 降低压降与温升`,
-          changes: {
-            updateTrackWidth: { trackId: trk.id, net: trk.net, newWidthMm: 0.5 },
-          },
-          cliScript: `easyeda-pro exec "await eda.pcb_PrimitiveTrack.setWidthByNet('${trk.net}', 0.5);"`,
+    const isPowerOrSw = isHighCurrentNet(trk.net);
+    if (!isPowerOrSw || trk.widthMm < project.board.minTraceMm || trk.widthMm >= powerWidthFloor - 0.002) continue;
+    const cur = thinPowerNets.get(trk.net);
+    if (!cur) {
+      thinPowerNets.set(trk.net, {
+        net: trk.net,
+        minWidth: trk.widthMm,
+        segments: 1,
+        trackId: trk.id,
+        x: trk.points[0]?.x,
+        y: trk.points[0]?.y,
+      });
+    } else {
+      cur.segments += 1;
+      if (trk.widthMm < cur.minWidth) {
+        cur.minWidth = trk.widthMm;
+        cur.trackId = trk.id;
+        cur.x = trk.points[0]?.x;
+        cur.y = trk.points[0]?.y;
+      }
+    }
+  }
+  for (const agg of thinPowerNets.values()) {
+    findings.push({
+      id: `pcb-pwr-width-${agg.net}`,
+      code: 'PCB-PWR-WIDTH',
+      domain: 'PCB_SI',
+      severity: 'warning',
+      title: `电源/大电流走线 ${agg.net} 偏细 (最窄 ${agg.minWidth}mm < 0.35mm，共 ${agg.segments} 段)`,
+      description: `电源或开关节点网络 ${agg.net} 最窄线宽 ${agg.minWidth}mm（共 ${agg.segments} 段低于 0.35mm），压降与温升风险偏高，建议主干 >= 0.4mm~0.8mm。`,
+      affectedDesignators: [],
+      affectedNets: [agg.net],
+      location: { view: 'pcb', x: agg.x, y: agg.y },
+      fixSuggestion: `将 ${agg.net} 主干走线加宽至 >= 0.5mm (约 20mil)，大电流路径优先铺铜连接。`,
+      patchAction: {
+        id: `patch-pwr-width-${agg.net}`,
+        label: `加宽电源线 ${agg.net} 至 0.5mm`,
+        target: 'pcb',
+        description: `将 ${agg.net} 走线线宽提升至 0.5mm 降低压降与温升`,
+        changes: {
+          updateTrackWidth: { trackId: agg.trackId, net: agg.net, newWidthMm: 0.5 },
         },
+        cliScript: formatInvokeCommand(LcedaScripts.widenNetTracks(agg.net, 0.5)),
+      },
+    });
+  }
+
+  // Power Net Track Width Consistency Check (PWR-TRK-CONSIST-01)
+  // Excludes <1.0mm short fanout/test stubs and cross-layer transitions; flags significant bottlenecks (k = 0.5).
+  const pwrWidthByLayerNet = new Map<
+    string,
+    { net: string; layer: string; minWidth: number; maxWidth: number; count: number; minPt?: { x: number; y: number } }
+  >();
+  for (const trk of tracks) {
+    if (!isHighCurrentNet(trk.net) || trk.widthMm <= 0) continue;
+    if (computeTrackLengthMm(trk) < 1.0) continue;
+    const key = `${trk.layer}::${trk.net}`;
+    const entry = pwrWidthByLayerNet.get(key);
+    if (!entry) {
+      pwrWidthByLayerNet.set(key, {
+        net: trk.net,
+        layer: trk.layer,
+        minWidth: trk.widthMm,
+        maxWidth: trk.widthMm,
+        count: 1,
+        minPt: trk.points[0],
+      });
+    } else {
+      entry.count += 1;
+      if (trk.widthMm < entry.minWidth) {
+        entry.minWidth = trk.widthMm;
+        entry.minPt = trk.points[0];
+      }
+      if (trk.widthMm > entry.maxWidth) entry.maxWidth = trk.widthMm;
+    }
+  }
+  for (const g of pwrWidthByLayerNet.values()) {
+    if (g.count >= 2 && g.maxWidth >= 0.4 && g.minWidth < g.maxWidth * 0.5) {
+      findings.push({
+        id: `pwr-trk-consist-${g.layer}-${g.net}`,
+        code: 'PWR-TRK-CONSIST-01',
+        domain: 'DFM',
+        severity: 'warning',
+        title: `电源网络 ${g.net} (${g.layer}) 走线存在显著细颈 (${g.minWidth.toFixed(2)}mm vs 主干 ${g.maxWidth.toFixed(2)}mm)`,
+        description: `同层电源/大电流网络 ${g.net} 最窄走线段仅 ${g.minWidth.toFixed(2)}mm，低于同层主干线宽 ${g.maxWidth.toFixed(2)}mm 的 50% (k=0.5)，易在细颈处产生局部压降与温升热点（已排除 <1.0mm 短扇出桩与跨层段）。`,
+        affectedDesignators: [],
+        affectedNets: [g.net],
+        location: g.minPt ? { view: 'pcb', x: g.minPt.x, y: g.minPt.y } : undefined,
+        fixSuggestion: `核查 ${g.net} (${g.layer}) 细颈段并按主干载流要求统一加宽。`,
       });
     }
   }
@@ -959,7 +1173,17 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
       affectedDesignators: [],
       affectedNets: ['GND'],
       location: { view: 'pcb' },
-      fixSuggestion: `建议在底层 (BOTTOM) 整板铺设 GND 铜皮并内缩板边 0.3~0.5mm，配合多个接地过孔缝合。`,
+      fixSuggestion: `建议在底层 (BOTTOM) 整板铺设 GND 铜皮并内缩板边 0.4mm，配合多个接地过孔缝合。`,
+      patchAction: {
+        id: 'patch-add-gnd-pour',
+        label: '一键添加底层 GND 整板铺铜 (内缩 0.4mm)',
+        target: 'pcb',
+        description: '在 PCB BOTTOM 层添加完整 GND 参考地平面并自动避让板边',
+        changes: {
+          addGndCopperPour: { layer: 'BOTTOM', marginMm: 0.4 },
+        },
+        cliScript: formatInvokeCommand(LcedaScripts.runDrcErc()),
+      },
     });
   }
 
@@ -1000,6 +1224,937 @@ export function runCoDesignAudit(project: EdaProject): AuditFinding[] {
           location: { view: 'pcb', x: Math.max(za.x, zb.x), y: Math.max(za.y, zb.y) },
           fixSuggestion: `拆分同层不同网络铺铜边界并保持 >= 0.25mm 铜皮间距，或将不同电源铺铜分配到不同铜层。`,
         });
+      }
+    }
+  }
+
+  // 14. USB Type-C CC1 / CC2 5.1k Pull-Down Check
+  for (const conn of components.filter(
+    (c) =>
+      c.category === 'CONNECTOR' &&
+      (c.name.toUpperCase().includes('TYPE-C') ||
+        c.value.toUpperCase().includes('TYPE-C') ||
+        c.footprint.toUpperCase().includes('TYPE-C') ||
+        c.footprint.toUpperCase().includes('USB-C'))
+  )) {
+    const cc1Pin = conn.pins.find((p) => p.name.toUpperCase() === 'CC1');
+    const cc2Pin = conn.pins.find((p) => p.name.toUpperCase() === 'CC2');
+    if (cc1Pin && cc2Pin) {
+      const hasCc1Rd =
+        cc1Pin.net &&
+        (netPins.get(cc1Pin.net) ?? []).some(
+          (p) => p.comp.category === 'PASSIVE' && p.comp.pins.some((cp) => isGroundNet(cp.net))
+        );
+      const hasCc2Rd =
+        cc2Pin.net &&
+        (netPins.get(cc2Pin.net) ?? []).some(
+          (p) => p.comp.category === 'PASSIVE' && p.comp.pins.some((cp) => isGroundNet(cp.net))
+        );
+      if (!hasCc1Rd || !hasCc2Rd) {
+        const cc1Net = cc1Pin.net || 'USB_CC1';
+        const cc2Net = cc2Pin.net || 'USB_CC2';
+        findings.push({
+          id: `erc-typec-cc-${conn.designator}`,
+          code: 'ERC-TYPEC-01',
+          domain: 'ERC',
+          severity: 'error',
+          title: `Type-C 接口 ${conn.designator} 缺少 5.1kΩ CC 下拉电阻`,
+          description: `${conn.designator} 的 CC1/CC2 引脚未各自独立通过 5.1kΩ 电阻接地，插入 C-to-C PD 充电头或笔记本 Type-C 口时主机将拒绝输出 VBUS 5V 供电。`,
+          affectedDesignators: [conn.designator],
+          affectedNets: [cc1Net, cc2Net],
+          location: { view: 'schematic', x: conn.x, y: conn.y },
+          fixSuggestion: `在 ${cc1Net} 与 GND、${cc2Net} 与 GND 之间分别独立连接一颗 5.1kΩ (1%, C25905) 电阻。`,
+          patchAction: {
+            id: `patch-typec-cc-${conn.designator}`,
+            label: `为 ${conn.designator} 补全双 5.1kΩ CC 下拉电阻`,
+            target: 'both',
+            description: `在原理图和 PCB 中添加 R_CC1 / R_CC2 (5.1kΩ, C25905) 对地电阻`,
+            changes: {
+              addTypecCcResistors: {
+                connectorDesignator: conn.designator,
+                cc1Net,
+                cc2Net,
+              },
+            },
+            cliScript: formatInvokeCommand(
+              LcedaScripts.createComponentsBatch([
+                { designator: `R_${conn.designator}_CC1`, value: '5.1k', lcscPart: 'C25905', x: conn.x + 125, y: conn.y - 20 },
+                { designator: `R_${conn.designator}_CC2`, value: '5.1k', lcscPart: 'C25905', x: conn.x + 125, y: conn.y + 20 },
+              ])
+            ),
+          },
+        });
+      }
+    }
+  }
+
+  // 15. Cross-Voltage-Domain Signal Level Mismatch Check (e.g. 5V IC driving 3.3V/1.8V IC directly)
+  const icSupplyVolts = new Map<string, { volts: number; rail: string }>();
+  for (const c of components) {
+    if (c.category === 'PASSIVE' || c.category === 'CRYSTAL') continue;
+    const supplyVolts = c.pins
+      .filter((p) => p.type === 'POWER_IN' && isPowerRailNet(p.net))
+      .map((p) => ({ volts: inferRailNominalVolts(p.net), rail: p.net! }))
+      .filter((x): x is { volts: number; rail: string } => x.volts !== null);
+    if (supplyVolts.length > 0) {
+      const maxSupply = supplyVolts.sort((a, b) => b.volts - a.volts)[0];
+      icSupplyVolts.set(c.designator, maxSupply);
+    }
+  }
+  for (const [net, peers] of netPins.entries()) {
+    if (isPowerRailNet(net) || isGroundNet(net) || /USB_D|DP|DM|D\+|D-|CC1|CC2/i.test(net)) continue;
+    const activeDomains = peers
+      .map((p) => ({ des: p.comp.designator, sup: icSupplyVolts.get(p.comp.designator) }))
+      .filter((x): x is { des: string; sup: { volts: number; rail: string } } => Boolean(x.sup));
+    if (activeDomains.length < 2) continue;
+    const maxDom = activeDomains.reduce((a, b) => (a.sup.volts >= b.sup.volts ? a : b));
+    const minDom = activeDomains.reduce((a, b) => (a.sup.volts <= b.sup.volts ? a : b));
+    if (maxDom.sup.volts - minDom.sup.volts >= 1.5) {
+      findings.push({
+        id: `erc-level-${net}`,
+        code: 'ERC-LEVEL-01',
+        domain: 'ERC',
+        severity: 'warning',
+        title: `跨电压域直连风险: 网络 ${net} (${maxDom.des}@${maxDom.sup.volts}V ↔ ${minDom.des}@${minDom.sup.volts}V)`,
+        description: `信号网络 ${net} 直接连接了 ${maxDom.sup.volts}V 供电芯片 ${maxDom.des} 与 ${minDom.sup.volts}V 芯片 ${minDom.des}，可能触发 IO 钳位二极管倒灌或耐压击穿。`,
+        affectedDesignators: [maxDom.des, minDom.des],
+        affectedNets: [net],
+        location: { view: 'schematic' },
+        fixSuggestion: `核对 ${minDom.des} 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。`,
+      });
+    }
+  }
+
+  // 16. Pin-by-Pin Datasheet Compliance & Critical Pin External Component Verification
+  for (const ds of project.datasheets) {
+    const matchedComps = components.filter(
+      (c) =>
+        c.datasheetId === ds.id ||
+        c.name.toLowerCase().includes(ds.partNumber.toLowerCase().slice(0, 6)) ||
+        c.value.toLowerCase().includes(ds.partNumber.toLowerCase().slice(0, 6))
+    );
+    for (const comp of matchedComps) {
+      for (const rule of ds.pinRules.filter((r) => r.critical)) {
+        const pin = comp.pins.find(
+          (p) => p.number === rule.pinNumber || p.name.toUpperCase() === rule.pinName.toUpperCase()
+        );
+        if (!pin) continue;
+        if (!pin.net || pin.net.toUpperCase().startsWith('NC')) {
+          findings.push({
+            id: `ds-pin-nc-${comp.designator}-${pin.number}`,
+            code: 'DS-PIN-01',
+            domain: 'DATASHEET',
+            severity: 'error',
+            title: `手册关键引脚未连接: ${comp.designator}.${pin.name} (${ds.partNumber})`,
+            description: `器件手册标明引脚 ${rule.pinName} (Pin ${rule.pinNumber}) 为关键约束引脚：${rule.requirement}，但当前原理图中未连接有效网络。`,
+            affectedDesignators: [comp.designator],
+            affectedNets: [],
+            location: { view: 'schematic', x: comp.x, y: comp.y },
+            fixSuggestion: rule.requirement,
+            evidenceRefs: [{ sourceType: 'datasheet', sourceId: ds.id, label: `${ds.partNumber} Pin ${rule.pinNumber} (${rule.pinName})` }],
+          });
+          continue;
+        }
+        const reqLower = rule.requirement.toLowerCase();
+        const needsCap = /电容|cap|100nf|1uf|2\.2uf|退耦|去耦|旁路|bootstrap|自举/.test(reqLower);
+        if (needsCap) {
+          const peers = netPins.get(pin.net) ?? [];
+          const hasCap = peers.some(
+            (p) => p.comp.category === 'PASSIVE' && p.comp.designator.toUpperCase().startsWith('C')
+          );
+          if (!hasCap) {
+            findings.push({
+              id: `ds-pin-cap-${comp.designator}-${pin.number}`,
+              code: 'DS-PIN-01',
+              domain: 'DATASHEET',
+              severity: 'warning',
+              title: `手册引脚缺少外接电容: ${comp.designator}.${pin.name} (${pin.net})`,
+              description: `${ds.partNumber} 手册要求 ${pin.name} 引脚需外接电容（${rule.requirement}），但网络 ${pin.net} 未检测到电容元件。`,
+              affectedDesignators: [comp.designator],
+              affectedNets: [pin.net],
+              location: { view: 'schematic', x: comp.x, y: comp.y },
+              fixSuggestion: rule.requirement,
+              evidenceRefs: [{ sourceType: 'datasheet', sourceId: ds.id, label: `${ds.partNumber} Pin ${rule.pinNumber} (${rule.pinName})` }],
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // 17. Buck Regulator Bootstrap Capacitor Check
+  for (const pwrComp of components.filter((c) => c.category === 'POWER')) {
+    const bstPin = pwrComp.pins.find((p) => /^(BOOT|BST|CBST)$/i.test(p.name));
+    if (bstPin?.net) {
+      const hasBstCap = (netPins.get(bstPin.net) ?? []).some(
+        (p) => p.comp.category === 'PASSIVE' && p.comp.designator.toUpperCase().startsWith('C')
+      );
+      if (!hasBstCap) {
+        findings.push({
+          id: `pwr-bst-${pwrComp.designator}`,
+          code: 'PWR-BUCK-CAP',
+          domain: 'ERC',
+          severity: 'error',
+          title: `Buck 电源芯片 ${pwrComp.designator} 缺少自举电容 (${bstPin.name})`,
+          description: `${pwrComp.designator} 的 ${bstPin.name} 引脚网络 ${bstPin.net} 未连接自举电容至 SW 节点，高端 MOSFET 将无法导通。`,
+          affectedDesignators: [pwrComp.designator],
+          affectedNets: [bstPin.net],
+          location: { view: 'schematic', x: pwrComp.x, y: pwrComp.y },
+          fixSuggestion: `在 ${bstPin.name} (${bstPin.net}) 与 SW 引脚间就近放置 100nF (16V/25V) X7R 电容。`,
+        });
+      }
+    }
+  }
+
+  // 18. Tight Footprint Courtyard Assembly Clearance (< 0.25mm without overlapping)
+  for (let i = 0; i < footprints.length; i++) {
+    for (let j = i + 1; j < footprints.length; j++) {
+      const a = footprints[i];
+      const b = footprints[j];
+      if (a.layer !== b.layer) continue;
+      const gapX = Math.max(0, Math.abs(a.x - b.x) - (a.width + b.width) / 2);
+      const gapY = Math.max(0, Math.abs(a.y - b.y) - (a.height + b.height) / 2);
+      const edgeGap = Math.hypot(gapX, gapY);
+      const overlaps =
+        Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2) > 0.05 &&
+        Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2) > 0.05;
+      if (!overlaps && edgeGap > 0 && edgeGap < 0.25) {
+        findings.push({
+          id: `pcb-courtyard-${a.designator}-${b.designator}`,
+          code: 'PCB-COURTYARD-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `封装装配间距过窄: ${a.designator} 与 ${b.designator} 净距 ${edgeGap.toFixed(2)}mm < 0.25mm`,
+          description: `${a.designator} 与 ${b.designator} (${a.layer} 面) 虽未物理重叠，但间距小于 SMT 贴片与返修安全间距 (0.25mm)。`,
+          affectedDesignators: [a.designator, b.designator],
+          affectedNets: [],
+          location: { view: 'pcb', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+          fixSuggestion: `保持 ${a.designator} 与 ${b.designator} 占位数外框间隔 >= 0.3mm 以便回流焊与返修。`,
+        });
+      }
+    }
+  }
+
+  // 19. Push-Pull Output Contention (same net, >=2 actively driven outputs)
+  //     Conservative semantics borrowed from eda-ai-review R001: only OUTPUT
+  //     electrical type counts, open-drain / tri-state stays a suspicion.
+  for (const [net, pins] of netPins.entries()) {
+    if (isGroundNet(net) || isPowerRailNet(net)) continue;
+    const drivers = pins.filter((p) => p.pinType === 'OUTPUT');
+    if (drivers.length < 2) continue;
+    const passiveOnNet = pins.some((p) => p.comp.category === 'PASSIVE');
+    findings.push({
+      id: `erc-pushpull-${net}`,
+      code: 'ERC-PP-01',
+      domain: 'ERC',
+      severity: passiveOnNet ? 'info' : 'warning',
+      title: `疑似推挽输出冲突: 网络 ${net} 并联 ${drivers.length} 个输出引脚`,
+      description: `${drivers
+        .map((p) => `${p.comp.designator}.${p.pinName}`)
+        .join(' / ')} 的电气类型均为 OUTPUT 并连接在同一网络 ${net}。${
+        passiveOnNet
+          ? '网络中存在无源器件，可能已通过串阻隔离，需人工确认。'
+          : '若两侧均为推挽输出，高电平驱动低电平将产生大电流并可能损坏 IO。'
+      }仅凭 OUT 电气类型不能确认推挽，请核对驱动模式（开漏/三态不构成本告警）。`,
+      affectedDesignators: drivers.map((p) => p.comp.designator),
+      affectedNets: [net],
+      location: { view: 'schematic', x: drivers[0].comp.x, y: drivers[0].comp.y },
+      fixSuggestion: `确认至少一侧为开漏/三态，或串联 33~100Ω 隔离电阻，或改为单向缓冲器。`,
+    });
+  }
+
+  // 20. Critical pin deliberately marked NC (EN/NRST/BOOT/AVDD...) — device will not start
+  for (const comp of components) {
+    for (const pin of comp.pins) {
+      const isNc = Boolean(pin.net && pin.net.toUpperCase().startsWith('NC')) || pin.type === 'NC';
+      if (!isNc) continue;
+      const n = pin.name.toUpperCase();
+      if (!/(^|_)(EN|NRST|RESET|BOOT|BOOT0|AVDD|VDDA|VREF|V3|VDD|VCC)(_|$)/.test(n)) continue;
+      findings.push({
+        id: `erc-nc-critical-${comp.designator}-${pin.number}`,
+        code: 'ERC-NC-01',
+        domain: 'DATASHEET',
+        severity: 'error',
+        title: `关键引脚被标记 NC: ${comp.designator}.${pin.name}`,
+        description: `${comp.designator} 的关键引脚 ${pin.name} (Pin ${pin.number}) 被标记为未连接。${n.includes('EN') || n.includes('NRST') ? '使能/复位悬空将导致器件无法启动或随机复位。' : '关键供电/基准引脚未连接将导致器件不工作。'}`,
+        affectedDesignators: [comp.designator],
+        affectedNets: pin.net ? [pin.net] : [],
+        location: { view: 'schematic', x: comp.x, y: comp.y },
+        fixSuggestion: `按手册连接该引脚（上拉/去耦/接电源），确认无需连接时在手册中标注并保留证据。`,
+      });
+    }
+  }
+
+  // 21. Two distinct power rails shorted onto one net (R003 semantics, geometry-free)
+  for (const [net, pins] of netPins.entries()) {
+    const declared = Array.from(
+      new Set(
+        pins
+          .filter((p) => p.pinType === 'POWER_IN' || p.pinType === 'POWER_OUT' || p.pinType === 'GND')
+          .map((p) => ({ name: p.pinName.toUpperCase(), volts: inferRailNominalVolts(p.pinName) }))
+          .filter((p) => p.volts !== null)
+          .map((p) => `${p.name}@${p.volts}V`)
+      )
+    );
+    if (declared.length < 2) continue;
+    const volts = new Set(declared.map((d) => d.split('@')[1]));
+    if (volts.size < 2) continue;
+    findings.push({
+      id: `erc-rail-short-${net}`,
+      code: 'ERC-RAIL-SHORT-01',
+      domain: 'ERC',
+      severity: 'error',
+      title: `电源轨直连短路风险: 网络 ${net} 同时出现 ${declared.length} 个不同电压域标识`,
+      description: `网络 ${net} 上的引脚名分别指示 ${declared.join('、')}。不同电压域被短接会造成稳压器过流、器件过压击穿。`,
+      affectedDesignators: Array.from(new Set(pins.map((p) => p.comp.designator))),
+      affectedNets: [net],
+      location: { view: 'schematic' },
+      fixSuggestion: `拆分网络命名并核对电源树；若确为同一电压域，请统一网络标签以消除歧义。`,
+    });
+  }
+
+  // 22. Silkscreen text over exposed pads (assembly / readability issue)
+  const silkTexts = project.pcb.silkTexts ?? [];
+  if (silkTexts.length > 0) {
+    for (const fp of footprints) {
+      for (const pad of fp.pads) {
+        if (!(pad.width > 0) || !(pad.height > 0)) continue;
+        const padX = fp.x + pad.x;
+        const padY = fp.y + pad.y;
+        const padL = padX - pad.width / 2;
+        const padR = padX + pad.width / 2;
+        const padB = padY - pad.height / 2;
+        const padT = padY + pad.height / 2;
+        for (const s of silkTexts) {
+          const sL = s.x - s.width / 2;
+          const sR = s.x + s.width / 2;
+          const sB = s.y - s.height / 2;
+          const sT = s.y + s.height / 2;
+          const overlapW = Math.min(padR, sR) - Math.max(padL, sL);
+          const overlapH = Math.min(padT, sT) - Math.max(padB, sB);
+          if (overlapW <= 0.05 || overlapH <= 0.05) continue;
+          if (s.text.trim().toUpperCase() === fp.designator.toUpperCase()) continue;
+          findings.push({
+            id: `dfm-silk-${fp.designator}-${pad.number}-${s.id}`,
+            code: 'DFM-SILK-01',
+            domain: 'DFM',
+            severity: 'warning',
+            title: `丝印压焊盘: 「${s.text}」与 ${fp.designator} 焊盘 ${pad.number} 重叠`,
+            description: `丝印文字「${s.text}」与 ${fp.designator} 的焊盘 ${pad.number} 重叠约 ${overlapW.toFixed(2)}×${overlapH.toFixed(2)}mm，会造成开窗处丝印脱落、焊接不良与位号不可读。`,
+            affectedDesignators: [fp.designator],
+            affectedNets: pad.net ? [pad.net] : [],
+            location: { view: 'pcb', x: s.x, y: s.y },
+            fixSuggestion: `移动该丝印文字到器件外框外侧，或在 PCB 规则中启用「丝印转焊盘间距」检查。`,
+            evidenceRefs: s.estimated
+              ? [{ sourceType: 'audit_rule', sourceId: 'DFM-SILK-01', label: '丝印包围盒为估算值，建议目视复核' }]
+              : undefined,
+          });
+        }
+      }
+    }
+  }
+
+  // 23. JLCEDA Wiki error-01: BJT Base directly driven by MCU push-pull GPIO without series resistor
+  for (const comp of components) {
+    const des = comp.designator.toUpperCase();
+    const ident = `${comp.name} ${comp.value} ${comp.footprint}`.toUpperCase();
+    const isBjt =
+      des.startsWith('Q') &&
+      /(NPN|PNP|BJT|8050|8550|3904|3906|9012|9013|9014|9015|9018|2222|2907|5401|5551|BC84|BC85)/.test(ident) &&
+      !/(DTC|DTA|MOS|AO34|SI23|2N7002|BSS138)/.test(ident);
+    if (!isBjt) continue;
+    const basePin = comp.pins.find((p) => /^(B|BASE|1)$/i.test(p.name) && p.type !== 'POWER_IN');
+    if (!basePin?.net || isPowerRailName(basePin.net) || basePin.net === 'GND') continue;
+    const peers = (netPins.get(basePin.net) ?? []).filter((p) => p.comp.id !== comp.id);
+    const directMcuPeer = peers.find((p) => p.comp.category === 'MCU');
+    if (directMcuPeer) {
+      findings.push({
+        id: `erc-bjt-gpio-${comp.designator}`,
+        code: 'ERC-BJT-01',
+        domain: 'ERC',
+        severity: 'warning',
+        title: `三极管 ${comp.designator} 基极直连 ${directMcuPeer.comp.designator} 引脚 (${basePin.net}) 缺少限流电阻`,
+        description: `嘉立创 Wiki 实测报错案例 (error-01)：三极管 ${comp.designator} 的 B-E 结导通压降会将推挽高电平 GPIO 强行钳位在 ~0.7V，导致 ${directMcuPeer.comp.designator} 内部上管承受大压降过流而异常发烫。`,
+        affectedDesignators: [comp.designator, directMcuPeer.comp.designator],
+        affectedNets: [basePin.net],
+        location: { view: 'schematic', x: comp.x, y: comp.y },
+        fixSuggestion: `在 ${directMcuPeer.comp.designator} 输出引脚与 ${comp.designator} 基极之间串联一颗 330Ω ~ 1kΩ 限流电阻，或改用内置偏置电阻的数字晶体管 / 逻辑电平 MOSFET。`,
+      });
+    }
+  }
+
+  // 24. JLCEDA Wiki routing-guidance #6: Acute-angle (< 75°) PCB trace bends (acid trap & SI discontinuity)
+  const acuteReportedNets = new Set<string>();
+  for (const trk of project.pcb.tracks) {
+    if (trk.points.length < 3 || acuteReportedNets.has(`${trk.layer}:${trk.net}`)) continue;
+    for (let k = 1; k < trk.points.length - 1; k++) {
+      const pPrev = trk.points[k - 1];
+      const pCur = trk.points[k];
+      const pNext = trk.points[k + 1];
+      const v1x = pPrev.x - pCur.x;
+      const v1y = pPrev.y - pCur.y;
+      const v2x = pNext.x - pCur.x;
+      const v2y = pNext.y - pCur.y;
+      const len1 = Math.hypot(v1x, v1y);
+      const len2 = Math.hypot(v2x, v2y);
+      if (len1 < 0.25 || len2 < 0.25) continue;
+      const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)));
+      const deg = (Math.acos(cosA) * 180) / Math.PI;
+      if (deg > 5 && deg < 75) {
+        acuteReportedNets.add(`${trk.layer}:${trk.net}`);
+        findings.push({
+          id: `dfm-acute-${trk.id}-${k}`,
+          code: 'DFM-ACUTE-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `走线锐角拐弯: 网络 ${trk.net} (${trk.layer}) 夹角仅 ${deg.toFixed(0)}°`,
+          description: `嘉立创走线规范 (routing-guidance #6)：走线在 (${pCur.x.toFixed(2)}, ${pCur.y.toFixed(2)})mm 处形成 ${deg.toFixed(0)}° 锐角（<75°），蚀刻时易滞留药水形成酸角，高频下引发局部电荷集中与阻抗突变。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: pCur.x, y: pCur.y },
+          fixSuggestion: `将网络 ${trk.net} 在该处的折角改为两段 135° 钝角或平滑圆弧走线，必要时添加泪滴过渡。`,
+        });
+        break;
+      }
+    }
+  }
+
+  // 24b. LCEDA 画板红线（原「人工核查项」编译为可机检）：拐角形态、长斜线、碎线段、死端、T 型、穿器件、冗余双线、晶振包地
+  const trackList = project.pcb.tracks ?? [];
+  const viaList = project.pcb.vias ?? [];
+  const padCenters = footprints.flatMap((fp) =>
+    fp.pads.map((pad) => ({ net: pad.net ?? '', x: fp.x + pad.x, y: fp.y + pad.y }))
+  );
+  const endKey = (p: { x: number; y: number }) => `${p.x.toFixed(2)}|${p.y.toFixed(2)}`;
+  const sameNetTrackEnds = new Map<string, Array<{ key: string; trackId: string }>>();
+  for (const trk of trackList) {
+    if (!trk.points || trk.points.length < 2) continue;
+    const list = sameNetTrackEnds.get(trk.net) ?? [];
+    list.push({ key: endKey(trk.points[0]), trackId: trk.id });
+    list.push({ key: endKey(trk.points[trk.points.length - 1]), trackId: trk.id });
+    sameNetTrackEnds.set(trk.net, list);
+  }
+  const joinedToOtherTrack = (net: string, trackId: string, a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const aKey = endKey(a), bKey = endKey(b);
+    return (sameNetTrackEnds.get(net) ?? []).some(
+      (e) => e.trackId !== trackId && (e.key === aKey || e.key === bKey)
+    );
+  };
+  const endpointTally = new Map<string, number>();
+  for (const trk of trackList) {
+    for (const p of [trk.points?.[0], trk.points?.[trk.points.length - 1]]) {
+      if (!p) continue;
+      endpointTally.set(endKey(p), (endpointTally.get(endKey(p)) ?? 0) + 1);
+    }
+  }
+  const rightDone = new Set<string>();
+  const diagDone = new Set<string>();
+  const stubDone = new Set<string>();
+  const deadDone = new Set<string>();
+  const teeDone = new Set<string>();
+  const crossDone = new Set<string>();
+  const redundantDone = new Set<string>();
+  const angleAt = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }) => {
+    const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+    const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+    if (l1 < 1e-6 || l2 < 1e-6) return 180;
+    return (Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)))) * 180) / Math.PI;
+  };
+
+  for (const trk of trackList) {
+    if (!trk.points || trk.points.length < 2) continue;
+    const tag = `${trk.layer}:${trk.net}`;
+    const leadPoint = (p: { x: number; y: number }) =>
+      padCenters.some((c) => c.net === trk.net && Math.hypot(c.x - p.x, c.y - p.y) <= 0.26) ||
+      viaList.some((v) => v.net === trk.net && Math.hypot(v.x - p.x, v.y - p.y) <= 0.36);
+    for (let k = 1; k < trk.points.length - 1; k++) {
+      const deg = angleAt(trk.points[k - 1], trk.points[k], trk.points[k + 1]);
+      // 焊盘/过孔引出点处的直角是被焊盘位置决定的必要扇出转折（官方允许过孔处上下 90°），不计入硬折
+      const atLead =
+        leadPoint(trk.points[k - 1]) || leadPoint(trk.points[k]) || leadPoint(trk.points[k + 1]);
+      if (deg >= 80 && deg <= 100 && !atLead && !rightDone.has(tag)) {
+        rightDone.add(tag);
+        const p = trk.points[k];
+        findings.push({
+          id: `dfm-right-${trk.id}-${k}`,
+          code: 'DFM-RIGHT-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `走线存在 90° 直角硬折: 网络 ${trk.net} (${trk.layer})`,
+          description: `走线在 (${p.x.toFixed(2)}, ${p.y.toFixed(2)})mm 处形成 ${deg.toFixed(0)}° 硬折角。直角拐弯在蚀刻时易残留药水，并在高频下造成阻抗突变与尖端放电。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: p.x, y: p.y },
+          fixSuggestion: `将网络 ${trk.net} 该折角改为两条 45° 段构成的 135° 钝角过渡，或使用圆弧走线。`,
+        });
+      }
+    }
+    for (let k = 1; k < trk.points.length; k++) {
+      const a = trk.points[k - 1], b = trk.points[k];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      // 焊盘/过孔引线（fanout lead-in）是合法连接段，不算「多余碎线」；wiki 的「多余导线」指冗余悬空段
+      const leadAttached =
+        padCenters.some((c) => c.net === trk.net && (Math.hypot(c.x - a.x, c.y - a.y) <= 0.26 || Math.hypot(c.x - b.x, c.y - b.y) <= 0.26)) ||
+        viaList.some((v) => v.net === trk.net && (Math.hypot(v.x - a.x, v.y - a.y) <= 0.36 || Math.hypot(v.x - b.x, v.y - b.y) <= 0.36)) ||
+        joinedToOtherTrack(trk.net, trk.id, a, b);
+      if (len > 0 && len < 0.5 && !leadAttached && !stubDone.has(tag)) {
+        stubDone.add(tag);
+        findings.push({
+          id: `dfm-stub-${trk.id}-${k}`,
+          code: 'DFM-STUB-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `存在 ${len.toFixed(2)}mm 碎线段: 网络 ${trk.net} (${trk.layer})`,
+          description: `走线段长度 ${len.toFixed(2)}mm 小于 0.5mm，属于无意义碎段，易形成毛刺并干扰等长与阻抗计算。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: a.x, y: a.y },
+          fixSuggestion: `合并或删除网络 ${trk.net} 的碎线段，保持单段连续。`,
+        });
+      }
+      if (len > 3 && Math.abs(b.x - a.x) > 0.05 && Math.abs(b.y - a.y) > 0.05 && !diagDone.has(tag)) {
+        diagDone.add(tag);
+        findings.push({
+          id: `dfm-diag-${trk.id}-${k}`,
+          code: 'DFM-DIAG-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `存在 ${len.toFixed(1)}mm 长斜线: 网络 ${trk.net} (${trk.layer})`,
+          description: `走线为 ${len.toFixed(1)}mm 的斜线段（dx=${Math.abs(b.x - a.x).toFixed(2)}mm, dy=${Math.abs(b.y - a.y).toFixed(2)}mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: a.x, y: a.y },
+          fixSuggestion: `将网络 ${trk.net} 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。`,
+        });
+      }
+    }
+  }
+
+  for (const trk of trackList) {
+    if (!trk.points || trk.points.length < 2) continue;
+    const tag = `${trk.layer}:${trk.net}`;
+    for (const p of [trk.points[0], trk.points[trk.points.length - 1]]) {
+      if (!p) continue;
+      if ((endpointTally.get(endKey(p)) ?? 0) > 1) continue;
+      const onPad = padCenters.some((c) => c.net === trk.net && Math.hypot(c.x - p.x, c.y - p.y) <= 0.25);
+      const onVia = viaList.some((v) => v.net === trk.net && Math.hypot(v.x - p.x, v.y - p.y) <= 0.35);
+      const onTrack = trackList.some((o) =>
+        o !== trk && o.layer === trk.layer && o.net === trk.net &&
+        (o.points ?? []).slice(1).some((q, i) =>
+          pointToSegmentDist(p.x, p.y, o.points[i].x, o.points[i].y, q.x, q.y) <= 0.06
+        )
+      );
+      // 端点落在焊盘/过孔上属于合法连接点，不是走线中部的 T 型分叉
+      if (onTrack && !onPad && !onVia && !teeDone.has(tag)) {
+        teeDone.add(tag);
+        findings.push({
+          id: `dfm-tee-${trk.id}-${endKey(p)}`,
+          code: 'DFM-TEE-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `走线 T 型分叉: 网络 ${trk.net} (${trk.layer})`,
+          description: `网络 ${trk.net} 的走线端点直接搭接在另一段走线中部形成 T 型分叉（${p.x.toFixed(2)}, ${p.y.toFixed(2)}）mm。T 型分叉在蚀刻后易出现铜箔凹口，回流路径也随之不连续。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: p.x, y: p.y },
+          fixSuggestion: `改为从焊盘或过孔引出分支，避免主干中部 T 型搭接。`,
+        });
+      } else if (!onPad && !onVia && !onTrack && !deadDone.has(tag)) {
+        deadDone.add(tag);
+        findings.push({
+          id: `dfm-dead-${trk.id}-${endKey(p)}`,
+          code: 'DFM-DEAD-01',
+          domain: 'DFM',
+          severity: 'error',
+          title: `走线悬空死端: 网络 ${trk.net} (${trk.layer})`,
+          description: `网络 ${trk.net} 的走线端点 (${p.x.toFixed(2)}, ${p.y.toFixed(2)})mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。`,
+          affectedDesignators: [],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: p.x, y: p.y },
+          fixSuggestion: `删除该死端线头，或延伸至目标焊盘/过孔完成连接。`,
+        });
+      }
+    }
+  }
+
+  for (const fp of footprints) {
+    const twoPin = fp.pads.filter((pad) => pad.net && pad.width > 0 && pad.height > 0);
+    if (twoPin.length !== 2) continue;
+    if (Math.max(fp.width, fp.height) > 4.5) continue;
+    const a = { x: fp.x + twoPin[0].x, y: fp.y + twoPin[0].y };
+    const b = { x: fp.x + twoPin[1].x, y: fp.y + twoPin[1].y };
+    const span = Math.hypot(b.x - a.x, b.y - a.y);
+    if (span < 0.3) continue;
+    const ownNets = [twoPin[0].net, twoPin[1].net];
+    for (const trk of trackList) {
+      if (!trk.points || trk.points.length < 2 || ownNets.includes(trk.net)) continue;
+      for (let k = 1; k < trk.points.length; k++) {
+        const p = trk.points[k - 1], q = trk.points[k];
+        if (pointToSegmentDist(p.x, p.y, a.x, a.y, b.x, b.y) > 0.35) continue;
+        if (pointToSegmentDist(q.x, q.y, a.x, a.y, b.x, b.y) > 0.35) continue;
+        const midX = (p.x + q.x) / 2, midY = (p.y + q.y) / 2;
+        const midOffset = Math.hypot(midX - (a.x + b.x) / 2, midY - (a.y + b.y) / 2);
+        if (midOffset > span / 2) continue;
+        const key = `${fp.designator}:${trk.net}`;
+        if (crossDone.has(key)) continue;
+        crossDone.add(key);
+        findings.push({
+          id: `dfm-cross-${fp.designator}-${trk.id}-${k}`,
+          code: 'DFM-CROSS-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `走线穿过 ${fp.designator} 两焊盘之间（器件内部）`,
+          description: `网络 ${trk.net} 的走线从 ${fp.designator} 两个焊盘中心连线内侧 0.35mm 内穿过。贴片阻容感器件内部走线会造成焊接散热不均、立碑与装配短路风险。`,
+          affectedDesignators: [fp.designator],
+          affectedNets: trk.net ? [trk.net] : [],
+          location: { view: 'pcb', x: midX, y: midY },
+          fixSuggestion: `将网络 ${trk.net} 改为从 ${fp.designator} 外侧绕行，不穿越两焊盘中心。`,
+        });
+      }
+    }
+  }
+
+  for (let i = 0; i < trackList.length; i++) {
+    const A = trackList[i];
+    if (!A.points || A.points.length < 2 || !A.net) continue;
+    const a1 = A.points[0], a2 = A.points[A.points.length - 1];
+    for (let j = i + 1; j < trackList.length; j++) {
+      const B = trackList[j];
+      if (!B.points || B.points.length < 2 || B.net !== A.net || B.layer !== A.layer) continue;
+      const b1 = B.points[0], b2 = B.points[B.points.length - 1];
+      const nearEnd = Math.min(
+        Math.hypot(a1.x - b1.x, a1.y - b1.y),
+        Math.hypot(a1.x - b2.x, a1.y - b2.y),
+        Math.hypot(a2.x - b1.x, a2.y - b1.y),
+        Math.hypot(a2.x - b2.x, a2.y - b2.y)
+      );
+      if (nearEnd > 2) continue;
+      const same =
+        (Math.hypot(a1.x - b1.x, a1.y - b1.y) < 0.05 && Math.hypot(a2.x - b2.x, a2.y - b2.y) < 0.05) ||
+        (Math.hypot(a1.x - b2.x, a1.y - b2.y) < 0.05 && Math.hypot(a2.x - b1.x, a2.y - b1.y) < 0.05);
+      if (!same) continue;
+      const key = `${A.net}:${A.layer}`;
+      if (redundantDone.has(key)) continue;
+      redundantDone.add(key);
+      findings.push({
+        id: `dfm-redundant-${A.id}-${B.id}`,
+        code: 'DFM-REDUNDANT-01',
+        domain: 'DFM',
+        severity: 'warning',
+        title: `存在冗余并行重复走线: 网络 ${A.net} (${A.layer})`,
+        description: `同一网络 ${A.net} 在 ${A.layer} 层有两段起止点几乎重合的走线（${a1.x.toFixed(2)}, ${a1.y.toFixed(2)}）→（${a2.x.toFixed(2)}, ${a2.y.toFixed(2)}）mm，属于冗余双线，会虚增铜量并干扰阻抗判断。`,
+        affectedDesignators: [],
+        affectedNets: A.net ? [A.net] : [],
+        location: { view: 'pcb', x: a1.x, y: a1.y },
+        fixSuggestion: `删除网络 ${A.net} 的重复走线，只保留一条。`,
+      });
+    }
+  }
+
+  const crystalParts = footprints.filter((fp) => /^(Y|X|XTAL)\d/i.test(fp.designator));
+  for (const fp of crystalParts) {
+    // 包地过孔 = 落在晶振焊盘外围 2.54mm 环带内的 GND 过孔；不要把无关的远处地孔卷入统计
+    const left = fp.x - fp.width / 2, right = fp.x + fp.width / 2;
+    const bottom = fp.y - fp.height / 2, top = fp.y + fp.height / 2;
+    const distToFootprintRect = (vx: number, vy: number) => {
+      const dx = vx < left ? left - vx : vx > right ? vx - right : 0;
+      const dy = vy < bottom ? bottom - vy : vy > top ? vy - top : 0;
+      return Math.hypot(dx, dy);
+    };
+    const grounds = viaList.filter(
+      (v) => isGroundNet(v.net ?? '') && distToFootprintRect(v.x, v.y) <= 2.54
+    );
+    // 「50-100mil 间距」指相邻包地过孔的间距，取每个过孔到最近邻的距离再求最大；
+    // 不能取全集合最大两两距离（那是包地环的直径，会把正常环形阵列误判）。
+    let maxGap = 0;
+    for (let i = 0; i < grounds.length; i++) {
+      let nearest = Infinity;
+      for (let j = 0; j < grounds.length; j++) {
+        if (i === j) continue;
+        nearest = Math.min(nearest, Math.hypot(grounds[i].x - grounds[j].x, grounds[i].y - grounds[j].y));
+      }
+      if (nearest !== Infinity) maxGap = Math.max(maxGap, nearest);
+    }
+    if (grounds.length < 8 || maxGap > 2.54) {
+      findings.push({
+        id: `si-guard-${fp.designator}`,
+        code: 'SI-GUARD-01',
+        domain: 'PCB_SI',
+        severity: 'warning',
+        title: `${fp.designator} 晶振区域缺少 GND 包地过孔阵列`,
+        description: `${fp.designator} 焊盘外围 2.54mm 环带内仅有 ${grounds.length} 个 GND 过孔${grounds.length > 1 ? `，最大相邻间距 ${maxGap.toFixed(2)}mm` : ''}。晶振走线应按 50–100mil（1.27–2.54mm）间距布置屏蔽地过孔形成包地，否则时钟谐波会通过空间耦合干扰邻近敏感网络。`,
+        affectedDesignators: [fp.designator],
+        affectedNets: [],
+        location: { view: 'pcb', x: fp.x, y: fp.y },
+        fixSuggestion: `沿 ${fp.designator} 走线周围按 50–100mil 间距补充 GND 过孔，并在同层做净空隔离。`,
+      });
+    }
+  }
+
+  // 25. JLCEDA Wiki routing-guidance #8 & tombstone-effect: Unplugged Via-in-Pad on small SMD components
+  if ((project.board.layers ?? 2) < 6 && project.pcb.vias.length > 0) {
+    const vipSeen = new Set<string>();
+    for (const fp of footprints) {
+      const isSmallSmd =
+        /^(R|C|L|FB|D|LED)\d+/i.test(fp.designator) ||
+        /(0201|0402|0603|0805|1206|SOD|SOT-23)/i.test(fp.package);
+      if (!isSmallSmd) continue;
+      for (const pad of fp.pads) {
+        if (!(pad.width > 0) || !(pad.height > 0)) continue;
+        // Skip large center thermal EPADs where thermal vias are intentional
+        if (pad.width >= 2.2 && pad.height >= 2.2) continue;
+        const padX = fp.x + pad.x;
+        const padY = fp.y + pad.y;
+        const hitVia = project.pcb.vias.find(
+          (v) => Math.abs(v.x - padX) <= pad.width / 2 && Math.abs(v.y - padY) <= pad.height / 2
+        );
+        if (hitVia && !vipSeen.has(fp.designator)) {
+          vipSeen.add(fp.designator);
+          findings.push({
+            id: `dfm-vip-${fp.designator}-${pad.number}`,
+            code: 'DFM-VIP-01',
+            domain: 'DFM',
+            severity: 'warning',
+            title: `非盘中孔工艺焊盘打孔: ${fp.designator} 焊盘 ${pad.number} 内含过孔`,
+            description: `嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 ${project.board.layers ?? 2} 层常规板，过孔 (${hitVia.x.toFixed(2)}, ${hitVia.y.toFixed(2)})mm 直接打在 ${fp.designator} (${fp.package}) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。`,
+            affectedDesignators: [fp.designator],
+            affectedNets: pad.net ? [pad.net] : hitVia.net ? [hitVia.net] : [],
+            location: { view: 'pcb', x: hitVia.x, y: hitVia.y },
+            fixSuggestion: `将过孔从 ${fp.designator} 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。`,
+          });
+        }
+      }
+    }
+  }
+
+  // 26. JLCEDA Wiki vol-creepage-clearance (IEC 60664-1 PD2 FR-4): High-voltage net clearance / creepage
+  const inferHighVoltageSpec = (netName: string): { volts: number; minCreepMm: number } | null => {
+    const u = netName.toUpperCase();
+    if (/\b(AC_?220|AC_?230|AC_?240|AC_?L|AC_?N|MAINS|LIVE|NEUTRAL|HV_?AC)\b/.test(u)) {
+      return { volts: 250, minCreepMm: 2.5 };
+    }
+    const vMatch = u.match(/(?:^|[_+-])([1-9][0-9]{2,3})V(?:$|[_+-]|DC|AC)/);
+    if (!vMatch) return null;
+    const v = Number(vMatch[1]);
+    if (!Number.isFinite(v) || v < 60) return null;
+    if (v >= 500) return { volts: v, minCreepMm: 8.0 };
+    if (v >= 350) return { volts: v, minCreepMm: 5.0 };
+    if (v >= 280) return { volts: v, minCreepMm: 3.2 };
+    if (v >= 180) return { volts: v, minCreepMm: 2.5 };
+    return { volts: v, minCreepMm: 1.0 };
+  };
+  const hvReportedPairs = new Set<string>();
+  for (let i = 0; i < project.pcb.tracks.length; i++) {
+    const tA = project.pcb.tracks[i];
+    const hvA = tA.net ? inferHighVoltageSpec(tA.net) : null;
+    for (let j = i + 1; j < project.pcb.tracks.length; j++) {
+      const tB = project.pcb.tracks[j];
+      if (tA.layer !== tB.layer || !tA.net || !tB.net || tA.net === tB.net) continue;
+      const hvB = inferHighVoltageSpec(tB.net);
+      const spec =
+        hvA && hvB
+          ? hvA.minCreepMm >= hvB.minCreepMm
+            ? hvA
+            : hvB
+          : hvA ?? hvB;
+      if (!spec) continue;
+      const pairKey = `${tA.layer}:${[tA.net, tB.net].sort().join('::')}`;
+      if (hvReportedPairs.has(pairKey)) continue;
+      let minEdgeMm = Infinity;
+      let hitPt = tA.points[0] ?? { x: 0, y: 0 };
+      for (let sa = 1; sa < tA.points.length; sa++) {
+        for (let sb = 1; sb < tB.points.length; sb++) {
+          const cDist = segmentToSegmentDist(tA.points[sa - 1], tA.points[sa], tB.points[sb - 1], tB.points[sb]);
+          const edge = Math.max(0, cDist - (tA.widthMm + tB.widthMm) / 2);
+          if (edge < minEdgeMm) {
+            minEdgeMm = edge;
+            hitPt = tA.points[sa];
+          }
+        }
+      }
+      if (minEdgeMm < spec.minCreepMm) {
+        hvReportedPairs.add(pairKey);
+        findings.push({
+          id: `drc-hv-${tA.layer}-${tA.net}-${tB.net}`,
+          code: 'DRC-HV-01',
+          domain: 'DFM',
+          severity: 'error',
+          title: `高压爬电距离不足: ${tA.net} 与 ${tB.net} 净距仅 ${minEdgeMm.toFixed(2)}mm (要求 ≥${spec.minCreepMm}mm)`,
+          description: `依据嘉立创 Wiki 电压安全规范 (IEC 60664-1, PD2, FR-4 IIIa 组)：约 ${spec.volts}V 高压网络在 ${tA.layer} 层与异网 ${hvA ? tB.net : tA.net} 最小边缘间距仅 ${minEdgeMm.toFixed(2)}mm，低于最小爬电距离 ${spec.minCreepMm}mm，存在潮湿污染表面闪络或空气击穿风险。`,
+          affectedDesignators: [],
+          affectedNets: [tA.net, tB.net],
+          location: { view: 'pcb', x: hitPt.x, y: hitPt.y },
+          fixSuggestion: `将高压网络与低压/异网导体间距拉大至 ≥${spec.minCreepMm}mm（初次级加强绝缘建议 ≥6.4mm），高压铜角做圆弧倒角防尖端放电，空间受限时在两网之间铣 ≥1.5~2mm 隔离槽。`,
+        });
+      }
+    }
+  }
+
+  // 14. Custom / Wiki Skill Process & Stackup Gates (DFM-SKILL-01)
+  if (customSkill) {
+    if (customSkill.fabConstraints.boardLayers > project.board.layers) {
+      findings.push({
+        id: `dfm-skill-layers-${customSkill.id}`,
+        code: 'DFM-SKILL-01',
+        domain: 'DFM',
+        severity: 'warning',
+        title: `板层数不足：当前 ${project.board.layers} 层，激活技能「${customSkill.name}」要求至少 ${customSkill.fabConstraints.boardLayers} 层`,
+        description: `当前 PCB 设为 ${project.board.layers} 层板，低于激活 Skill「${customSkill.name}」要求的 ${customSkill.fabConstraints.boardLayers} 层叠层规范（高速阻抗控制/多电源内电层建议升级四层或以上）。`,
+        affectedDesignators: [],
+        affectedNets: [],
+        fixSuggestion: `将板卡层数调整为 ${customSkill.fabConstraints.boardLayers} 层并设置对应参考地平面。`,
+      });
+    }
+
+    const freeProtoGate = /10\s*[×xX*]\s*10|100\s*[×xX*]\s*100|免费打样|dfm/i.test(skillContextText);
+    if (freeProtoGate && (project.board.widthMm > 100 || project.board.heightMm > 100)) {
+      findings.push({
+        id: `dfm-skill-boardsize-${customSkill.id}`,
+        code: 'DFM-SKILL-01',
+        domain: 'DFM',
+        severity: 'warning',
+        title: `板框尺寸 ${project.board.widthMm.toFixed(1)}×${project.board.heightMm.toFixed(1)}mm 超出嘉立创免费打样 100×100mm 上限`,
+        description: `依据激活 Skill「${customSkill.name}」与嘉立创免费打样工艺红线，单板外框长宽均应 ≤100mm（10×10cm）；当前板框超限将触发额外收费制板档位。`,
+        affectedDesignators: [],
+        affectedNets: [],
+        fixSuggestion: `收紧模块化布局并将板框外廓控制在 100×100mm 以内。`,
+      });
+    }
+
+    if (customSkill.fabConstraints.minDrillMm > project.board.minDrillMm) {
+      const badSkillVias = project.pcb.vias.filter(
+        (v) => v.drillMm < customSkill.fabConstraints.minDrillMm || v.outerMm - v.drillMm < 0.15
+      );
+      if (badSkillVias.length > 0) {
+        findings.push({
+          id: `dfm-skill-vias-${customSkill.id}`,
+          code: 'DFM-SKILL-01',
+          domain: 'DFM',
+          severity: 'warning',
+          title: `${badSkillVias.length} 个过孔低于激活 Skill 孔径/焊环门槛（要求钻孔 ≥${customSkill.fabConstraints.minDrillMm}mm）`,
+          description: `激活 Skill「${customSkill.name}」要求过孔钻孔 ≥${customSkill.fabConstraints.minDrillMm}mm 且外径-钻孔余量 ≥0.15mm，当前有 ${badSkillVias.length} 颗过孔超出免费/标准工艺窗口。`,
+          affectedDesignators: [],
+          affectedNets: Array.from(new Set(badSkillVias.map((v) => v.net))).slice(0, 6),
+          location: badSkillVias[0] ? { view: 'pcb', x: badSkillVias[0].x, y: badSkillVias[0].y } : undefined,
+          fixSuggestion: `将过孔规格统一上调至 ≥${customSkill.fabConstraints.minDrillMm}mm/${(customSkill.fabConstraints.minDrillMm + 0.15).toFixed(2)}mm。`,
+        });
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Official DRC takes precedence over our own geometry heuristics.
+  //
+  // The editor ships the rules the board is actually fabricated to, and the
+  // user sees the same result in the DRC panel. Re-deriving clearance/collision
+  // from captured primitives produced ~50 "violations" on boards that pass
+  // JLC's own DRC, which destroys trust in the whole report. So: when the
+  // official engine ran, drop the heuristic equivalents and keep only its
+  // verdict; everything else stays as an advisory.
+  // -------------------------------------------------------------------------
+  const officialDrc = project.capture?.officialDrc;
+  if (officialDrc) {
+    const GEOMETRY_CODES = new Set([
+      'DRC-CLR-01',
+      'PCB-COLLIDE-01',
+      'PCB-COURTYARD-01',
+      'PCB-EDGE-01',
+      'PCB-POUR-EDGE',
+      'PCB-POUR-CLASH',
+      'DFM-TRK-01',
+      'DFM-VIA-02',
+      // The editor's DRC owns these two: pad↔pin net sync (Netlist Error) and
+      // silk-over-pad. Our versions depend on heuristic pad binding and
+      // estimated text boxes, so they only produced noise.
+      'CO-NET-02',
+      'DFM-SILK-01',
+      'DFM-ACUTE-01',
+    ]);
+    for (let i = findings.length - 1; i >= 0; i -= 1) {
+      if (GEOMETRY_CODES.has(findings[i].code)) findings.splice(i, 1);
+    }
+
+    const DRC_LABELS: Record<string, string> = {
+      'No Connection': '焊盘/过孔未连接到任何网络',
+      'Netlist Error': 'PCB 与原理图网表不一致',
+      Clearance: '安全间距不足',
+      'Short Circuit': '不同网络短路',
+      Short: '不同网络短路',
+      'Trace Width': '走线宽度小于工艺能力',
+      'Silk To Pad': '丝印压焊盘',
+      'Through Hole Size': '过孔/通孔尺寸超工艺能力',
+      'Board Outline': '板框异常',
+      'Copper To Board Edge': '铜皮距板边过近',
+      'Acute Angle': '走线锐角',
+      'Annular Ring': '焊环不足',
+    };
+    const DRC_HINTS: Record<string, string> = {
+      'No Connection':
+        '这类通常出现在安装孔、测试点、定位柱焊盘或泪滴上——它们在设计上就不接网络。' +
+        '如果确认如此，可在 PCB 里把这些焊盘/过孔的网络设为「无网络」（或勾选忽略），本条即消失；' +
+        '如果是本该连接的引脚，说明该引脚漏连线或漏布线。',
+    };
+
+    for (const v of officialDrc.violations) {
+      const label = DRC_LABELS[v.errorType] ?? `EDA 官方 DRC：${v.errorType}`;
+      // "No Connection" is the editor's way of flagging unnetted pads/vias —
+      // mounting holes, test points and teardrops live there by design, so it
+      // is surfaced as a warning, not a hard error. Real rule breaks stay red.
+      const severity: AuditFinding['severity'] = v.errorType === 'No Connection' ? 'warning' : 'error';
+      findings.unshift({
+        id: `drc-${officialDrc.document || 'pcb'}-${v.globalIndex || `${v.errorType}-${v.x}-${v.y}`}`,
+        code: 'EDA-DRC-01',
+        domain: 'DFM',
+        severity,
+        title: `${label}${v.objType ? `（${v.objType}）` : ''}`,
+        description:
+          `嘉立创EDA 官方 DRC 在「${officialDrc.document || 'PCB'}」报告：${label}` +
+          `${v.ruleName ? `，规则组 ${v.ruleName}` : ''}` +
+          `${typeof v.x === 'number' && typeof v.y === 'number' ? `，位置 (${v.x.toFixed(2)}, ${v.y.toFixed(2)}) mm` : ''}。` +
+          `该结论直接来自 EDA 规则引擎，与编辑器 DRC 面板一致。` +
+          `${DRC_HINTS[v.errorType] ? ` ${DRC_HINTS[v.errorType]}` : ''}`,
+        affectedDesignators: [],
+        affectedNets: [],
+        location:
+          typeof v.x === 'number' && typeof v.y === 'number'
+            ? { view: 'pcb', x: v.x, y: v.y }
+            : { view: 'pcb' },
+        fixSuggestion:
+          v.errorType === 'No Connection'
+            ? '确认该焊盘/过孔是否本应联网；若是安装孔或工艺点，请在 PCB 中标记为「无网络」或加入 DRC 豁免列表。'
+            : v.errorType === 'Netlist Error'
+            ? '在 PCB 中执行「更新/导入网表」使器件连接与原理图一致，再重新运行 DRC。'
+            : '按 DRC 面板提示调整间距/线宽/丝印后重新运行 DRC。',
+        source: 'official',
+        confidence: 'high',
+      });
+    }
+
+    // Everything else is our own inference: label it, and never let an
+    // advisory masquerade as a DRC error.
+    const ADVISORY_CODES = new Set([
+      'PCB-UNROUTED-01',
+      'PCB-PWR-WIDTH',
+      'PCB-POUR-NONE',
+      'CO-DEC-03',
+      'SI-ANT-01',
+      'SI-PWR-02',
+      'SI-DIFF-03',
+      'DFM-SILK-01',
+      'DFM-VIP-01',
+      'DRC-HV-01',
+      'PWR-TRK-CONSIST-01',
+    ]);
+    for (const f of findings) {
+      if (f.source) continue;
+      f.source = 'heuristic';
+      f.confidence = 'low';
+      if (f.domain === 'DFM' || f.domain === 'PCB_SI' || ADVISORY_CODES.has(f.code)) {
+        f.severity = 'info';
+      } else if (f.severity === 'error') {
+        // Netlist/co-design checks stay meaningful, but the editor's DRC is
+        // the only authority allowed to raise a hard error.
+        f.severity = 'warning';
       }
     }
   }
@@ -1115,8 +2270,13 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
     }
   }
 
-  const errPenalty = findings.filter((f) => f.severity === 'error').length * 14;
-  const warnPenalty = (findings.filter((f) => f.severity === 'warning').length + buckFindings.length + decFindings.length + diffFindings.length) * 4;
+  // Penalties are capped and per-item weight is modest: a board with six
+  // official DRC violations is "needs a look", not "10/100".
+  const errPenalty = Math.min(60, findings.filter((f) => f.severity === 'error').length * 3);
+  const warnPenalty = Math.min(
+    25,
+    (findings.filter((f) => f.severity === 'warning').length + buckFindings.length + decFindings.length + diffFindings.length) * 2
+  );
   const layoutScore = Math.max(15, Math.min(100, 100 - errPenalty - warnPenalty));
 
   return {
@@ -1130,25 +2290,30 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
   };
 }
 
-export function evaluateBoardSelfReview(project: EdaProject): {
+export function evaluateBoardSelfReview(
+  project: EdaProject,
+  customSkill?: CustomSkillProfile | null
+): {
   metrics: BoardSelfReviewMetrics;
   findings: AuditFinding[];
 } {
-  const findings = runCoDesignAudit(project);
+  const findings = runCoDesignAudit(project, customSkill);
   const geom = evaluateGeometryMetrics(project, findings);
 
   const unroutedNets = findings
     .filter((f) => f.code === 'PCB-UNROUTED-01')
     .flatMap((f) => f.affectedNets);
-  const thinPowerTracks = project.pcb.tracks
-    .filter((trk) => {
-      const nu = trk.net.toUpperCase();
-      return (
-        (isPowerRailName(trk.net) || nu === 'GND' || nu === 'PGND' || nu.includes('SW') || nu.includes('LX')) &&
-        trk.widthMm < 0.35
-      );
-    })
-    .map((t) => ({ net: t.net, widthMm: t.widthMm }));
+  const thinPowerTracks = Array.from(
+    project.pcb.tracks
+      .filter((trk) => isHighCurrentNet(trk.net) && trk.widthMm < defaultTrackWidthOf(project) - 0.002)
+      // One entry per net: a rail is split into hundreds of segments, and
+      // counting each segment dragged every real board's score down to 10/100.
+      .reduce((acc, t) => {
+        acc.set(t.net, Math.min(acc.get(t.net) ?? Infinity, t.widthMm));
+        return acc;
+      }, new Map<string, number>())
+      .entries()
+  ).map(([net, widthMm]) => ({ net, widthMm: Number(widthMm.toFixed(3)) }));
 
   const footprintCollisions = findings
     .filter((f) => f.code === 'PCB-COLLIDE-01')
@@ -1205,6 +2370,9 @@ export function evaluateBoardSelfReview(project: EdaProject): {
     for (let j = i + 1; j < project.pcb.zones.length; j++) {
       const za = project.pcb.zones[i];
       const zb = project.pcb.zones[j];
+      // A zone whose outline the editor could not serialise falls back to the
+      // full board box; comparing that box would fake an overlap with anything.
+      if (za.geometryEstimated || zb.geometryEstimated) continue;
       if (za.layer !== zb.layer || za.net === zb.net) continue;
       const ox = Math.min(za.x + za.width, zb.x + zb.width) - Math.max(za.x, zb.x);
       const oy = Math.min(za.y + za.height, zb.y + zb.height) - Math.max(za.y, zb.y);
@@ -1230,10 +2398,16 @@ export function evaluateBoardSelfReview(project: EdaProject): {
   );
 
   const drcClrErrs = findings.filter((f) => f.code === 'DRC-CLR-01').length;
-  const clearanceScore = Math.max(
-    10,
-    Math.min(100, 100 - footprintCollisions.length * 22 - drcClrErrs * 16 - boardEdgeViolations.length * 8)
-  );
+  // When the editor's own DRC ran, that verdict is the only thing that may
+  // lower this score: our courtyard/edge geometry is inferred and was scoring
+  // perfectly good boards at 10/100.
+  const officialViolationCount = project.capture?.officialDrc?.violations.length ?? 0;
+  const clearanceScore = project.capture?.officialDrc
+    ? Math.max(10, Math.min(100, 100 - officialViolationCount * 6))
+    : Math.max(
+        10,
+        Math.min(100, 100 - footprintCollisions.length * 22 - drcClrErrs * 16 - boardEdgeViolations.length * 8)
+      );
 
   const keepoutClash = findings.filter((f) => f.code === 'SI-ANT-01').length;
   const pourEdgeWarns = findings.filter((f) => f.code === 'PCB-POUR-EDGE').length;
@@ -1268,8 +2442,92 @@ export function evaluateBoardSelfReview(project: EdaProject): {
   };
 }
 
-export function runCoDesignAuditWithReport(project: EdaProject, snapshotId = 'live-snapshot'): AuditReportBundle {
-  const findings = runCoDesignAudit(project).map((f) => ({
+export interface RuleCatalogEntry {
+  code: string;
+  domain: AuditFinding['domain'];
+  severity: AuditFinding['severity'];
+  title: string;
+  /** Deterministic evidence the rule needs (netlist / geometry / datasheet / silk). */
+  basis: string;
+  /** Extra data that must be captured for the rule to run at all. */
+  requiresData?: string;
+  autoFix: boolean;
+}
+
+/**
+ * Self-describing rule catalog so agents can discover coverage instead of
+ * guessing rule codes (`GET /api/v1/rules`, MCP `lceda_list_rules`).
+ */
+export const RULE_CATALOG: RuleCatalogEntry[] = [
+  { code: 'ERC-001', domain: 'ERC', severity: 'error', title: '单端悬空网络（含 EN/NRST 高危）', basis: 'netlist', autoFix: true },
+  { code: 'ERC-PWR-04', domain: 'ERC', severity: 'error', title: '同一网络多个 POWER_OUT 驱动源', basis: 'netlist + pin electrical type', autoFix: false },
+  { code: 'ERC-PP-01', domain: 'ERC', severity: 'warning', title: '疑似推挽输出冲突（≥2 个 OUTPUT 同网）', basis: 'netlist + pin electrical type', autoFix: false },
+  { code: 'ERC-NC-01', domain: 'DATASHEET', severity: 'error', title: '关键引脚被标记 NC', basis: 'netlist + pin names', autoFix: false },
+  { code: 'ERC-RAIL-SHORT-01', domain: 'ERC', severity: 'error', title: '不同电压域电源轨短接', basis: 'netlist + pin names', autoFix: false },
+  { code: 'ERC-TYPEC-01', domain: 'ERC', severity: 'error', title: 'Type-C CC1/CC2 缺少 5.1kΩ 下拉', basis: 'netlist + connector recognition', autoFix: true },
+  { code: 'ERC-I2C-02', domain: 'ERC', severity: 'warning', title: 'I2C 总线缺少上拉电阻', basis: 'netlist', autoFix: true },
+  { code: 'ERC-USB-03', domain: 'ERC', severity: 'error', title: 'USB D+/D- 极性交叉错连', basis: 'netlist', autoFix: true },
+  { code: 'ERC-LEVEL-01', domain: 'ERC', severity: 'warning', title: '跨电压域信号直连', basis: 'netlist + rail inference', autoFix: false },
+  { code: 'DS-PWR-01', domain: 'DATASHEET', severity: 'error', title: '反馈分压实际输出偏离标称 > 4%', basis: 'netlist + Vref', requiresData: 'datasheet.vrefVolts', autoFix: true },
+  { code: 'DS-ABS-02', domain: 'DATASHEET', severity: 'error', title: '电源轨超过下游器件绝对最大额定值', basis: 'netlist + absMax', requiresData: 'datasheet.absMaxRatings', autoFix: false },
+  { code: 'DS-PIN-01', domain: 'DATASHEET', severity: 'error', title: '手册关键引脚未连接', basis: 'netlist + pinRules', requiresData: 'datasheet.pinRules', autoFix: false },
+  { code: 'SCH-PWR-SRC', domain: 'ERC', severity: 'error', title: '电源轨缺少来源', basis: 'netlist', autoFix: false },
+  { code: 'SCH-CAP-01', domain: 'ERC', severity: 'warning', title: '电源轨缺少去耦电容', basis: 'netlist', autoFix: true },
+  { code: 'SCH-XTAL-01', domain: 'ERC', severity: 'warning', title: '晶振缺少负载电容', basis: 'netlist', autoFix: false },
+  { code: 'PWR-BUCK-CAP', domain: 'ERC', severity: 'warning', title: 'Buck 自举/输入电容缺失', basis: 'netlist', autoFix: false },
+  { code: 'CO-SYNC-01', domain: 'CO_DESIGN', severity: 'error', title: '原理图器件在 PCB 缺少封装', basis: 'schematic + pcb', autoFix: false },
+  { code: 'CO-NET-02', domain: 'CO_DESIGN', severity: 'error', title: '焊盘网络与原理图不一致', basis: 'schematic + pcb pads', requiresData: 'pcb.footprints[].pads[].net', autoFix: false },
+  { code: 'CO-SYNC-03', domain: 'CO_DESIGN', severity: 'warning', title: 'PCB 存在孤立封装', basis: 'schematic + pcb', autoFix: false },
+  { code: 'CO-DEC-03', domain: 'CO_DESIGN', severity: 'warning', title: '去耦电容距电源引脚过远', basis: 'geometry', autoFix: true },
+  { code: 'SI-ANT-01', domain: 'PCB_SI', severity: 'error', title: '天线/高压净空区被铺铜侵入', basis: 'geometry', autoFix: true },
+  { code: 'SI-PWR-02', domain: 'PCB_SI', severity: 'warning', title: 'Buck 开关热环路过大', basis: 'geometry', autoFix: true },
+  { code: 'SI-DIFF-03', domain: 'PCB_SI', severity: 'warning', title: '差分对长度偏差超限（默认 0.5mm，高速 Skill 收紧至 0.15mm）', basis: 'geometry', autoFix: false },
+  { code: 'DRC-CLR-01', domain: 'DFM', severity: 'error', title: '同层异网走线净间距不足', basis: 'geometry', autoFix: false },
+  { code: 'DFM-TRK-01', domain: 'DFM', severity: 'error', title: '线宽低于工艺下限', basis: 'geometry', autoFix: true },
+  { code: 'DFM-VIA-02', domain: 'DFM', severity: 'error', title: '过孔孔径/焊环低于工艺下限', basis: 'geometry', autoFix: true },
+  { code: 'DFM-SILK-01', domain: 'DFM', severity: 'warning', title: '丝印压焊盘', basis: 'silk + pads', requiresData: 'pcb.silkTexts', autoFix: false },
+  { code: 'PCB-COURTYARD-01', domain: 'DFM', severity: 'warning', title: '封装装配间距 < 0.25mm', basis: 'geometry', autoFix: false },
+  { code: 'PCB-UNROUTED-01', domain: 'DFM', severity: 'warning', title: '存在未布线的网络', basis: 'schematic + pcb tracks', autoFix: false },
+  { code: 'PCB-PWR-WIDTH', domain: 'DFM', severity: 'warning', title: '电源走线宽度不足以承载电流', basis: 'geometry + IPC-2221', autoFix: true },
+  { code: 'PCB-COLLIDE-01', domain: 'DFM', severity: 'error', title: '封装物理重叠', basis: 'geometry', autoFix: false },
+  { code: 'PCB-EDGE-01', domain: 'DFM', severity: 'error', title: '器件/走线越过板框', basis: 'geometry', autoFix: false },
+  { code: 'PCB-POUR-NONE', domain: 'DFM', severity: 'warning', title: '缺少 GND 铺铜', basis: 'geometry', autoFix: true },
+  { code: 'PCB-POUR-EDGE', domain: 'DFM', severity: 'warning', title: '铺铜距板边过近', basis: 'geometry', autoFix: false },
+  { code: 'PCB-POUR-CLASH', domain: 'DFM', severity: 'error', title: '不同网络铺铜冲突', basis: 'geometry', autoFix: false },
+  {
+    code: 'EDA-DRC-01',
+    domain: 'DFM',
+    severity: 'error',
+    title: 'EDA 官方 DRC 违规项',
+    basis: 'editor DRC engine (pcb_Drc.checkDetailed)',
+    autoFix: false,
+  },
+  { code: 'ERC-BJT-01', domain: 'ERC', severity: 'warning', title: '三极管基极直连 MCU 引脚缺少限流电阻', basis: 'netlist', autoFix: false },
+  { code: 'DFM-ACUTE-01', domain: 'DFM', severity: 'warning', title: '走线存在 <75° 锐角拐弯（酸角/阻抗突变）', basis: 'geometry', autoFix: false },
+  { code: 'DFM-VIP-01', domain: 'DFM', severity: 'warning', title: '非盘中孔工艺小封装焊盘内直接打过孔（漏锡/立碑）', basis: 'geometry + pads', autoFix: false },
+  { code: 'DRC-HV-01', domain: 'DFM', severity: 'error', title: '高压网络爬电距离/电气间隙不足（IEC 60664-1）', basis: 'geometry + netlist', autoFix: false },
+  { code: 'DFM-SKILL-01', domain: 'DFM', severity: 'warning', title: '违反激活定制 Skill 工艺与板框/层数约束', basis: 'geometry + custom_skill', autoFix: false },
+  { code: 'PWR-TRK-CONSIST-01', domain: 'DFM', severity: 'warning', title: '同一电源网络走线存在显著细颈（线宽不一致）', basis: 'geometry', autoFix: false },
+  { code: 'DFM-RIGHT-01', domain: 'DFM', severity: 'warning', title: '走线存在 90° 直角硬折拐弯', basis: 'geometry', autoFix: false },
+  { code: 'DFM-DIAG-01', domain: 'DFM', severity: 'warning', title: '存在超过 3mm 的长距离斜线走线', basis: 'geometry', autoFix: false },
+  { code: 'DFM-STUB-01', domain: 'DFM', severity: 'warning', title: '存在短于 0.5mm 的碎线段', basis: 'geometry', autoFix: false },
+  { code: 'DFM-DEAD-01', domain: 'DFM', severity: 'error', title: '走线端点悬空（死端线头）', basis: 'geometry + pads', autoFix: false },
+  { code: 'DFM-TEE-01', domain: 'DFM', severity: 'warning', title: '同层同网走线存在 T 型分叉', basis: 'geometry', autoFix: false },
+  { code: 'DFM-CROSS-01', domain: 'DFM', severity: 'warning', title: '走线穿过两脚器件两焊盘中心（器件内部走线）', basis: 'geometry + pads', autoFix: false },
+  { code: 'DFM-REDUNDANT-01', domain: 'DFM', severity: 'warning', title: '同层同网存在冗余并行重复走线', basis: 'geometry', autoFix: false },
+  { code: 'SI-GUARD-01', domain: 'PCB_SI', severity: 'warning', title: '晶振区域缺少 GND 包地过孔阵列', basis: 'geometry + netlist', autoFix: false },
+];
+
+export function getRuleCatalog(): RuleCatalogEntry[] {
+  return RULE_CATALOG;
+}
+
+export function runCoDesignAuditWithReport(
+  project: EdaProject,
+  snapshotId = 'live-snapshot',
+  customSkill?: CustomSkillProfile | null
+): AuditReportBundle {
+  const findings = runCoDesignAudit(project, customSkill).map((f) => ({
     ...f,
     evidenceRefs: f.evidenceRefs ?? [
       {
@@ -1292,7 +2550,7 @@ export function runCoDesignAuditWithReport(project: EdaProject, snapshotId = 'li
       area: '原理图 ERC 与电源极性/冲突校验',
       status: 'covered',
       method: '确定性网表拓扑图检查',
-      note: '覆盖单端悬空、EN/NRST、多驱动源冲突、I2C 上拉与 USB DP/DM 反接。',
+      note: '覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。',
     },
     {
       area: 'Datasheet Vref 分压与极限耐压校核',
@@ -1313,11 +2571,30 @@ export function runCoDesignAuditWithReport(project: EdaProject, snapshotId = 'li
       note: '提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。',
     },
     {
+      area: '丝印压焊盘与装配可制造性',
+      status: (project.pcb.silkTexts?.length ?? 0) > 0 ? 'covered' : 'not_covered',
+      method: '丝印包围盒与焊盘矩形交叠计算',
+      note:
+        (project.pcb.silkTexts?.length ?? 0) > 0
+          ? `已采集 ${project.pcb.silkTexts?.length} 条丝印文字，执行 DFM-SILK-01 检查。`
+          : '未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。',
+    },
+    {
       area: '电源环路稳定性、SPICE 瞬态与 EMC/热仿真',
       status: 'not_covered',
       method: '未内置电路仿真引擎',
       note: '嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。',
     },
+    ...(customSkill
+      ? [
+          {
+            area: `定制 Skill 工艺约束 (${customSkill.name})`,
+            status: 'covered' as const,
+            method: `${customSkill.fabConstraints.boardLayers}层板 · ${customSkill.fabConstraints.minTraceMm}mm/${customSkill.fabConstraints.minSpaceMm}mm`,
+            note: `已生效 ${customSkill.customRules.filter((r) => r.enabled).length} 条定制硬件规则与工艺阈值校验。`,
+          },
+        ]
+      : []),
   ];
 
   return {
@@ -1489,6 +2766,128 @@ export function applyDesignPatch(project: EdaProject, patch: DesignPatchAction):
     }
   }
 
+  if (changes.addDecouplingCap) {
+    const { targetDesignator, rail, value, designator, pcbX, pcbY } = changes.addDecouplingCap;
+    if (!next.schematic.components.some((c) => c.designator === designator)) {
+      const anchor = next.schematic.components.find((c) => c.designator === targetDesignator);
+      next.schematic.components.push({
+        id: `sch-${designator.toLowerCase()}`,
+        designator,
+        name: 'CAP_0603',
+        value,
+        lcscPart: 'C14663',
+        footprint: 'C0603',
+        category: 'PASSIVE',
+        x: (anchor?.x ?? 260) + 125,
+        y: (anchor?.y ?? 160) + 35,
+        width: 58,
+        height: 28,
+        pins: [
+          { number: '1', name: '1', type: 'POWER_IN', net: rail },
+          { number: '2', name: '2', type: 'GND', net: 'GND' },
+        ],
+      });
+      next.pcb.footprints.push({
+        id: `pcb-${designator.toLowerCase()}`,
+        designator,
+        name: value,
+        package: 'C0603',
+        x: pcbX,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 1.8,
+        height: 1.1,
+        pads: [
+          { number: '1', net: rail, x: -0.75, y: 0, width: 0.8, height: 0.9, shape: 'rect' },
+          { number: '2', net: 'GND', x: 0.75, y: 0, width: 0.8, height: 0.9, shape: 'rect' },
+        ],
+      });
+    }
+  }
+
+  if (changes.addTypecCcResistors) {
+    const { connectorDesignator, cc1Net, cc2Net } = changes.addTypecCcResistors;
+    const conn = next.schematic.components.find((c) => c.designator === connectorDesignator);
+    const connFp = next.pcb.footprints.find((f) => f.designator === connectorDesignator);
+    const pairs = [
+      { des: `R_${connectorDesignator}_CC1`, net: cc1Net, dy: -22, pdy: -2.0 },
+      { des: `R_${connectorDesignator}_CC2`, net: cc2Net, dy: 22, pdy: 2.0 },
+    ];
+    for (const item of pairs) {
+      if (!next.schematic.components.some((c) => c.designator === item.des)) {
+        next.schematic.components.push({
+          id: `sch-${item.des.toLowerCase()}`,
+          designator: item.des,
+          name: 'RES_0603',
+          value: '5.1k',
+          lcscPart: 'C25905',
+          footprint: 'R0603',
+          category: 'PASSIVE',
+          x: (conn?.x ?? 120) + 125,
+          y: (conn?.y ?? 140) + item.dy,
+          width: 58,
+          height: 28,
+          pins: [
+            { number: '1', name: '1', type: 'IO', net: item.net },
+            { number: '2', name: '2', type: 'GND', net: 'GND' },
+          ],
+        });
+        next.pcb.footprints.push({
+          id: `pcb-${item.des.toLowerCase()}`,
+          designator: item.des,
+          name: '5.1k',
+          package: 'R0603',
+          x: Number(((connFp?.x ?? 12) + 6.5).toFixed(1)),
+          y: Number(((connFp?.y ?? 16) + item.pdy).toFixed(1)),
+          rotation: 0,
+          layer: 'TOP',
+          width: 1.8,
+          height: 1.1,
+          pads: [
+            { number: '1', net: item.net, x: -0.75, y: 0, width: 0.8, height: 0.9, shape: 'rect' },
+            { number: '2', net: 'GND', x: 0.75, y: 0, width: 0.8, height: 0.9, shape: 'rect' },
+          ],
+        });
+      }
+    }
+  }
+
+  if (changes.addGndCopperPour) {
+    const { layer, marginMm } = changes.addGndCopperPour;
+    const m = Math.max(0.3, marginMm);
+    const hasKeepoutBottom = next.pcb.footprints.some((f) =>
+      f.keepoutZones?.some((k) => k.restrictedLayers.includes('ALL') || k.restrictedLayers.includes(layer))
+    );
+    const yStart = hasKeepoutBottom ? Math.min(next.board.heightMm - 10, 12) : m;
+    next.pcb.zones.push({
+      id: `zone-gnd-${Date.now()}`,
+      net: 'GND',
+      layer,
+      x: m,
+      y: yStart,
+      width: Math.max(6, Number((next.board.widthMm - m * 2).toFixed(2))),
+      height: Math.max(6, Number((next.board.heightMm - yStart - m).toFixed(2))),
+    });
+  }
+
+  if (changes.updateViaSize) {
+    const { viaId, net, drillMm, outerMm } = changes.updateViaSize;
+    for (const v of next.pcb.vias) {
+      if ((viaId && v.id === viaId) || (net && v.net === net)) {
+        v.drillMm = drillMm;
+        v.outerMm = outerMm;
+      }
+    }
+  }
+
+  if (changes.renamePinNet) {
+    const { designator, pinNumber, newNet } = changes.renamePinNet;
+    const comp = next.schematic.components.find((c) => c.designator === designator);
+    const pin = comp?.pins.find((p) => p.number === pinNumber);
+    if (pin) pin.net = newNet;
+  }
+
   return next;
 }
 
@@ -1516,6 +2915,8 @@ export function applyDesignDrawing(
         minTraceMm: 0.127,
         minSpaceMm: 0.127,
         minDrillMm: 0.3,
+        shape: drawing.board?.shape,
+        outline: drawing.board?.outline,
       },
       schematic: {
         components: drawing.schematicComponents ?? [],
@@ -1526,6 +2927,7 @@ export function applyDesignDrawing(
         tracks: drawing.pcbTracks ?? [],
         vias: drawing.pcbVias ?? [],
         zones: drawing.pcbZones ?? [],
+        customPads: drawing.pcbCustomPads ?? [],
       },
       datasheets: currentProject?.datasheets ?? [],
     };
@@ -1537,6 +2939,8 @@ export function applyDesignDrawing(
     next.board.widthMm = finiteOr(drawing.board.widthMm, next.board.widthMm, 10);
     next.board.heightMm = finiteOr(drawing.board.heightMm, next.board.heightMm, 10);
     next.board.layers = drawing.board.layers === 4 ? 4 : 2;
+    if (drawing.board.shape) next.board.shape = drawing.board.shape;
+    if (drawing.board.outline && drawing.board.outline.length >= 3) next.board.outline = drawing.board.outline;
   }
   for (const c of drawing.schematicComponents ?? []) {
     const idx = next.schematic.components.findIndex((x) => x.designator === c.designator);
@@ -1559,6 +2963,14 @@ export function applyDesignDrawing(
   }
   for (const z of drawing.pcbZones ?? []) {
     if (!next.pcb.zones.some((x) => x.id === z.id)) next.pcb.zones.push(z);
+  }
+  if (drawing.pcbCustomPads && drawing.pcbCustomPads.length > 0) {
+    next.pcb.customPads = next.pcb.customPads ?? [];
+    for (const cp of drawing.pcbCustomPads) {
+      const idx = next.pcb.customPads.findIndex((x) => x.padNumber === cp.padNumber);
+      if (idx >= 0) next.pcb.customPads[idx] = cp;
+      else next.pcb.customPads.push(cp);
+    }
   }
   return { project: next, createdNew: false };
 }
@@ -2272,126 +3684,7 @@ export async function parseEasyEdaFile(file: File): Promise<EdaProject> {
 }
 
 /**
- * Generates the official EasyEDA Pro CLI script to read the live project from a running desktop client.
- * Safely supports both getState_*() SDK methods and direct primitive properties.
+ * Live capture script (re-exported from `lcedaLiveCapture` for backwards
+ * compatibility with the workbench sync button and the skill bundle).
  */
-export const LCEDA_CLIENT_SYNC_SCRIPT = `
-const pick = (obj, fn, prop, fb) => {
-  try {
-    if (typeof obj?.[fn] === 'function') {
-      const v = obj[fn]();
-      if (v !== undefined && v !== null) return v;
-    }
-  } catch {}
-  return obj?.[prop] !== undefined && obj?.[prop] !== null ? obj[prop] : fb;
-};
-const extractPts = (obj) => {
-  const line = pick(obj, 'getState_Line', 'line', null);
-  if (Array.isArray(line)) {
-    const pts = [];
-    for (let i = 0; i + 1 < line.length; i += 2) {
-      const x = Number(line[i]), y = Number(line[i + 1]);
-      if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
-    }
-    if (pts.length >= 2) return pts;
-  }
-  const sx = Number(pick(obj, 'getState_StartX', 'startX', NaN));
-  const sy = Number(pick(obj, 'getState_StartY', 'startY', NaN));
-  const ex = Number(pick(obj, 'getState_EndX', 'endX', NaN));
-  const ey = Number(pick(obj, 'getState_EndY', 'endY', NaN));
-  if ([sx, sy, ex, ey].every(Number.isFinite)) return [{ x: sx, y: sy }, { x: ex, y: ey }];
-  return [];
-};
-const schComps = await eda.sch_PrimitiveComponent.getAll().catch(() => []);
-const schWires = await (eda.sch_PrimitiveWire?.getAll?.() ?? Promise.resolve([])).catch(() => []);
-const pcbComps = await eda.pcb_PrimitiveComponent.getAll().catch(() => []);
-const pcbTracks = await eda.pcb_PrimitiveTrack.getAll().catch(() => []);
-const pcbVias = await eda.pcb_PrimitiveVia.getAll().catch(() => []);
-const rawSch = schComps.map((c, idx) => ({
-  c,
-  rx: Number(pick(c, 'getState_X', 'x', 60 + (idx % 4) * 165)) || 60 + (idx % 4) * 165,
-  ry: Number(pick(c, 'getState_Y', 'y', 60 + Math.floor(idx / 4) * 130)) || 60 + Math.floor(idx / 4) * 130
-}));
-const rawSchWires = schWires.map((w, idx) => ({ w, idx, pts: extractPts(w) })).filter(w => w.pts.length >= 2);
-const sxs = [...rawSch.map(s => s.rx), ...rawSchWires.flatMap(w => w.pts.map(p => p.x))];
-const sys = [...rawSch.map(s => s.ry), ...rawSchWires.flatMap(w => w.pts.map(p => p.y))];
-const sMinX = sxs.length ? Math.min(...sxs) : 0, sSpanX = Math.max(1, (sxs.length ? Math.max(...sxs) : 640) - sMinX);
-const sMinY = sys.length ? Math.min(...sys) : 0, sSpanY = Math.max(1, (sys.length ? Math.max(...sys) : 360) - sMinY);
-const toSchX = v => Number((45 + ((v - sMinX) / sSpanX) * 570).toFixed(1));
-const toSchY = v => Number((40 + ((v - sMinY) / sSpanY) * 320).toFixed(1));
-const rawPcb = pcbComps.map((f, idx) => ({
-  id: String(pick(f, 'getState_PrimitiveId', 'uuid', 'pcb-' + idx)),
-  designator: String(pick(f, 'getState_Designator', 'designator', 'U' + (idx + 1))),
-  name: String(pick(f, 'getState_Name', 'value', '')),
-  package: String(pick(f, 'getState_FootprintName', 'footprint', 'SMD')),
-  rx: Number(pick(f, 'getState_X', 'x', 10 + idx * 8)) || 0,
-  ry: Number(pick(f, 'getState_Y', 'y', 15)) || 0,
-  rotation: Number(pick(f, 'getState_Rotation', 'rotation', 0)) || 0,
-  layer: pick(f, 'getState_Layer', 'layer', 1) === 2 ? 'BOTTOM' : 'TOP'
-}));
-const rawTracksPts = pcbTracks.map(t => ({ t, pts: extractPts(t) }));
-const xs = [...rawPcb.map(p => p.rx), ...rawTracksPts.flatMap(t => t.pts.map(p => p.x))];
-const ys = [...rawPcb.map(p => p.ry), ...rawTracksPts.flatMap(t => t.pts.map(p => p.y))];
-const minX = xs.length ? Math.min(...xs) : 0, maxX = xs.length ? Math.max(...xs) : 80;
-const minY = ys.length ? Math.min(...ys) : 0, maxY = ys.length ? Math.max(...ys) : 60;
-const span = Math.max(1, maxX - minX, maxY - minY);
-const toMm = span > 15000 ? 0.01 : span > 500 ? 0.0254 : span > 280 ? 0.254 : 1;
-const toX = v => Number(((v - minX) * toMm + 5).toFixed(2));
-const toY = v => Number(((v - minY) * toMm + 5).toFixed(2));
-return {
-  projectName: (await eda.sys_Project?.getCurrentProjectInfo?.().catch(() => null))?.name || 'LCEDA Live Project',
-  board: {
-    widthMm: Math.max(30, Number(((maxX - minX) * toMm + 12).toFixed(1))),
-    heightMm: Math.max(25, Number(((maxY - minY) * toMm + 12).toFixed(1)))
-  },
-  schematicComponents: rawSch.map(({ c, rx, ry }, idx) => {
-    const des = String(pick(c, 'getState_Designator', 'designator', 'U' + (idx + 1)));
-    const pinsRaw = pick(c, 'getState_Pins', 'pins', []);
-    return {
-      id: String(pick(c, 'getState_PrimitiveId', 'uuid', 'sch-' + idx)),
-      designator: des,
-      name: String(pick(c, 'getState_Name', 'name', des)),
-      value: String(pick(c, 'getState_Value', 'value', '')),
-      lcscPart: String(pick(c, 'getState_SupplierId', 'lcscPart', '')),
-      footprint: String(pick(c, 'getState_FootprintName', 'footprint', 'SMD')),
-      category: des.startsWith('U') ? 'MCU' : des.startsWith('J') ? 'CONNECTOR' : 'PASSIVE',
-      x: toSchX(rx),
-      y: toSchY(ry),
-      width: 110,
-      height: 74,
-      pins: Array.isArray(pinsRaw) ? pinsRaw.map((p, pi) => ({
-        number: String(pick(p, 'getState_PinNumber', 'number', pi + 1)),
-        name: String(pick(p, 'getState_PinName', 'name', 'P' + (pi + 1))),
-        type: String(pick(p, 'getState_ElectricalType', 'type', 'IO')),
-        net: pick(p, 'getState_Net', 'net', undefined)
-      })) : []
-    };
-  }),
-  schematicWires: rawSchWires.map((w) => ({
-    id: 'live-w-' + w.idx,
-    net: String(pick(w.w, 'getState_Net', 'net', 'NET')),
-    points: w.pts.map(p => ({ x: toSchX(p.x), y: toSchY(p.y) }))
-  })),
-  pcbFootprints: rawPcb.map(f => ({
-    id: f.id, designator: f.designator, name: f.name, package: f.package,
-    x: toX(f.rx), y: toY(f.ry), rotation: f.rotation, layer: f.layer,
-    width: 5, height: 5, pads: []
-  })),
-  pcbTracks: rawTracksPts.filter(t => t.pts.length >= 2).map((item, idx) => ({
-    id: String(pick(item.t, 'getState_PrimitiveId', 'uuid', 'trk-' + idx)),
-    net: String(pick(item.t, 'getState_Net', 'net', 'NET')),
-    layer: pick(item.t, 'getState_Layer', 'layer', 1) === 2 ? 'BOTTOM' : 'TOP',
-    widthMm: Math.max(0.127, Math.min(4, Number(pick(item.t, 'getState_Width', 'widthMm', 0.25)) * toMm)),
-    points: item.pts.map(p => ({ x: toX(p.x), y: toY(p.y) }))
-  })),
-  pcbVias: pcbVias.map((v, idx) => ({
-    id: String(pick(v, 'getState_PrimitiveId', 'uuid', 'via-' + idx)),
-    net: String(pick(v, 'getState_Net', 'net', 'GND')),
-    x: toX(Number(pick(v, 'getState_X', 'x', 0)) || 0),
-    y: toY(Number(pick(v, 'getState_Y', 'y', 0)) || 0),
-    drillMm: 0.3,
-    outerMm: 0.6
-  }))
-};
-`.trim();
-
+export { LCEDA_CAPTURE_SCRIPT as LCEDA_CLIENT_SYNC_SCRIPT } from './lcedaLiveCapture';

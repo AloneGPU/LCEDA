@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "editorVersion": "4.1.128",
+  "projectName": "Board1",
+  "copperLayers": 2,
+  "outputDir": "E:\\LCEDA-main\\LCEDA-main\\data\\exports\\stm32f103c8t6-full-56x44-2026-12-16",
+  "artifacts": [
+    {
+      "kind": "bom",
+      "ok": true,
+      "fileName": "BOM_Verified.csv",
+      "filePath": "E:\\LCEDA-main\\LCEDA-main\\data\\exports\\stm32f103c8t6-full-56x44-2026-12-16\\BOM_Verified.csv",
+      "bytes": 2450
+    },
+    {
+      "kind": "gerber",
+      "ok": true,
+      "fileName": "Gerber_Verified",
+      "filePath": "E:\\LCEDA-main\\LCEDA-main\\data\\exports\\stm32f103c8t6-full-56x44-2026-12-16\\Gerber_Verified",
+      "bytes": 99406
+    },
+    {
+      "kind": "pnp",
+      "ok": true,
+      "fileName": "PnP_Verified",
+      "filePath": "E:\\LCEDA-main\\LCEDA-main\\data\\exports\\stm32f103c8t6-full-56x44-2026-12-16\\PnP_Verified",
+      "bytes": 10054
+    }
+  ],
+  "gerberCheck": {
+    "ok": true,
+    "fileCount": 15,
+    "files": [
+      "Drill_NPTH_Through.DRL",
+      "Drill_PTH_Through.DRL",
+      "Drill_PTH_Through_Via.DRL",
+      "FlyingProbeTesting.json",
+      "Gerber_BoardOutlineLayer.GKO",
+      "Gerber_BottomLayer.GBL",
+      "Gerber_BottomSilkscreenLayer.GBO",
+      "Gerber_BottomSolderMaskLayer.GBS",
+      "Gerber_DocumentLayer.GDL",
+      "Gerber_DrillDrawingLayer.GDD",
+      "Gerber_TopLayer.GTL",
+      "Gerber_TopPasteMaskLayer.GTP",
+      "Gerber_TopSilkscreenLayer.GTO",
+      "Gerber_TopSolderMaskLayer.GTS",
+      "PCB下单必读.txt"
+    ],
+    "presentLayers": [
+      "topCopper",
+      "bottomCopper",
+      "topMask",
+      "bottomMask",
+      "topSilk",
+      "outline",
+      "drill"
+    ],
+    "missingLayers": [],
+    "expectedCopperLayers": 2
+  },
+  "bomCheck": {
+    "ok": true,
+    "rowCount": 14,
+    "header": "No.\tQuantity\tComment\tDesignator\tFootprint\tValue\tManufacturer Part\tManufacturer\tSupplier Part\tSupplier",
+    "sampleRows": [
+      "1\t2\t10uF\tC1,C2\tC0805\t10uF\tCL21A106KAYNNNE\tSAMSUNG(三星)\tC15850\tLCSC",
+      "2\t6\t100nF\tC3,C4,C5,C6,C7,C11\tC0603\t100nF\tCC0603KRX7R9BB104\tYAGEO(国巨)\tC14663\tLCSC",
+      "3\t2\t22pF\tC12,C13\tC0603\t22pF\tCL10C220JB8NNNC\tSAMSUNG(三星)\tC1653\tLCSC",
+      "4\t1\tNCD0805R1\tD1\tLED0805-RD\t\tNCD0805R1\t国星光电\tC84256\tLCSC",
+      "5\t2\t2.54-1*20\tH1,H2\tHDR-TH_20P-P2.54-V-M\t\t2.54-1*20\tZHOURI(洲日)\tC5156618\tLCSC"
+    ]
+  },
+  "pnpCheck": {
+    "ok": true,
+    "rowCount": 24,
+    "header": "Designator\tDevice\tFootprint\tMid X\tMid Y\tRef X\tRef Y\tPad X\tPad Y\tPins\tLayer\tRotation\tSMD\tComment\tValue\tType\tSupplier\tDatasheet",
+    "sampleRows": [
+      "\"C1\"\t\"CL21A106KAYNNNE_C15850\"\t\"C0805\"\t\"33.6mm\"\t\"57.9mm\"\t\"33.6mm\"\t\"57.9mm\"\t\"32.6mm\"\t\"57.9mm\"\t\"2\"\t\"T\"\t\"0\"\t\"Yes\"\t\"10uF\"\t\"10uF\"\t\"\"\t\"LCSC\"\t\"https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html\"",
+      "\"C2\"\t\"CL21A106KAYNNNE_C15850\"\t\"C0805\"\t\"44.9mm\"\t\"56.4mm\"\t\"44.9mm\"\t\"56.4mm\"\t\"43.9mm\"\t\"56.4mm\"\t\"2\"\t\"T\"\t\"0\"\t\"Yes\"\t\"10uF\"\t\"10uF\"\t\"\"\t\"LCSC\"\t\"https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html\"",
+      "\"C3\"\t\"CC0603KRX7R9BB104\"\t\"C0603\"\t\"37.2mm\"\t\"57.9mm\"\t\"37.2mm\"\t\"57.9mm\"\t\"36.5mm\"\t\"57.9mm\"\t\"2\"\t\"T\"\t\"0\"\t\"Yes\"\t\"100nF\"\t\"100nF\"\t\"\"\t\"LCSC\"\t\"https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html\"",
+      "\"C4\"\t\"CC0603KRX7R9BB104\"\t\"C0603\"\t\"29.4mm\"\t\"36.6mm\"\t\"29.4mm\"\t\"36.6mm\"\t\"28.7mm\"\t\"36.6mm\"\t\"2\"\t\"T\"\t\"0\"\t\"Yes\"\t\"100nF\"\t\"100nF\"\t\"\"\t\"LCSC\"\t\"https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html\"",
+      "\"C5\"\t\"CC0603KRX7R9BB104\"\t\"C0603\"\t\"64.9mm\"\t\"44.4mm\"\t\"64.9mm\"\t\"44.4mm\"\t\"64.2mm\"\t\"44.4mm\"\t\"2\"\t\"T\"\t\"0\"\t\"Yes\"\t\"100nF\"\t\"100nF\"\t\"\"\t\"LCSC\"\t\"https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html\""
+    ]
+  }
+}

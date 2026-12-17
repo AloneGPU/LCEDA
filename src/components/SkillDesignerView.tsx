@@ -12,14 +12,17 @@ import {
   Square,
   Cpu,
   FileText,
+  BookOpen,
 } from 'lucide-react';
 import { detectRuleConflicts } from '../lib/edaAnalyzer';
+import { BUILTIN_LCEDA_WIKI_SKILLS } from '../lib/lcedaWikiSkills';
 import type {
   CustomFabConstraints,
   CustomSkillProfile,
   CustomSkillRule,
   DatasheetSpec,
   EdaProject,
+  LlmClientConfig,
 } from '../types/eda';
 
 interface SkillDesignerViewProps {
@@ -27,6 +30,7 @@ interface SkillDesignerViewProps {
   datasheets: DatasheetSpec[];
   skills: CustomSkillProfile[];
   activeSkillId: string | null;
+  llmConfig?: LlmClientConfig | null;
   onAddCompiledSkill: (skill: CustomSkillProfile, activate?: boolean) => void;
   onUpdateSkill: (skill: CustomSkillProfile) => void;
   onSelectActiveSkill: (id: string | null) => void;
@@ -50,6 +54,7 @@ export const SkillDesignerView: React.FC<SkillDesignerViewProps> = ({
   datasheets,
   skills,
   activeSkillId,
+  llmConfig = null,
   onAddCompiledSkill,
   onUpdateSkill,
   onSelectActiveSkill,
@@ -125,6 +130,7 @@ export const SkillDesignerView: React.FC<SkillDesignerViewProps> = ({
           fabConstraints: fab,
           datasheets: boundDatasheets,
           project: bindActiveProject ? project : null,
+          llmConfig,
         }),
       });
       const data = await resp.json();
@@ -186,6 +192,41 @@ export const SkillDesignerView: React.FC<SkillDesignerViewProps> = ({
     await navigator.clipboard.writeText(inspectedSkill.compiledSkillMd);
     setCopiedMd(true);
     setTimeout(() => setCopiedMd(false), 1600);
+  };
+
+  const handleActivateWikiPreset = (preset: CustomSkillProfile) => {
+    const existing = skills.find((s) => s.id === preset.id);
+    if (existing) {
+      setInspectId(existing.id);
+      onSelectActiveSkill(existing.id);
+      return;
+    }
+    const cloned: CustomSkillProfile = {
+      ...preset,
+      fabConstraints: { ...preset.fabConstraints },
+      boundPartNumbers: [...preset.boundPartNumbers],
+      customRules: preset.customRules.map((r) => ({ ...r })),
+    };
+    onAddCompiledSkill(cloned, true);
+    setInspectId(cloned.id);
+  };
+
+  const handleMergeWikiPresetIntoCurrent = (preset: CustomSkillProfile) => {
+    if (!inspectedSkill) return;
+    const existingTitles = new Set(inspectedSkill.customRules.map((r) => r.title.trim()));
+    const toAppend: CustomSkillRule[] = preset.customRules
+      .filter((r) => !existingTitles.has(r.title.trim()))
+      .map((r, i) => ({
+        ...r,
+        id: `merged-${preset.id}-${Date.now()}-${i}`,
+        source: 'builtin',
+        enabled: true,
+      }));
+    if (toAppend.length === 0) return;
+    onUpdateSkill({
+      ...inspectedSkill,
+      customRules: [...inspectedSkill.customRules, ...toAppend],
+    });
   };
 
   return (
@@ -433,12 +474,82 @@ export const SkillDesignerView: React.FC<SkillDesignerViewProps> = ({
 
       {/* Right: Compiled Skill Library, Active Rule Checklist & SKILL.md Export */}
       <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl flex flex-col overflow-hidden">
+        {/* Official JLCEDA Wiki Built-in Skill Packs Strip */}
+        <div className="px-4 py-3 border-b border-slate-200 bg-emerald-50/50 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-950">
+              <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
+              <span>嘉立创官方 Wiki 知识体系规范包（141 篇设计/选型/DFM/报错文档提炼 · 零密钥一键启用）</span>
+            </div>
+            <a
+              href="https://wiki.lceda.cn/zh-hans/design-production/pcb-design/layout-guidance.html"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] text-emerald-700 hover:underline"
+            >
+              官方 Wiki 原文 ↗
+            </a>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5">
+            {BUILTIN_LCEDA_WIKI_SKILLS.map((preset) => {
+              const isLoaded = skills.some((s) => s.id === preset.id);
+              const isActive = activeSkillId === preset.id;
+              const canMerge = Boolean(inspectedSkill && inspectedSkill.id !== preset.id);
+              return (
+                <div
+                  key={preset.id}
+                  className={`px-2.5 py-2 rounded-lg border text-left transition-colors flex items-center justify-between gap-1.5 ${
+                    isActive
+                      ? 'bg-emerald-700 border-emerald-700 text-white'
+                      : isLoaded
+                      ? 'bg-white border-emerald-300 text-slate-900'
+                      : 'bg-white/90 border-slate-200 text-slate-700 hover:border-emerald-400'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleActivateWikiPreset(preset)}
+                    className="flex-1 min-w-0 text-left"
+                    title={`${preset.hardwareBrief}（共 ${preset.customRules.length} 条可执行工程规则）`}
+                  >
+                    <div className="text-[11px] font-semibold truncate">
+                      {isActive ? '● ' : ''}
+                      {preset.name.replace('嘉立创官方·', '')}
+                    </div>
+                    <div
+                      className={`text-[10px] truncate ${
+                        isActive ? 'text-emerald-100' : 'text-slate-500'
+                      }`}
+                    >
+                      {preset.customRules.length} 条规范 · {isActive ? '当前已激活' : isLoaded ? '点击切换激活' : '点击装载并激活'}
+                    </div>
+                  </button>
+                  {canMerge && (
+                    <button
+                      type="button"
+                      onClick={() => handleMergeWikiPresetIntoCurrent(preset)}
+                      title={`将该官方包的 ${preset.customRules.length} 条规则合并到当前查看的「${inspectedSkill?.name}」`}
+                      className={`px-1.5 py-0.5 text-[10px] rounded border shrink-0 ${
+                        isActive
+                          ? 'border-emerald-200 text-white hover:bg-emerald-600'
+                          : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      }`}
+                    >
+                      +合并
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         {skills.length === 0 || !inspectedSkill ? (
           <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
             <Sparkles className="w-8 h-8 text-slate-300" />
-            <div className="text-base font-semibold text-slate-900">尚未编译任何专属硬件 Skill</div>
+            <div className="text-base font-semibold text-slate-900">点击上方官方嘉立创 Wiki 规范包即可一键启用</div>
             <p className="text-xs text-slate-500 max-w-md leading-relaxed">
-              在左侧填写你的目标电路需求、选择工艺参数并勾选已导入的芯片 Datasheet 或参考工程网表，点击编译即可生成命中率更高的定制 Skill。激活后，工作台 AI 审查与画板智能体、Sub-Agent API 和导出 ZIP 包都会自动装载该规范。
+              无需配置大模型密钥即可直接装载上方 6 套「嘉立创官方 Wiki 规范包」（覆盖原理图、布局六步法、14 大模块、高速 SI、量产 DFM 与实测报错纠错）；也可在左侧结合具体芯片 Datasheet 编译项目专属 Skill，并将官方规范一键「+合并」进来。
             </p>
           </div>
         ) : (
@@ -680,8 +791,18 @@ export const SkillDesignerView: React.FC<SkillDesignerViewProps> = ({
                           <span className="text-slate-300">·</span>
                           <span className="font-semibold text-slate-900">{rule.title}</span>
                           <span className="text-slate-300">·</span>
-                          <span className="text-[11px] font-mono text-slate-400">
-                            {rule.source === 'user_manual' ? '手动添加' : 'AI编译'}
+                          <span
+                            className={`text-[11px] font-mono ${
+                              rule.source === 'builtin'
+                                ? 'px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            {rule.source === 'user_manual'
+                              ? '手动添加'
+                              : rule.source === 'builtin'
+                              ? '嘉立创Wiki规范'
+                              : 'AI编译'}
                           </span>
                         </div>
                         <p className="text-xs text-slate-600 leading-relaxed">{rule.ruleText}</p>
