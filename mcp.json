@@ -5,8 +5,13 @@
       "args": ["./mcp/lceda-mcp-server.mjs"],
       "env": {
         "LCEDA_CLI_BIN": "",
-        "LCEDA_SERVER_URL": "http://127.0.0.1:3102"
+        "LCEDA_SERVER_URL": "http://127.0.0.1:3102",
+        "LCEDA_MCP_PROFILE": "full"
       }
+    },
+    "lceda-procurement": {
+      "command": "node",
+      "args": ["./scripts/collect-procurement.mjs", "--stdio"]
     }
   }
 }

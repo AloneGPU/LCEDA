@@ -1,0 +1,117 @@
+{
+  "id": "mcu-esp32s3-min",
+  "name": "ESP32-S3-WROOM-1 Minimum System",
+  "designRules": [
+    "3.3V 供电峰值电流裕量 >= 500mA，电源引脚旁必须放 10uF + 100nF 去耦",
+    "EN 引脚必须配 10kΩ 上拉 + 1uF 下拉电容实现上电延迟复位",
+    "Strapping 引脚（GPIO0/3/45/46）不可被外设强制拉错电平",
+    "PCB 天线区域严禁铺铜、走线及放置金属器件，建议天线末端紧贴或略微伸出板边"
+  ],
+  "components": [
+    {
+      "ref": "U_ESP1",
+      "part": "ESP32-S3-WROOM-1-N16R8",
+      "lcsc": "C2913202",
+      "package": "WIFI-SMD_ESP32-S3-WROOM-1",
+      "libraryTier": "extended",
+      "nets": {
+        "3V3": "3V3",
+        "GND": "GND",
+        "EN": "ESP_EN",
+        "IO0": "ESP_BOOT0",
+        "IO19": "USB_DN",
+        "IO20": "USB_DP",
+        "TXD0": "UART0_TX",
+        "RXD0": "UART0_RX"
+      }
+    },
+    {
+      "ref": "C_ESP_BULK",
+      "part": "10uF 16V X5R 0603",
+      "lcsc": "C19702",
+      "package": "C0603",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_ESP_DEC",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_EN_PU",
+      "part": "10kΩ 1% 0402",
+      "lcsc": "C25744",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "ESP_EN"
+      }
+    },
+    {
+      "ref": "C_EN_DLY",
+      "part": "1uF 16V X5R 0402",
+      "lcsc": "C52923",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "ESP_EN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "SW_RST",
+      "part": "Tactile Switch 3x4mm SMD",
+      "lcsc": "C318884",
+      "package": "SW-SMD_4P-L4.0-W3.0",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "ESP_EN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "SW_BOOT",
+      "part": "Tactile Switch 3x4mm SMD",
+      "lcsc": "C318884",
+      "package": "SW-SMD_4P-L4.0-W3.0",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "ESP_BOOT0",
+        "2": "GND"
+      }
+    }
+  ],
+  "placementConstraints": [
+    {
+      "ref": "U_ESP1",
+      "edge": "NORTH",
+      "antennaKeepoutMm": 15
+    },
+    {
+      "ref": "C_ESP_DEC",
+      "near": "U_ESP1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "C_ESP_BULK",
+      "near": "U_ESP1",
+      "maxDistMm": 4
+    },
+    {
+      "ref": "R_EN_PU",
+      "near": "U_ESP1",
+      "maxDistMm": 5
+    }
+  ]
+}

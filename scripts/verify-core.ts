@@ -16,7 +16,25 @@ import { searchLcscParts, verifyAndEnrichDesignParts } from '../src/lib/lcscLook
 import { autoLayoutAndRouteDesign } from '../src/lib/autoLayoutEngine.ts';
 import { buildPostSyncConvergencePlan } from '../src/lib/syncConvergence.ts';
 import { cancelJob, enqueueJob, getJob, listJobs, waitForJob } from '../src/engine/taskQueue.ts';
-import { decodeExportTextBuffer, verifyBomContent, verifyGerberZipBuffer } from '../src/lib/manufactureExport.ts';
+import {
+  decodeExportTextBuffer,
+  evaluateManufactureDeliverablesGate,
+  verifyBomContent,
+  verifyGerberZipBuffer,
+} from '../src/lib/manufactureExport.ts';
+import {
+  assertStageAllowed,
+  assertToolAllowed,
+  buildManualRoutingGuide,
+} from '../src/engine/workflowMode.ts';
+import { resolveRoleLlmConfig } from '../src/lib/llmProvider.ts';
+import {
+  getDistilledLayoutPriors,
+  lookupRepairPlaybookForCodes,
+  searchDistilledSubcircuits,
+} from '../src/lib/distilledKnowledge.ts';
+import { sanitizeForTrajectory } from '../src/engine/trajectoryStore.ts';
+import { convertTrajectoryToOpenAiSft } from './export-trajectories.ts';
 import JSZip from 'jszip';
 import type { DesignDrawingAction, EdaProject, PcbFootprint, PcbTrack, PcbVia } from '../src/types/eda.ts';
 
@@ -223,7 +241,7 @@ assert.ok(
 );
 
 // 4. JLCEDA Wiki Knowledge Base & New Deterministic Wiki Audit Rules Test
-assert.equal(BUILTIN_LCEDA_WIKI_SKILLS.length, 6, 'Should expose 6 official JLCEDA Wiki skill packs');
+assert.equal(BUILTIN_LCEDA_WIKI_SKILLS.length, 7, 'Should expose 7 official JLCEDA Wiki/Exam skill packs');
 const bjtWikiCards = retrieveWikiGuidanceForContext({ query: '三极管基极直连GPIO导致单片机发热 TPS5430带载纹波很大' });
 assert.ok(bjtWikiCards.some((c) => c.id === 'wiki-bjt-mos-gpio'), 'Should retrieve Wiki BJT error-01 card');
 assert.ok(bjtWikiCards.some((c) => c.id === 'wiki-dcdc-ripple'), 'Should retrieve Wiki DC-DC error-02 card');
@@ -632,8 +650,8 @@ const partGate = verifyAndEnrichDesignParts([
     pins: [{ number: '1', name: 'VDD', type: 'POWER_IN', net: '3V3' }],
   },
 ]);
-assert.equal(partGate.components[0].lcscPart, 'C84256', 'verifyAndEnrichDesignParts should enrich 0805 red LED -> C84256');
-assert.equal(partGate.report[0].status, 'enriched');
+assert.equal(partGate.components[0].lcscPart, undefined, 'An LED description does not authorize a supplier ID');
+assert.equal(partGate.report[0].status, 'unverified');
 assert.equal(partGate.report[1].status, 'unverified', 'Fake C99999999 should be flagged unverified');
 
 const stageSeed = [
@@ -772,7 +790,7 @@ goodZip.file('Gerber_TopSolderMaskLayer.GTS', 'G04*');
 goodZip.file('Gerber_BottomSolderMaskLayer.GBS', 'G04*');
 goodZip.file('Gerber_TopSilkscreenLayer.GTO', 'G04*');
 goodZip.file('Gerber_BoardOutlineLayer.GKO', 'G04*');
-goodZip.file('Drill_PTH_Through.DRL', 'M48');
+goodZip.file('Drill_PTH_Through.DRL', 'M48\nMETRIC,TZ\nT01C0.30\n%\nT01\nX100Y200\nM30');
 const goodBuf = await goodZip.generateAsync({ type: 'nodebuffer' });
 const gerberOk = await verifyGerberZipBuffer(goodBuf, 2);
 assert.ok(gerberOk.ok && gerberOk.missingLayers.length === 0, 'Complete 2-layer Gerber ZIP should pass check');
@@ -972,6 +990,81 @@ assert.ok(
   !ringAudit.findings.some((f) => f.code === 'SI-GUARD-01'),
   'A GND guard ring whose adjacent via spacing <= 2.54mm must pass SI-GUARD-01'
 );
+
+// 10. Four-Mode Collaborative Workflow State Machine Assertions
+assert.equal(assertStageAllowed('full_stack', 'routing').allowed, true);
+assert.equal(assertStageAllowed('sch_only', 'schematic').allowed, true);
+assert.equal(assertStageAllowed('sch_only', 'placement').allowed, false);
+assert.equal(assertStageAllowed('sch_only', 'routing').allowed, false);
+assert.equal(assertStageAllowed('sch_review_fix', 'placement').allowed, false);
+assert.equal(assertStageAllowed('sch_and_layout_human_route', 'placement').allowed, true);
+assert.equal(assertStageAllowed('sch_and_layout_human_route', 'routing').allowed, false);
+assert.equal(assertStageAllowed('sch_and_layout_human_route', 'full').allowed, false);
+assert.equal(assertToolAllowed('sch_only', 'lceda_sync_schematic_to_pcb').allowed, false);
+assert.equal(assertToolAllowed('sch_and_layout_human_route', 'run_continuous_optimization').allowed, false);
+const manualGuide = buildManualRoutingGuide(p4);
+assert.ok(manualGuide.priorities.length >= 2 && manualGuide.stackupAdvice.length > 10, 'Manual routing guide populated');
+
+// 11. Rule #51 MFG-GATE-01 Deliverable Cross-Check Assertions
+const mfgGood = evaluateManufactureDeliverablesGate({
+  gerberCheck: gerberOk,
+  bomText: 'Designator,Value,LCSC\nR1,10k,C17414\nC1,100nF,C14663\n',
+  pnpText: 'Designator,Mid X,Mid Y\nR1,10,10\nC1,15,10\n',
+});
+assert.equal(mfgGood.ok, true, 'Matching BOM/PnP/Gerber should pass MFG-GATE-01');
+const mfgBad = evaluateManufactureDeliverablesGate({
+  gerberCheck: gerberBad,
+  bomText: 'Designator,Value,LCSC\nR1,10k,C17414\nC1,100nF,C14663\n',
+  pnpText: 'Designator,Mid X,Mid Y\nR1,10,10\n',
+});
+assert.equal(mfgBad.ok, false, 'Missing Gerber layers and missing PnP designator must fail MFG-GATE-01');
+assert.ok(mfgBad.missingInPnp.includes('C1'), 'MFG-GATE-01 should pinpoint C1 missing in PnP');
+
+// 12. Three-Role Multi-Model Routing (Backward Compat + Local Ollama + Overrides)
+const singleCfg = {
+  provider: 'openai_compatible' as const,
+  apiKey: 'sk-test-1234567890abcdef',
+  baseUrl: 'https://api.deepseek.com/v1',
+  chatModel: 'deepseek-flash',
+  visionModel: 'deepseek-flash',
+};
+assert.equal(resolveRoleLlmConfig(singleCfg, 'planner').chatModel, 'deepseek-flash');
+assert.equal(resolveRoleLlmConfig(singleCfg, 'executor').chatModel, 'deepseek-flash');
+assert.equal(resolveRoleLlmConfig(singleCfg, 'vision').visionModel, 'deepseek-flash');
+const multiCfg = {
+  ...singleCfg,
+  roleRouting: {
+    enabled: true,
+    planner: { model: 'deepseek-flash' },
+    executor: { provider: 'openai_compatible' as const, baseUrl: 'http://127.0.0.1:11434/v1', model: 'qwen2.5-coder:7b' },
+    vision: { model: 'qwen-vl-max', supportsVision: true },
+  },
+};
+const execResolved = resolveRoleLlmConfig(multiCfg, 'executor');
+assert.equal(execResolved.chatModel, 'qwen2.5-coder:7b');
+assert.equal(execResolved.apiKey, 'ollama', 'Localhost Ollama endpoint should default apiKey to ollama without cloud key');
+assert.equal(resolveRoleLlmConfig(multiCfg, 'vision').visionModel, 'qwen-vl-max');
+
+// 13. Distilled Knowledge Loader, 13 Circuit Blocks & Sanitized Trajectory Flywheel
+assert.ok(blocks.length >= 13, `Expected >= 13 verified circuit blocks, got ${blocks.length}`);
+const priors = getDistilledLayoutPriors();
+assert.ok(priors.decouplingMaxMm > 0 && priors.crystalMaxMm > 0, 'Distilled layout priors loaded');
+assert.ok(searchDistilledSubcircuits('STM32').length >= 1, 'Distilled subcircuit search hits STM32');
+assert.ok(Array.isArray(lookupRepairPlaybookForCodes(['ERC-TYPEC-01'])), 'Repair playbook lookup returns array');
+const redacted = sanitizeForTrajectory({ apiKey: 'sk-secret12345678901234', note: 'using AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz' });
+assert.equal(redacted.apiKey, '[REDACTED]', 'Secret key must be redacted');
+assert.ok(!redacted.note.includes('AIza'), 'Inline Google API key must be redacted');
+const sftSample = convertTrajectoryToOpenAiSft({
+  id: 'traj_unit',
+  timestamp: new Date().toISOString(),
+  source: 'staged_design',
+  workflowMode: 'sch_and_layout_human_route',
+  prompt: 'STM32 board',
+  boardSummary: { name: 'STM32', components: 10, tracks: 0 },
+  verification: { verified: true, ercErrors: 0, drcErrors: 0, overlaps: 0 },
+  steps: [{ toolName: 'lceda_staged_design', args: { apiKey: 'sk-1234567890123456', stage: 'placement' }, resultSummary: 'ok', ok: true }],
+});
+assert.ok(!JSON.stringify(sftSample).includes('sk-1234567890123456'), 'SFT sample must strip embedded secrets');
 
 console.log('ALL CORE VERIFICATION ASSERTIONS PASSED:', {
   blocksCount: blocks.length,

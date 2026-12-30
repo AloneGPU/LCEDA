@@ -1,0 +1,158 @@
+{
+  "saved": true,
+  "ratlines": 0,
+  "ratsItems": [],
+  "drcCount": 15,
+  "drc": [
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 22.6,
+      "y": 10.4,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Track",
+      "o2t": "Track"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26,
+      "y": 11.15,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Track",
+      "o2t": "Track"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.33,
+      "y": 7.43,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Track",
+      "o2t": "Track"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.33,
+      "y": 7.43,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Track",
+      "o2t": "Track"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 22.6,
+      "y": 10.4,
+      "d": 0,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "Via"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 22.6,
+      "y": 10.4,
+      "d": 0,
+      "c": 0.018,
+      "o1t": "Track",
+      "o2t": "Hole"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 22.6,
+      "y": 9.58,
+      "d": 0,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "Via"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 22.63,
+      "y": 9.58,
+      "d": 0,
+      "c": 0.018,
+      "o1t": "Track",
+      "o2t": "Hole"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.05,
+      "y": 11.9,
+      "d": 0,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "Via"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.1,
+      "y": 11.9,
+      "d": 0.005,
+      "c": 0.018,
+      "o1t": "Track",
+      "o2t": "Hole"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.45,
+      "y": 7.45,
+      "d": 0,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "Via"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.4,
+      "y": 7.44,
+      "d": 0.003,
+      "c": 0.018,
+      "o1t": "Track",
+      "o2t": "Hole"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.45,
+      "y": 7.45,
+      "d": 0,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "Via"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 25.4,
+      "y": 7.44,
+      "d": 0.003,
+      "c": 0.018,
+      "o1t": "Track",
+      "o2t": "Hole"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.67,
+      "y": 11.93,
+      "d": 0.013,
+      "c": 0.015,
+      "o1t": "SMD Pad",
+      "o2t": "Via"
+    }
+  ]
+}

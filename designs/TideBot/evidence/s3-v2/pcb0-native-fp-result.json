@@ -1,0 +1,252 @@
+{
+  "ok": true,
+  "value": {
+    "ok": true,
+    "createdPads": 8,
+    "createdHoles": [
+      {
+        "num": "MH1",
+        "ok": true,
+        "plated": false
+      },
+      {
+        "num": "MH2",
+        "ok": true,
+        "plated": false
+      },
+      {
+        "num": "MH3",
+        "ok": true,
+        "plated": false
+      },
+      {
+        "num": "MH4",
+        "ok": true,
+        "plated": false
+      }
+    ],
+    "padErrors": [],
+    "polyOk": 15,
+    "polyTotal": 15,
+    "textOk": 0,
+    "textErr": "Cannot read properties of undefined (reading 'primitiveId')",
+    "saved": true,
+    "finalPadCount": 12,
+    "finalPads": [
+      {
+        "num": "1",
+        "x": -350,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "2",
+        "x": -250,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "3",
+        "x": -150,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "4",
+        "x": -50,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "5",
+        "x": 50,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "6",
+        "x": 150,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "7",
+        "x": 250,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "8",
+        "x": 350,
+        "y": 0,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "MH1",
+        "x": -531.5,
+        "y": -19.7,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH2",
+        "x": 531.5,
+        "y": -19.7,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH3",
+        "x": -531.5,
+        "y": -1504.7,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH4",
+        "x": 531.5,
+        "y": -1504.7,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      }
+    ],
+    "finalPolys": 15,
+    "devBefore": {
+      "uuid": "47796ff8dfd44c5292c5574a89f898b7",
+      "name": "2.54-1*8P_LCD154_ST7789",
+      "association": {
+        "symbolType": 2,
+        "symbolUuid": "d142f506ce7948abaa4e30301487ca7e",
+        "symbol": {
+          "type": 2,
+          "uuid": "d142f506ce7948abaa4e30301487ca7e",
+          "libraryUuid": "511284459eea43799a7167b93da981ce"
+        },
+        "footprintUuid": "",
+        "footprint": {
+          "uuid": "",
+          "libraryUuid": "511284459eea43799a7167b93da981ce"
+        },
+        "images": [
+          ""
+        ]
+      }
+    },
+    "assocTries": [
+      {
+        "ok": false,
+        "assoc": {
+          "symbolType": 2,
+          "symbolUuid": "89c0f4320e8cb12f",
+          "symbol": {
+            "type": 2,
+            "uuid": "89c0f4320e8cb12f",
+            "libraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+          },
+          "footprintUuid": "54ef98daecda443ea9b94b7f10735dc3",
+          "footprint": {
+            "uuid": "54ef98daecda443ea9b94b7f10735dc3",
+            "libraryUuid": "511284459eea43799a7167b93da981ce"
+          },
+          "images": [
+            ""
+          ]
+        },
+        "err": "[object Object]"
+      },
+      {
+        "ok": true,
+        "assoc": {
+          "symbolType": 2,
+          "footprintUuid": "54ef98daecda443ea9b94b7f10735dc3",
+          "footprint": {
+            "uuid": "54ef98daecda443ea9b94b7f10735dc3",
+            "libraryUuid": "511284459eea43799a7167b93da981ce"
+          }
+        },
+        "r": true
+      }
+    ],
+    "devAfter": {
+      "uuid": "47796ff8dfd44c5292c5574a89f898b7",
+      "name": "2.54-1*8P_LCD154_ST7789",
+      "association": {
+        "symbolType": 2,
+        "symbolUuid": "d142f506ce7948abaa4e30301487ca7e",
+        "symbol": {
+          "type": 2,
+          "uuid": "d142f506ce7948abaa4e30301487ca7e",
+          "libraryUuid": "511284459eea43799a7167b93da981ce"
+        },
+        "footprintUuid": "54ef98daecda443ea9b94b7f10735dc3",
+        "footprint": {
+          "uuid": "54ef98daecda443ea9b94b7f10735dc3",
+          "libraryUuid": "511284459eea43799a7167b93da981ce"
+        },
+        "images": [
+          ""
+        ]
+      }
+    }
+  },
+  "logs": [],
+  "durationMs": 4733,
+  "stdout": "{\"ok\":true,\"value\":{\"ok\":true,\"createdPads\":8,\"createdHoles\":[{\"num\":\"MH1\",\"ok\":true,\"plated\":false},{\"num\":\"MH2\",\"ok\":true,\"plated\":false},{\"num\":\"MH3\",\"ok\":true,\"plated\":false},{\"num\":\"MH4\",\"ok\":true,\"plated\":false}],\"padErrors\":[],\"polyOk\":15,\"polyTotal\":15,\"textOk\":0,\"textErr\":\"Cannot read properties of undefined (reading 'primitiveId')\",\"saved\":true,\"finalPadCount\":12,\"finalPads\":[{\"num\":\"1\",\"x\":-350,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"2\",\"x\":-250,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"3\",\"x\":-150,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"4\",\"x\":-50,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"5\",\"x\":50,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"6\",\"x\":150,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"7\",\"x\":250,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"8\",\"x\":350,\"y\":0,\"hole\":[\"ROUND\",43.308],\"plated\":true},{\"num\":\"MH1\",\"x\":-531.5,\"y\":-19.7,\"hole\":[\"ROUND\",137.8],\"plated\":false},{\"num\":\"MH2\",\"x\":531.5,\"y\":-19.7,\"hole\":[\"ROUND\",137.8],\"plated\":false},{\"num\":\"MH3\",\"x\":-531.5,\"y\":-1504.7,\"hole\":[\"ROUND\",137.8],\"plated\":false},{\"num\":\"MH4\",\"x\":531.5,\"y\":-1504.7,\"hole\":[\"ROUND\",137.8],\"plated\":false}],\"finalPolys\":15,\"devBefore\":{\"uuid\":\"47796ff8dfd44c5292c5574a89f898b7\",\"name\":\"2.54-1*8P_LCD154_ST7789\",\"association\":{\"symbolType\":2,\"symbolUuid\":\"d142f506ce7948abaa4e30301487ca7e\",\"symbol\":{\"type\":2,\"uuid\":\"d142f506ce7948abaa4e30301487ca7e\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"},\"footprintUuid\":\"\",\"footprint\":{\"uuid\":\"\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"},\"images\":[\"\"]}},\"assocTries\":[{\"ok\":false,\"assoc\":{\"symbolType\":2,\"symbolUuid\":\"89c0f4320e8cb12f\",\"symbol\":{\"type\":2,\"uuid\":\"89c0f4320e8cb12f\",\"libraryUuid\":\"0819f05c4eef4c71ace90d822a990e87\"},\"footprintUuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"footprint\":{\"uuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"},\"images\":[\"\"]},\"err\":\"[object Object]\"},{\"ok\":true,\"assoc\":{\"symbolType\":2,\"footprintUuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"footprint\":{\"uuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"}},\"r\":true}],\"devAfter\":{\"uuid\":\"47796ff8dfd44c5292c5574a89f898b7\",\"name\":\"2.54-1*8P_LCD154_ST7789\",\"association\":{\"symbolType\":2,\"symbolUuid\":\"d142f506ce7948abaa4e30301487ca7e\",\"symbol\":{\"type\":2,\"uuid\":\"d142f506ce7948abaa4e30301487ca7e\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"},\"footprintUuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"footprint\":{\"uuid\":\"54ef98daecda443ea9b94b7f10735dc3\",\"libraryUuid\":\"511284459eea43799a7167b93da981ce\"},\"images\":[\"\"]}}},\"logs\":[],\"durationMs\":4733}",
+  "stderr": "",
+  "argv": [
+    "invoke",
+    "--session",
+    "da39c1b5-347e-4e4e-88ed-58192e2f33eb",
+    "--code-file",
+    "C:\\Users\\31569\\AppData\\Local\\Temp\\lceda-copilot\\script-0f3a9e2afa21.js",
+    "--ext-uuid",
+    "eda",
+    "--timeout",
+    "120000"
+  ],
+  "display": "lceda-pro invoke --session da39c1b5-347e-4e4e-88ed-58192e2f33eb --code-file \"C:\\\\Users\\\\31569\\\\AppData\\\\Local\\\\Temp\\\\lceda-copilot\\\\script-0f3a9e2afa21.js\" --ext-uuid eda --timeout 120000"
+}

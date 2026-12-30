@@ -4,30 +4,29 @@ import type {
   TopologyAnalysis,
 } from '../types/eda';
 
+const CONTROL_SENSE_PREFIX = /^(PG|PGOOD|SS|SOFTSTART|MON|ADC|SENSE|FB|EN|SHDN|FLT|FAULT|STAT|DET|WAKE|RST|RESET|INT|PWM|CTRL|LED|BTN|KEY|SW_EN)($|_)/i;
+
 export function inferRailNominalVolts(net?: string): number | null {
   if (!net) return null;
-  const u = net.toUpperCase();
-  if (/\b24V\b|24V0/.test(u)) return 24;
-  if (/\b12V\b|12V0/.test(u)) return 12;
-  if (/\b9V\b/.test(u)) return 9;
-  if (/\b5V\b|5V0|VBUS|USB_5V/.test(u)) return 5;
-  if (/3V3|3\.3V|VDD_3V3|VCC3V3/.test(u)) return 3.3;
-  if (/1V8|1\.8V|VDD1V8/.test(u)) return 1.8;
-  if (/1V2|1\.2V/.test(u)) return 1.2;
+  const u = net.trim().toUpperCase().replace(/^\+/, '');
+  if (CONTROL_SENSE_PREFIX.test(u)) return null;
+  if (/^24V($|_|-)|24V0/.test(u)) return 24;
+  if (/^12V($|_|-)|12V0|^BAT_BUS$|^PACK$|^BAT_F$|^VBAT$/.test(u)) return 12;
+  if (/^9V($|_|-)|9V0/.test(u)) return 9;
+  if (/^5V($|_|-)|5V0|VBUS|USB_5V/.test(u)) return 5;
+  if (/^3V3($|_|-)|3\.3V|VDD_3V3|VCC3V3|^V_SD$|^VGPS$|^VIR$|^RTC_VDD$/.test(u)) return 3.3;
+  if (/^1V8($|_|-)|1\.8V|VDD1V8/.test(u)) return 1.8;
+  if (/^1V2($|_|-)|1\.2V|VDD1V2/.test(u)) return 1.2;
   return null;
 }
 
 export function isPowerRailNet(net?: string): boolean {
   if (!net) return false;
-  const u = net.toUpperCase();
+  const u = net.trim().toUpperCase().replace(/^\+/, '');
+  if (CONTROL_SENSE_PREFIX.test(u)) return false;
   return (
     inferRailNominalVolts(u) !== null ||
-    u.startsWith('VCC') ||
-    u.startsWith('VDD') ||
-    u.startsWith('VBUS') ||
-    u.startsWith('VIN') ||
-    u.startsWith('VBAT') ||
-    u.startsWith('VSYS')
+    /^(VCC|VDD|VBUS|VIN|VBAT|VSYS|AVDD|DVDD|AVCC|DVCC|V_SD|VGPS|VIR|RTC_VDD|BAT_BUS|PACK|BAT_F)($|_|-)/.test(u)
   );
 }
 

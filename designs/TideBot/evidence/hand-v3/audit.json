@@ -1,0 +1,825 @@
+{
+  "ok": true,
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "已采集 61 条丝印文字，执行 DFM-SILK-01 检查。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 94,
+    "buckLoopCount": 1,
+    "maxBuckLoopDistMm": 7.33,
+    "decouplingCount": 2,
+    "maxDecouplingDistMm": 11.02,
+    "diffPairMaxSkewMm": 0.24,
+    "minTrackClearanceMm": 0.174
+  },
+  "examRubric": {
+    "standard": "JLCEDA_PRIMARY_LAYOUT_100",
+    "passThreshold": 75,
+    "rawScore": 84,
+    "finalScore": 0,
+    "passed": false,
+    "vetoed": true,
+    "vetoReasons": [
+      "官方 PCB DRC 存在 2 项报错（考试红线：DRC 必须 0 错误；注意加泪滴后必重建铺铜）"
+    ],
+    "breakdown": {
+      "schematic": {
+        "score": 20,
+        "max": 20
+      },
+      "rulesAndBoard": {
+        "score": 13,
+        "max": 13
+      },
+      "placement": {
+        "score": 22,
+        "max": 22
+      },
+      "routingAndPower": {
+        "score": 22,
+        "max": 30
+      },
+      "craftsmanship": {
+        "score": 7,
+        "max": 15,
+        "penaltyCount": 8
+      }
+    },
+    "deductions": [
+      {
+        "code": "PCB-PWR-WIDTH",
+        "points": 6,
+        "reason": "电源载流线宽或细颈问题 3 项"
+      },
+      {
+        "code": "PCB-VIA-LIMIT-01",
+        "points": 2,
+        "reason": "单信号网络过孔超过 2 个"
+      },
+      {
+        "code": "EXAM-CRAFT-15",
+        "points": 8,
+        "reason": "整体工艺黑名单扣分（一处扣 1 分）：DFM-VIP-01"
+      }
+    ]
+  },
+  "summary": {
+    "total": 23,
+    "errors": 0,
+    "warnings": 3
+  },
+  "findings": [
+    {
+      "id": "drc-PCB1-err21",
+      "code": "EDA-DRC-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "焊盘/过孔未连接到任何网络（Via）",
+      "description": "嘉立创EDA 官方 DRC 在「PCB1」报告：焊盘/过孔未连接到任何网络，规则组 Common，位置 (30.61, 30.23) mm。该结论直接来自 EDA 规则引擎，与编辑器 DRC 面板一致。 这类通常出现在安装孔、测试点、定位柱焊盘或泪滴上——它们在设计上就不接网络。如果确认如此，可在 PCB 里把这些焊盘/过孔的网络设为「无网络」（或勾选忽略），本条即消失；如果是本该连接的引脚，说明该引脚漏连线或漏布线。",
+      "affectedDesignators": [],
+      "affectedNets": [],
+      "location": {
+        "view": "pcb",
+        "x": 30.607,
+        "y": 30.226
+      },
+      "fixSuggestion": "确认该焊盘/过孔是否本应联网；若是安装孔或工艺点，请在 PCB 中标记为「无网络」或加入 DRC 豁免列表。",
+      "source": "official",
+      "confidence": "high",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "EDA-DRC-01",
+          "label": "规则 EDA-DRC-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-PCB1-err20",
+      "code": "EDA-DRC-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "焊盘/过孔未连接到任何网络（Via）",
+      "description": "嘉立创EDA 官方 DRC 在「PCB1」报告：焊盘/过孔未连接到任何网络，规则组 Common，位置 (32.50, 27.50) mm。该结论直接来自 EDA 规则引擎，与编辑器 DRC 面板一致。 这类通常出现在安装孔、测试点、定位柱焊盘或泪滴上——它们在设计上就不接网络。如果确认如此，可在 PCB 里把这些焊盘/过孔的网络设为「无网络」（或勾选忽略），本条即消失；如果是本该连接的引脚，说明该引脚漏连线或漏布线。",
+      "affectedDesignators": [],
+      "affectedNets": [],
+      "location": {
+        "view": "pcb",
+        "x": 32.500001039999994,
+        "y": 27.50000088
+      },
+      "fixSuggestion": "确认该焊盘/过孔是否本应联网；若是安装孔或工艺点，请在 PCB 中标记为「无网络」或加入 DRC 豁免列表。",
+      "source": "official",
+      "confidence": "high",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "EDA-DRC-01",
+          "label": "规则 EDA-DRC-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "pcb-pwr-width-3V3",
+      "code": "PCB-PWR-WIDTH",
+      "domain": "PCB_SI",
+      "severity": "info",
+      "title": "电源/大电流走线 3V3 偏细 (最窄 0.15239999999999998mm < 0.35mm，共 9 段)",
+      "description": "电源或开关节点网络 3V3 最窄线宽 0.15239999999999998mm（共 9 段低于 0.35mm），压降与温升风险偏高，建议主干 >= 0.4mm~0.8mm。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 36.76400064,
+        "y": 35.2425
+      },
+      "fixSuggestion": "将 3V3 主干走线加宽至 >= 0.5mm (约 20mil)，大电流路径优先铺铜连接。",
+      "patchAction": {
+        "id": "patch-pwr-width-3V3",
+        "label": "加宽电源线 3V3 至 0.5mm",
+        "target": "pcb",
+        "description": "将 3V3 走线线宽提升至 0.5mm 降低压降与温升",
+        "changes": {
+          "updateTrackWidth": {
+            "trackId": "3eb397c560a26674",
+            "net": "3V3",
+            "newWidthMm": 0.5
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst net = \\\"3V3\\\";\nconst width = 0.5;\nconst candidates = __cls(['pcb_PrimitiveLine', 'pcb_PrimitiveTrack', 'pcb_PrimitiveWire']);\nif (!candidates.api || !candidates.api.getAll) return { ok: false, error: 'No PCB track primitive class available' };\nconst all = __arr(await candidates.api.getAll());\nconst matched = all.filter((t) => String(__pick(t, 'getState_Net', 'net', '')) === net);\nlet updated = 0;\nfor (const t of matched) {\n  const pid = __pick(t, 'getState_PrimitiveId', 'primitiveId', null) || __pick(t, 'getState_Uuid', 'uuid', null);\n  const res = await __safe(() => candidates.api.modify(pid, { lineWidth: width }), null);\n  if (res !== null) updated += 1;\n}\nreturn { ok: updated > 0, trackClass: candidates.name, net, matched: matched.length, updated, widthMm: width };\n\" --ext-uuid eda"
+      },
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-PWR-WIDTH",
+          "label": "规则 PCB-PWR-WIDTH (PCB_SI)"
+        }
+      ]
+    },
+    {
+      "id": "pcb-pwr-width-GND",
+      "code": "PCB-PWR-WIDTH",
+      "domain": "PCB_SI",
+      "severity": "info",
+      "title": "电源/大电流走线 GND 偏细 (最窄 0.127mm < 0.35mm，共 88 段)",
+      "description": "电源或开关节点网络 GND 最窄线宽 0.127mm（共 88 段低于 0.35mm），压降与温升风险偏高，建议主干 >= 0.4mm~0.8mm。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 36.76396,
+        "y": 36.24072
+      },
+      "fixSuggestion": "将 GND 主干走线加宽至 >= 0.5mm (约 20mil)，大电流路径优先铺铜连接。",
+      "patchAction": {
+        "id": "patch-pwr-width-GND",
+        "label": "加宽电源线 GND 至 0.5mm",
+        "target": "pcb",
+        "description": "将 GND 走线线宽提升至 0.5mm 降低压降与温升",
+        "changes": {
+          "updateTrackWidth": {
+            "trackId": "3cdcc359b85192f4",
+            "net": "GND",
+            "newWidthMm": 0.5
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst net = \\\"GND\\\";\nconst width = 0.5;\nconst candidates = __cls(['pcb_PrimitiveLine', 'pcb_PrimitiveTrack', 'pcb_PrimitiveWire']);\nif (!candidates.api || !candidates.api.getAll) return { ok: false, error: 'No PCB track primitive class available' };\nconst all = __arr(await candidates.api.getAll());\nconst matched = all.filter((t) => String(__pick(t, 'getState_Net', 'net', '')) === net);\nlet updated = 0;\nfor (const t of matched) {\n  const pid = __pick(t, 'getState_PrimitiveId', 'primitiveId', null) || __pick(t, 'getState_Uuid', 'uuid', null);\n  const res = await __safe(() => candidates.api.modify(pid, { lineWidth: width }), null);\n  if (res !== null) updated += 1;\n}\nreturn { ok: updated > 0, trackClass: candidates.name, net, matched: matched.length, updated, widthMm: width };\n\" --ext-uuid eda"
+      },
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-PWR-WIDTH",
+          "label": "规则 PCB-PWR-WIDTH (PCB_SI)"
+        }
+      ]
+    },
+    {
+      "id": "pcb-pwr-width-OR_5V",
+      "code": "PCB-PWR-WIDTH",
+      "domain": "PCB_SI",
+      "severity": "info",
+      "title": "电源/大电流走线 OR_5V 偏细 (最窄 0.2286mm < 0.35mm，共 2 段)",
+      "description": "电源或开关节点网络 OR_5V 最窄线宽 0.2286mm（共 2 段低于 0.35mm），压降与温升风险偏高，建议主干 >= 0.4mm~0.8mm。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "OR_5V"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 34.79999898,
+        "y": 4.7500006599999995
+      },
+      "fixSuggestion": "将 OR_5V 主干走线加宽至 >= 0.5mm (约 20mil)，大电流路径优先铺铜连接。",
+      "patchAction": {
+        "id": "patch-pwr-width-OR_5V",
+        "label": "加宽电源线 OR_5V 至 0.5mm",
+        "target": "pcb",
+        "description": "将 OR_5V 走线线宽提升至 0.5mm 降低压降与温升",
+        "changes": {
+          "updateTrackWidth": {
+            "trackId": "ec3c7e7e553ad768",
+            "net": "OR_5V",
+            "newWidthMm": 0.5
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst net = \\\"OR_5V\\\";\nconst width = 0.5;\nconst candidates = __cls(['pcb_PrimitiveLine', 'pcb_PrimitiveTrack', 'pcb_PrimitiveWire']);\nif (!candidates.api || !candidates.api.getAll) return { ok: false, error: 'No PCB track primitive class available' };\nconst all = __arr(await candidates.api.getAll());\nconst matched = all.filter((t) => String(__pick(t, 'getState_Net', 'net', '')) === net);\nlet updated = 0;\nfor (const t of matched) {\n  const pid = __pick(t, 'getState_PrimitiveId', 'primitiveId', null) || __pick(t, 'getState_Uuid', 'uuid', null);\n  const res = await __safe(() => candidates.api.modify(pid, { lineWidth: width }), null);\n  if (res !== null) updated += 1;\n}\nreturn { ok: updated > 0, trackClass: candidates.name, net, matched: matched.length, updated, widthMm: width };\n\" --ext-uuid eda"
+      },
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-PWR-WIDTH",
+          "label": "规则 PCB-PWR-WIDTH (PCB_SI)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-a555f6eec770e475-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 4.5mm 长斜线: 网络 MIC_VREF (TOP)",
+      "description": "走线为 4.5mm 的斜线段（dx=3.20mm, dy=3.20mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "MIC_VREF"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 10.19999992,
+        "y": 12.9999994
+      },
+      "fixSuggestion": "将网络 MIC_VREF 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-8c6259b63696316f-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 3.4mm 长斜线: 网络 VBAT (BOTTOM)",
+      "description": "走线为 3.4mm 的斜线段（dx=2.40mm, dy=2.40mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "VBAT"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 25.9999988,
+        "y": 16.00000102
+      },
+      "fixSuggestion": "将网络 VBAT 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-3f4e806523f19b5a-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 3.4mm 长斜线: 网络 BAT_ADC (BOTTOM)",
+      "description": "走线为 3.4mm 的斜线段（dx=2.40mm, dy=2.40mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "BAT_ADC"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 17.799999960000005,
+        "y": 20.39999984
+      },
+      "fixSuggestion": "将网络 BAT_ADC 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-eb400f2b5a5e14fa-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 11.9mm 长斜线: 网络 DBG_5V (BOTTOM)",
+      "description": "走线为 11.9mm 的斜线段（dx=8.40mm, dy=8.40mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "DBG_5V"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 34.59999938,
+        "y": 8.80000018
+      },
+      "fixSuggestion": "将网络 DBG_5V 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-82fd3c1cdb7f286c-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 5.8mm 长斜线: 网络 CHG_LED (BOTTOM)",
+      "description": "走线为 5.8mm 的斜线段（dx=4.13mm, dy=4.13mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "CHG_LED"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 14.870000739999998,
+        "y": 7.849999539999999
+      },
+      "fixSuggestion": "将网络 CHG_LED 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-1f131bb5da56d334-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 6.1mm 长斜线: 网络 3V3 (TOP)",
+      "description": "走线为 6.1mm 的斜线段（dx=4.30mm, dy=4.30mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 39.89999894,
+        "y": 14.950000580000001
+      },
+      "fixSuggestion": "将网络 3V3 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-diag-cfe57b773aabadf7-1",
+      "code": "DFM-DIAG-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在 3.0mm 长斜线: 网络 VIN5 (TOP)",
+      "description": "走线为 3.0mm 的斜线段（dx=2.13mm, dy=2.13mm），超过 3mm 上限。长斜线使布线难以复用与检查，且与相邻线间距不可控。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "VIN5"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 24.790399999999998,
+        "y": 10.668
+      },
+      "fixSuggestion": "将网络 VIN5 改为横平竖直主干 + 45° 转角过渡，单段斜线控制在 3mm 内。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DIAG-01",
+          "label": "规则 DFM-DIAG-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-redundant-ce73a58b61cf5452-a4fbefd1a904d04d",
+      "code": "DFM-REDUNDANT-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在冗余并行重复走线: 网络 3V3 (TOP)",
+      "description": "同一网络 3V3 在 TOP 层有两段起止点几乎重合的走线（32.04, 45.39）→（32.20, 45.59）mm，属于冗余双线，会虚增铜量并干扰阻抗判断。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 32.036999679999994,
+        "y": 45.3898
+      },
+      "fixSuggestion": "删除网络 3V3 的重复走线，只保留一条。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-REDUNDANT-01",
+          "label": "规则 DFM-REDUNDANT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-redundant-6614162623f782ca-714b66a66fb23e15",
+      "code": "DFM-REDUNDANT-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "存在冗余并行重复走线: 网络 GND (TOP)",
+      "description": "同一网络 GND 在 TOP 层有两段起止点几乎重合的走线（34.75, 35.24）→（34.50, 34.99）mm，属于冗余双线，会虚增铜量并干扰阻抗判断。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 34.749739999999996,
+        "y": 35.2425
+      },
+      "fixSuggestion": "删除网络 GND 的重复走线，只保留一条。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-REDUNDANT-01",
+          "label": "规则 DFM-REDUNDANT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-U4-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: U4 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (47.85, 39.53)mm 直接打在 U4 (SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "U4"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 47.8536,
+        "y": 39.53002
+      },
+      "fixSuggestion": "将过孔从 U4 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U4",
+          "label": "器件 U4"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-C15-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: C15 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (18.05, 19.22)mm 直接打在 C15 (C0603) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "C15"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 18.04924,
+        "y": 19.2151
+      },
+      "fixSuggestion": "将过孔从 C15 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C15",
+          "label": "器件 C15"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-U5-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: U5 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (14.97, 18.20)mm 直接打在 U5 (SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "U5"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 14.96568,
+        "y": 18.199099999999998
+      },
+      "fixSuggestion": "将过孔从 U5 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U5",
+          "label": "器件 U5"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-C21-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: C21 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (26.15, 17.39)mm 直接打在 C21 (C0603) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "C21"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 26.151839999999996,
+        "y": 17.3863
+      },
+      "fixSuggestion": "将过孔从 C21 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C21",
+          "label": "器件 C21"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-C22-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: C22 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (43.14, 25.18)mm 直接打在 C22 (C0603) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "C22"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 43.144439999999996,
+        "y": 25.184099999999997
+      },
+      "fixSuggestion": "将过孔从 C22 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C22",
+          "label": "器件 C22"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-Q1-3",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: Q1 焊盘 3 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (29.20, 10.40)mm 直接打在 Q1 (SOT-23_L2.9-W1.3-P1.90-LS2.4-BR) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "Q1"
+      ],
+      "affectedNets": [
+        "VBAT"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 29.200000019999997,
+        "y": 10.39999952
+      },
+      "fixSuggestion": "将过孔从 Q1 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "Q1",
+          "label": "器件 Q1"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-R20-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: R20 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (19.50, 14.39)mm 直接打在 R20 (R0603) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "R20"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 19.49958,
+        "y": 14.3891
+      },
+      "fixSuggestion": "将过孔从 R20 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "R20",
+          "label": "器件 R20"
+        }
+      ]
+    },
+    {
+      "id": "dfm-vip-R23-2",
+      "code": "DFM-VIP-01",
+      "domain": "DFM",
+      "severity": "info",
+      "title": "非盘中孔工艺焊盘打孔: R23 焊盘 2 内含过孔",
+      "description": "嘉立创 DFM 与防立碑规范 (via-in-pad / tombstone-effect)：当前为 2 层常规板，过孔 (22.60, 17.39)mm 直接打在 R23 (R0603) 贴片焊盘上，未做树脂塞孔+电镀盖帽会导致回流焊锡膏顺孔流失，引发虚焊与片式元件立碑现象。",
+      "affectedDesignators": [
+        "R23"
+      ],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 22.59838,
+        "y": 17.3863
+      },
+      "fixSuggestion": "将过孔从 R23 焊盘移出 ≥0.3~0.5mm 并用短导线扇出连接（去耦电容推荐 U 字型扇出），或下单升级树脂塞孔电镀盖帽盘中孔工艺。",
+      "source": "heuristic",
+      "confidence": "low",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-VIP-01",
+          "label": "规则 DFM-VIP-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "R23",
+          "label": "器件 R23"
+        }
+      ]
+    },
+    {
+      "id": "pcb-via-limit-signal",
+      "code": "PCB-VIA-LIMIT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "7 条信号网络过孔数量超限（> 2 个/网）",
+      "description": "嘉立创初级 Layout 评分标准要求同一信号网络过孔不超过 2 个；当前超标网络：FB_3V3(4孔)、MIC_INV(5孔)、MIC_ADC(3孔)、EN(10孔)、I2C_SCL(4孔)、BOOT(8孔)、TOUCH(4孔)。过多过孔会增大寄生电感并割裂参考地平面。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "FB_3V3",
+        "MIC_INV",
+        "MIC_ADC",
+        "EN",
+        "I2C_SCL",
+        "BOOT",
+        "TOUCH"
+      ],
+      "fixSuggestion": "优化器件朝向与顶层走线拓扑，将单条信号网络的换层过孔数压缩至 ≤ 2 个。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-VIA-LIMIT-01",
+          "label": "规则 PCB-VIA-LIMIT-01 (DFM)"
+        }
+      ]
+    }
+  ]
+}

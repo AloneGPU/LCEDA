@@ -53,14 +53,24 @@ export interface RepairPlanView {
 }
 
 const GEOMETRY_OPS = new Set(['setTrackWidth', 'deletePour', 'createPour', 'rebuildPour']);
-const ADVISORY_OPS = new Set(['setViaSize', 'moveComponent', 'setComponentValue', 'importChanges', 'clearRouting', 'saveOnly']);
+const SCHEMATIC_REPAIR_OPS = new Set([
+  'setComponentValue',
+  'setPinNoConnect',
+  'addDecouplingCap',
+  'addTypeCCcResistors',
+]);
+const ADVISORY_OPS = new Set(['setViaSize', 'moveComponent', 'importChanges', 'clearRouting', 'saveOnly']);
 
-/** Intents the engine can actually execute through the adapter. */
+/** Intents the engine can actually execute through the adapter or human-approved schematic Source API. */
 const INTENT_TO_OP: Record<string, string> = {
   setTrackWidth: 'setTrackWidth',
   deletePour: 'deletePours',
   createPour: 'createPour',
   rebuildPour: 'rebuildPours',
+  setComponentValue: 'setComponentValue',
+  setPinNoConnect: 'setPinNoConnect',
+  addDecouplingCap: 'addDecouplingCap',
+  addTypeCCcResistors: 'addTypeCCcResistors',
 };
 
 function toOperations(intent: RepairIntent, project: EdaProject): RepairCandidate['operations'] {
@@ -117,6 +127,66 @@ function toOperations(intent: RepairIntent, project: EdaProject): RepairCandidat
           description: '重建全部铺铜填充',
         },
       ];
+    case 'setComponentValue': {
+      const designator = intent.designator?.trim();
+      if (!designator) return [];
+      return [
+        {
+          id: `op_${Math.random().toString(36).slice(2, 9)}`,
+          kind: 'setComponentValue',
+          after: { designator, value: intent.value ?? '', ...(intent.lcscPart ? { lcscPart: intent.lcscPart } : {}) },
+          risk: 'high',
+          reversible: true,
+          description: `通过 Source API 修改原理图器件 ${designator} 参数为 ${intent.value ?? '(空)'}（schematic.write · 需人工确认）`,
+        },
+      ];
+    }
+    case 'setPinNoConnect': {
+      const designator = intent.designator?.trim();
+      if (!designator) return [];
+      return [
+        {
+          id: `op_${Math.random().toString(36).slice(2, 9)}`,
+          kind: 'setPinNoConnect',
+          after: { designator, pinName: intent.pinName ?? '' },
+          risk: 'high',
+          reversible: true,
+          description: `处理原理图器件 ${designator}${intent.pinName ? `.${intent.pinName}` : ''} 的 NC/悬空引脚标注（schematic.write · 需人工确认）`,
+        },
+      ];
+    }
+    case 'addDecouplingCap': {
+      const designator = intent.designator?.trim();
+      if (!designator) return [];
+      const powerNet = intent.powerNet || net || '3V3';
+      const capValue = intent.capValue || intent.value || '100nF';
+      const lcscPart = intent.lcscPart || 'C14663';
+      return [
+        {
+          id: `op_${Math.random().toString(36).slice(2, 9)}`,
+          kind: 'addDecouplingCap',
+          after: { designator, powerNet, capValue, lcscPart },
+          risk: 'high',
+          reversible: true,
+          description: `为 ${designator} (${powerNet}) 补充 ${capValue} (${lcscPart}) 去耦电容（schematic.write · 需人工确认）`,
+        },
+      ];
+    }
+    case 'addTypeCCcResistors': {
+      const designator = intent.designator?.trim() || 'J1';
+      const resistorValue = intent.resistorValue || intent.value || '5.1k';
+      const lcscPart = intent.lcscPart || 'C23186';
+      return [
+        {
+          id: `op_${Math.random().toString(36).slice(2, 9)}`,
+          kind: 'addTypeCCcResistors',
+          after: { designator, resistorValue, lcscPart, independentCc1Cc2: true },
+          risk: 'high',
+          reversible: true,
+          description: `为 Type-C 接口 ${designator} 补充两颗独立 CC1/CC2 ${resistorValue} (${lcscPart}) 下拉电阻（schematic.write · 需人工确认）`,
+        },
+      ];
+    }
     default:
       return [];
   }
@@ -131,19 +201,23 @@ export function buildRepairCandidates(finding: AuditFinding, project: EdaProject
   for (const intent of proposal.intents) {
     const operations = toOperations(intent, project);
     const isGeometry = GEOMETRY_OPS.has(intent.kind);
+    const isSchematicRepair = SCHEMATIC_REPAIR_OPS.has(intent.kind);
     const isAdvisory = ADVISORY_OPS.has(intent.kind);
 
     let applicable = true;
     let blockedReason: string | undefined;
-    if (isAdvisory) {
+    if (isSchematicRepair) {
+      applicable = false;
+      blockedReason = '原理图操作仅供人工复核，当前适配器没有经验证的事务执行能力';
+    } else if (isAdvisory) {
       applicable = false;
       blockedReason = `意图 "${intent.kind}" 目前只有指导意义：编辑器侧未验证该写入路径`;
-    } else if (!isGeometry) {
+    } else if (!isGeometry && !isSchematicRepair) {
       applicable = false;
       blockedReason = `未实现的操作意图：${intent.kind}`;
     } else if (!operations.length) {
       applicable = false;
-      blockedReason = '目标网络/层信息缺失，拒绝在未知目标上执行';
+      blockedReason = '目标网络/器件信息缺失，拒绝在未知目标上执行';
     }
 
     const risk: RiskLevel = operations.reduce<RiskLevel>(

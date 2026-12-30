@@ -15,3 +15,7 @@ data/chat-memory.json
 data/designs/**/live-*.json
 data/designs/**/final-capture*.json
 data/designs/**/offline-plan.json
+
+.cad-env/
+data/learned-patterns.json.previous
+data/lcsc-session.json

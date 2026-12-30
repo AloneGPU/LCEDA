@@ -44,29 +44,35 @@ const wrap = (body) => `${PRELUDE}\n${body.trim()}\n`;
 
 /** Native ERC + DRC with verbose violations. */
 export const DRC_SCRIPT = wrap(`
-await __safe(() => eda.sch_Document.save(), null);
-await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);
-const ercVerbose = __arr(await __safe(() => eda.sch_Drc.check(true, false, true), null));
-const drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);
-const drcVerbose = drcPassed ? [] : __arr(await __safe(() => eda.pcb_Drc.checkDetailed(), null));
-const map = (v) => ({
-  rule: v && v.rule,
-  type: v && v.type,
-  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p))
-});
-return {
-  erc: { passed: ercVerbose.length === 0, count: ercVerbose.length, violations: ercVerbose.map(map) },
-  drc: { passed: Boolean(drcPassed), count: drcVerbose.length, violations: drcVerbose.map(map) }
+const erc = await eda.sch_Drc.check(true, false, true);
+const drc = await eda.pcb_Drc.checkDetailed();
+const read = raw => {
+  const rows = Array.isArray(raw) ? raw : raw?.violations ?? raw?.items;
+  if (!Array.isArray(rows)) throw Error('检查结果不可用');
+  const n = rows.reduce((sum,r) => sum + (r?.count ?? 1), 0);
+  const count = Math.max(raw?.totalCount ?? 0,n);
+  if (!Number.isSafeInteger(count) || count < 0) throw Error('检查计数无效');
+  return {passed:count === 0,count,violations:rows};
 };
+return {erc:read(erc),drc:read(drc)};
 `);
 
-/** Design → Import Changes (schematic → PCB) then re-run both checks. */
 export const SYNC_SCRIPT = wrap(`
-const imported = await __safe(() => eda.pcb_Document.importChanges(undefined, true), null);
-await __safe(() => eda.pcb_Document.save(), null);
-const drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);
-const ercCount = __arr(await __safe(() => eda.sch_Drc.check(true, false, true), [])).length;
-return { imported: imported !== null, drcPassed: Boolean(drcPassed), ercViolationCount: ercCount };
+const active = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+if (!active?.uuid || active.documentType !== 3) throw Error('请激活目标 PCB');
+const doc = eda.pcb_Document;
+const g = await doc.beginCommandGroup('导入原理图变更');
+if (!g?.groupId) throw Error('未取得命令组');
+try {
+  if (!await doc.importChanges(undefined,true)) throw Error('导入未确认');
+  if ((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid !== active.uuid) throw Error('目标已切换');
+  if (await doc.commitCommandGroup(g.groupId) !== true) throw Error('提交未确认');
+} catch(e) {
+  if (await doc.rollbackCommandGroup(g.groupId) !== true) throw Error('回滚未确认');
+  throw e;
+}
+if (await doc.save() === false) throw Error('保存未确认');
+return {imported:true,verified:false};
 `);
 
 /** Export BOM / Gerber / PnP / PNG into a directory (SYS_FileSystem, no overwrite). */
@@ -95,56 +101,6 @@ if (!f) return { ok: false, error: 'Netlist unavailable — open a schematic pag
 const text = await f.text();
 return { ok: true, bytes: text.length, text };
 `);
-
-/** Batch schematic component placement via verified lib_Device + sch_PrimitiveComponent.create. */
-export function placeComponentsScript(items) {
-  return wrap(`
-const items = ${JSON.stringify(items)};
-const libUuid = await __safe(() => eda.lib_LibrariesList.getSystemLibraryUuid(), undefined);
-const lcscIds = [...new Set(items.map((it) => String(it.lcscPart || '').trim().toUpperCase()).filter(Boolean))];
-const byLcsc = new Map();
-if (lcscIds.length && eda.lib_Device && typeof eda.lib_Device.getByLcscIds === 'function') {
-  const found = await __safe(() => eda.lib_Device.getByLcscIds(lcscIds, libUuid, false), []);
-  for (const d of (Array.isArray(found) ? found : [])) {
-    const code = String((d && (d.supplierId || d.lcscId || d.supplierPart)) || '').trim().toUpperCase();
-    if (code) byLcsc.set(code, d);
-  }
-}
-const out = [];
-for (const it of items) {
-  const code = String(it.lcscPart || '').trim().toUpperCase();
-  let hit = code ? byLcsc.get(code) : null;
-  if (!hit && eda.lib_Device && typeof eda.lib_Device.search === 'function') {
-    const kw = String(it.name || it.deviceName || it.value || it.designator || '').trim();
-    if (kw) {
-      const sr = await __safe(() => eda.lib_Device.search(kw, it.libraryUuid || libUuid, undefined, undefined, 5, 1), []);
-      const list = Array.isArray(sr) ? sr : (sr && Array.isArray(sr.list) ? sr.list : []);
-      hit = list[0] || null;
-    }
-  }
-  if (!hit) {
-    out.push({ designator: it.designator, ok: false, error: 'Device not found in LCSC/system library', primitiveId: null });
-    continue;
-  }
-  const created = await __safe(
-    () => eda.sch_PrimitiveComponent.create(hit, it.x, it.y, undefined, it.rotation || 0, Boolean(it.mirror), true, true),
-    null
-  );
-  const pid = created ? (typeof created.getState_PrimitiveId === 'function' ? created.getState_PrimitiveId() : created.primitiveId || null) : null;
-  if (created && typeof created.toAsync === 'function' && (it.designator || it.value)) {
-    const handle = await __safe(() => created.toAsync(), null);
-    if (handle) {
-      if (it.designator && typeof handle.setState_Designator === 'function') handle.setState_Designator(String(it.designator));
-      if (it.value && typeof handle.setState_Name === 'function') handle.setState_Name(String(it.value));
-      await __safe(() => handle.done(), null);
-    }
-  }
-  out.push({ designator: it.designator, ok: Boolean(created), error: created ? null : 'sch_PrimitiveComponent.create failed', primitiveId: pid });
-}
-await __safe(() => eda.sch_Document.save(), null);
-return { ok: out.every((o) => o.ok), createdCount: out.filter((o) => o.ok).length, created: out };
-`);
-}
 
 /**
  * Compact live capture for standalone MCP usage (no HTTP backend).

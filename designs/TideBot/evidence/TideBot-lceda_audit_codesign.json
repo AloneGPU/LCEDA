@@ -1,0 +1,123 @@
+{
+  "ok": true,
+  "source": "file",
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "not_covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 100,
+    "buckLoopCount": 0,
+    "maxBuckLoopDistMm": null,
+    "decouplingCount": 0,
+    "maxDecouplingDistMm": null,
+    "diffPairMaxSkewMm": null,
+    "minTrackClearanceMm": null
+  },
+  "examRubric": {
+    "standard": "JLCEDA_PRIMARY_LAYOUT_100",
+    "passThreshold": 75,
+    "rawScore": 97,
+    "finalScore": 97,
+    "passed": true,
+    "vetoed": false,
+    "vetoReasons": [],
+    "breakdown": {
+      "schematic": {
+        "score": 20,
+        "max": 20
+      },
+      "rulesAndBoard": {
+        "score": 13,
+        "max": 13
+      },
+      "placement": {
+        "score": 19,
+        "max": 22
+      },
+      "routingAndPower": {
+        "score": 30,
+        "max": 30
+      },
+      "craftsmanship": {
+        "score": 15,
+        "max": 15,
+        "penaltyCount": 0
+      }
+    },
+    "deductions": [
+      {
+        "code": "PLACEMENT",
+        "points": 3,
+        "reason": "布局/同步/去耦距离/装配间距问题 1 项"
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 0
+  },
+  "findings": [
+    {
+      "id": "codesign-pcb-missing-data",
+      "code": "CO-SYNC-01",
+      "domain": "CO_DESIGN",
+      "severity": "info",
+      "title": "缺少 PCB 封装与几何数据，跳过跨板同步校验（CO-SYNC-01）",
+      "description": "当前输入仅含原理图/网表（38 个器件），未包含任何 PCB 封装、走线或过孔数据，无法判定原理图器件是否已同步至 PCB。",
+      "affectedDesignators": [],
+      "affectedNets": [],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "请使用完整在线采集（/api/live/capture）或同时提供 PCB 数据后再执行跨板同步核对。",
+      "source": "heuristic",
+      "confidence": "high",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "CO-SYNC-01",
+          "label": "规则 CO-SYNC-01 (CO_DESIGN)"
+        }
+      ]
+    }
+  ]
+}

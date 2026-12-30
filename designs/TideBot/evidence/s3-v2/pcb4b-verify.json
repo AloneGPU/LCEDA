@@ -1,0 +1,779 @@
+{
+  "ratlines": 48,
+  "ratsItems": [
+    {
+      "primitiveId": "ratdd9f3c1639619b3be17dd9f3c1639619b3be16",
+      "net": "GND",
+      "startId": "dd9f3c1639619b3be17",
+      "endId": "dd9f3c1639619b3be16",
+      "start": {
+        "x": 1369.3849999999995,
+        "y": 1218.155
+      },
+      "end": {
+        "x": 1369.3849999999995,
+        "y": 1237.8349999999998
+      },
+      "length": 19.679999999999893,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e5883afc99cc9f2a593e36",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e58",
+      "endId": "83afc99cc9f2a593e36",
+      "start": {
+        "x": 1154.28,
+        "y": 217.15500000000006
+      },
+      "end": {
+        "x": 1109.99,
+        "y": 247.40499999999997
+      },
+      "length": 53.63456534735783,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e3583afc99cc9f2a593e59",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e35",
+      "endId": "83afc99cc9f2a593e59",
+      "start": {
+        "x": 858.02,
+        "y": 247.40499999999997
+      },
+      "end": {
+        "x": 813.7200000000001,
+        "y": 217.15500000000006
+      },
+      "length": 53.642823378341824,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e944a363de8c9353389e95",
+      "net": "GND",
+      "startId": "4a363de8c9353389e94",
+      "endId": "4a363de8c9353389e95",
+      "start": {
+        "x": 662.8650000000004,
+        "y": 1138.06
+      },
+      "end": {
+        "x": 662.8650000000004,
+        "y": 1082.94
+      },
+      "length": 55.11999999999986,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e964a363de8c9353389e95",
+      "net": "GND",
+      "startId": "4a363de8c9353389e96",
+      "endId": "4a363de8c9353389e95",
+      "start": {
+        "x": 662.8650000000004,
+        "y": 1027.8200000000002
+      },
+      "end": {
+        "x": 662.8650000000004,
+        "y": 1082.94
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e984a363de8c9353389e97",
+      "net": "GND",
+      "startId": "4a363de8c9353389e98",
+      "endId": "4a363de8c9353389e97",
+      "start": {
+        "x": 552.6250000000003,
+        "y": 1082.94
+      },
+      "end": {
+        "x": 552.6250000000003,
+        "y": 1027.8200000000002
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e1014a363de8c9353389e97",
+      "net": "GND",
+      "startId": "4a363de8c9353389e101",
+      "endId": "4a363de8c9353389e97",
+      "start": {
+        "x": 607.7450000000003,
+        "y": 1027.8200000000002
+      },
+      "end": {
+        "x": 552.6250000000003,
+        "y": 1027.8200000000002
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e1004a363de8c9353389e94",
+      "net": "GND",
+      "startId": "4a363de8c9353389e100",
+      "endId": "4a363de8c9353389e94",
+      "start": {
+        "x": 607.7450000000003,
+        "y": 1138.0600000000002
+      },
+      "end": {
+        "x": 662.8650000000004,
+        "y": 1138.06
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e994a363de8c9353389e100",
+      "net": "GND",
+      "startId": "4a363de8c9353389e99",
+      "endId": "4a363de8c9353389e100",
+      "start": {
+        "x": 552.6250000000003,
+        "y": 1138.0600000000002
+      },
+      "end": {
+        "x": 607.7450000000003,
+        "y": 1138.0600000000002
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e954a363de8c9353389e102",
+      "net": "GND",
+      "startId": "4a363de8c9353389e95",
+      "endId": "4a363de8c9353389e102",
+      "start": {
+        "x": 662.8650000000004,
+        "y": 1082.94
+      },
+      "end": {
+        "x": 607.7450000000003,
+        "y": 1082.94
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e964a363de8c9353389e101",
+      "net": "GND",
+      "startId": "4a363de8c9353389e96",
+      "endId": "4a363de8c9353389e101",
+      "start": {
+        "x": 662.8650000000004,
+        "y": 1027.8200000000002
+      },
+      "end": {
+        "x": 607.7450000000003,
+        "y": 1027.8200000000002
+      },
+      "length": 55.120000000000005,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratdd9f3c1639619b3be21dd9f3c1639619b3be24",
+      "net": "GND",
+      "startId": "dd9f3c1639619b3be21",
+      "endId": "dd9f3c1639619b3be24",
+      "start": {
+        "x": 1292.6150000000005,
+        "y": 1198.4650000000001
+      },
+      "end": {
+        "x": 1292.6150000000005,
+        "y": 1257.525
+      },
+      "length": 59.05999999999992,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratc73e695f1bbfe726e12c73e695f1bbfe726e10",
+      "net": "GND",
+      "startId": "c73e695f1bbfe726e12",
+      "endId": "c73e695f1bbfe726e10",
+      "start": {
+        "x": 1742.6,
+        "y": 1561.24
+      },
+      "end": {
+        "x": 1817.4,
+        "y": 1561.24
+      },
+      "length": 74.80000000000018,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratdd9f3c1639619b3be21dd9f3c1639619b3be17",
+      "net": "GND",
+      "startId": "dd9f3c1639619b3be21",
+      "endId": "dd9f3c1639619b3be17",
+      "start": {
+        "x": 1292.6150000000005,
+        "y": 1198.4650000000001
+      },
+      "end": {
+        "x": 1369.3849999999995,
+        "y": 1218.155
+      },
+      "length": 79.2548358146041,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1bd82146ee74ca2de14c73e695f1bbfe726e12",
+      "net": "GND",
+      "startId": "1bd82146ee74ca2de14",
+      "endId": "c73e695f1bbfe726e12",
+      "start": {
+        "x": 1720.5600000000002,
+        "y": 1638
+      },
+      "end": {
+        "x": 1742.6,
+        "y": 1561.24
+      },
+      "length": 79.86150011113,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1641f760ba6bf11ce883afc99cc9f2a593e35",
+      "net": "GND",
+      "startId": "1641f760ba6bf11ce8",
+      "endId": "83afc99cc9f2a593e35",
+      "start": {
+        "x": 835,
+        "y": 332.76
+      },
+      "end": {
+        "x": 858.02,
+        "y": 247.40499999999997
+      },
+      "length": 88.40473078404793,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat7d90cd47723cba16e14c73e695f1bbfe726e8",
+      "net": "GND",
+      "startId": "7d90cd47723cba16e14",
+      "endId": "c73e695f1bbfe726e8",
+      "start": {
+        "x": 1720.5600000000002,
+        "y": 1394
+      },
+      "end": {
+        "x": 1780,
+        "y": 1470.76
+      },
+      "length": 97.08352692398421,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratc73e695f1bbfe726e12c73e695f1bbfe726e8",
+      "net": "GND",
+      "startId": "c73e695f1bbfe726e12",
+      "endId": "c73e695f1bbfe726e8",
+      "start": {
+        "x": 1742.6,
+        "y": 1561.24
+      },
+      "end": {
+        "x": 1780,
+        "y": 1470.76
+      },
+      "length": 97.90500702211307,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat039047f8585140c1e7f737d875a8a0933ae7",
+      "net": "GND",
+      "startId": "039047f8585140c1e7",
+      "endId": "f737d875a8a0933ae7",
+      "start": {
+        "x": 679.6600000000001,
+        "y": 275.99999999999994
+      },
+      "end": {
+        "x": 679.6600000000001,
+        "y": 165
+      },
+      "length": 110.99999999999994,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat57c154d07a5cce5ce1453bff0bb52b1dbb5e14",
+      "net": "GND",
+      "startId": "57c154d07a5cce5ce14",
+      "endId": "53bff0bb52b1dbb5e14",
+      "start": {
+        "x": 893.5599999999997,
+        "y": 1583
+      },
+      "end": {
+        "x": 913.56,
+        "y": 1709
+      },
+      "length": 127.57742747053648,
+      "locked": false
+    },
+    {
+      "primitiveId": "rate0a5dde14b22ac0ae157083358140a998f0e15",
+      "net": "GND",
+      "startId": "e0a5dde14b22ac0ae15",
+      "endId": "7083358140a998f0e15",
+      "start": {
+        "x": 748.3700000000001,
+        "y": 1709
+      },
+      "end": {
+        "x": 728.3699999999999,
+        "y": 1583
+      },
+      "length": 127.57742747053648,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat0db77ac809ebd4b8e141d6969fb60f38cebe15",
+      "net": "GND",
+      "startId": "0db77ac809ebd4b8e14",
+      "endId": "1d6969fb60f38cebe15",
+      "start": {
+        "x": 1358.56,
+        "y": 1370
+      },
+      "end": {
+        "x": 1487.9999999999998,
+        "y": 1385.3700000000001
+      },
+      "length": 130.34934023615145,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratdd9f3c1639619b3be240db77ac809ebd4b8e14",
+      "net": "GND",
+      "startId": "dd9f3c1639619b3be24",
+      "endId": "0db77ac809ebd4b8e14",
+      "start": {
+        "x": 1292.6150000000005,
+        "y": 1257.525
+      },
+      "end": {
+        "x": 1358.56,
+        "y": 1370
+      },
+      "length": 130.3816269648448,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratdd9f3c1639619b3be17a166f4a315897d7ce14",
+      "net": "GND",
+      "startId": "dd9f3c1639619b3be17",
+      "endId": "a166f4a315897d7ce14",
+      "start": {
+        "x": 1369.3849999999995,
+        "y": 1218.155
+      },
+      "end": {
+        "x": 1487.9999999999998,
+        "y": 1145.56
+      },
+      "length": 139.0667187000545,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratf737d875a8a0933ae783afc99cc9f2a593e59",
+      "net": "GND",
+      "startId": "f737d875a8a0933ae7",
+      "endId": "83afc99cc9f2a593e59",
+      "start": {
+        "x": 679.6600000000001,
+        "y": 165
+      },
+      "end": {
+        "x": 813.7200000000001,
+        "y": 217.15500000000006
+      },
+      "length": 143.8479322930991,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratbcbd5b57fddd75e0e2300a93a0eee3194fee22",
+      "net": "GND",
+      "startId": "bcbd5b57fddd75e0e23",
+      "endId": "00a93a0eee3194fee22",
+      "start": {
+        "x": 1891.83,
+        "y": 807.1099999999992
+      },
+      "end": {
+        "x": 1891.83,
+        "y": 964.8900000000008
+      },
+      "length": 157.78000000000148,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e6083afc99cc9f2a593e59",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e60",
+      "endId": "83afc99cc9f2a593e59",
+      "start": {
+        "x": 813.7200000000001,
+        "y": 52.59500000000003
+      },
+      "end": {
+        "x": 813.7200000000001,
+        "y": 217.15500000000006
+      },
+      "length": 164.56000000000003,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e5883afc99cc9f2a593e57",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e58",
+      "endId": "83afc99cc9f2a593e57",
+      "start": {
+        "x": 1154.28,
+        "y": 217.15500000000006
+      },
+      "end": {
+        "x": 1154.28,
+        "y": 52.59500000000003
+      },
+      "length": 164.56000000000003,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat57c154d07a5cce5ce147083358140a998f0e15",
+      "net": "GND",
+      "startId": "57c154d07a5cce5ce14",
+      "endId": "7083358140a998f0e15",
+      "start": {
+        "x": 893.5599999999997,
+        "y": 1583
+      },
+      "end": {
+        "x": 728.3699999999999,
+        "y": 1583
+      },
+      "length": 165.18999999999977,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e36b17050482fd623aee15",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e36",
+      "endId": "b17050482fd623aee15",
+      "start": {
+        "x": 1109.99,
+        "y": 247.40499999999997
+      },
+      "end": {
+        "x": 1212.3700000000001,
+        "y": 402
+      },
+      "length": 185.42189305742738,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat2c0601e4b9c7acc1e173098e73eda5f2cc9e7",
+      "net": "GND",
+      "startId": "2c0601e4b9c7acc1e17",
+      "endId": "3098e73eda5f2cc9e7",
+      "start": {
+        "x": 1264.1849999999997,
+        "y": 598
+      },
+      "end": {
+        "x": 1071,
+        "y": 588.6600000000001
+      },
+      "length": 193.41065075377801,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat53bff0bb52b1dbb5e1456deef0247eef24ee14",
+      "net": "GND",
+      "startId": "53bff0bb52b1dbb5e14",
+      "endId": "56deef0247eef24ee14",
+      "start": {
+        "x": 913.56,
+        "y": 1709
+      },
+      "end": {
+        "x": 1110.5600000000009,
+        "y": 1713
+      },
+      "length": 197.04060495238116,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat2c0601e4b9c7acc1e17b17050482fd623aee15",
+      "net": "GND",
+      "startId": "2c0601e4b9c7acc1e17",
+      "endId": "b17050482fd623aee15",
+      "start": {
+        "x": 1264.1849999999997,
+        "y": 598
+      },
+      "end": {
+        "x": 1212.3700000000001,
+        "y": 402
+      },
+      "length": 202.73330812917732,
+      "locked": false
+    },
+    {
+      "primitiveId": "rate0a5dde14b22ac0ae1520cf82e94597601c463938143bec382b",
+      "net": "GND",
+      "startId": "e0a5dde14b22ac0ae15",
+      "endId": "20cf82e94597601c463938143bec382b",
+      "start": {
+        "x": 748.3700000000001,
+        "y": 1709
+      },
+      "end": {
+        "x": 634,
+        "y": 1890
+      },
+      "length": 214.10627477960563,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat08a64e6e60add89ee1120cf82e94597601c463938143bec382b",
+      "net": "GND",
+      "startId": "08a64e6e60add89ee11",
+      "endId": "20cf82e94597601c463938143bec382b",
+      "start": {
+        "x": 559,
+        "y": 2094.0000000000005
+      },
+      "end": {
+        "x": 634,
+        "y": 1890
+      },
+      "length": 217.34994824015982,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1d6969fb60f38cebe157d90cd47723cba16e14",
+      "net": "GND",
+      "startId": "1d6969fb60f38cebe15",
+      "endId": "7d90cd47723cba16e14",
+      "start": {
+        "x": 1487.9999999999998,
+        "y": 1385.3700000000001
+      },
+      "end": {
+        "x": 1720.5600000000002,
+        "y": 1394
+      },
+      "length": 232.72006896698906,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat12dfbdac79fad8d5e15b65634ef6e88bbf5e15",
+      "net": "GND",
+      "startId": "12dfbdac79fad8d5e15",
+      "endId": "b65634ef6e88bbf5e15",
+      "start": {
+        "x": 1252.3699999999994,
+        "y": 835
+      },
+      "end": {
+        "x": 1488.3699999999997,
+        "y": 835
+      },
+      "length": 236.00000000000009,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratbcbd5b57fddd75e0e22bcbd5b57fddd75e0e23",
+      "net": "GND",
+      "startId": "bcbd5b57fddd75e0e22",
+      "endId": "bcbd5b57fddd75e0e23",
+      "start": {
+        "x": 1891.83,
+        "y": 570.8900000000008
+      },
+      "end": {
+        "x": 1891.83,
+        "y": 807.1099999999992
+      },
+      "length": 236.21999999999844,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat00a93a0eee3194fee2200a93a0eee3194fee23",
+      "net": "GND",
+      "startId": "00a93a0eee3194fee22",
+      "endId": "00a93a0eee3194fee23",
+      "start": {
+        "x": 1891.83,
+        "y": 964.8900000000008
+      },
+      "end": {
+        "x": 1891.83,
+        "y": 1201.1100000000004
+      },
+      "length": 236.21999999999957,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat12dfbdac79fad8d5e152c0601e4b9c7acc1e17",
+      "net": "GND",
+      "startId": "12dfbdac79fad8d5e15",
+      "endId": "2c0601e4b9c7acc1e17",
+      "start": {
+        "x": 1252.3699999999994,
+        "y": 835
+      },
+      "end": {
+        "x": 1264.1849999999997,
+        "y": 598
+      },
+      "length": 237.29431983298718,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e3583afc99cc9f2a593e36",
+      "net": "GND",
+      "startId": "83afc99cc9f2a593e35",
+      "endId": "83afc99cc9f2a593e36",
+      "start": {
+        "x": 858.02,
+        "y": 247.40499999999997
+      },
+      "end": {
+        "x": 1109.99,
+        "y": 247.40499999999997
+      },
+      "length": 251.97000000000003,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat7d90cd47723cba16e1400a93a0eee3194fee23",
+      "net": "GND",
+      "startId": "7d90cd47723cba16e14",
+      "endId": "00a93a0eee3194fee23",
+      "start": {
+        "x": 1720.5600000000002,
+        "y": 1394
+      },
+      "end": {
+        "x": 1891.83,
+        "y": 1201.1100000000004
+      },
+      "length": 257.953416337136,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratb65634ef6e88bbf5e15a166f4a315897d7ce14",
+      "net": "GND",
+      "startId": "b65634ef6e88bbf5e15",
+      "endId": "a166f4a315897d7ce14",
+      "start": {
+        "x": 1488.3699999999997,
+        "y": 835
+      },
+      "end": {
+        "x": 1487.9999999999998,
+        "y": 1145.56
+      },
+      "length": 310.5602204082164,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e544a363de8c9353389e97",
+      "net": "GND",
+      "startId": "4a363de8c9353389e54",
+      "endId": "4a363de8c9353389e97",
+      "start": {
+        "x": 303.8050000000004,
+        "y": 797.51
+      },
+      "end": {
+        "x": 552.6250000000003,
+        "y": 1027.8200000000002
+      },
+      "length": 339.0487995849565,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratab9c77e0203b85fde1256deef0247eef24ee14",
+      "net": "GND",
+      "startId": "ab9c77e0203b85fde12",
+      "endId": "56deef0247eef24ee14",
+      "start": {
+        "x": 1210,
+        "y": 2094
+      },
+      "end": {
+        "x": 1110.5600000000009,
+        "y": 1713
+      },
+      "length": 393.76301705467415,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat0db77ac809ebd4b8e1456deef0247eef24ee14",
+      "net": "GND",
+      "startId": "0db77ac809ebd4b8e14",
+      "endId": "56deef0247eef24ee14",
+      "start": {
+        "x": 1358.56,
+        "y": 1370
+      },
+      "end": {
+        "x": 1110.5600000000009,
+        "y": 1713
+      },
+      "length": 423.26469259790576,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e994a363de8c9353389e93",
+      "net": "GND",
+      "startId": "4a363de8c9353389e99",
+      "endId": "4a363de8c9353389e93",
+      "start": {
+        "x": 552.6250000000003,
+        "y": 1138.0600000000002
+      },
+      "end": {
+        "x": 303.8050000000004,
+        "y": 1486.4900000000002
+      },
+      "length": 428.15284338656454,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat4a363de8c9353389e937083358140a998f0e15",
+      "net": "GND",
+      "startId": "4a363de8c9353389e93",
+      "endId": "7083358140a998f0e15",
+      "start": {
+        "x": 303.8050000000004,
+        "y": 1486.4900000000002
+      },
+      "end": {
+        "x": 728.3699999999999,
+        "y": 1583
+      },
+      "length": 435.3959339784876,
+      "locked": false
+    }
+  ],
+  "drcCount": 79,
+  "byRule": {
+    "Other Spacing|otherClearance": 27,
+    "Safe Spacing|copperThickness1oz": 2,
+    "No Connection|Common": 50
+  }
+}

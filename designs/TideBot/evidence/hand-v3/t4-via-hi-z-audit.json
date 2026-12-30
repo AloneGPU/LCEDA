@@ -1,0 +1,263 @@
+{
+  "timestamp": "2026-12-30T00:28:55.744Z",
+  "totalTracks": 830,
+  "totalVias": 206,
+  "attempts": [
+    {
+      "net": "FB_3V3",
+      "foundPlan": false,
+      "oldVias": 4,
+      "maxIterSeen": 18429,
+      "lastFail": {
+        "rootIdx": 2,
+        "pad": "2",
+        "explored": 10192
+      },
+      "note": "No <=2-via route found without disturbing neighbor signals / L2 GND plane"
+    },
+    {
+      "net": "MIC_ADC",
+      "foundPlan": false,
+      "oldVias": 3,
+      "maxIterSeen": 38527,
+      "lastFail": {
+        "rootIdx": 3,
+        "pad": "2",
+        "explored": 1085
+      },
+      "note": "No <=2-via route found without disturbing neighbor signals / L2 GND plane"
+    },
+    {
+      "net": "MIC_INV",
+      "foundPlan": false,
+      "oldVias": 5,
+      "maxIterSeen": 44934,
+      "lastFail": {
+        "rootIdx": 3,
+        "pad": "1",
+        "explored": 1280
+      },
+      "note": "No <=2-via route found without disturbing neighbor signals / L2 GND plane"
+    }
+  ],
+  "viaComparison": [
+    {
+      "net": "D+",
+      "before": 2,
+      "after": 0,
+      "delta": -2
+    },
+    {
+      "net": "D-",
+      "before": 0,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "net": "USB_DP",
+      "before": 0,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "net": "USB_DM",
+      "before": 0,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "net": "UART_TX",
+      "before": 0,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "net": "SW",
+      "before": 0,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "net": "SPI_MOSI",
+      "before": 3,
+      "after": 1,
+      "delta": -2
+    },
+    {
+      "net": "LCD_CS",
+      "before": 4,
+      "after": 1,
+      "delta": -3
+    },
+    {
+      "net": "FB_3V3",
+      "before": 4,
+      "after": 4,
+      "delta": 0
+    },
+    {
+      "net": "MIC_INV",
+      "before": 5,
+      "after": 5,
+      "delta": 0
+    },
+    {
+      "net": "MIC_ADC",
+      "before": 3,
+      "after": 3,
+      "delta": 0
+    },
+    {
+      "net": "EN",
+      "before": 10,
+      "after": 10,
+      "delta": 0
+    },
+    {
+      "net": "BOOT",
+      "before": 8,
+      "after": 8,
+      "delta": 0
+    },
+    {
+      "net": "I2C_SCL",
+      "before": 4,
+      "after": 4,
+      "delta": 0
+    },
+    {
+      "net": "TOUCH",
+      "before": 4,
+      "after": 4,
+      "delta": 0
+    }
+  ],
+  "remainingNonPowerOver2": [
+    [
+      "EN",
+      10
+    ],
+    [
+      "BOOT",
+      8
+    ],
+    [
+      "MIC_INV",
+      5
+    ],
+    [
+      "FB_3V3",
+      4
+    ],
+    [
+      "I2C_SCL",
+      4
+    ],
+    [
+      "TOUCH",
+      4
+    ],
+    [
+      "MIC_ADC",
+      3
+    ]
+  ],
+  "hizAudit": {
+    "FB_3V3": {
+      "net": "FB_3V3",
+      "vias": 4,
+      "segs": 10,
+      "totalLenMm": 8.773,
+      "l1LenMm": 3.261,
+      "l2LenMm": 5.511,
+      "solidOppRefPct": 59.2,
+      "aggressorDistances": {
+        "SW": {
+          "sameLayerMinEdgeMm": 2.356,
+          "anyLayerMinEdgeMm": 2.356
+        },
+        "SPI_SCK": {
+          "sameLayerMinEdgeMm": 10.303,
+          "anyLayerMinEdgeMm": 10.303
+        },
+        "SPI_MOSI": {
+          "sameLayerMinEdgeMm": 9.087,
+          "anyLayerMinEdgeMm": 9.087
+        },
+        "3V3": {
+          "sameLayerMinEdgeMm": 0.4,
+          "anyLayerMinEdgeMm": 0
+        }
+      },
+      "minRfKeepoutMm": 20.435,
+      "minForeignPadClearanceMm": 0.701
+    },
+    "MIC_INV": {
+      "net": "MIC_INV",
+      "vias": 5,
+      "segs": 19,
+      "totalLenMm": 15.622,
+      "l1LenMm": 9.062,
+      "l2LenMm": 6.56,
+      "solidOppRefPct": 78.3,
+      "aggressorDistances": {
+        "SW": {
+          "sameLayerMinEdgeMm": 12.727,
+          "anyLayerMinEdgeMm": 12.727
+        },
+        "SPI_SCK": {
+          "sameLayerMinEdgeMm": 12.329,
+          "anyLayerMinEdgeMm": 12.329
+        },
+        "SPI_MOSI": {
+          "sameLayerMinEdgeMm": 11.311,
+          "anyLayerMinEdgeMm": 11.311
+        },
+        "I2C_SCL": {
+          "sameLayerMinEdgeMm": 0.448,
+          "anyLayerMinEdgeMm": 0.448
+        },
+        "LCD_CS": {
+          "sameLayerMinEdgeMm": 10.146,
+          "anyLayerMinEdgeMm": 10.146
+        }
+      },
+      "minRfKeepoutMm": 2.474,
+      "minForeignPadClearanceMm": 0.351
+    },
+    "MIC_ADC": {
+      "net": "MIC_ADC",
+      "vias": 3,
+      "segs": 19,
+      "totalLenMm": 18.086,
+      "l1LenMm": 6.926,
+      "l2LenMm": 11.16,
+      "solidOppRefPct": 71.8,
+      "aggressorDistances": {
+        "SW": {
+          "sameLayerMinEdgeMm": 11.66,
+          "anyLayerMinEdgeMm": 11.66
+        },
+        "SPI_SCK": {
+          "sameLayerMinEdgeMm": 11.396,
+          "anyLayerMinEdgeMm": 11.396
+        },
+        "SPI_MOSI": {
+          "sameLayerMinEdgeMm": 10.31,
+          "anyLayerMinEdgeMm": 10.31
+        },
+        "I2C_SCL": {
+          "sameLayerMinEdgeMm": 0.385,
+          "anyLayerMinEdgeMm": 0
+        },
+        "LCD_CS": {
+          "sameLayerMinEdgeMm": 9.112,
+          "anyLayerMinEdgeMm": 9.112
+        }
+      },
+      "minRfKeepoutMm": 3.731,
+      "minForeignPadClearanceMm": 0.371
+    }
+  },
+  "syncedWithReopen": true
+}

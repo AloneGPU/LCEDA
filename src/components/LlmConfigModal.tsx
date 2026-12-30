@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, AlertTriangle, X, Loader2, Sparkles, Eye, Wrench, FileText, Trash2 } from 'lucide-react';
-import type { LlmClientConfig, LlmProviderType } from '../types/eda';
+import { CheckCircle2, AlertTriangle, X, Loader2, Sparkles, Eye, Wrench, FileText, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
+import type { LlmClientConfig, LlmProviderType, MultiRoleLlmRouting } from '../types/eda';
 
 interface LlmConfigModalProps {
   isOpen: boolean;
@@ -119,6 +119,19 @@ export const LlmConfigModal: React.FC<LlmConfigModalProps> = ({
   const [supportsVision, setSupportsVision] = useState<boolean>(config?.supportsVision ?? true);
   const [supportsTools, setSupportsTools] = useState<boolean>(config?.supportsTools ?? true);
 
+  // Advanced 3-Role Multi-Model Routing (Planner / Executor / Vision)
+  const [showRoleRouting, setShowRoleRouting] = useState<boolean>(Boolean(config?.roleRouting?.enabled));
+  const [roleRoutingEnabled, setRoleRoutingEnabled] = useState<boolean>(Boolean(config?.roleRouting?.enabled));
+  const [plannerModel, setPlannerModel] = useState(config?.roleRouting?.planner?.model ?? '');
+  const [plannerBaseUrl, setPlannerBaseUrl] = useState(config?.roleRouting?.planner?.baseUrl ?? '');
+  const [plannerApiKey, setPlannerApiKey] = useState(config?.roleRouting?.planner?.apiKey ?? '');
+  const [executorModel, setExecutorModel] = useState(config?.roleRouting?.executor?.model ?? '');
+  const [executorBaseUrl, setExecutorBaseUrl] = useState(config?.roleRouting?.executor?.baseUrl ?? '');
+  const [executorApiKey, setExecutorApiKey] = useState(config?.roleRouting?.executor?.apiKey ?? '');
+  const [visionRoleModel, setVisionRoleModel] = useState(config?.roleRouting?.vision?.model ?? '');
+  const [visionRoleBaseUrl, setVisionRoleBaseUrl] = useState(config?.roleRouting?.vision?.baseUrl ?? '');
+  const [visionRoleApiKey, setVisionRoleApiKey] = useState(config?.roleRouting?.vision?.apiKey ?? '');
+
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{
     ok: boolean;
@@ -143,20 +156,76 @@ export const LlmConfigModal: React.FC<LlmConfigModalProps> = ({
     setTestResult(null);
   };
 
-  const buildDraft = (): LlmClientConfig => ({
-    provider,
-    apiKey: apiKey.trim(),
-    baseUrl: baseUrl.trim() || undefined,
-    chatModel: chatModel.trim(),
-    comparisonModel: comparisonModel.trim() || undefined,
-    visionModel: visionModel.trim() || undefined,
-    supportsVision: effectiveVisionReady,
-    supportsTools,
-  });
+  const isLocalEndpoint =
+    provider === 'openai_compatible' &&
+    /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(baseUrl.trim());
+
+  const applyHybridLocalPreset = () => {
+    setShowRoleRouting(true);
+    setRoleRoutingEnabled(true);
+    setPlannerModel(chatModel.trim() || 'deepseek-flash');
+    setPlannerBaseUrl(baseUrl.trim() || 'https://api.deepseek.com/v1');
+    setExecutorModel('qwen2.5-coder:7b');
+    setExecutorBaseUrl('http://127.0.0.1:11434/v1');
+    setExecutorApiKey('ollama');
+    setVisionRoleModel(visionModel.trim() || chatModel.trim() || 'deepseek-flash');
+    setVisionRoleBaseUrl(baseUrl.trim() || 'https://api.deepseek.com/v1');
+  };
+
+  const buildDraft = (): LlmClientConfig => {
+    const roleRouting: MultiRoleLlmRouting | undefined = roleRoutingEnabled
+      ? {
+          enabled: true,
+          fallbackAfterConsecutiveFailures: 2,
+          ...(plannerModel.trim()
+            ? {
+                planner: {
+                  model: plannerModel.trim(),
+                  baseUrl: plannerBaseUrl.trim() || undefined,
+                  apiKey: plannerApiKey.trim() || undefined,
+                },
+              }
+            : {}),
+          ...(executorModel.trim()
+            ? {
+                executor: {
+                  provider: 'openai_compatible',
+                  model: executorModel.trim(),
+                  baseUrl: executorBaseUrl.trim() || undefined,
+                  apiKey: executorApiKey.trim() || undefined,
+                  supportsTools: true,
+                },
+              }
+            : {}),
+          ...(visionRoleModel.trim()
+            ? {
+                vision: {
+                  model: visionRoleModel.trim(),
+                  baseUrl: visionRoleBaseUrl.trim() || undefined,
+                  apiKey: visionRoleApiKey.trim() || undefined,
+                  supportsVision: true,
+                },
+              }
+            : {}),
+        }
+      : undefined;
+
+    return {
+      provider,
+      apiKey: apiKey.trim() || (isLocalEndpoint ? 'ollama' : ''),
+      baseUrl: baseUrl.trim() || undefined,
+      chatModel: chatModel.trim(),
+      comparisonModel: comparisonModel.trim() || undefined,
+      visionModel: visionModel.trim() || undefined,
+      supportsVision: effectiveVisionReady,
+      supportsTools,
+      ...(roleRouting ? { roleRouting } : {}),
+    };
+  };
 
   const handleTest = async () => {
-    if (!apiKey.trim()) {
-      setTestResult({ ok: false, message: '请先填写 API Key。' });
+    if (!apiKey.trim() && !isLocalEndpoint) {
+      setTestResult({ ok: false, message: '请先填写 API Key（本地 Ollama 127.0.0.1 可留空）。' });
       return;
     }
     setTesting(true);
@@ -187,7 +256,7 @@ export const LlmConfigModal: React.FC<LlmConfigModalProps> = ({
   };
 
   const handleSave = () => {
-    if (!apiKey.trim()) {
+    if (!apiKey.trim() && !isLocalEndpoint) {
       onSave(null);
       onClose();
       return;
@@ -381,6 +450,129 @@ export const LlmConfigModal: React.FC<LlmConfigModalProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Advanced 3-Role Multi-Model Routing */}
+          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowRoleRouting((v) => !v)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-800 bg-slate-50/70 hover:bg-slate-100/70 transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                {showRoleRouting ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                <span>4. 高级：三角色多模型路由（规划 Planner / 执行 Executor / 视觉 Vision）</span>
+              </span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">
+                {roleRoutingEnabled ? '已启用' : '可选 · 默认单模型'}
+              </span>
+            </button>
+            {showRoleRouting && (
+              <div className="p-3.5 space-y-3 border-t border-slate-200 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                    <input
+                      type="checkbox"
+                      checked={roleRoutingEnabled}
+                      onChange={(e) => setRoleRoutingEnabled(e.target.checked)}
+                    />
+                    <span>启用三角色路由（执行模型连续失败 2 次自动降级至规划模型）</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={applyHybridLocalPreset}
+                    className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                  >
+                    填入「云端规划 + 本地 Ollama 执行」
+                  </button>
+                </div>
+
+                {roleRoutingEnabled && (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="sm:col-span-3 text-[11px] font-semibold text-slate-700">
+                        规划角色 Planner（方案分解 / 复杂纠错 / 兜底回退，留空字段继承主配置）
+                      </div>
+                      <input
+                        type="text"
+                        value={plannerModel}
+                        onChange={(e) => setPlannerModel(e.target.value)}
+                        placeholder="模型名，如 deepseek-flash"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="text"
+                        value={plannerBaseUrl}
+                        onChange={(e) => setPlannerBaseUrl(e.target.value)}
+                        placeholder="Base URL（留空继承）"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="password"
+                        value={plannerApiKey}
+                        onChange={(e) => setPlannerApiKey(e.target.value)}
+                        placeholder="API Key（留空继承）"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="sm:col-span-3 text-[11px] font-semibold text-slate-700">
+                        执行角色 Executor（高频工具调用，支持本地 Ollama 127.0.0.1 免密钥）
+                      </div>
+                      <input
+                        type="text"
+                        value={executorModel}
+                        onChange={(e) => setExecutorModel(e.target.value)}
+                        placeholder="如 qwen2.5-coder:7b"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="text"
+                        value={executorBaseUrl}
+                        onChange={(e) => setExecutorBaseUrl(e.target.value)}
+                        placeholder="http://127.0.0.1:11434/v1"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="password"
+                        value={executorApiKey}
+                        onChange={(e) => setExecutorApiKey(e.target.value)}
+                        placeholder="本地可填 ollama 或留空"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="sm:col-span-3 text-[11px] font-semibold text-slate-700">
+                        视觉角色 Vision（PDF 芯片手册解析 & PCB 截图审板，留空继承视觉模型）
+                      </div>
+                      <input
+                        type="text"
+                        value={visionRoleModel}
+                        onChange={(e) => setVisionRoleModel(e.target.value)}
+                        placeholder="如 qwen-vl-max / gemini-3.5-flash-lite"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="text"
+                        value={visionRoleBaseUrl}
+                        onChange={(e) => setVisionRoleBaseUrl(e.target.value)}
+                        placeholder="Base URL（留空继承）"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                      <input
+                        type="password"
+                        value={visionRoleApiKey}
+                        onChange={(e) => setVisionRoleApiKey(e.target.value)}
+                        placeholder="API Key（留空继承）"
+                        className="px-2 py-1.5 border border-slate-200 rounded bg-white font-mono text-[11px]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {testResult && (

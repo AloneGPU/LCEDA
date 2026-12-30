@@ -1,0 +1,31 @@
+{
+  "source": "Default baseline priors calibrated for AloneGPU/LCEDA autoLayoutEngine (run distill/extract_kicad_priors.py on awesome-kicad-projects to update)",
+  "scanned_boards": 0,
+  "priors": {
+    "CAP_to_IC_power": {
+      "samples": 0,
+      "p50_mm": 2,
+      "p90_mm": 3.5
+    },
+    "XTAL_to_IC": {
+      "samples": 0,
+      "p50_mm": 3.8,
+      "p90_mm": 6
+    },
+    "IND_to_IC_power": {
+      "samples": 0,
+      "p50_mm": 4.5,
+      "p90_mm": 7
+    },
+    "DIODE_to_CONN_esd": {
+      "samples": 0,
+      "p50_mm": 3,
+      "p90_mm": 5
+    }
+  },
+  "keepoutDefaults": {
+    "esp32AntennaKeepoutMm": 15,
+    "boardEdgeMarginMm": 2,
+    "courtyardClearanceMm": 0.6
+  }
+}

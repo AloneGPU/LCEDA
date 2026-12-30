@@ -305,9 +305,10 @@ export async function executeChangeSet(input: ExecuteInput): Promise<ExecuteOutc
       const msg = e instanceof Error ? e.message : String(e);
       steps.push(step('apply', false, t5, msg));
       reasons.push(`写操作抛异常：${msg}`);
-      const tr = transitionChangeSet(cs, 'rolled_back', msg);
+      reasons.push('写入状态未知，请独立复读');
+      const tr = transitionChangeSet(cs, 'failed', msg);
       if (tr.ok) cs = tr.changeSet;
-      return finish('rolled_back', false);
+      return finish('failed', false);
     }
     steps.push(
       step('apply', applyRes.ok, t5, applyRes.error ?? `${applyRes.applied.length} 项已应用`, {
@@ -319,9 +320,11 @@ export async function executeChangeSet(input: ExecuteInput): Promise<ExecuteOutc
       // The adapter runs the whole set inside one editor command group, so a
       // failure should already have been rolled back by the editor itself.
       reasons.push(...applyRes.failed.map((f) => `${f.op}: ${f.error}`));
-      const tr = transitionChangeSet(cs, 'rolled_back', applyRes.error);
+      const status = applyRes.rolledBack === true ? 'rolled_back' : 'failed';
+      if (!applyRes.rolledBack) reasons.push('未确认回滚，请独立复读');
+      const tr = transitionChangeSet(cs, status, applyRes.error);
       if (tr.ok) cs = tr.changeSet;
-      return finish('rolled_back', false);
+      return finish(status, false);
     }
 
     // ---- 6. recapture ----------------------------------------------------

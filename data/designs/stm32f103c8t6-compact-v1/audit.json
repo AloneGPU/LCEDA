@@ -1,0 +1,2423 @@
+{
+  "ok": true,
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "not_covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 15,
+    "buckLoopCount": 0,
+    "maxBuckLoopDistMm": null,
+    "decouplingCount": 5,
+    "maxDecouplingDistMm": 7.75,
+    "diffPairMaxSkewMm": 49.84,
+    "minTrackClearanceMm": 0
+  },
+  "summary": {
+    "total": 67,
+    "errors": 49,
+    "warnings": 18
+  },
+  "findings": [
+    {
+      "id": "erc-pwr-conflict-3V3",
+      "code": "ERC-PWR-04",
+      "domain": "ERC",
+      "severity": "error",
+      "title": "电源输出冲突: 网络 3V3 存在 2 个 POWER_OUT 驱动源",
+      "description": "U3.VOUT 与 U3.TAB 同时作为电源输出驱动网络 3V3，可能造成电源倒灌或烧毁。",
+      "affectedDesignators": [
+        "U3",
+        "U3"
+      ],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "schematic",
+        "x": 2137,
+        "y": 336
+      },
+      "fixSuggestion": "使用肖特基二极管或理想二极管选择器隔离双电源输出，或检查引脚电气属性定义。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-PWR-04",
+          "label": "规则 ERC-PWR-04 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U3",
+          "label": "器件 U3"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U3",
+          "label": "器件 U3"
+        }
+      ]
+    },
+    {
+      "id": "si-diff-USB_DM::USB_DP",
+      "code": "SI-DIFF-03",
+      "domain": "PCB_SI",
+      "severity": "warning",
+      "title": "差分对 USB_DP/USB_DM 存在长度偏差 (ΔL = 49.84mm)",
+      "description": "USB_DP 总长 84.38mm，USB_DM 总长 34.54mm。建议差分线控制等长误差 < 0.5mm。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "USB_DP",
+        "USB_DM"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 56.9,
+        "y": 29.84
+      },
+      "fixSuggestion": "使用蛇形等长绕线 (Meander Tuning) 将 ΔL 控制在 < 0.5mm（默认门限）。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "SI-DIFF-03",
+          "label": "规则 SI-DIFF-03 (PCB_SI)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA0-XTAL_OUT",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA0 与 XTAL_OUT 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA0 与 XTAL_OUT 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0",
+        "XTAL_OUT"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 15.16,
+        "y": 25.87
+      },
+      "fixSuggestion": "拉大 PA0 与 XTAL_OUT 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA0-USB_DP",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA0 与 USB_DP 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA0 与 USB_DP 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0",
+        "USB_DP"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 15.16,
+        "y": 25.87
+      },
+      "fixSuggestion": "拉大 PA0 与 USB_DP 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA6-USART1_TX",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA6 与 USART1_TX 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA6 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA6",
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 58.84,
+        "y": 24.85
+      },
+      "fixSuggestion": "拉大 PA6 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA6-USB_DP",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA6 与 USB_DP 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA6 与 USB_DP 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA6",
+        "USB_DP"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 58.84,
+        "y": 24.85
+      },
+      "fixSuggestion": "拉大 PA6 与 USB_DP 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA8-USB_DP",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA8 与 USB_DP 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA8 与 USB_DP 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA8",
+        "USB_DP"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 15.16,
+        "y": 25.1
+      },
+      "fixSuggestion": "拉大 PA8 与 USB_DP 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PB6-USART1_TX",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PB6 与 USART1_TX 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PB6 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PB6",
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 58.84,
+        "y": 25.36
+      },
+      "fixSuggestion": "拉大 PB6 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PB6-USB_DP",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PB6 与 USB_DP 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PB6 与 USB_DP 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PB6",
+        "USB_DP"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 58.84,
+        "y": 25.36
+      },
+      "fixSuggestion": "拉大 PB6 与 USB_DP 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-USART1_RX-USB_DP",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: USART1_RX 与 USB_DP 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 USART1_RX 与 USB_DP 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "USART1_RX",
+        "USB_DP"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 31.47,
+        "y": 32.75
+      },
+      "fixSuggestion": "拉大 USART1_RX 与 USB_DP 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-USB_5V",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: USB_5V (连接 6 个器件)",
+      "description": "原理图网络 USB_5V 连接了 J1, J4, C1, C3, U3, U4，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J1",
+        "J4",
+        "C1",
+        "C3",
+        "U3",
+        "U4"
+      ],
+      "affectedNets": [
+        "USB_5V"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 USB_5V 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J1",
+          "label": "器件 J1"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-USB_DM",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: USB_DM (连接 3 个器件)",
+      "description": "原理图网络 USB_DM 连接了 J1, U2, U4，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J1",
+        "U2",
+        "U4"
+      ],
+      "affectedNets": [
+        "USB_DM"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 USB_DM 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J1",
+          "label": "器件 J1"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U2",
+          "label": "器件 U2"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-3V3",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: 3V3 (连接 15 个器件)",
+      "description": "原理图网络 3V3 连接了 J2, J4, C2, C4, C5, C6, C7, C8, C9, C10, U1, U2, U3, R3, R5，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J2",
+        "J4",
+        "C2",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "U1",
+        "U2",
+        "U3",
+        "R3",
+        "R5"
+      ],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 3V3 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J2",
+          "label": "器件 J2"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-SWDIO",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: SWDIO (连接 3 个器件)",
+      "description": "原理图网络 SWDIO 连接了 J2, J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J2",
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "SWDIO"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 SWDIO 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J2",
+          "label": "器件 J2"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-SWCLK",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: SWCLK (连接 3 个器件)",
+      "description": "原理图网络 SWCLK 连接了 J2, J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J2",
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "SWCLK"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 SWCLK 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J2",
+          "label": "器件 J2"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-USART1_TX",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: USART1_TX (连接 4 个器件)",
+      "description": "原理图网络 USART1_TX 连接了 J3, J5, U1, U2，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J3",
+        "J5",
+        "U1",
+        "U2"
+      ],
+      "affectedNets": [
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 USART1_TX 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J3",
+          "label": "器件 J3"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-USART1_RX",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: USART1_RX (连接 4 个器件)",
+      "description": "原理图网络 USART1_RX 连接了 J3, J5, U1, U2，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J3",
+        "J5",
+        "U1",
+        "U2"
+      ],
+      "affectedNets": [
+        "USART1_RX"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 USART1_RX 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J3",
+          "label": "器件 J3"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-NRST",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: NRST (连接 5 个器件)",
+      "description": "原理图网络 NRST 连接了 J4, C11, U1, R3, SW1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "C11",
+        "U1",
+        "R3",
+        "SW1"
+      ],
+      "affectedNets": [
+        "NRST"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 NRST 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C11",
+          "label": "器件 C11"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA1",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA1 (连接 2 个器件)",
+      "description": "原理图网络 PA1 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA1"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA1 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA2",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA2 (连接 2 个器件)",
+      "description": "原理图网络 PA2 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA2"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA2 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA3",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA3 (连接 2 个器件)",
+      "description": "原理图网络 PA3 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA3"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA3 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA4",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA4 (连接 2 个器件)",
+      "description": "原理图网络 PA4 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA4"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA4 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA5",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA5 (连接 2 个器件)",
+      "description": "原理图网络 PA5 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA5"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA5 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA7",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA7 (连接 2 个器件)",
+      "description": "原理图网络 PA7 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA7"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA7 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB0",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB0 (连接 2 个器件)",
+      "description": "原理图网络 PB0 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB0"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB0 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB1",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB1 (连接 2 个器件)",
+      "description": "原理图网络 PB1 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB1"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB1 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB2",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB2 (连接 2 个器件)",
+      "description": "原理图网络 PB2 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB2"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB2 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB10",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB10 (连接 2 个器件)",
+      "description": "原理图网络 PB10 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB10"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB10 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB11",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB11 (连接 2 个器件)",
+      "description": "原理图网络 PB11 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB11"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB11 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PC13",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PC13 (连接 3 个器件)",
+      "description": "原理图网络 PC13 连接了 J4, U1, D1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1",
+        "D1"
+      ],
+      "affectedNets": [
+        "PC13"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PC13 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PC14",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PC14 (连接 2 个器件)",
+      "description": "原理图网络 PC14 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PC14"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PC14 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PC15",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PC15 (连接 2 个器件)",
+      "description": "原理图网络 PC15 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PC15"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PC15 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA11",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA11 (连接 2 个器件)",
+      "description": "原理图网络 PA11 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA11"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA11 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA12",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA12 (连接 2 个器件)",
+      "description": "原理图网络 PA12 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA12"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA12 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA15",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA15 (连接 2 个器件)",
+      "description": "原理图网络 PA15 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA15"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA15 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB3",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB3 (连接 2 个器件)",
+      "description": "原理图网络 PB3 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB3"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB3 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB4",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB4 (连接 2 个器件)",
+      "description": "原理图网络 PB4 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB4"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB4 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB5",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB5 (连接 2 个器件)",
+      "description": "原理图网络 PB5 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB5"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB5 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB7",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB7 (连接 2 个器件)",
+      "description": "原理图网络 PB7 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB7"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB7 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB8",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB8 (连接 2 个器件)",
+      "description": "原理图网络 PB8 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB8"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB8 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB9",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB9 (连接 2 个器件)",
+      "description": "原理图网络 PB9 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB9"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB9 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB12",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB12 (连接 2 个器件)",
+      "description": "原理图网络 PB12 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB12"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB12 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB13",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB13 (连接 2 个器件)",
+      "description": "原理图网络 PB13 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB13"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB13 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB14",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB14 (连接 2 个器件)",
+      "description": "原理图网络 PB14 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB14"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB14 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PB15",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PB15 (连接 2 个器件)",
+      "description": "原理图网络 PB15 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB15"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PB15 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-XTAL_IN",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: XTAL_IN (连接 3 个器件)",
+      "description": "原理图网络 XTAL_IN 连接了 C12, U1, Y1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "C12",
+        "U1",
+        "Y1"
+      ],
+      "affectedNets": [
+        "XTAL_IN"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 XTAL_IN 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C12",
+          "label": "器件 C12"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-XTAL_OUT",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: XTAL_OUT (连接 3 个器件)",
+      "description": "原理图网络 XTAL_OUT 连接了 C13, U1, Y1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "C13",
+        "U1",
+        "Y1"
+      ],
+      "affectedNets": [
+        "XTAL_OUT"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 XTAL_OUT 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C13",
+          "label": "器件 C13"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-collide-J1-J4",
+      "code": "PCB-COLLIDE-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "器件封装干涉碰撞: J1 与 J4 (TOP 面)",
+      "description": "J1 (7.6×9.2mm) 与 J4 (52×3.2mm) 封装占位数重合约 1.57×3.20mm，贴片将物理打架无法焊接。",
+      "affectedDesignators": [
+        "J1",
+        "J4"
+      ],
+      "affectedNets": [],
+      "location": {
+        "view": "pcb",
+        "x": 22.884999999999998,
+        "y": 26
+      },
+      "fixSuggestion": "移动 J4 与 J1 保持 >= 0.4mm 的装配安全间距。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-COLLIDE-01",
+          "label": "规则 PCB-COLLIDE-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J1",
+          "label": "器件 J1"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        }
+      ]
+    },
+    {
+      "id": "pcb-collide-J1-J5",
+      "code": "PCB-COLLIDE-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "器件封装干涉碰撞: J1 与 J5 (TOP 面)",
+      "description": "J1 (7.6×9.2mm) 与 J5 (52×3.2mm) 封装占位数重合约 1.57×3.20mm，贴片将物理打架无法焊接。",
+      "affectedDesignators": [
+        "J1",
+        "J5"
+      ],
+      "affectedNets": [],
+      "location": {
+        "view": "pcb",
+        "x": 22.884999999999998,
+        "y": 26
+      },
+      "fixSuggestion": "移动 J5 与 J1 保持 >= 0.4mm 的装配安全间距。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-COLLIDE-01",
+          "label": "规则 PCB-COLLIDE-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J1",
+          "label": "器件 J1"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "pcb-collide-J4-J5",
+      "code": "PCB-COLLIDE-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "器件封装干涉碰撞: J4 与 J5 (TOP 面)",
+      "description": "J4 (52×3.2mm) 与 J5 (52×3.2mm) 封装占位数重合约 52.00×3.20mm，贴片将物理打架无法焊接。",
+      "affectedDesignators": [
+        "J4",
+        "J5"
+      ],
+      "affectedNets": [],
+      "location": {
+        "view": "pcb",
+        "x": 37,
+        "y": 26
+      },
+      "fixSuggestion": "移动 J5 与 J4 保持 >= 0.4mm 的装配安全间距。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-COLLIDE-01",
+          "label": "规则 PCB-COLLIDE-01 (DFM)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-NRST",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 NRST (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 NRST 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "NRST"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA0",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA0 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA0 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA0"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA1",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA1 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA1 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA1"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA2",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA2 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA2 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA2"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA3",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA3 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA3 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA3"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA4",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA4 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA4 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA4"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA5",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA5 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA5 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA5"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA6",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA6 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA6 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA6"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PA7",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PA7 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PA7 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA7"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PB0",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PB0 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PB0 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB0"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PB1",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PB1 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PB1 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB1"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PB2",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PB2 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PB2 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB2"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PB10",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PB10 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PB10 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB10"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PB11",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PB11 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PB11 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PB11"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PC13",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PC13 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PC13 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PC13"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PC14",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PC14 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PC14 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PC14"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "erc-level-PC15",
+      "code": "ERC-LEVEL-01",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "跨电压域直连风险: 网络 PC15 (J4@5V ↔ U1@3.3V)",
+      "description": "信号网络 PC15 直接连接了 5V 供电芯片 J4 与 3.3V 芯片 U1，可能触发 IO 钳位二极管倒灌或耐压击穿。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PC15"
+      ],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "核对 U1 手册 IO 耐压 (是否支持 5V Tolerant)，否则增加双向电平转换器 (如 TXS0102/BSS138) 或 1kΩ 限流隔离电阻。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-LEVEL-01",
+          "label": "规则 ERC-LEVEL-01 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    }
+  ]
+}

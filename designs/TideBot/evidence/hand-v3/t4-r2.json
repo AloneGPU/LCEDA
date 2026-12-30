@@ -1,0 +1,108 @@
+{
+  "report": {
+    "fixes": [
+      "moved_d1_gnd_via_to_26.68_11.35",
+      "moved_lcd_cs_via_to_21.34_38.20"
+    ],
+    "nets": [
+      {
+        "net": "TOUCH",
+        "ok": false,
+        "failedPad": "1",
+        "oldVias": 4,
+        "explored": 29330
+      },
+      {
+        "net": "I2C_SCL",
+        "ok": false,
+        "failedPad": "5",
+        "oldVias": 4,
+        "explored": 151
+      },
+      {
+        "net": "FB_3V3",
+        "ok": false,
+        "failedPad": "1",
+        "oldVias": 4,
+        "explored": 4232
+      },
+      {
+        "net": "MIC_ADC",
+        "ok": false,
+        "failedPad": "2",
+        "oldVias": 3,
+        "explored": 1085
+      },
+      {
+        "net": "MIC_INV",
+        "ok": false,
+        "failedPad": "3",
+        "oldVias": 5,
+        "explored": 918
+      },
+      {
+        "net": "BOOT",
+        "ok": false,
+        "failedPad": "2",
+        "oldVias": 8,
+        "explored": 8842
+      },
+      {
+        "net": "EN",
+        "ok": false,
+        "failedPad": "2",
+        "oldVias": 10,
+        "explored": 5039
+      }
+    ]
+  },
+  "saved": true,
+  "ratlines": 1,
+  "drcCount": 2,
+  "drc": [
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 22.81,
+      "y": 9.58,
+      "o1t": "Via"
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 26.4,
+      "y": 10.65,
+      "o1t": "SMD Pad"
+    }
+  ],
+  "remainingOver2": [
+    [
+      "EN",
+      10
+    ],
+    [
+      "BOOT",
+      8
+    ],
+    [
+      "MIC_INV",
+      5
+    ],
+    [
+      "FB_3V3",
+      4
+    ],
+    [
+      "I2C_SCL",
+      4
+    ],
+    [
+      "TOUCH",
+      4
+    ],
+    [
+      "MIC_ADC",
+      3
+    ]
+  ]
+}

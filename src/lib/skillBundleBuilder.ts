@@ -10,6 +10,8 @@ import WIKI_SCH_SELECTION_MD from '../../references/lceda-wiki-schematic-and-sel
 import WIKI_LAYOUT_MODULES_MD from '../../references/lceda-wiki-pcb-layout-and-modules.md?raw';
 import WIKI_ROUTING_SI_MD from '../../references/lceda-wiki-routing-si-and-stackup.md?raw';
 import WIKI_DFM_ERRORS_MD from '../../references/lceda-wiki-dfm-and-error-solving.md?raw';
+import GOLDEN_EPRO_PATTERNS_MD from '../../references/lceda-golden-epro-patterns.md?raw';
+import EXAM_RUBRIC_MD from '../../references/lceda-exam-rubric.md?raw';
 import DETECT_CLI_SH from '../../scripts/detect-easyeda-cli.sh?raw';
 import DETECT_CLI_PS1 from '../../scripts/detect-easyeda-cli.ps1?raw';
 import DETECT_CLI_CMD from '../../scripts/detect-easyeda-cli.cmd?raw';
@@ -29,6 +31,8 @@ export interface GeneratedSkillFiles {
   wikiLayoutModulesMd: string;
   wikiRoutingSiMd: string;
   wikiDfmErrorsMd: string;
+  goldenEproPatternsMd: string;
+  examRubricMd: string;
   detectCliSh: string;
   detectCliPs1: string;
   detectCliCmd: string;
@@ -106,14 +110,20 @@ You are an autonomous hardware co-design & review engineer driving **嘉立创ED
 - \`references/lceda-wiki-pcb-layout-and-modules.md\`: 嘉立创《PCB 设计布局指导》六步法与 14 大模块（DC-DC/LDO/晶振/天线/USB/网口/HDMI/MIPI/eDP/Audio/LPDDR4/eMMC/SD/SIM）硬性布局布线指标。
 - \`references/lceda-wiki-routing-si-and-stackup.md\`: 《PCB 设计走线指导》十大错误避坑、载流与换层过孔、开尔文连接、2/4/6 层叠层与假八层避坑、3W/5W/20H、等长/端接、过孔 Stub、AGND/DGND 与孤铜/平衡铜治理。
 - \`references/lceda-wiki-dfm-and-error-solving.md\`: 嘉立创 DFM 工艺与免费打样红线、防立碑三大铁律、盘中孔塞孔、IEC 60664-1 高压爬电距离及 \`ERR-01~08\` 实测翻车纠错处方。
+- \`references/lceda-golden-epro-patterns.md\`: 从 5 份立创官方/精品原生 \`.epro\` 工程蒸馏的实战规范：原理图紧致原子分区（紧邻 \`40–55×10mil\`、模块内直连导线）、\`12/20mil\` 过孔 + 60–85% GND 缝合孔阵、晶振顶层 \`[6,7]\` 与 ESP32 天线双层 \`[6,7]\` 禁铜区、顶底双面排针功能丝印（\`mirror: false\`）以及多板实测黄金 LCSC 料号库。
+
+## 2.5 Live-First 实操优先与黄金工艺红线
+- 检测到本地嘉立创 EDA 会话在线时，**首轮必须直接操作客户端**并按 4 阶段可见推进（\`M1 实号+板框\` → \`M2 紧致直连原理图+ERC\` → \`M3 实机摆件+最小交叉旋转\` → \`M4 布线+禁铜区+GND缝合孔+双面正向丝印+DRC=0+截图自检\`），严禁后台空转推算烧 token。
+- 顶底丝印（\`pcb_PrimitiveString\`）必须传布尔 \`mirror: false\`（禁止传数字 \`0/1\`）；晶振顶层铺铜前必放 \`pcb_PrimitiveRegion\` \`[6,7]\` 禁铜区；紧凑型双层板优先选用实测黄金小封装（如 \`ME6211 C82942\`、\`CH340K C968586\`、\`Type-C 16P C2765186\`）。
 `;
 
   const wikiFooter = `
-### 嘉立创官方 Wiki 规范参考文档（已随包内置）
+### 嘉立创官方 Wiki 与原生 .epro 黄金工程规范（已随包内置）
 - \`references/lceda-wiki-schematic-and-selection.md\`（原理图、实战电路计算与元器件选型）
 - \`references/lceda-wiki-pcb-layout-and-modules.md\`（PCB 布局六步法与 14 大核心模块规范）
 - \`references/lceda-wiki-routing-si-and-stackup.md\`（走线十大避坑、层叠阻抗、高速 SI/PI 与铺铜接地）
-- \`references/lceda-wiki-dfm-and-error-solving.md\`（嘉立创 DFM 量产工艺、高压安规与常见报错纠错）`;
+- \`references/lceda-wiki-dfm-and-error-solving.md\`（嘉立创 DFM 量产工艺、高压安规与常见报错纠错）
+- \`references/lceda-golden-epro-patterns.md\`（立创地阔星/天空星/ESP32 原生 .epro 原理图紧致分区、GND 缝合过孔、晶振/天线禁铜、双面丝印与黄金 LCSC 料号）`;
 
   const enabledRules = customSkill?.customRules.filter((r) => r.enabled) ?? [];
   const skillMd = customSkill
@@ -202,6 +212,7 @@ ${wikiFooter}
             LCEDA_SERVER_URL: typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)
               ? window.location.origin : 'http://127.0.0.1:3102',
             LCEDA_CLI_BIN: '',
+            LCEDA_MCP_PROFILE: 'full',
           },
         },
       },
@@ -349,6 +360,8 @@ curl -X POST http://localhost:3102/api/v1/subagent/invoke \\
     wikiLayoutModulesMd: WIKI_LAYOUT_MODULES_MD,
     wikiRoutingSiMd: WIKI_ROUTING_SI_MD,
     wikiDfmErrorsMd: WIKI_DFM_ERRORS_MD,
+    goldenEproPatternsMd: GOLDEN_EPRO_PATTERNS_MD,
+    examRubricMd: EXAM_RUBRIC_MD,
     detectCliSh: DETECT_CLI_SH,
     detectCliPs1: DETECT_CLI_PS1,
     detectCliCmd: DETECT_CLI_CMD,
@@ -372,6 +385,22 @@ export async function downloadAgentSkillZip(
   zip.file('references/lceda-wiki-pcb-layout-and-modules.md', files.wikiLayoutModulesMd);
   zip.file('references/lceda-wiki-routing-si-and-stackup.md', files.wikiRoutingSiMd);
   zip.file('references/lceda-wiki-dfm-and-error-solving.md', files.wikiDfmErrorsMd);
+  zip.file('references/lceda-golden-epro-patterns.md', files.goldenEproPatternsMd);
+  zip.file('references/lceda-exam-rubric.md', files.examRubricMd);
+  // Dynamically bundle live self-evolved .epro learned patterns when server is reachable
+  if (typeof fetch === 'function') {
+    try {
+      const resp = await fetch('/api/v1/learn/library');
+      if (resp.ok) {
+        const data = (await resp.json()) as { ok?: boolean; markdownPreview?: string };
+        if (data?.ok && data.markdownPreview) {
+          zip.file('references/lceda-learned-patterns.md', data.markdownPreview);
+        }
+      }
+    } catch {
+      // Offline export fallback still includes static golden patterns
+    }
+  }
   zip.file('mcp-server.mjs', files.mcpServerJs);
   zip.file('lceda-core.mjs', files.mcpCoreJs);
   zip.file('lceda-scripts.mjs', files.mcpScriptsJs);

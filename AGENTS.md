@@ -68,6 +68,7 @@
 3. **写能力先过 `gateWrite()`**（`src/domain/capabilities.ts`）。`supported` 直接放行；`experimental` 放行但**必须人工批准**（`requiresApproval: true`）；`undocumented` / `unknown` / `unsupported` 一律拒绝。当前**只有 `schematic.write` 是 `experimental`**（`pour_delete` / `component.modify` / `export.gerber` / `export.bom` 已于阶段 B 升 `supported`）。`autoConverge` 只自动修 `supported`，审批类能力一律转人工确认。
 4. **CLI 单次调用 8–20s**，不要在循环里用小脚本试探；一次脚本内把该读的都读完。
 5. 云端工程没有本地文件，只能走 `dmt_Workspace` / `dmt_Project.openProject(uuid)`。
+6. **Live-First 实操优先（禁止后台盲算空转）**：检测到本地 EasyEDA Pro 会话在线时，**首轮必须直接操作客户端**并按 4 个可见里程碑推进（`M1 实号+板框` → `M2 模块直连原理图+ERC` → `M3 实机摆件+最小交叉旋转` → `M4 布线+晶振顶层 NO_POURS 禁铜+护环+正向丝印 mirror=false+DRC=0+截图自检`），遇错即停、小改走局部增量，严禁在后台多轮纯推算烧 token 不落盘（详见 `SKILL.md` 第 1 节）。
 
 ## 常用命令
 

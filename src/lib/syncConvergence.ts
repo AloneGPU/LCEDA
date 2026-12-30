@@ -10,9 +10,10 @@
  */
 import { gateWrite } from '../domain/capabilities.ts';
 import { runCoDesignAuditWithReport } from './edaAnalyzer.ts';
+import { LCEDA_CAPTURE_SCRIPT, buildProjectFromCapture, type RawLiveCapture } from './lcedaLiveCapture.ts';
+import { buildTransactionalEditScript, type LiveEditOp } from './lcedaApply.ts';
 import { invokeScript } from './lcedaExecutor.ts';
 import {
-  planRepair,
   proposeRepairForFinding,
   type RepairIntent,
   type RepairIntentKind,
@@ -39,7 +40,7 @@ export interface ConvergenceGatedRepair {
 }
 
 export interface PostSyncConvergencePlan {
-  beforeDrcCount: number;
+  beforeDrcCount: number | null;
   drcViolations: DrcViolationItem[];
   auditSummary: { errors: number; warnings: number; findingsCount: number };
   safeRepairIntents: RepairIntent[];
@@ -47,6 +48,7 @@ export interface PostSyncConvergencePlan {
 }
 
 export interface LiveBoardInspection {
+  documentId?: string;
   ok: boolean;
   boardName?: string;
   officialDrcCount: number;
@@ -95,6 +97,9 @@ const CAPABILITY_BY_REPAIR_KIND: Record<RepairIntentKind, string> = {
   rebuildPour: 'pcb.write.pour_rebuild',
   moveComponent: 'component.modify',
   setComponentValue: 'schematic.write',
+  setPinNoConnect: 'schematic.write',
+  addDecouplingCap: 'schematic.write',
+  addTypeCCcResistors: 'schematic.write',
   setViaSize: 'pcb.write.via_size',
   importChanges: 'pcb.write.import_changes',
   clearRouting: 'pcb.write.clear_routing',
@@ -112,6 +117,7 @@ const __pick = (o, m, p, fb) => {
 const __safe = async (fn, fb) => { try { return await fn(); } catch { return fb; } };
 
 const curDoc = await __safe(() => (eda.dmt_SelectControl && eda.dmt_SelectControl.getCurrentDocumentInfo ? eda.dmt_SelectControl.getCurrentDocumentInfo() : null), null);
+if (!curDoc || curDoc.documentType !== 3 || !curDoc.uuid) throw Error('请激活目标 PCB 图页');
 const boardName = curDoc && curDoc.name ? String(curDoc.name) : undefined;
 
 const drcRes = await __safe(() => eda.pcb_Drc.check(true, false, true), null);
@@ -125,10 +131,12 @@ const rawDetailed = await __safe(
 );
 const detailedList = Array.isArray(rawDetailed)
   ? rawDetailed
-  : (rawDetailed && Array.isArray(rawDetailed.violations) ? rawDetailed.violations : []);
-const officialDrcCount = rawDetailed && typeof rawDetailed.totalCount === 'number'
-  ? rawDetailed.totalCount
-  : (detailedList.length > 0 ? detailedList.length : checkSum);
+  : (rawDetailed?.violations ?? rawDetailed?.items ?? []);
+const summaryOk = Array.isArray(drcRes) && drcRes.every(c => Number.isSafeInteger(c?.count) && c.count >= 0);
+const detailOk = Array.isArray(rawDetailed) || Array.isArray(rawDetailed?.violations) || Array.isArray(rawDetailed?.items);
+if (!summaryOk || !detailOk) throw Error('官方 DRC 结果不完整');
+const officialDrcCount = Math.max(checkSum, detailedList.length, rawDetailed?.totalCount ?? 0);
+if (!Number.isSafeInteger(officialDrcCount)) throw Error('DRC 计数无效');
 
 const drcByType = {};
 const detailedViolations = [];
@@ -162,7 +170,8 @@ for (const v of detailedList) {
 }
 
 const ratObj = await __safe(() => (eda.pcb_Document && eda.pcb_Document.getRatlines ? eda.pcb_Document.getRatlines() : null), null);
-const ratTotal = ratObj && typeof ratObj.total === 'number' ? ratObj.total : 0;
+if (!Number.isSafeInteger(ratObj?.total) || ratObj.total < 0) throw Error('飞线计数不可用');
+const ratTotal = ratObj.total;
 
 const allLines = eda.pcb_PrimitiveLine ? __arr(await __safe(() => eda.pcb_PrimitiveLine.getAll(), [])) : [];
 let copperLineCount = 0;
@@ -270,9 +279,15 @@ for (let i = 0; i < compPadSets.length; i++) {
   }
 }
 
+if (!outlineBounds || outlineBounds.maxX <= outlineBounds.minX || outlineBounds.maxY <= outlineBounds.minY ||
+    !comps.length || compPadSets.length !== comps.length || compPadSets.some(p => !p.length))
+  throw Error('板框、器件或焊盘复读不完整');
+if ((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid !== curDoc.uuid) throw Error('读取期间图页已切换');
+const documentId = curDoc.uuid;
 const qualityScore = Math.max(0, Math.round(100 - officialDrcCount * 6 - ratTotal * 4 - overlapCount * 10 - edgeMisalignedCount * 15 - outOfBoardCount * 8));
 return {
   ok: true,
+  documentId,
   boardName,
   officialDrcCount,
   ratTotal,
@@ -298,58 +313,15 @@ export async function inspectLiveBoardState(sessionId?: string): Promise<LiveBoa
       mutating: false,
     });
     const v = out.value as Partial<LiveBoardInspection> | undefined;
-    if (!out.ok || !v || v.ok === false) {
-      return {
-        ok: false,
-        officialDrcCount: 0,
-        ratTotal: 0,
-        copperLineCount: 0,
-        viaCount: 0,
-        pourCount: 0,
-        overlapCount: 0,
-        edgeMisalignedCount: 0,
-        outOfBoardCount: 0,
-        qualityScore: 0,
-        drcByType: {},
-        drcViolations: [],
-        detailedViolations: [],
-        error: out.error?.message || 'Failed to inspect live board state',
-      };
-    }
-    return {
-      ok: true,
-      boardName: v.boardName,
-      officialDrcCount: Number(v.officialDrcCount ?? 0),
-      ratTotal: Number(v.ratTotal ?? 0),
-      copperLineCount: Number(v.copperLineCount ?? 0),
-      viaCount: Number(v.viaCount ?? 0),
-      pourCount: Number(v.pourCount ?? 0),
-      overlapCount: Number(v.overlapCount ?? 0),
-      edgeMisalignedCount: Number(v.edgeMisalignedCount ?? 0),
-      outOfBoardCount: Number(v.outOfBoardCount ?? 0),
-      qualityScore: Number(v.qualityScore ?? 100),
-      drcByType: v.drcByType ?? {},
-      drcViolations: Array.isArray(v.drcViolations) ? v.drcViolations : [],
-      detailedViolations: Array.isArray(v.detailedViolations) ? v.detailedViolations : [],
-      outlineBounds: v.outlineBounds ?? null,
-    };
+    if (!out.ok || v?.ok !== true || !v.documentId || !v.outlineBounds ||
+      ![v.officialDrcCount,v.ratTotal,v.overlapCount,v.edgeMisalignedCount,v.outOfBoardCount,
+        v.copperLineCount,v.viaCount,v.pourCount,v.qualityScore].every(n => Number.isSafeInteger(n) && n! >= 0) ||
+      !Array.isArray(v.drcViolations) || !Array.isArray(v.detailedViolations))
+      throw new Error(out.error?.message || '客户端复读证据不完整');
+    return v as LiveBoardInspection;
   } catch (err) {
-    return {
-      ok: false,
-      officialDrcCount: 0,
-      ratTotal: 0,
-      copperLineCount: 0,
-      viaCount: 0,
-      pourCount: 0,
-      overlapCount: 0,
-      edgeMisalignedCount: 0,
-      outOfBoardCount: 0,
-      qualityScore: 0,
-      drcByType: {},
-      drcViolations: [],
-      detailedViolations: [],
-      error: err instanceof Error ? err.message : 'inspectLiveBoardState exception',
-    };
+    // Never represent unavailable readings as zero in API output.
+    throw new Error(err instanceof Error ? err.message : '读取 PCB 失败');
   }
 }
 
@@ -358,7 +330,8 @@ export function buildPostSyncConvergencePlan(
   syncValue: Record<string, unknown>,
   customSkill?: CustomSkillProfile | null
 ): PostSyncConvergencePlan {
-  const beforeDrcCount = Number(syncValue.officialDrcCount ?? 0) || 0;
+  const count = syncValue.officialDrcCount;
+  const beforeDrcCount = typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? count : null;
   const rawViolations = Array.isArray(syncValue.drcViolations)
     ? (syncValue.drcViolations as DrcViolationItem[])
     : [];
@@ -429,23 +402,16 @@ export async function runAutoConvergenceLoop(opts: {
   customSkill?: CustomSkillProfile | null;
   maxRounds?: number;
 }): Promise<AutoConvergenceResult> {
-  const syncVal = opts.syncValue ?? {};
-  const plan = opts.project
-    ? buildPostSyncConvergencePlan(opts.project, syncVal, opts.customSkill)
-    : {
-        beforeDrcCount: Number(syncVal.officialDrcCount ?? 0) || 0,
-        drcViolations: [],
-        auditSummary: { errors: 0, warnings: 0, findingsCount: 0 },
-        safeRepairIntents: [] as RepairIntent[],
-        manualReviewIntents: [] as ConvergenceGatedRepair[],
-      };
-
+  let plan: PostSyncConvergencePlan | undefined;
   const appliedRepairs: AutoConvergenceResult['appliedRepairs'] = [];
   const rounds: ConvergenceRoundReport[] = [];
 
   // Baseline live inspection (Round 0)
   let current = await inspectLiveBoardState(opts.sessionId);
-  const baselineDrc = current.ok ? current.officialDrcCount : plan.beforeDrcCount;
+  const documentId = current.documentId;
+  const expectedDocument = opts.syncValue?.pcbUuid || opts.project?.capture?.pcbDocumentId;
+  if (expectedDocument && expectedDocument !== documentId) throw Error('当前 PCB 与同步目标不一致');
+  const baselineDrc = current.officialDrcCount;
   const baselineRat = current.ok ? current.ratTotal : 0;
 
   if (isPerfectBoard(current)) {
@@ -474,7 +440,7 @@ export async function runAutoConvergenceLoop(opts: {
       afterRatlines: 0,
       qualityScore: current.qualityScore,
       appliedRepairs,
-      manualReviewIntents: plan.manualReviewIntents,
+      manualReviewIntents: plan?.manualReviewIntents ?? [],
       remainingViolations: [],
       drcByType: {},
       rounds: [],
@@ -484,34 +450,45 @@ export async function runAutoConvergenceLoop(opts: {
   }
 
   let stopReason: LiveOptimizationReport['stopReason'] = 'no_action';
-  // Only the first pass has a plan based on this snapshot.
-  if (current.ok && plan.safeRepairIntents.length) {
-    const round = 1;
+  const limit = Math.min(8, Math.max(1, Math.floor(opts.maxRounds ?? 4)));
+  for (let round = 1; round <= limit && opts.project; round++) {
+    const capture = await invokeScript(LCEDA_CAPTURE_SCRIPT, { sessionId: opts.sessionId, mutating: false, timeoutMs: 180000 });
+    const raw = capture.value as RawLiveCapture | undefined;
+    if (!capture.ok || !raw?.pcb?.sameDocumentConfirmed || raw.pcb.documentUuid !== documentId)
+      throw Error('无法复核目标 PCB，已停止优化');
+    const fresh = buildProjectFromCapture(raw).project;
+    plan = buildPostSyncConvergencePlan(fresh, { ...current }, opts.customSkill);
+    if (!plan.safeRepairIntents.length) { stopReason = 'no_action'; break; }
     const t0 = Date.now();
     const roundBeforeDrc = current.officialDrcCount;
     const roundBeforeRat = current.ratTotal;
     const roundActions: string[] = [];
 
     for (const intent of plan.safeRepairIntents.slice(0, 6)) {
-      const built = planRepair(intent);
-      const targetLabel = intent.net || (intent.nets || []).join(',') || intent.designator || intent.kind;
-      if (!built.script || !built.mutates) {
-        appliedRepairs.push({ kind: intent.kind, target: targetLabel, ok: false, error: 'No executable repair script' });
-        continue;
+      const targetLabel = intent.net || (intent.nets || []).join(',');
+      const nets = [...new Set(intent.nets?.length ? intent.nets : intent.net ? [intent.net] : [])];
+      if (!nets.length || intent.ids?.length) continue;
+      const ops: LiveEditOp[] = [];
+      for (const net of nets) {
+        if (intent.kind === 'setTrackWidth' && intent.toWidthMm && intent.toWidthMm > 0)
+          ops.push({ kind:'setTrackWidth', net, toWidthMm:intent.toWidthMm, fromWidthMm:intent.fromWidthMm });
+        if (intent.kind === 'createPour' && intent.layer)
+          ops.push({ kind:'createPour', net, layer:intent.layer, insetMm:intent.insetMm });
       }
-      const res = await invokeScript(built.script, {
-        sessionId: opts.sessionId,
-        timeoutMs: 120_000,
-        mutating: true,
+      if (!ops.length) continue;
+      const guard = 'if ((await eda.dmt_SelectControl.getCurrentDocumentInfo()).uuid !== ' + JSON.stringify(documentId) + ') throw Error("目标 PCB 已切换");\n';
+      const res = await invokeScript(guard + buildTransactionalEditScript(ops), {
+        sessionId: opts.sessionId, timeoutMs: 120_000, mutating: true,
       });
-      const val = res.value as { ok?: boolean; error?: string } | undefined;
-      const ok = Boolean(res.ok && val?.ok !== false);
+      const val = res.value as { committed?: boolean; rolledBack?: boolean; failed?: unknown[]; applied?: unknown[] } | undefined;
+      const ok = res.ok && val?.committed === true && !val.rolledBack && val.failed?.length === 0 && val.applied?.length === ops.length;
       appliedRepairs.push({
         kind: intent.kind,
         target: targetLabel,
         ok,
-        error: res.error?.message || val?.error,
+        error: res.error?.message,
       });
+      if (!ok) throw Error(res.error?.message || '无法确认事务提交，已停止优化');
       if (ok) roundActions.push(`安全修复 ${intent.kind}(${targetLabel})`);
     }
 
@@ -519,9 +496,12 @@ export async function runAutoConvergenceLoop(opts: {
 
     // Independent read-only inspection after this round (Trap #7)
     const nextState = await inspectLiveBoardState(opts.sessionId);
+    if (nextState.documentId !== documentId) throw Error('复读目标已切换，需人工核验');
     const afterDrc = nextState.ok ? nextState.officialDrcCount : roundBeforeDrc;
     const afterRat = nextState.ok ? nextState.ratTotal : roundBeforeRat;
-    const improved = nextState.ok && (
+    const improved = nextState.ok && afterDrc <= roundBeforeDrc && afterRat <= roundBeforeRat &&
+      nextState.overlapCount <= current.overlapCount && nextState.edgeMisalignedCount <= current.edgeMisalignedCount &&
+      nextState.outOfBoardCount <= current.outOfBoardCount && (
       afterDrc < roundBeforeDrc ||
       afterRat < roundBeforeRat ||
       nextState.overlapCount < current.overlapCount ||
@@ -544,8 +524,9 @@ export async function runAutoConvergenceLoop(opts: {
     if (!nextState.ok) roundActions.push('复读失败，请手动核对当前工程');
     current = nextState;
 
-    if (isPerfectBoard(current)) stopReason = 'perfect';
-    else stopReason = improved ? 'no_action' : 'stagnated';
+    if (isPerfectBoard(current)) { stopReason = 'perfect'; break; }
+    if (!roundActions.length || !improved) { stopReason = roundActions.length ? 'stagnated' : 'no_action'; break; }
+    stopReason = 'max_rounds';
   }
 
   const perfect = isPerfectBoard(current);
@@ -576,7 +557,7 @@ export async function runAutoConvergenceLoop(opts: {
     afterRatlines: current.ratTotal,
     qualityScore: current.qualityScore,
     appliedRepairs,
-    manualReviewIntents: plan.manualReviewIntents,
+    manualReviewIntents: plan?.manualReviewIntents ?? [],
     remainingViolations: current.drcViolations,
     drcByType: current.drcByType,
     rounds,

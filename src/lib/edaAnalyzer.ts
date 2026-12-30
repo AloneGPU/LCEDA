@@ -1,4 +1,7 @@
+import {traceSchematic} from './schematicEvidence';
+import {crystalBounds} from './boardCorrection';
 import JSZip from 'jszip';
+import { auditExamLayoutRubric, auditFourLayerAndDiffPairs, evaluateExamRubricScore } from './advancedPcbFeatures';
 import {
   AuditCoverageItem,
   AuditFinding,
@@ -11,6 +14,7 @@ import {
   EdaProject,
   EvidenceRef,
   GeometryMetrics,
+  PcbArc,
   PcbFootprint,
   PcbTrack,
   PcbVia,
@@ -89,21 +93,99 @@ function computeTrackLengthMm(track: PcbTrack): number {
   return len;
 }
 
+const CONTROL_SENSE_NET_PREFIX = /^(PG|PGOOD|SS|SOFTSTART|MON|ADC|SENSE|FB|EN|SHDN|FLT|FAULT|STAT|DET|WAKE|RST|RESET|INT|PWM|CTRL|LED|BTN|KEY|SW_EN|DET_)($|_)/i;
+
 function isPowerRailName(net?: string): boolean {
   if (!net) return false;
-  const u = net.toUpperCase();
+  const u = net.trim().toUpperCase().replace(/^\+/, '');
+  // Exclude logic/status/soft-start/monitor/feedback/enable signals that merely carry a rail suffix (e.g. PG_3V3, SS_3V3, MON_5V)
+  if (CONTROL_SENSE_NET_PREFIX.test(u)) return false;
   return (
-    u === '3V3' ||
-    u === '5V' ||
-    u === '1V8' ||
-    u === '12V' ||
-    u === '24V' ||
-    u.startsWith('VCC') ||
-    u.startsWith('VDD') ||
-    u.startsWith('VBUS') ||
-    u.startsWith('VIN') ||
+    /^(3V3|3\.3V|5V|1V8|1V2|2V5|12V|24V)($|[_-])/.test(u) ||
+    /^(VCC|VDD|VBUS|VIN|VBAT|VSYS|AVDD|DVDD|AVCC|DVCC|V_SD|VGPS|VIR|RTC_VDD|BAT_BUS|PACK)($|[_-])/.test(u) ||
+    /(_3V3|_5V|_12V|_VDD|_VCC)$/.test(u) ||
     u.includes('3.3V')
   );
+}
+
+/**
+ * B02: Topology-aware power rail check combining schematic pin roles, copper pour backing,
+ * and electrical naming (never relies purely on a raw voltage substring).
+ */
+function isElectricalPowerRail(
+  net: string,
+  netPins: Map<string, Array<{ comp: SchematicComponent; pinName: string; pinNum: string; pinType: string }>>,
+  zones: PcbZone[]
+): boolean {
+  if (!net) return false;
+  const u = net.trim().toUpperCase().replace(/^\+/, '');
+  if (CONTROL_SENSE_NET_PREFIX.test(u)) return false;
+  const pins = netPins.get(net) ?? [];
+  const hasPowerPin = pins.some((p) => p.pinType === 'POWER_IN' || p.pinType === 'POWER_OUT');
+  const hasPour = zones.some((z) => z.net === net && !z.geometryEstimated);
+  if (isPowerRailName(net)) {
+    // If netlist pins exist and ZERO pins are power/passive/connector/power-IC (e.g. pure MCU GPIO/ADC sense net), require pour or power pin
+    if (pins.length > 0 && !hasPowerPin && !hasPour) {
+      const hasPassiveOrPowerComp = pins.some((p) => p.comp.category === 'POWER' || p.comp.category === 'CONNECTOR' || /^(L|FB|F|D|Q|U)\d/i.test(p.comp.designator));
+      return hasPassiveOrPowerComp;
+    }
+    return true;
+  }
+  return hasPowerPin && hasPour;
+}
+
+function pointInRegion(px: number, py: number, r: { shapeType?: string; centerX?: number; centerY?: number; radiusMm?: number; polygon?: Array<{ x: number; y: number }>; x: number; y: number; width: number; height: number; geometryEstimated?: boolean }): boolean {
+  if (r.geometryEstimated) return false;
+  if (r.shapeType === 'circle' && Number.isFinite(r.centerX) && Number.isFinite(r.centerY) && Number.isFinite(r.radiusMm) && (r.radiusMm as number) > 0) {
+    return Math.hypot(px - (r.centerX as number), py - (r.centerY as number)) <= (r.radiusMm as number);
+  }
+  if (r.polygon && r.polygon.length >= 3) return pointInPolygon(px, py, r.polygon);
+  if (r.width > 0 && r.height > 0) {
+    return px >= r.x && px <= r.x + r.width && py >= r.y && py <= r.y + r.height;
+  }
+  return false;
+}
+
+function pointInPolygon(px: number, py: number, poly: Array<{ x: number; y: number }>): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i].x, yi = poly[i].y;
+    const xj = poly[j].x, yj = poly[j].y;
+    const intersect = (yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function segmentsProperlyIntersect(
+  a1: { x: number; y: number },
+  a2: { x: number; y: number },
+  b1: { x: number; y: number },
+  b2: { x: number; y: number }
+): boolean {
+  const cross = (o: { x: number; y: number }, p: { x: number; y: number }, q: { x: number; y: number }) =>
+    (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const d1 = cross(a1, a2, b1), d2 = cross(a1, a2, b2);
+  const d3 = cross(b1, b2, a1), d4 = cross(b1, b2, a2);
+  return ((d1 > 1e-6 && d2 < -1e-6) || (d1 < -1e-6 && d2 > 1e-6)) &&
+         ((d3 > 1e-6 && d4 < -1e-6) || (d3 < -1e-6 && d4 > 1e-6));
+}
+
+function polygonsOverlap(
+  polyA: Array<{ x: number; y: number }>,
+  polyB: Array<{ x: number; y: number }>
+): boolean {
+  if (polyA.length < 3 || polyB.length < 3) return false;
+  for (const pt of polyA) if (pointInPolygon(pt.x, pt.y, polyB)) return true;
+  for (const pt of polyB) if (pointInPolygon(pt.x, pt.y, polyA)) return true;
+  for (let i = 0; i < polyA.length; i++) {
+    const a1 = polyA[i], a2 = polyA[(i + 1) % polyA.length];
+    for (let j = 0; j < polyB.length; j++) {
+      const b1 = polyB[j], b2 = polyB[(j + 1) % polyB.length];
+      if (segmentsProperlyIntersect(a1, a2, b1, b2)) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -388,15 +470,44 @@ export function runCoDesignAudit(
     }
   }
 
-  // 3. Dynamic I2C Pull-Up Check (matches any net containing SDA or SCL)
+  // 3. Dynamic I2C Pull-Up Check (matches any net containing SDA or SCL; traverses passive series resistors <= 1kOhm)
   for (const [netName, peers] of netPins.entries()) {
     const upper = netName.toUpperCase();
     if (!(upper.includes('SDA') || upper.includes('SCL')) || peers.length < 2) continue;
-    const hasPullup = peers.some(
-      (p) =>
-        p.comp.category === 'PASSIVE' &&
-        p.comp.pins.some((pin) => isPowerRailName(pin.net))
-    );
+    const isSeriesResistor = (comp: SchematicComponent): boolean => {
+      if (comp.category !== 'PASSIVE') return false;
+      if (!/^R\d+/i.test(comp.designator)) return false;
+      if (comp.pins.length !== 2) return false;
+      const ohms = parseResistanceOhms(`${comp.value} ${comp.name}`);
+      return ohms === null || (ohms >= 0 && ohms <= 1000);
+    };
+    const isPullupResistor = (comp: SchematicComponent): boolean =>
+      comp.category === 'PASSIVE' &&
+      /^R\d+/i.test(comp.designator) &&
+      comp.pins.some((pin) => isPowerRailName(pin.net));
+
+    // Bounded BFS across passive series damping resistors (never crossing ICs, switches, capacitors, diodes)
+    const visitedNets = new Set<string>([netName]);
+    const queue: Array<{ net: string; depth: number }> = [{ net: netName, depth: 0 }];
+    let hasPullup = false;
+    while (queue.length > 0 && !hasPullup) {
+      const cur = queue.shift()!;
+      const curPeers = netPins.get(cur.net) ?? [];
+      for (const p of curPeers) {
+        if (isPullupResistor(p.comp)) {
+          hasPullup = true;
+          break;
+        }
+        if (cur.depth < 3 && isSeriesResistor(p.comp)) {
+          for (const otherPin of p.comp.pins) {
+            if (otherPin.net && !visitedNets.has(otherPin.net) && !isGroundNet(otherPin.net) && !isPowerRailName(otherPin.net)) {
+              visitedNets.add(otherPin.net);
+              queue.push({ net: otherPin.net, depth: cur.depth + 1 });
+            }
+          }
+        }
+      }
+    }
     if (!hasPullup) {
       const resDes = `R_${netName.replace(/[^A-Za-z0-9]/g, '')}`;
       findings.push({
@@ -472,7 +583,30 @@ export function runCoDesignAudit(
   }
 
   // 5. Schematic <-> PCB Consistency & Pad-to-Pin Netlist Verification
-  for (const comp of components) {
+  // When running in single-netlist / schematic-only degraded mode (zero PCB primitives),
+  // do NOT emit hundreds of spurious CO-SYNC-01 errors; record a single missing-data info notice.
+  const hasPcbGeometry =
+    footprints.length > 0 ||
+    project.pcb.tracks.length > 0 ||
+    (project.pcb.arcs?.length ?? 0) > 0 ||
+    project.pcb.vias.length > 0;
+  if (!hasPcbGeometry && components.length > 0) {
+    findings.push({
+      id: 'codesign-pcb-missing-data',
+      code: 'CO-SYNC-01',
+      domain: 'CO_DESIGN',
+      severity: 'info',
+      title: '缺少 PCB 封装与几何数据，跳过跨板同步校验（CO-SYNC-01）',
+      description: `当前输入仅含原理图/网表（${components.length} 个器件），未包含任何 PCB 封装、走线或过孔数据，无法判定原理图器件是否已同步至 PCB。`,
+      affectedDesignators: [],
+      affectedNets: [],
+      location: { view: 'schematic' },
+      fixSuggestion: '请使用完整在线采集（/api/live/capture）或同时提供 PCB 数据后再执行跨板同步核对。',
+      source: 'heuristic',
+      confidence: 'high',
+    });
+  }
+  for (const comp of hasPcbGeometry ? components : []) {
     const fp = footprints.find((f) => f.designator === comp.designator);
     if (!fp) {
       findings.push({
@@ -546,7 +680,9 @@ export function runCoDesignAudit(
       const koBottom = fp.y + ko.relY + ko.height / 2;
 
       for (const zone of project.pcb.zones) {
-        const layerBlocked = ko.restrictedLayers.includes('ALL') || ko.restrictedLayers.includes(zone.layer);
+        const layerBlocked =
+          ko.restrictedLayers.includes('ALL') ||
+          ((zone.layer === 'TOP' || zone.layer === 'BOTTOM') && ko.restrictedLayers.includes(zone.layer));
         if (!layerBlocked) continue;
         const overlaps =
           zone.x < koRight &&
@@ -734,49 +870,85 @@ export function runCoDesignAudit(
     }
   }
 
-  // 10. Geometric Segment-to-Segment PCB Clearance DRC
-  // Aggregated per (layer, net pair): one physical clearance problem between two
-  // nets is usually produced by several neighbouring segment pairs.
+  // 10. Geometric Segment-to-Segment PCB Clearance DRC (2D spatial grid for O(N) performance on 3,000+ tracks)
   const tracks = project.pcb.tracks;
   const clearanceViolations = new Map<
     string,
     { netA: string; netB: string; layer: string; minClearance: number; x?: number; y?: number }
   >();
+  const CLR_CELL = 2.0; // mm
+  const segGrid = new Map<string, number[]>();
+  const trackBBoxes = tracks.map((t) => {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const pt of t.points) {
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    const pad = t.widthMm / 2 + effectiveMinSpaceMm;
+    return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
+  });
   for (let i = 0; i < tracks.length; i++) {
-    for (let j = i + 1; j < tracks.length; j++) {
-      const tA = tracks[i];
-      const tB = tracks[j];
-      if (tA.layer !== tB.layer || tA.net === tB.net) continue;
-      let minClearance = Infinity;
-      for (let sa = 1; sa < tA.points.length; sa++) {
-        for (let sb = 1; sb < tB.points.length; sb++) {
-          const centerDist = segmentToSegmentDist(
-            tA.points[sa - 1],
-            tA.points[sa],
-            tB.points[sb - 1],
-            tB.points[sb]
-          );
-          const edgeClearance = centerDist - (tA.widthMm + tB.widthMm) / 2;
-          if (edgeClearance < minClearance) minClearance = edgeClearance;
-        }
+    const bb = trackBBoxes[i];
+    if (!Number.isFinite(bb.minX)) continue;
+    const x0 = Math.floor(bb.minX / CLR_CELL), x1 = Math.floor(bb.maxX / CLR_CELL);
+    const y0 = Math.floor(bb.minY / CLR_CELL), y1 = Math.floor(bb.maxY / CLR_CELL);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        const key = `${tracks[i].layer}:${cx},${cy}`;
+        let bucket = segGrid.get(key);
+        if (!bucket) { bucket = []; segGrid.set(key, bucket); }
+        bucket.push(i);
       }
-      if (minClearance >= effectiveMinSpaceMm) continue;
-      const [lo, hi] = [tA.net, tB.net].sort();
-      const key = `${tA.layer}|${lo}|${hi}`;
-      const prev = clearanceViolations.get(key);
-      if (!prev) {
-        clearanceViolations.set(key, {
-          netA: lo,
-          netB: hi,
-          layer: tA.layer,
-          minClearance,
-          x: tA.points[0]?.x,
-          y: tA.points[0]?.y,
-        });
-      } else if (minClearance < prev.minClearance) {
-        prev.minClearance = minClearance;
-        prev.x = tA.points[0]?.x;
-        prev.y = tA.points[0]?.y;
+    }
+  }
+  const checkedTrackPairs = new Set<string>();
+  for (const bucket of segGrid.values()) {
+    for (let bi = 0; bi < bucket.length; bi++) {
+      const i = bucket[bi];
+      const tA = tracks[i];
+      const bbA = trackBBoxes[i];
+      for (let bj = bi + 1; bj < bucket.length; bj++) {
+        const j = bucket[bj];
+        const tB = tracks[j];
+        if (tA.net === tB.net) continue;
+        const pairKey = i < j ? `${i}:${j}` : `${j}:${i}`;
+        if (checkedTrackPairs.has(pairKey)) continue;
+        checkedTrackPairs.add(pairKey);
+        const bbB = trackBBoxes[j];
+        if (bbA.maxX < bbB.minX || bbB.maxX < bbA.minX || bbA.maxY < bbB.minY || bbB.maxY < bbA.minY) continue;
+        let minClearance = Infinity;
+        for (let sa = 1; sa < tA.points.length; sa++) {
+          for (let sb = 1; sb < tB.points.length; sb++) {
+            const centerDist = segmentToSegmentDist(
+              tA.points[sa - 1],
+              tA.points[sa],
+              tB.points[sb - 1],
+              tB.points[sb]
+            );
+            const edgeClearance = centerDist - (tA.widthMm + tB.widthMm) / 2;
+            if (edgeClearance < minClearance) minClearance = edgeClearance;
+          }
+        }
+        if (minClearance >= effectiveMinSpaceMm) continue;
+        const [lo, hi] = [tA.net, tB.net].sort();
+        const key = `${tA.layer}|${lo}|${hi}`;
+        const prev = clearanceViolations.get(key);
+        if (!prev) {
+          clearanceViolations.set(key, {
+            netA: lo,
+            netB: hi,
+            layer: tA.layer,
+            minClearance,
+            x: tA.points[0]?.x,
+            y: tA.points[0]?.y,
+          });
+        } else if (minClearance < prev.minClearance) {
+          prev.minClearance = minClearance;
+          prev.x = tA.points[0]?.x;
+          prev.y = tA.points[0]?.y;
+        }
       }
     }
   }
@@ -825,7 +997,10 @@ export function runCoDesignAudit(
   }
 
   for (const via of project.pcb.vias) {
-    if (via.drillMm < effectiveMinDrillMm || via.outerMm - via.drillMm < 0.2) {
+    // Allow 0.002 mm (2 µm < 0.1 mil) tolerance for EasyEDA Pro's internal mil quantization
+    // (e.g., 0.30 mm nominal drill stored as 11.80 mil = 0.29972 mm).
+    const QUANT_TOL = 0.002;
+    if (via.drillMm + QUANT_TOL < effectiveMinDrillMm || via.outerMm - via.drillMm + QUANT_TOL < 0.2) {
       const targetDrill = Math.max(0.3, effectiveMinDrillMm);
       const targetOuter = Number((targetDrill + 0.3).toFixed(2));
       findings.push({
@@ -859,7 +1034,15 @@ export function runCoDesignAudit(
     const hasPowerIn = pins.some((p) => p.pinType === 'POWER_IN');
     const hasSupply = pins.some(
       (p) => p.pinType === 'POWER_OUT' || p.comp.category === 'CONNECTOR' || p.comp.category === 'POWER'
-    );
+    ) || pins.some(({comp}) => {
+      // Trace one series ferrite. Never count the bead itself as a source.
+      if (comp.pins.length !== 2 || !/^FB\d+$/i.test(comp.designator) ||
+          !/BLM\d|ferrite|磁珠/i.test(comp.name + ' ' + comp.value + ' ' + comp.footprint)) return false;
+      const upstream = comp.pins.find(p => p.net && p.net !== net)?.net;
+      if (!upstream || !isPowerRailName(upstream)) return false;
+      return netPins.get(upstream)?.some(p => p.pinType === 'POWER_OUT' ||
+        (p.comp.category === 'POWER' && /^(VOUT|OUT)\d*$/i.test(p.pinName)));
+    });
     if (hasPowerIn && !hasSupply) {
       findings.push({
         id: `sch-pwr-src-${net}`,
@@ -954,6 +1137,228 @@ export function runCoDesignAudit(
     }
   }
 
+  // 12b. Deterministic Schematic Visual & Geometric Quality Audit (catches messy AI schematics even when ERC = 0!)
+  // 12b.1 SCH-LAYOUT-OVERFLOW-01: Symbol overflows Bento-Grid module frame or overlaps another symbol's real pinBounds
+  const schBoxes = project.schematic.boxes ?? [];
+  const moduleBoxes = schBoxes.filter((b) => !(b.width >= 1200 && b.height >= 800));
+  const compsWithBounds = components.filter((c) => Boolean(c.pinBounds));
+  if (moduleBoxes.length >= 2 && compsWithBounds.length >= 4) {
+    const overflowComps: string[] = [];
+    for (const c of compsWithBounds) {
+      const pb = c.pinBounds!;
+      const cx = (pb.minX + pb.maxX) / 2;
+      const cy = (pb.minY + pb.maxY) / 2;
+      const host = moduleBoxes.find(
+        (b) => cx >= b.x - 10 && cx <= b.x + b.width + 10 && cy <= b.yTop + 10 && cy >= b.yTop - b.height - 10
+      );
+      if (!host) continue;
+      const boxBot = host.yTop - host.height;
+      const outLeft = pb.minX < host.x - 6;
+      const outRight = pb.maxX > host.x + host.width + 6;
+      const outTop = pb.maxY > host.yTop + 6;
+      const outBot = pb.minY < boxBot + 10;
+      if (outLeft || outRight || outTop || outBot) {
+        overflowComps.push(c.designator);
+      }
+    }
+    if (overflowComps.length > 0) {
+      findings.push({
+        id: 'sch-layout-overflow',
+        code: 'SCH-LAYOUT-OVERFLOW-01',
+        domain: 'ERC',
+        severity: 'warning',
+        title: `原理图 ${overflowComps.length} 个器件越出模块蓝框或侵入标题区 (${overflowComps.slice(0, 6).join(', ')})`,
+        description: `实测符号引脚包围盒超出所属 Bento-Grid 分区边框或压到底部标题行（常见于 41 脚 MCU / 卡槽被塞入固定小格）。`,
+        affectedDesignators: overflowComps,
+        affectedNets: [],
+        location: { view: 'schematic' },
+        fixSuggestion: '先读取 getAllPinsByPrimitiveId 实测符号真实宽高，动态撑开模块边框高度并在底部预留 >=35 单位标题留白，或调用最新版 drawSchematicComplete 重绘。',
+      });
+    }
+  }
+  if (compsWithBounds.length >= 2) {
+    const collidingPairs: string[] = [];
+    const collidingRefs = new Set<string>();
+    for (let i = 0; i < compsWithBounds.length; i++) {
+      const a = compsWithBounds[i];
+      const pa = a.pinBounds!;
+      if (pa.maxX - pa.minX < 10 || pa.maxY - pa.minY < 10) continue;
+      for (let j = i + 1; j < compsWithBounds.length; j++) {
+        const b = compsWithBounds[j];
+        const pb = b.pinBounds!;
+        if (pb.maxX - pb.minX < 10 || pb.maxY - pb.minY < 10) continue;
+        const ox = Math.min(pa.maxX, pb.maxX) - Math.max(pa.minX, pb.minX);
+        const oy = Math.min(pa.maxY, pb.maxY) - Math.max(pa.minY, pb.minY);
+        if (ox >= 8 && oy >= 8) {
+          collidingPairs.push(`${a.designator}↔${b.designator}`);
+          collidingRefs.add(a.designator);
+          collidingRefs.add(b.designator);
+        }
+      }
+    }
+    if (collidingPairs.length > 0) {
+      findings.push({
+        id: 'sch-symbol-overlap',
+        code: 'SCH-LAYOUT-OVERFLOW-01',
+        domain: 'ERC',
+        severity: 'warning',
+        title: `原理图存在 ${collidingPairs.length} 组器件符号重叠 (${collidingPairs.slice(0, 5).join(', ')})`,
+        description: `多个原理图符号的实测引脚包围盒互相侵入 >=8 单位，导致图纸混乱与连线短路风险。`,
+        affectedDesignators: Array.from(collidingRefs),
+        affectedNets: [],
+        location: { view: 'schematic' },
+        fixSuggestion: '按真实符号包围盒重新拉大行列间距，避免将多脚 IC/接插件与阻容叠放在同一坐标区。',
+      });
+    }
+  }
+
+  // 12b.2 SCH-MPN-CLUTTER-01: Raw >=12-char MPN strings visible on passives/connectors
+  const MPN_CLUTTER_RE = /^(?:0402|0603|0805|1206|CC0|CL\d{2}|GRM\d|RC0|WR0|CR0|RT0|ERJ|VJ0|KF2EDG|KH-TYPE|C\d{5,}|[A-Z0-9_-]{14,})/i;
+  const clutteredRefs: string[] = [];
+  for (const c of components) {
+    const isPassiveOrConn = /^(R|C|L|D|LED|J|SW)\d/i.test(c.designator);
+    if (!isPassiveOrConn) continue;
+    const labels = c.visibleLabels && c.visibleLabels.length ? c.visibleLabels : [];
+    const hasClutter = labels.some((lbl) => lbl.length >= 12 && MPN_CLUTTER_RE.test(lbl));
+    if (hasClutter) clutteredRefs.push(c.designator);
+  }
+  if (clutteredRefs.length >= 3) {
+    findings.push({
+      id: 'sch-mpn-clutter',
+      code: 'SCH-MPN-CLUTTER-01',
+      domain: 'ERC',
+      severity: 'warning',
+      title: `原理图 ${clutteredRefs.length} 颗阻容/接插件暴露冗长厂家料号 (${clutteredRefs.slice(0, 6).join(', ')})`,
+      description: '原理图直接显示 12+ 位原始 MPN（如 0402WGF1002TCE / CC0805KRX7R9BB104），会导致严重叠字且难以读出阻容工程值。',
+      affectedDesignators: clutteredRefs,
+      affectedNets: [],
+      location: { view: 'schematic' },
+      fixSuggestion: '隐藏 Manufacturer Part / 冗长 Value 属性，仅保留简洁工程值（如 10k / 100nF / 5.1k / TYPE-C）。',
+    });
+  }
+
+  // 12b.3 SCH-GND-ORIENT-01: Sideways/upside-down GND flags or colliding GND flags
+  const schFlags = project.schematic.netFlags ?? [];
+  const gndFlags = schFlags.filter((f) => f.kind === 'Ground');
+  if (gndFlags.length > 0) {
+    const badRotGnd = gndFlags.filter((f) => ((Math.round(f.rotation) % 360) + 360) % 360 !== 0);
+    let stackedGndPairs = 0;
+    for (let i = 0; i < gndFlags.length; i++) {
+      for (let j = i + 1; j < gndFlags.length; j++) {
+        if (Math.hypot(gndFlags[i].x - gndFlags[j].x, gndFlags[i].y - gndFlags[j].y) < 14) {
+          stackedGndPairs += 1;
+        }
+      }
+    }
+    if (badRotGnd.length > 0 || stackedGndPairs > 0) {
+      const evidence=traceSchematic(project.schematic.wires??[],components);
+      const consistent=stackedGndPairs===0 && project.capture?.schematicCheck?.errors===0 &&
+        badRotGnd.every(f=>evidence.groundConfirmed(f));
+      findings.push({
+        id: 'sch-gnd-orient',
+        code: 'SCH-GND-ORIENT-01',
+        domain: 'ERC',
+        severity: consistent?'info':'warning',
+        title: consistent?`GND 符号方向提示（${badRotGnd.length} 处均已追溯至 GND 引脚）`:`GND 符号待复核（${badRotGnd.length} 个非零旋转，${stackedGndPairs} 组间距不足）`,
+        description: `按旋转角及间距小于 14 个图页单位筛查，未判定文字碰撞。非零旋转位置（图页坐标）${badRotGnd.map(f=>`(${f.x}, ${f.y}) ${f.rotation}°`).join('、') || '无'}。`,
+        affectedDesignators: [],
+        affectedNets: ['GND'],
+        location: { view: 'schematic' },
+        fixSuggestion: '逐处检查地符号和引脚文字。若确有遮挡，保留原网络连接并调整引线与符号朝向。',
+      });
+    }
+  }
+
+  // 12b.4 SCH-PIN-WIRE-SHORT-01: Wire passing directly across an unrelated pin coordinate
+  const realPinsFlat: Array<{ des: string; num: string; net: string; x: number; y: number }> = [];
+  for (const c of components) {
+    for (const p of c.pins) {
+      if (Number.isFinite(p.x as number) && Number.isFinite(p.y as number) && p.net) {
+        realPinsFlat.push({ des: c.designator, num: p.number, net: p.net, x: p.x!, y: p.y! });
+      }
+    }
+  }
+  const schWiresList = project.schematic.wires ?? [];
+  if (realPinsFlat.length >= 4 && schWiresList.length >= 4) {
+    const shortHits: Array<{ pin: string; pinNet: string; wireNet: string }> = [];
+    const seenHit = new Set<string>();
+    for (const w of schWiresList) {
+      const pts = w.points;
+      if (!pts || pts.length < 2) continue;
+      // Determine wire net from explicit label or from pins sitting on its endpoints
+      let wNet = w.net && !/^NET_W\d+$/.test(w.net) ? w.net : '';
+      if (!wNet) {
+        const endA = pts[0];
+        const endB = pts[pts.length - 1];
+        const epPin = realPinsFlat.find(
+          (p) => Math.hypot(p.x - endA.x, p.y - endA.y) <= 1.5 || Math.hypot(p.x - endB.x, p.y - endB.y) <= 1.5
+        );
+        if (epPin) wNet = epPin.net;
+      }
+      if (!wNet) continue;
+      for (let s = 0; s + 1 < pts.length; s++) {
+        const a = pts[s], b = pts[s + 1];
+        const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (segLen < 8) continue;
+        const isHoriz = Math.abs(b.y - a.y) < 0.5;
+        const isVert = Math.abs(b.x - a.x) < 0.5;
+        if (!isHoriz && !isVert) continue;
+        for (const pin of realPinsFlat) {
+          if (pin.net === wNet) continue;
+          const hit = isVert
+            ? Math.abs(pin.x - a.x) < 1.5 && pin.y > Math.min(a.y, b.y) + 2 && pin.y < Math.max(a.y, b.y) - 2
+            : Math.abs(pin.y - a.y) < 1.5 && pin.x > Math.min(a.x, b.x) + 2 && pin.x < Math.max(a.x, b.x) - 2;
+          if (hit) {
+            const hk = `${pin.des}.${pin.num}:${wNet}`;
+            if (!seenHit.has(hk)) {
+              seenHit.add(hk);
+              shortHits.push({ pin: `${pin.des}.${pin.num}`, pinNet: pin.net, wireNet: wNet });
+            }
+          }
+        }
+      }
+    }
+    if (shortHits.length > 0) {
+      findings.push({
+        id: 'sch-pin-wire-short',
+        code: 'SCH-PIN-WIRE-SHORT-01',
+        domain: 'ERC',
+        severity: 'error',
+        title: `原理图导线直穿异网引脚端点 (${shortHits.slice(0, 4).map((h) => `${h.pin}[${h.pinNet}]×${h.wireNet}`).join(', ')})`,
+        description: `共检测到 ${shortHits.length} 处正交导线直接穿过其他网络引脚坐标，极易在原理图中形成隐性短接节点（典型于多脚 IC 管脚列垂直拉线）。`,
+        affectedDesignators: Array.from(new Set(shortHits.map((h) => h.pin.split('.')[0]))),
+        affectedNets: Array.from(new Set(shortHits.flatMap((h) => [h.pinNet, h.wireNet]))),
+        location: { view: 'schematic' },
+        fixSuggestion: '所有引脚必须先水平引出安全距离再做垂直拐弯；被信号引脚夹在中间的电源/地脚应使用水平网络标签或向外绕行后再汇入总线。',
+      });
+    }
+  }
+
+  // 12b.5 SCH-TOPOLOGY-STUB-01: Drafting style check (NOT an electrical ERC error).
+  // B02: Never fire when schematic capture is partial or module boxes were not readable.
+  const schCov = project.schematic.captureCoverage;
+  const boxesMissing = Boolean(schCov?.partialCapture || schCov?.missingCategories?.some((m) => m.category === 'boxes'));
+  if (project.sourceFormat === 'epro' && components.length >= 12 && schWiresList.length > 0 && !boxesMissing) {
+    const twoPinPassives = components.filter(
+      (c) => /^(R|C)\d/i.test(c.designator) && c.pins.length === 2 && Number.isFinite(c.rotation as number)
+    );
+    const flatHorizCount = twoPinPassives.filter((c) => (((Math.round(c.rotation!) % 180) + 180) % 180) === 0).length;
+    if (twoPinPassives.length >= 8 && flatHorizCount / twoPinPassives.length >= 0.85 && moduleBoxes.length < 2) {
+      findings.push({
+        id: 'sch-topology-stub-soup',
+        code: 'SCH-TOPOLOGY-STUB-01',
+        domain: 'ERC',
+        severity: 'info',
+        title: `绘图规范提示：原理图缺少模块分区框与竖直阻容排布 (${flatHorizCount}/${twoPinPassives.length} 颗阻容水平排布，模块框 ${moduleBoxes.length} 个)`,
+        description: '此项为原理图可读性与绘图风格提示（非电气连接错误）。大于 12 颗器件的原理图建议按功能模块加框并采用竖直阻容拓扑。',
+        affectedDesignators: twoPinPassives.slice(0, 8).map((c) => c.designator),
+        affectedNets: [],
+        location: { view: 'schematic' },
+        fixSuggestion: '按功能模块添加分区框，并将去耦电容与上下拉电阻竖直摆放以提升可读性。',
+      });
+    }
+  }
+
   // 13. Self-Drawn PCB Layout: Unrouted Nets, Power Trace Ampacity, Footprint Collisions, Edge Clearances, Copper Pour Rationality
   const pcbDesSet = new Set(footprints.map((f) => f.designator));
   const routedNetSet = new Set(tracks.map((t) => t.net));
@@ -1001,7 +1406,7 @@ export function runCoDesignAudit(
   const powerWidthFloor = defaultTrackWidthOf(project);
   const thinPowerNets = new Map<string, { net: string; minWidth: number; segments: number; trackId: string; x?: number; y?: number }>();
   for (const trk of tracks) {
-    const isPowerOrSw = isHighCurrentNet(trk.net);
+    const isPowerOrSw = isElectricalPowerRail(trk.net, netPins, project.pcb.zones) || /(^|[_/.-])(SW|LX)\d*$/i.test(trk.net) || /^(GND|PGND|AGND)$/i.test(trk.net);
     if (!isPowerOrSw || trk.widthMm < project.board.minTraceMm || trk.widthMm >= powerWidthFloor - 0.002) continue;
     const cur = thinPowerNets.get(trk.net);
     if (!cur) {
@@ -1190,7 +1595,11 @@ export function runCoDesignAudit(
   const zones = project.pcb.zones;
   for (let i = 0; i < zones.length; i++) {
     const za = zones[i];
-    const zEdge = Math.min(za.x, za.y, bw - (za.x + za.width), bh - (za.y + za.height));
+    // Never run geometric edge/overlap maths on estimated full-board placeholder boxes (A03)
+    if (za.geometryEstimated) continue;
+    const zEdge = za.polygon && za.polygon.length >= 3
+      ? Math.min(...za.polygon.map((pt) => Math.min(pt.x, pt.y, bw - pt.x, bh - pt.y)))
+      : Math.min(za.x, za.y, bw - (za.x + za.width), bh - (za.y + za.height));
     if (zEdge < 0.25) {
       findings.push({
         id: `pcb-pour-edge-${za.id}`,
@@ -1208,21 +1617,37 @@ export function runCoDesignAudit(
 
     for (let j = i + 1; j < zones.length; j++) {
       const zb = zones[j];
+      if (zb.geometryEstimated) continue;
       if (za.layer !== zb.layer || za.net === zb.net) continue;
+      // In EasyEDA Pro, nested pours on the same layer with explicit distinct priorities
+      // (e.g., USB_REF GND priority 0..2 inside L3 3V3_D priority 3) are priority-carved
+      // with automatic clearance by the pour engine, not a short circuit.
+      if (
+        typeof za.priority === 'number' &&
+        typeof zb.priority === 'number' &&
+        za.priority !== zb.priority
+      ) {
+        continue;
+      }
       const ox = Math.min(za.x + za.width, zb.x + zb.width) - Math.max(za.x, zb.x);
       const oy = Math.min(za.y + za.height, zb.y + zb.height) - Math.max(za.y, zb.y);
-      if (ox > 0 && oy > 0) {
+      if (ox <= 0 || oy <= 0) continue;
+      const realOverlap =
+        za.polygon && zb.polygon && za.polygon.length >= 3 && zb.polygon.length >= 3
+          ? polygonsOverlap(za.polygon, zb.polygon)
+          : true;
+      if (realOverlap) {
         findings.push({
           id: `pcb-pour-clash-${za.id}-${zb.id}`,
           code: 'PCB-POUR-CLASH',
           domain: 'DFM',
           severity: 'error',
           title: `同层异网络铺铜重叠冲突: ${za.net} 与 ${zb.net} (${za.layer})`,
-          description: `${za.layer} 层上网络 ${za.net} 与 ${zb.net} 的铺铜区域存在几何重叠 (${ox.toFixed(1)}×${oy.toFixed(1)}mm)，将引发直接短路或铺铜优先级错乱。`,
+          description: `${za.layer} 层上网络 ${za.net} 与 ${zb.net} 的铺铜多边形存在真实几何重叠，将引发直接短路或铺铜优先级错乱。`,
           affectedDesignators: [],
           affectedNets: [za.net, zb.net],
           location: { view: 'pcb', x: Math.max(za.x, zb.x), y: Math.max(za.y, zb.y) },
-          fixSuggestion: `拆分同层不同网络铺铜边界并保持 >= 0.25mm 铜皮间距，或将不同电源铺铜分配到不同铜层。`,
+          fixSuggestion: `拆分同层不同网络铺铜边界并保持 >= 0.25mm 铜皮间距，或为嵌套铺铜设置明确优先级。`,
         });
       }
     }
@@ -1250,7 +1675,12 @@ export function runCoDesignAudit(
         (netPins.get(cc2Pin.net) ?? []).some(
           (p) => p.comp.category === 'PASSIVE' && p.comp.pins.some((cp) => isGroundNet(cp.net))
         );
-      if (!hasCc1Rd || !hasCc2Rd) {
+      const ccShared = Boolean(
+        cc1Pin.net &&
+          cc2Pin.net &&
+          cc1Pin.net.trim().toUpperCase() === cc2Pin.net.trim().toUpperCase()
+      );
+      if (!hasCc1Rd || !hasCc2Rd || ccShared) {
         const cc1Net = cc1Pin.net || 'USB_CC1';
         const cc2Net = cc2Pin.net || 'USB_CC2';
         findings.push({
@@ -1258,8 +1688,12 @@ export function runCoDesignAudit(
           code: 'ERC-TYPEC-01',
           domain: 'ERC',
           severity: 'error',
-          title: `Type-C 接口 ${conn.designator} 缺少 5.1kΩ CC 下拉电阻`,
-          description: `${conn.designator} 的 CC1/CC2 引脚未各自独立通过 5.1kΩ 电阻接地，插入 C-to-C PD 充电头或笔记本 Type-C 口时主机将拒绝输出 VBUS 5V 供电。`,
+          title: ccShared
+            ? `Type-C 接口 ${conn.designator} 的 CC1 与 CC2 短接共用电阻（违反 USB-C 规范）`
+            : `Type-C 接口 ${conn.designator} 缺少 5.1kΩ CC 下拉电阻`,
+          description: ccShared
+            ? `${conn.designator} 的 CC1 与 CC2 被短接到同一网络 ${cc1Net} 共用下拉电阻，使用带 E-Marker 芯片的 C-to-C 线缆时将导致 VCONN 冲突并拒绝输出 5V 供电。`
+            : `${conn.designator} 的 CC1/CC2 引脚未各自独立通过 5.1kΩ 电阻接地，插入 C-to-C PD 充电头或笔记本 Type-C 口时主机将拒绝输出 VBUS 5V 供电。`,
           affectedDesignators: [conn.designator],
           affectedNets: [cc1Net, cc2Net],
           location: { view: 'schematic', x: conn.x, y: conn.y },
@@ -1466,6 +1900,23 @@ export function runCoDesignAudit(
   // 20. Critical pin deliberately marked NC (EN/NRST/BOOT/AVDD...) — device will not start
   for (const comp of components) {
     for (const pin of comp.pins) {
+      // TI TPS54302 SLVSDG6C, Table 4-1 and section 5.1. EN has its own rating.
+      const tpsEnable = /\bTPS54302(?:DDC[RT]?)?\b/i.test(`${comp.name} ${comp.value}`) &&
+        (pin.number === '5' || /^EN$/i.test(pin.name));
+      if (tpsEnable) {
+        const net = pin.net?.trim() ?? '';
+        const voltage = net.match(/(?:^|[_+\-])(\d+(?:\.\d+)?)V(\d*)(?:$|[_\-])/i);
+        const volts = voltage ? Number(voltage[1] + (voltage[2] ? '.' + voltage[2] : '')) : inferRailNominalVolts(net);
+        if (volts != null && volts > 7) findings.push({
+          id: `ds-abs-en-${comp.designator}-${pin.number}`, code: 'DS-ABS-02', domain: 'DATASHEET', severity: 'error',
+          title: `${comp.designator} 的 EN 连接 ${net}，超过 7V 绝对最大值`,
+          description: 'TI TPS54302 数据手册 SLVSDG6C 第 5.1 节规定引脚 5 的上限为 7V。请在通电前修正。',
+          affectedDesignators: [comp.designator], affectedNets: [net],
+          location: { view: 'schematic', x: comp.x, y: comp.y },
+          fixSuggestion: '按表 4-1，可将 EN 悬空使能。如需外部控制，请核对电平与上电过程。',
+        });
+        if (!net || /^NC(?:$|[_-])/i.test(net)) continue;
+      }
       const isNc = Boolean(pin.net && pin.net.toUpperCase().startsWith('NC')) || pin.type === 'NC';
       if (!isNc) continue;
       const n = pin.name.toUpperCase();
@@ -1526,6 +1977,7 @@ export function runCoDesignAudit(
         const padB = padY - pad.height / 2;
         const padT = padY + pad.height / 2;
         for (const s of silkTexts) {
+          if (!pad.throughHole && (pad.layer ?? fp.layer) !== s.layer) continue;
           const sL = s.x - s.width / 2;
           const sR = s.x + s.width / 2;
           const sB = s.y - s.height / 2;
@@ -1539,8 +1991,8 @@ export function runCoDesignAudit(
             code: 'DFM-SILK-01',
             domain: 'DFM',
             severity: 'warning',
-            title: `丝印压焊盘: 「${s.text}」与 ${fp.designator} 焊盘 ${pad.number} 重叠`,
-            description: `丝印文字「${s.text}」与 ${fp.designator} 的焊盘 ${pad.number} 重叠约 ${overlapW.toFixed(2)}×${overlapH.toFixed(2)}mm，会造成开窗处丝印脱落、焊接不良与位号不可读。`,
+            title: s.estimated ? `丝印估算框与 ${fp.designator} 焊盘 ${pad.number} 相交，需复核` : `丝印压焊盘: 「${s.text}」与 ${fp.designator} 焊盘 ${pad.number} 重叠`,
+            description: s.estimated ? `「${s.text}」估算框与焊盘相交，无法据此确认实际笔画压焊盘。` : `丝印文字「${s.text}」与 ${fp.designator} 的焊盘 ${pad.number} 重叠约 ${overlapW.toFixed(2)}×${overlapH.toFixed(2)}mm，会造成开窗处丝印脱落、焊接不良与位号不可读。`,
             affectedDesignators: [fp.designator],
             affectedNets: pad.net ? [pad.net] : [],
             location: { view: 'pcb', x: s.x, y: s.y },
@@ -1623,7 +2075,7 @@ export function runCoDesignAudit(
   const trackList = project.pcb.tracks ?? [];
   const viaList = project.pcb.vias ?? [];
   const padCenters = footprints.flatMap((fp) =>
-    fp.pads.map((pad) => ({ net: pad.net ?? '', x: fp.x + pad.x, y: fp.y + pad.y }))
+    fp.pads.map((pad) => ({ ...pad, net: pad.net ?? '', x: fp.x + pad.x, y: fp.y + pad.y }))
   );
   const endKey = (p: { x: number; y: number }) => `${p.x.toFixed(2)}|${p.y.toFixed(2)}`;
   const sameNetTrackEnds = new Map<string, Array<{ key: string; trackId: string }>>();
@@ -1640,11 +2092,12 @@ export function runCoDesignAudit(
       (e) => e.trackId !== trackId && (e.key === aKey || e.key === bKey)
     );
   };
+  const endpointKey = (t: typeof trackList[number], p: {x:number; y:number}) => JSON.stringify([t.net,t.layer,endKey(p)]);
   const endpointTally = new Map<string, number>();
   for (const trk of trackList) {
     for (const p of [trk.points?.[0], trk.points?.[trk.points.length - 1]]) {
       if (!p) continue;
-      endpointTally.set(endKey(p), (endpointTally.get(endKey(p)) ?? 0) + 1);
+      endpointTally.set(endpointKey(trk,p), (endpointTally.get(endpointKey(trk,p)) ?? 0) + 1);
     }
   }
   const rightDone = new Set<string>();
@@ -1689,15 +2142,72 @@ export function runCoDesignAudit(
         });
       }
     }
+    const arcsOnLayerNet = (project.pcb.arcs || []).filter((arc) => arc.layer === trk.layer && arc.net === trk.net);
+    const tracksOnLayerNet = trackList.filter((o) => o.id !== trk.id && o.layer === trk.layer && o.net === trk.net);
+    const zonesOnLayerNet = project.pcb.zones.filter((z) => z.layer === trk.layer && z.net === trk.net && !z.geometryEstimated && z.polygon && z.polygon.length >= 3);
+    const ptDistToSeg = (px: number, py: number, s1: { x: number; y: number }, s2: { x: number; y: number }) => {
+      const dx = s2.x - s1.x, dy = s2.y - s1.y, l2 = dx * dx + dy * dy;
+      if (l2 < 1e-12) return Math.hypot(px - s1.x, py - s1.y);
+      const t = Math.max(0, Math.min(1, ((px - s1.x) * dx + (py - s1.y) * dy) / l2));
+      return Math.hypot(px - (s1.x + t * dx), py - (s1.y + t * dy));
+    };
+    const ptTouchesArc = (pt: { x: number; y: number }, arc: PcbArc, segW: number) => {
+      // Exact endpoint contact (coordinate quantization <= 0.015mm) or real copper body contact
+      const epTol = 0.015;
+      if (Math.hypot(arc.startX - pt.x, arc.startY - pt.y) <= epTol || Math.hypot(arc.endX - pt.x, arc.endY - pt.y) <= epTol) {
+        return true;
+      }
+      if (Number.isFinite(arc.centerX) && Number.isFinite(arc.centerY) && Number.isFinite(arc.radiusMm) && (arc.radiusMm as number) > 0) {
+        const cx = arc.centerX as number, cy = arc.centerY as number, r = arc.radiusMm as number;
+        const radialErr = Math.abs(Math.hypot(pt.x - cx, pt.y - cy) - r);
+        const copperTouchTol = (arc.widthMm + segW) / 2 + 0.01;
+        if (radialErr <= copperTouchTol) {
+          const aStart = Math.atan2(arc.startY - cy, arc.startX - cx);
+          const aPt = Math.atan2(pt.y - cy, pt.x - cx);
+          const sweepRad = (arc.sweepAngleDeg * Math.PI) / 180;
+          let delta = aPt - aStart;
+          if (sweepRad >= 0) {
+            while (delta < -1e-4) delta += Math.PI * 2;
+            if (delta <= sweepRad + 0.03) return true;
+          } else {
+            while (delta > 1e-4) delta -= Math.PI * 2;
+            if (delta >= sweepRad - 0.03) return true;
+          }
+        }
+      }
+      return false;
+    };
+    const isEndpointPhysicallyConnected = (pt: { x: number; y: number }, segW: number) => {
+      if (padCenters.some((c) => {
+        if (c.net !== trk.net || (c.layer && !c.throughHole && c.layer !== trk.layer)) return false;
+        const hw = Math.max(0.15, (c.width || 0.4) / 2 + segW / 2 + 0.02);
+        const hh = Math.max(0.15, (c.height || 0.4) / 2 + segW / 2 + 0.02);
+        return Math.abs(c.x - pt.x) <= hw && Math.abs(c.y - pt.y) <= hh;
+      })) return true;
+      if (viaList.some((v) => v.net === trk.net && Math.hypot(v.x - pt.x, v.y - pt.y) <= Math.max(0.25, v.outerMm / 2 + segW / 2 + 0.02))) return true;
+      if (tracksOnLayerNet.some((o) => {
+        const tol = (o.widthMm + segW) / 2 + 0.01;
+        for (let oi = 1; oi < o.points.length; oi++) {
+          if (ptDistToSeg(pt.x, pt.y, o.points[oi - 1], o.points[oi]) <= tol) return true;
+        }
+        return false;
+      })) return true;
+      if (arcsOnLayerNet.some((arc) => ptTouchesArc(pt, arc, segW))) return true;
+      if (zonesOnLayerNet.some((z) => pointInPolygon(pt.x, pt.y, z.polygon!))) return true;
+      return false;
+    };
+
     for (let k = 1; k < trk.points.length; k++) {
       const a = trk.points[k - 1], b = trk.points[k];
       const len = Math.hypot(b.x - a.x, b.y - a.y);
-      // 焊盘/过孔引线（fanout lead-in）是合法连接段，不算「多余碎线」；wiki 的「多余导线」指冗余悬空段
-      const leadAttached =
-        padCenters.some((c) => c.net === trk.net && (Math.hypot(c.x - a.x, c.y - a.y) <= 0.26 || Math.hypot(c.x - b.x, c.y - b.y) <= 0.26)) ||
-        viaList.some((v) => v.net === trk.net && (Math.hypot(v.x - a.x, v.y - a.y) <= 0.36 || Math.hypot(v.x - b.x, v.y - b.y) <= 0.36)) ||
-        joinedToOtherTrack(trk.net, trk.id, a, b);
-      if (len > 0 && len < 0.5 && !leadAttached && !stubDone.has(tag)) {
+      // B06: Physics-based stub check — a short segment (<0.5mm) is only a legitimate transition
+      // when BOTH endpoints physically connect to copper (pad/via/track/arc-endpoint-or-body/pour).
+      // A segment with only ONE end touching an arc and the other end dangling is a REAL stub!
+      const prevConnected = k > 1 || isEndpointPhysicallyConnected(a, trk.widthMm);
+      const nextConnected = k < trk.points.length - 1 || isEndpointPhysicallyConnected(b, trk.widthMm);
+      const bothEndsConnected = prevConnected && nextConnected;
+      const roundoff = Number.EPSILON * Math.max(1, Math.abs(a.x), Math.abs(a.y), Math.abs(b.x), Math.abs(b.y)) * 2;
+      if (len > 0 && len + roundoff < 0.5 && !bothEndsConnected && !stubDone.has(tag)) {
         stubDone.add(tag);
         findings.push({
           id: `dfm-stub-${trk.id}-${k}`,
@@ -1735,17 +2245,54 @@ export function runCoDesignAudit(
     const tag = `${trk.layer}:${trk.net}`;
     for (const p of [trk.points[0], trk.points[trk.points.length - 1]]) {
       if (!p) continue;
-      if ((endpointTally.get(endKey(p)) ?? 0) > 1) continue;
-      const onPad = padCenters.some((c) => c.net === trk.net && Math.hypot(c.x - p.x, c.y - p.y) <= 0.25);
+      if ((endpointTally.get(endpointKey(trk,p)) ?? 0) > 1) continue;
+      const onPad = padCenters.some((c) => {
+        if (c.net !== trk.net || (c.layer && !c.throughHole && c.layer !== trk.layer)) return false;
+        const dx = Math.abs(c.x - p.x), dy = Math.abs(c.y - p.y);
+        if (!project.capture || !(c.width > 0 && c.height > 0)) return Math.hypot(dx,dy) <= 0.25;
+        const w = c.width / 2, h = c.height / 2;
+        // A round trace end may overlap the pad even when its centre lies outside.
+        const endRadius = Math.max(0,trk.widthMm / 2);
+        if (c.shape === 'circle') return (dx/w)**2 + (dy/h)**2 <= 1 || Math.hypot(dx,dy) < Math.min(w,h) + endRadius;
+        if (c.shape === 'oval') {
+          const radius = Math.min(w,h);
+          return Math.hypot(Math.max(0,dx-w+radius), Math.max(0,dy-h+radius)) < radius + endRadius;
+        }
+        return Math.hypot(Math.max(0,dx-w),Math.max(0,dy-h)) < endRadius || (dx <= w && dy <= h);
+      });
       const onVia = viaList.some((v) => v.net === trk.net && Math.hypot(v.x - p.x, v.y - p.y) <= 0.35);
+      // Native arcs (A02) & real polygonal copper pours (A03) also form valid copper connections
+      const onArc = (project.pcb.arcs ?? []).some(
+        (a) =>
+          a.layer === trk.layer &&
+          a.net === trk.net &&
+          (Math.hypot(a.startX - p.x, a.startY - p.y) <= Math.max(0.08, (trk.widthMm + a.widthMm) / 2) ||
+            Math.hypot(a.endX - p.x, a.endY - p.y) <= Math.max(0.08, (trk.widthMm + a.widthMm) / 2))
+      );
+      const onZone = project.pcb.zones.some(
+        (z) =>
+          !z.geometryEstimated &&
+          z.layer === trk.layer &&
+          z.net === trk.net &&
+          z.polygon &&
+          z.polygon.length >= 3 &&
+          pointInPolygon(p.x, p.y, z.polygon)
+      );
       const onTrack = trackList.some((o) =>
         o !== trk && o.layer === trk.layer && o.net === trk.net &&
         (o.points ?? []).slice(1).some((q, i) =>
           pointToSegmentDist(p.x, p.y, o.points[i].x, o.points[i].y, q.x, q.y) <= 0.06
         )
       );
-      // 端点落在焊盘/过孔上属于合法连接点，不是走线中部的 T 型分叉
-      if (onTrack && !onPad && !onVia && !teeDone.has(tag)) {
+      // Exclude the preceding segment at the opposite end of a short stub.
+      const otherEnd = p === trk.points[0] ? trk.points[trk.points.length-1] : trk.points[0];
+      const copperContact = project.capture && !onPad && !onVia && !onArc && !onZone && !onTrack && trackList.some(o =>
+        o !== trk && o.layer === trk.layer && o.net === trk.net && o.points.length >= 2 &&
+        !o.points.some(q => Math.hypot(q.x-otherEnd.x,q.y-otherEnd.y) < 0.001) &&
+        [o.points[0],o.points[o.points.length-1]].some(q =>
+          Math.hypot(q.x-p.x,q.y-p.y) < (trk.widthMm + o.widthMm)/2));
+      // 端点落在焊盘/过孔/圆弧/铺铜上属于合法连接点，不是走线中部的 T 型分叉
+      if (onTrack && !onPad && !onVia && !onArc && !onZone && !teeDone.has(tag)) {
         teeDone.add(tag);
         findings.push({
           id: `dfm-tee-${trk.id}-${endKey(p)}`,
@@ -1759,7 +2306,7 @@ export function runCoDesignAudit(
           location: { view: 'pcb', x: p.x, y: p.y },
           fixSuggestion: `改为从焊盘或过孔引出分支，避免主干中部 T 型搭接。`,
         });
-      } else if (!onPad && !onVia && !onTrack && !deadDone.has(tag)) {
+      } else if (!onPad && !onVia && !onArc && !onZone && !onTrack && !copperContact && !deadDone.has(tag)) {
         deadDone.add(tag);
         findings.push({
           id: `dfm-dead-${trk.id}-${endKey(p)}`,
@@ -1833,6 +2380,10 @@ export function runCoDesignAudit(
         (Math.hypot(a1.x - b1.x, a1.y - b1.y) < 0.05 && Math.hypot(a2.x - b2.x, a2.y - b2.y) < 0.05) ||
         (Math.hypot(a1.x - b2.x, a1.y - b2.y) < 0.05 && Math.hypot(a2.x - b1.x, a2.y - b1.y) < 0.05);
       if (!same) continue;
+      // Adjacent short bends can have both endpoints inside the matching tolerance.
+      const tolerance = Math.min(0.05, Math.hypot(a2.x-a1.x,a2.y-a1.y)/4, Math.hypot(b2.x-b1.x,b2.y-b1.y)/4);
+      if (A.points.length !== B.points.length || ![B.points, [...B.points].reverse()].some(path =>
+        A.points.every((p,k) => Math.hypot(p.x-path[k].x,p.y-path[k].y) <= tolerance))) continue;
       const key = `${A.net}:${A.layer}`;
       if (redundantDone.has(key)) continue;
       redundantDone.add(key);
@@ -1854,15 +2405,14 @@ export function runCoDesignAudit(
   const crystalParts = footprints.filter((fp) => /^(Y|X|XTAL)\d/i.test(fp.designator));
   for (const fp of crystalParts) {
     // 包地过孔 = 落在晶振焊盘外围 2.54mm 环带内的 GND 过孔；不要把无关的远处地孔卷入统计
-    const left = fp.x - fp.width / 2, right = fp.x + fp.width / 2;
-    const bottom = fp.y - fp.height / 2, top = fp.y + fp.height / 2;
+    const {left,right,bottom,top}=crystalBounds(fp);
     const distToFootprintRect = (vx: number, vy: number) => {
       const dx = vx < left ? left - vx : vx > right ? vx - right : 0;
       const dy = vy < bottom ? bottom - vy : vy > top ? vy - top : 0;
       return Math.hypot(dx, dy);
     };
     const grounds = viaList.filter(
-      (v) => isGroundNet(v.net ?? '') && distToFootprintRect(v.x, v.y) <= 2.54
+      (v) => isGroundNet(v.net ?? '') && distToFootprintRect(v.x, v.y) > 0 && distToFootprintRect(v.x, v.y) <= 2.54
     );
     // 「50-100mil 间距」指相邻包地过孔的间距，取每个过孔到最近邻的距离再求最大；
     // 不能取全集合最大两两距离（那是包地环的直径，会把正常环形阵列误判）。
@@ -1882,7 +2432,7 @@ export function runCoDesignAudit(
         domain: 'PCB_SI',
         severity: 'warning',
         title: `${fp.designator} 晶振区域缺少 GND 包地过孔阵列`,
-        description: `${fp.designator} 焊盘外围 2.54mm 环带内仅有 ${grounds.length} 个 GND 过孔${grounds.length > 1 ? `，最大相邻间距 ${maxGap.toFixed(2)}mm` : ''}。晶振走线应按 50–100mil（1.27–2.54mm）间距布置屏蔽地过孔形成包地，否则时钟谐波会通过空间耦合干扰邻近敏感网络。`,
+        description: `${fp.designator} 封装和焊盘外围 2.54mm 环带内检测到 ${grounds.length} 个 GND 过孔${grounds.length > 1 ? `，最大相邻间距 ${maxGap.toFixed(2)}mm` : ''}。晶振走线应按 50–100mil（1.27–2.54mm）间距布置屏蔽地过孔形成包地，否则时钟谐波会通过空间耦合干扰邻近敏感网络。`,
         affectedDesignators: [fp.designator],
         affectedNets: [],
         location: { view: 'pcb', x: fp.x, y: fp.y },
@@ -2159,6 +2709,76 @@ export function runCoDesignAudit(
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // MFG-GATE-01: Production Deliverable Readiness Gate (BOM LCSC + Sch↔PCB Designators)
+  // ---------------------------------------------------------------------------
+  if (components.length > 0 && project.pcb.footprints.length > 0) {
+    const isVirtualOrMech = (des: string) => /^(TP|FID|MH|LOGO|NT|GND|VCC)\d*$/i.test(des.trim());
+    const schDesSet = new Set(
+      components
+        .map((c) => c.designator.trim().toUpperCase())
+        .filter((d) => Boolean(d) && !isVirtualOrMech(d))
+    );
+    const pcbDesSet = new Set(
+      project.pcb.footprints
+        .map((fp) => fp.designator.trim().toUpperCase())
+        .filter((d) => Boolean(d) && !isVirtualOrMech(d))
+    );
+    const missingInPcb = [...schDesSet].filter((d) => !pcbDesSet.has(d));
+    const extraInPcb = [...pcbDesSet].filter((d) => !schDesSet.has(d));
+    const validLcscComps = components.filter((c) => c.lcscPart && /^C\d{4,}$/i.test(c.lcscPart.trim()));
+    const missingLcscComps = components.filter(
+      (c) =>
+        !isVirtualOrMech(c.designator) &&
+        !(c.lcscPart && /^C\d{4,}$/i.test(c.lcscPart.trim()))
+    );
+
+    const conflicts=components.filter(c=>c.supplierConflict);
+    const mfgIssues: string[] = conflicts.map(c=>c.supplierConflict!);
+    if (missingInPcb.length > 0) {
+      mfgIssues.push(`原理图有 ${missingInPcb.length} 个位号缺失 PCB 封装（${missingInPcb.slice(0, 6).join(', ')}）`);
+    }
+    if (extraInPcb.length > 0) {
+      mfgIssues.push(`PCB 有 ${extraInPcb.length} 个孤立封装未在原理图 BOM 登记（${extraInPcb.slice(0, 6).join(', ')}）`);
+    }
+    if (validLcscComps.length > 0 && missingLcscComps.length > 0) {
+      mfgIssues.push(
+        `BOM 中有 ${missingLcscComps.length} 个器件缺少有效立创商城 C 编号（${missingLcscComps
+          .slice(0, 6)
+          .map((c) => c.designator)
+          .join(', ')}），SMT 贴片无法自动匹配料号`
+      );
+    }
+
+    if (mfgIssues.length > 0) {
+      findings.push({
+        id: 'mfg-gate-01-readiness',
+        code: 'MFG-GATE-01',
+        domain: 'DFM',
+        severity: 'warning',
+        title: `生产交付门禁未就绪（${mfgIssues.length} 项 BOM/位号一致性缺口）`,
+        description: `${mfgIssues.join('；')}。导出 Gerber / BOM / 坐标文件前必须补齐位号与 LCSC 料号绑定。`,
+        affectedDesignators: [
+          ...new Set([
+            ...missingInPcb,
+            ...extraInPcb,
+            ...conflicts.map(c=>c.designator),
+            ...missingLcscComps.map((c) => c.designator),
+          ]),
+        ].slice(0, 12),
+        affectedNets: [],
+        fixSuggestion:
+          '核对原理图与 PCB 位号一一对应（执行 importChanges），为全部贴片器件绑定真实立创商城 C 编号，并使用验证导出核对 BOM / PnP / Gerber 7 层完整度。',
+      });
+    }
+  }
+
+  // SI-DIFF-SKEW-01 & SI-4L-STACK-01: Differential pair skew/layer match & 4-layer inner plane split audit
+  findings.push(...auditFourLayerAndDiffPairs(project));
+
+  // PCB-VIA-LIMIT-01, SI-NO-VIA-01, DFM-TRK-PAD-01, DFM-SILK-SPEC-01: JLCEDA Primary Layout Exam deterministic checks
+  findings.push(...auditExamLayoutRubric(project));
+
   const seenFindingIds = new Map<string, number>();
   for (const f of findings) {
     const count = seenFindingIds.get(f.id) ?? 0;
@@ -2192,10 +2812,14 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
   let buckLoopCount = 0;
   let maxBuckLoopDistMm: number | null = null;
   for (const pwrComp of components.filter((c) => c.category === 'POWER')) {
-    const swPin = pwrComp.pins.find((p) => p.name.toUpperCase() === 'SW' || p.name.toUpperCase() === 'LX');
+    const swPin = pwrComp.pins.find((p) => {
+      const pn = p.name.toUpperCase();
+      const nn = (p.net ?? '').toUpperCase();
+      return pn === 'SW' || pn === 'LX' || pn === 'PH' || /^(SW|LX|PH)(_|$|\d)/.test(nn);
+    });
     if (!swPin?.net) continue;
     const indPeer = (netPins.get(swPin.net) ?? []).find(
-      (c) => c.id !== pwrComp.id && (c.designator.startsWith('L') || c.name.toUpperCase().includes('IND'))
+      (c) => c.id !== pwrComp.id && (/^L\d+/i.test(c.designator) || c.name.toUpperCase().includes('IND'))
     );
     if (!indPeer) continue;
     const pwrFp = footprints.find((f) => f.designator === pwrComp.designator);
@@ -2209,12 +2833,15 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
 
   let decouplingCount = 0;
   let maxDecouplingDistMm: number | null = null;
-  for (const ic of components.filter((c) => c.category === 'MCU' || c.category === 'SENSOR')) {
+  for (const ic of components.filter((c) => c.category === 'MCU' || c.category === 'SENSOR' || c.category === 'POWER')) {
     const icFp = footprints.find((f) => f.designator === ic.designator);
     if (!icFp) continue;
-    for (const pwrPin of ic.pins.filter((p) => p.type === 'POWER_IN' && isPowerRailName(p.net))) {
-      const caps = (netPins.get(pwrPin.net!) ?? []).filter(
-        (c) => c.category === 'PASSIVE' && c.designator.startsWith('C') && c.pins.some((p) => p.net === 'GND')
+    const seenRails = new Set<string>();
+    for (const pwrPin of ic.pins.filter((p) => isPowerRailName(p.net))) {
+      if (!pwrPin.net || seenRails.has(pwrPin.net)) continue;
+      seenRails.add(pwrPin.net);
+      const caps = (netPins.get(pwrPin.net) ?? []).filter(
+        (c) => c.category === 'PASSIVE' && /^C\d+/i.test(c.designator) && c.pins.some((p) => isGroundNet(p.net))
       );
       let minDist = Infinity;
       for (const cap of caps) {
@@ -2229,31 +2856,71 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
     }
   }
 
+  // Fast 2D spatial grid for minTrackClearanceMm (avoids O(N^2) 45s stall on 2,000+ track boards)
   const tracks = project.pcb.tracks;
   let minTrackClearanceMm: number | null = null;
+  const M_CELL = 2.0;
+  const mGrid = new Map<string, number[]>();
+  const mBB = tracks.map((t) => {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const pt of t.points) {
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    const pad = t.widthMm / 2 + 1.0;
+    return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
+  });
   for (let i = 0; i < tracks.length; i++) {
-    for (let j = i + 1; j < tracks.length; j++) {
+    const bb = mBB[i];
+    if (!Number.isFinite(bb.minX)) continue;
+    const x0 = Math.floor(bb.minX / M_CELL), x1 = Math.floor(bb.maxX / M_CELL);
+    const y0 = Math.floor(bb.minY / M_CELL), y1 = Math.floor(bb.maxY / M_CELL);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        const k = `${tracks[i].layer}:${cx},${cy}`;
+        let b = mGrid.get(k);
+        if (!b) { b = []; mGrid.set(k, b); }
+        b.push(i);
+      }
+    }
+  }
+  const mChecked = new Set<string>();
+  for (const bucket of mGrid.values()) {
+    for (let bi = 0; bi < bucket.length; bi++) {
+      const i = bucket[bi];
       const tA = tracks[i];
-      const tB = tracks[j];
-      if (tA.layer !== tB.layer || tA.net === tB.net) continue;
-      for (let sa = 1; sa < tA.points.length; sa++) {
-        for (let sb = 1; sb < tB.points.length; sb++) {
-          const centerDist = segmentToSegmentDist(tA.points[sa - 1], tA.points[sa], tB.points[sb - 1], tB.points[sb]);
-          const clr = Math.max(0, centerDist - (tA.widthMm + tB.widthMm) / 2);
-          minTrackClearanceMm = minTrackClearanceMm === null ? Number(clr.toFixed(3)) : Math.min(minTrackClearanceMm, Number(clr.toFixed(3)));
+      const bbA = mBB[i];
+      for (let bj = bi + 1; bj < bucket.length; bj++) {
+        const j = bucket[bj];
+        const tB = tracks[j];
+        if (tA.net === tB.net) continue;
+        const pk = i < j ? `${i}:${j}` : `${j}:${i}`;
+        if (mChecked.has(pk)) continue;
+        mChecked.add(pk);
+        const bbB = mBB[j];
+        if (bbA.maxX < bbB.minX || bbB.maxX < bbA.minX || bbA.maxY < bbB.minY || bbB.maxY < bbA.minY) continue;
+        for (let sa = 1; sa < tA.points.length; sa++) {
+          for (let sb = 1; sb < tB.points.length; sb++) {
+            const centerDist = segmentToSegmentDist(tA.points[sa - 1], tA.points[sa], tB.points[sb - 1], tB.points[sb]);
+            const clr = Math.max(0, centerDist - (tA.widthMm + tB.widthMm) / 2);
+            minTrackClearanceMm = minTrackClearanceMm === null ? Number(clr.toFixed(3)) : Math.min(minTrackClearanceMm, Number(clr.toFixed(3)));
+          }
         }
       }
     }
   }
 
-  const trackByNet = new Map<string, PcbTrack[]>();
+  const lenByNet = new Map<string, number>();
   for (const trk of tracks) {
-    const arr = trackByNet.get(trk.net) ?? [];
-    arr.push(trk);
-    trackByNet.set(trk.net, arr);
+    lenByNet.set(trk.net, (lenByNet.get(trk.net) ?? 0) + computeTrackLengthMm(trk));
+  }
+  for (const arc of project.pcb.arcs ?? []) {
+    lenByNet.set(arc.net, (lenByNet.get(arc.net) ?? 0) + arc.arcLengthMm);
   }
   let diffPairMaxSkewMm: number | null = null;
-  for (const net of trackByNet.keys()) {
+  for (const net of lenByNet.keys()) {
     const u = net.toUpperCase();
     const mate = u.endsWith('_DP')
       ? net.slice(0, -3) + '_DM'
@@ -2262,9 +2929,9 @@ export function evaluateGeometryMetrics(project: EdaProject, findings: AuditFind
       : u === 'CAN_H'
       ? 'CAN_L'
       : null;
-    if (mate && trackByNet.has(mate)) {
-      const lenA = (trackByNet.get(net) ?? []).reduce((s, t) => s + computeTrackLengthMm(t), 0);
-      const lenB = (trackByNet.get(mate) ?? []).reduce((s, t) => s + computeTrackLengthMm(t), 0);
+    if (mate && lenByNet.has(mate)) {
+      const lenA = lenByNet.get(net) ?? 0;
+      const lenB = lenByNet.get(mate) ?? 0;
       const skew = Number(Math.abs(lenA - lenB).toFixed(2));
       diffPairMaxSkewMm = diffPairMaxSkewMm === null ? skew : Math.max(diffPairMaxSkewMm, skew);
     }
@@ -2419,6 +3086,8 @@ export function evaluateBoardSelfReview(
     )
   );
 
+  const examRubric = evaluateExamRubricScore(project, findings);
+
   return {
     metrics: {
       schematicScore,
@@ -2437,6 +3106,7 @@ export function evaluateBoardSelfReview(
       zoneConflicts,
       hasGndPour,
       minTrackClearanceMm: geom.minTrackClearanceMm,
+      examRubric,
     },
     findings,
   };
@@ -2516,6 +3186,18 @@ export const RULE_CATALOG: RuleCatalogEntry[] = [
   { code: 'DFM-CROSS-01', domain: 'DFM', severity: 'warning', title: '走线穿过两脚器件两焊盘中心（器件内部走线）', basis: 'geometry + pads', autoFix: false },
   { code: 'DFM-REDUNDANT-01', domain: 'DFM', severity: 'warning', title: '同层同网存在冗余并行重复走线', basis: 'geometry', autoFix: false },
   { code: 'SI-GUARD-01', domain: 'PCB_SI', severity: 'warning', title: '晶振区域缺少 GND 包地过孔阵列', basis: 'geometry + netlist', autoFix: false },
+  { code: 'SI-DIFF-SKEW-01', domain: 'PCB_SI', severity: 'warning', title: '差分对等长偏差超限或跨层不一致（USB/CAN/ETH/MIPI）', basis: 'geometry + netlist', autoFix: false },
+  { code: 'SI-4L-STACK-01', domain: 'PCB_SI', severity: 'warning', title: '四层板内电层参考平面缺失或高速线跨分割风险', basis: 'layers + zones + geometry', autoFix: false },
+  { code: 'MFG-GATE-01', domain: 'DFM', severity: 'warning', title: '生产交付门禁（Gerber/BOM/PnP 位号与 LCSC 料号一致性）', basis: 'bom + footprints + manufacture deliverables', autoFix: false },
+  { code: 'PCB-VIA-LIMIT-01', domain: 'DFM', severity: 'warning', title: '同一信号网络过孔数量超限（> 2 个/网，嘉立创认证规范）', basis: 'geometry + vias', autoFix: false },
+  { code: 'SI-NO-VIA-01', domain: 'PCB_SI', severity: 'error', title: '关键高速/通信/时钟网络（USB/UART/晶振）违规换层或打孔', basis: 'geometry + vias + tracks', autoFix: false },
+  { code: 'DFM-TRK-PAD-01', domain: 'DFM', severity: 'warning', title: '导线宽度大于所连焊盘宽度（嘉立创工艺扣分项）', basis: 'geometry + pads', autoFix: false },
+  { code: 'DFM-SILK-SPEC-01', domain: 'DFM', severity: 'warning', title: '丝印工艺违背（字高 < 45mil / 顶层朝向 > 2 种 / 丝印重叠）', basis: 'silk', requiresData: 'pcb.silkTexts', autoFix: false },
+  { code: 'SCH-LAYOUT-OVERFLOW-01', domain: 'ERC', severity: 'warning', title: '原理图器件越出 Bento 分区蓝框或符号互相重叠', basis: 'schematic geometry', requiresData: 'schematic.components[].pinBounds', autoFix: false },
+  { code: 'SCH-MPN-CLUTTER-01', domain: 'ERC', severity: 'warning', title: '原理图阻容/接插件暴露冗长 12+ 位厂家料号（未清洗工程值）', basis: 'schematic attributes', requiresData: 'schematic.components[].visibleLabels', autoFix: false },
+  { code: 'SCH-GND-ORIENT-01', domain: 'ERC', severity: 'warning', title: '原理图 GND 符号侧向/倒立或过近堆叠碰撞', basis: 'schematic flags', requiresData: 'schematic.netFlags', autoFix: false },
+  { code: 'SCH-PIN-WIRE-SHORT-01', domain: 'ERC', severity: 'error', title: '原理图正交导线直穿异网引脚端点（管脚列隐性短接）', basis: 'schematic geometry + netlist', requiresData: 'schematic.components[].pins[].x', autoFix: false },
+  { code: 'SCH-TOPOLOGY-STUB-01', domain: 'ERC', severity: 'warning', title: '原理图纯水平陈列+短桩堆砌（缺少 Bento 分区与竖直阻容拓扑）', basis: 'schematic geometry', requiresData: 'schematic.components[].rotation', autoFix: false },
 ];
 
 export function getRuleCatalog(): RuleCatalogEntry[] {
@@ -2597,12 +3279,15 @@ export function runCoDesignAuditWithReport(
       : []),
   ];
 
+  const examRubric = evaluateExamRubricScore(project, findings);
+
   return {
     snapshotId,
     verificationScope: 'rule_based_only',
     disclaimer: '本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。',
     coverageSummary,
     geometryMetrics,
+    examRubric,
     findings,
   };
 }

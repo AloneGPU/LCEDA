@@ -1,0 +1,156 @@
+{
+  "summary": {
+    "normal_A6_A7": {
+      "dpMm": 21.202,
+      "dmMm": 15.615,
+      "skewMm": 5.587,
+      "dpVias": 2,
+      "dmVias": 0
+    },
+    "flipped_B6_B7": {
+      "dpMm": 22.429,
+      "dmMm": 14.799,
+      "skewMm": 7.63,
+      "dpVias": 2,
+      "dmVias": 0
+    },
+    "uart_contention": {
+      "uart_tx": "U1-37 (output) -> J4-2 (input) & R25(1k)->U7-7(RXD input). No multi-driver contention.",
+      "uart_rx": "U1-36 (input) <- J4-3 & R24(1k)<-U7-6(CH340 TXD output). If external USB-TTL drives J4-3 while CH340N is powered, R24(1k) limits short current to <=3.3mA (safe against IC damage, but simultaneous TX causes framing errors / logic contention — do NOT drive J4-3 and J7 simultaneously)."
+    }
+  },
+  "segments": {
+    "dp_A6_to_D1_1": {
+      "net": "D+",
+      "totalSegSumMm": 16.014,
+      "endToEndPathMm": 6.06,
+      "pathVias": 2,
+      "totalNetVias": 2,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_A6_to_D1_6": {
+      "net": "D+",
+      "totalSegSumMm": 16.014,
+      "endToEndPathMm": 8.357,
+      "pathVias": 2,
+      "totalNetVias": 2,
+      "snapErrMm": [
+        0,
+        0.001
+      ]
+    },
+    "dp_B6_to_D1_1": {
+      "net": "D+",
+      "totalSegSumMm": 16.014,
+      "endToEndPathMm": 7.287,
+      "pathVias": 2,
+      "totalNetVias": 2,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_D1_6_to_R9_1": {
+      "net": "D+",
+      "totalSegSumMm": 16.014,
+      "endToEndPathMm": 5.526,
+      "pathVias": 0,
+      "totalNetVias": 2,
+      "snapErrMm": [
+        0.001,
+        0.164
+      ]
+    },
+    "dp_USB_DP": {
+      "net": "USB_DP",
+      "totalSegSumMm": 9.616,
+      "endToEndPathMm": 9.616,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0.002,
+        0
+      ]
+    },
+    "dm_A7_to_D1_3": {
+      "net": "D-",
+      "totalSegSumMm": 8.738,
+      "endToEndPathMm": 3.523,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0.035
+      ]
+    },
+    "dm_B7_to_D1_3": {
+      "net": "D-",
+      "totalSegSumMm": 8.738,
+      "endToEndPathMm": 2.707,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0.035
+      ]
+    },
+    "dm_D1_4_to_R8_1": {
+      "net": "D-",
+      "totalSegSumMm": 8.738,
+      "endToEndPathMm": 1.438,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0.001
+      ]
+    },
+    "dm_USB_DM": {
+      "net": "USB_DM",
+      "totalSegSumMm": 10.654,
+      "endToEndPathMm": 10.654,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0.001,
+        0
+      ]
+    },
+    "uart_tx": {
+      "net": "UART_TX",
+      "totalSegSumMm": 110.179,
+      "endToEndPathMm": 21.268,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "uart_tx_to_r25": {
+      "net": "UART_TX",
+      "totalSegSumMm": 110.179,
+      "endToEndPathMm": 106.706,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "uart_rx": {
+      "net": "UART_RX",
+      "totalSegSumMm": 64.768,
+      "endToEndPathMm": 24.303,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    }
+  }
+}

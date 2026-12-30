@@ -1,0 +1,238 @@
+{
+  "ok": true,
+  "source": "file",
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "not_covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 96,
+    "buckLoopCount": 0,
+    "maxBuckLoopDistMm": null,
+    "decouplingCount": 0,
+    "maxDecouplingDistMm": null,
+    "diffPairMaxSkewMm": null,
+    "minTrackClearanceMm": null
+  },
+  "examRubric": {
+    "standard": "JLCEDA_PRIMARY_LAYOUT_100",
+    "passThreshold": 75,
+    "rawScore": 93,
+    "finalScore": 93,
+    "passed": true,
+    "vetoed": false,
+    "vetoReasons": [],
+    "breakdown": {
+      "schematic": {
+        "score": 16,
+        "max": 20
+      },
+      "rulesAndBoard": {
+        "score": 13,
+        "max": 13
+      },
+      "placement": {
+        "score": 19,
+        "max": 22
+      },
+      "routingAndPower": {
+        "score": 30,
+        "max": 30
+      },
+      "craftsmanship": {
+        "score": 15,
+        "max": 15,
+        "penaltyCount": 0
+      }
+    },
+    "deductions": [
+      {
+        "code": "SCH-ERC",
+        "points": 4,
+        "reason": "原理图/ERC 错误 0 项、警告 2 项"
+      },
+      {
+        "code": "PLACEMENT",
+        "points": 3,
+        "reason": "布局/同步/去耦距离/装配间距问题 1 项"
+      }
+    ]
+  },
+  "summary": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 2
+  },
+  "findings": [
+    {
+      "id": "erc-i2c-I2C_SYS_SDA",
+      "code": "ERC-I2C-02",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "I2C 总线 I2C_SYS_SDA 缺少上拉电阻",
+      "description": "开漏总线 I2C_SYS_SDA 连接了 MCU、TOUCH、IMU，但未检测到上拉至电源轨的电阻，通信将无法拉高电平。",
+      "affectedDesignators": [
+        "MCU",
+        "TOUCH",
+        "IMU"
+      ],
+      "affectedNets": [
+        "I2C_SYS_SDA",
+        "3V3"
+      ],
+      "location": {
+        "view": "schematic",
+        "x": 60,
+        "y": 60
+      },
+      "fixSuggestion": "在 I2C_SYS_SDA 与 3V3 之间添加 4.7kΩ (0603) 上拉电阻。",
+      "patchAction": {
+        "id": "patch-i2c-I2C_SYS_SDA",
+        "label": "为 I2C_SYS_SDA 添加 4.7kΩ 上拉",
+        "target": "both",
+        "description": "添加 4.7kΩ 上拉电阻连接 I2C_SYS_SDA 到 3V3",
+        "changes": {
+          "addPullupResistors": {
+            "net": "I2C_SYS_SDA",
+            "rail": "3V3",
+            "value": "4.7k",
+            "designator": "R_I2CSYSSDA"
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst curDoc = await __safe(() => (eda.dmt_SelectControl && eda.dmt_SelectControl.getCurrentDocumentInfo ? eda.dmt_SelectControl.getCurrentDocumentInfo() : null), null);\nconst docType = curDoc && (curDoc.documentType ?? curDoc.type);\nif (docType !== undefined && docType !== 1 && String(docType).toUpperCase() !== 'SCHEMATIC' && String(docType).toUpperCase() !== 'SCH') {\n  return { ok: false, error: '当前激活标签不是原理图页面（documentType=' + String(docType) + '），请先在嘉立创 EDA 中打开或新建一张原理图后再点击放置器件。' };\n}\nconst items = [{\\\"designator\\\":\\\"R_I2CSYSSDA\\\",\\\"value\\\":\\\"4.7k\\\",\\\"lcscPart\\\":\\\"C23162\\\",\\\"x\\\":180,\\\"y\\\":15}];\nconst created = [];\nfor (const it of items) {\n  const key = (it.lcscPart && /^C\\\\d{4,}$/i.test(String(it.lcscPart).trim()))\n    ? String(it.lcscPart).trim().toUpperCase()\n    : String(it.name || it.deviceName || it.value || '').trim();\n  if (!key) {\n    created.push({ designator: it.designator, ok: false, error: '缺少检索型号或立创编号' });\n    continue;\n  }\n  const hits = __arr(await __safe(() => eda.lib_Device.search(key, it.libraryUuid || undefined, undefined, undefined, 10, 1), []));\n  const hit = (it.lcscPart ? hits.find((h) => String(h.supplierId || '').toUpperCase() === String(it.lcscPart).trim().toUpperCase()) : null) || hits[0];\n  if (!hit) {\n    created.push({ designator: it.designator, key, ok: false, error: '立创器件库未搜到: ' + key });\n    continue;\n  }\n  try {\n    const comp = await eda.sch_PrimitiveComponent.create(\n      hit,\n      Number(it.x) || 100,\n      Number(it.y) || 100,\n      undefined,\n      Number(it.rotation) || 0,\n      Boolean(it.mirror),\n      true,\n      true\n    );\n    const pid = comp ? __pick(comp, 'getState_PrimitiveId', 'primitiveId', null) : null;\n    if (pid && it.designator && typeof eda.sch_PrimitiveComponent.modify === 'function') {\n      await __safe(() => eda.sch_PrimitiveComponent.modify(pid, { designator: String(it.designator) }), null);\n    }\n    created.push({ designator: it.designator, key, matchedName: hit.name, supplierId: hit.supplierId, ok: Boolean(comp), primitiveId: pid });\n  } catch (e) {\n    created.push({ designator: it.designator, key, ok: false, error: String(e && e.message ? e.message : e) });\n  }\n}\nawait __safe(() => eda.sch_Document.save(), null);\nconst createdCount = created.filter((c) => c.ok).length;\nreturn { ok: createdCount > 0, createdCount, total: items.length, created };\n\" --ext-uuid eda"
+      },
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-I2C-02",
+          "label": "规则 ERC-I2C-02 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "MCU",
+          "label": "器件 MCU"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "TOUCH",
+          "label": "器件 TOUCH"
+        }
+      ]
+    },
+    {
+      "id": "erc-i2c-I2C_SYS_SCL",
+      "code": "ERC-I2C-02",
+      "domain": "ERC",
+      "severity": "warning",
+      "title": "I2C 总线 I2C_SYS_SCL 缺少上拉电阻",
+      "description": "开漏总线 I2C_SYS_SCL 连接了 MCU、TOUCH、IMU，但未检测到上拉至电源轨的电阻，通信将无法拉高电平。",
+      "affectedDesignators": [
+        "MCU",
+        "TOUCH",
+        "IMU"
+      ],
+      "affectedNets": [
+        "I2C_SYS_SCL",
+        "3V3"
+      ],
+      "location": {
+        "view": "schematic",
+        "x": 60,
+        "y": 60
+      },
+      "fixSuggestion": "在 I2C_SYS_SCL 与 3V3 之间添加 4.7kΩ (0603) 上拉电阻。",
+      "patchAction": {
+        "id": "patch-i2c-I2C_SYS_SCL",
+        "label": "为 I2C_SYS_SCL 添加 4.7kΩ 上拉",
+        "target": "both",
+        "description": "添加 4.7kΩ 上拉电阻连接 I2C_SYS_SCL 到 3V3",
+        "changes": {
+          "addPullupResistors": {
+            "net": "I2C_SYS_SCL",
+            "rail": "3V3",
+            "value": "4.7k",
+            "designator": "R_I2CSYSSCL"
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst curDoc = await __safe(() => (eda.dmt_SelectControl && eda.dmt_SelectControl.getCurrentDocumentInfo ? eda.dmt_SelectControl.getCurrentDocumentInfo() : null), null);\nconst docType = curDoc && (curDoc.documentType ?? curDoc.type);\nif (docType !== undefined && docType !== 1 && String(docType).toUpperCase() !== 'SCHEMATIC' && String(docType).toUpperCase() !== 'SCH') {\n  return { ok: false, error: '当前激活标签不是原理图页面（documentType=' + String(docType) + '），请先在嘉立创 EDA 中打开或新建一张原理图后再点击放置器件。' };\n}\nconst items = [{\\\"designator\\\":\\\"R_I2CSYSSCL\\\",\\\"value\\\":\\\"4.7k\\\",\\\"lcscPart\\\":\\\"C23162\\\",\\\"x\\\":180,\\\"y\\\":15}];\nconst created = [];\nfor (const it of items) {\n  const key = (it.lcscPart && /^C\\\\d{4,}$/i.test(String(it.lcscPart).trim()))\n    ? String(it.lcscPart).trim().toUpperCase()\n    : String(it.name || it.deviceName || it.value || '').trim();\n  if (!key) {\n    created.push({ designator: it.designator, ok: false, error: '缺少检索型号或立创编号' });\n    continue;\n  }\n  const hits = __arr(await __safe(() => eda.lib_Device.search(key, it.libraryUuid || undefined, undefined, undefined, 10, 1), []));\n  const hit = (it.lcscPart ? hits.find((h) => String(h.supplierId || '').toUpperCase() === String(it.lcscPart).trim().toUpperCase()) : null) || hits[0];\n  if (!hit) {\n    created.push({ designator: it.designator, key, ok: false, error: '立创器件库未搜到: ' + key });\n    continue;\n  }\n  try {\n    const comp = await eda.sch_PrimitiveComponent.create(\n      hit,\n      Number(it.x) || 100,\n      Number(it.y) || 100,\n      undefined,\n      Number(it.rotation) || 0,\n      Boolean(it.mirror),\n      true,\n      true\n    );\n    const pid = comp ? __pick(comp, 'getState_PrimitiveId', 'primitiveId', null) : null;\n    if (pid && it.designator && typeof eda.sch_PrimitiveComponent.modify === 'function') {\n      await __safe(() => eda.sch_PrimitiveComponent.modify(pid, { designator: String(it.designator) }), null);\n    }\n    created.push({ designator: it.designator, key, matchedName: hit.name, supplierId: hit.supplierId, ok: Boolean(comp), primitiveId: pid });\n  } catch (e) {\n    created.push({ designator: it.designator, key, ok: false, error: String(e && e.message ? e.message : e) });\n  }\n}\nawait __safe(() => eda.sch_Document.save(), null);\nconst createdCount = created.filter((c) => c.ok).length;\nreturn { ok: createdCount > 0, createdCount, total: items.length, created };\n\" --ext-uuid eda"
+      },
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "ERC-I2C-02",
+          "label": "规则 ERC-I2C-02 (ERC)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "MCU",
+          "label": "器件 MCU"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "TOUCH",
+          "label": "器件 TOUCH"
+        }
+      ]
+    },
+    {
+      "id": "codesign-pcb-missing-data",
+      "code": "CO-SYNC-01",
+      "domain": "CO_DESIGN",
+      "severity": "info",
+      "title": "缺少 PCB 封装与几何数据，跳过跨板同步校验（CO-SYNC-01）",
+      "description": "当前输入仅含原理图/网表（4 个器件），未包含任何 PCB 封装、走线或过孔数据，无法判定原理图器件是否已同步至 PCB。",
+      "affectedDesignators": [],
+      "affectedNets": [],
+      "location": {
+        "view": "schematic"
+      },
+      "fixSuggestion": "请使用完整在线采集（/api/live/capture）或同时提供 PCB 数据后再执行跨板同步核对。",
+      "source": "heuristic",
+      "confidence": "high",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "CO-SYNC-01",
+          "label": "规则 CO-SYNC-01 (CO_DESIGN)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "power-buck-3v3",
+  "name": "Wide-Input 12V-24V to 3.3V/2A Synchronous Buck",
+  "designRules": [
+    "输入电容 C_IN1/C_IN2 必须紧贴芯片 VIN 与 GND 引脚，功率回流面积最小化",
+    "SW 开关节点铺铜面积尽量短而宽，严禁在 SW 下方或附近走敏感反馈/模拟线",
+    "FB 反馈分压电阻远离电感 L_BK1，并直接从输出电容后端取样"
+  ],
+  "components": [
+    {
+      "ref": "U_BK1",
+      "part": "TPS54302DDCR (28V/3A Sync Buck)",
+      "lcsc": "C132482",
+      "package": "SOT-23-6",
+      "libraryTier": "extended",
+      "nets": {
+        "1": "GND",
+        "2": "BUCK_SW",
+        "3": "VIN_RAW",
+        "4": "BUCK_FB",
+        "5": "BUCK_EN",
+        "6": "BUCK_BST"
+      }
+    },
+    {
+      "ref": "C_BK_IN1",
+      "part": "10uF 35V X5R 0805",
+      "lcsc": "C15850",
+      "package": "C0805",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "VIN_RAW",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_BK_IN2",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "VIN_RAW",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_BK_BST",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "BUCK_BST",
+        "2": "BUCK_SW"
+      }
+    },
+    {
+      "ref": "L_BK1",
+      "part": "10uH 3A Shielded Power Inductor",
+      "lcsc": "C167222",
+      "package": "IND-SMD_L6.0-W6.0",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "BUCK_SW",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "C_BK_OUT1",
+      "part": "22uF 10V X5R 0805",
+      "lcsc": "C45783",
+      "package": "C0805",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_BK_OUT2",
+      "part": "22uF 10V X5R 0805",
+      "lcsc": "C45783",
+      "package": "C0805",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_FB_TOP",
+      "part": "100kΩ 1% 0402",
+      "lcsc": "C25741",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "BUCK_FB"
+      }
+    },
+    {
+      "ref": "R_FB_BOT",
+      "part": "22kΩ 1% 0402 (Vref=0.596V -> 3.30V)",
+      "lcsc": "C25768",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "BUCK_FB",
+        "2": "GND"
+      }
+    }
+  ],
+  "placementConstraints": [
+    {
+      "ref": "C_BK_IN2",
+      "near": "U_BK1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "C_BK_IN1",
+      "near": "U_BK1",
+      "maxDistMm": 4.5
+    },
+    {
+      "ref": "L_BK1",
+      "near": "U_BK1",
+      "maxDistMm": 5.5
+    },
+    {
+      "ref": "C_BK_OUT1",
+      "near": "L_BK1",
+      "maxDistMm": 4.5
+    },
+    {
+      "ref": "R_FB_TOP",
+      "near": "U_BK1",
+      "maxDistMm": 4
+    }
+  ]
+}

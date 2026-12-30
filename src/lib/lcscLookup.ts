@@ -6,6 +6,7 @@
  * (or merges with) a curated verified catalog of commonly stocked LCSC parts.
  */
 import { discoverSession, invokeScript } from './lcedaExecutor.ts';
+import { partConflict } from './schematicReview.ts';
 import type { PartVerificationItem, SchematicComponent } from '../types/eda.ts';
 
 export interface LcscDevicePinInfo {
@@ -23,7 +24,7 @@ export interface LcscDeviceResult {
   libraryUuid?: string;
   uuid?: string;
   pins?: LcscDevicePinInfo[];
-  source: 'live_lceda' | 'verified_catalog';
+  source: 'live_lceda' | 'local_catalog';
   verified: boolean;
 }
 
@@ -324,10 +325,17 @@ export const VERIFIED_LCSC_PARTS: Record<string, Omit<LcscDeviceResult, 'source'
   },
   C2765186: {
     lcscPart: 'C2765186',
-    name: 'TYPE-C-31-M-12 (16P USB-C 母座)',
+    name: 'TYPE-C 16PIN 2MD(073)',
     package: 'USB-TYPE-C-16P',
-    manufacturer: 'Korean Hroparts Elec',
+    manufacturer: 'SHOU HAN',
     description: '16Pin Type-C SMD 贴片母座 (支持 CC1/CC2 5.1k 识别)',
+  },
+  C82942: {
+    lcscPart: 'C82942',
+    name: 'ME6211C33M5G-N',
+    package: 'SOT-23-5',
+    manufacturer: 'MICRONE',
+    description: '3.3 V LDO',
   },
   C5156618: {
     lcscPart: 'C5156618',
@@ -459,7 +467,7 @@ export async function searchLcscParts(opts: {
   sessionId?: string;
 }): Promise<{
   ok: boolean;
-  source: 'live_lceda' | 'verified_catalog' | 'hybrid';
+  source: 'live_lceda' | 'local_catalog' | 'hybrid';
   query: string;
   results: LcscDeviceResult[];
   notes: string[];
@@ -486,7 +494,7 @@ export async function searchLcscParts(opts: {
       const hits = Array.isArray(val?.hits) ? val.hits : [];
       for (const h of hits) {
         const lcscKey = String(h.lcscPart || '').toUpperCase();
-        const localMeta = VERIFIED_LCSC_PARTS[lcscKey];
+        if (!/^C[1-9]\d*$/.test(lcscKey)) continue;
         const rawPins = Array.isArray(h.pins)
           ? (h.pins as Array<{ number?: unknown; name?: unknown; type?: unknown }>).map((p) => ({
               number: String(p.number ?? ''),
@@ -495,26 +503,26 @@ export async function searchLcscParts(opts: {
             }))
           : undefined;
         liveResults.push({
-          lcscPart: lcscKey || 'N/A',
-          name: String(h.name || localMeta?.name || 'Unknown'),
-          package: String(h.package || localMeta?.package || ''),
-          manufacturer: h.manufacturer ? String(h.manufacturer) : localMeta?.manufacturer,
-          description: h.description ? String(h.description) : localMeta?.description,
+          lcscPart: lcscKey,
+          name: String(h.name || ''),
+          package: String(h.package || ''),
+          manufacturer: h.manufacturer ? String(h.manufacturer) : undefined,
+          description: h.description ? String(h.description) : undefined,
           libraryUuid: h.libraryUuid ? String(h.libraryUuid) : undefined,
           uuid: h.uuid ? String(h.uuid) : undefined,
-          pins: rawPins && rawPins.length ? rawPins : localMeta?.pins,
+          pins: rawPins && rawPins.length ? rawPins : undefined,
           source: 'live_lceda',
           verified: true,
         });
       }
       if (!liveResults.length) {
-        notes.push('本地嘉立创 EDA 元件库未返回实时匹配项，已补充已校验常用基础库目录。');
+        notes.push('本地嘉立创 EDA 元件库未返回实时匹配项，已补充离线常用基础库目录。');
       }
     } else {
-      notes.push('当前未检测到运行的嘉立创 EDA Pro 客户端会话，返回本地已校验 LCSC 常用器件库结果。');
+      notes.push('当前未检测到运行的嘉立创 EDA Pro 客户端会话，返回本地离线 LCSC 常用器件库结果。');
     }
   } catch (err) {
-    notes.push(`实时搜索异常 (${err instanceof Error ? err.message : String(err)})，已回退到本地已校验器件库。`);
+    notes.push(`实时搜索异常 (${err instanceof Error ? err.message : String(err)})，已回退到本地离线器件库。`);
   }
 
   const catalogMatches: LcscDeviceResult[] = [];
@@ -527,7 +535,7 @@ export async function searchLcscParts(opts: {
       const k = `${entry.lcscPart}:${entry.name}`.toUpperCase();
       if (!seenKeys.has(k)) {
         seenKeys.add(k);
-        catalogMatches.push({ ...entry, source: 'verified_catalog', verified: true });
+        catalogMatches.push({ ...entry, source: 'local_catalog', verified: false });
       }
     }
   }
@@ -540,13 +548,13 @@ export async function searchLcscParts(opts: {
         const k = `${entry.lcscPart}:${entry.name}`.toUpperCase();
         if (!seenKeys.has(k)) {
           seenKeys.add(k);
-          catalogMatches.push({ ...entry, source: 'verified_catalog', verified: true });
+          catalogMatches.push({ ...entry, source: 'local_catalog', verified: false });
         }
       }
     }
   } else if (!lcscIds.length && !liveResults.length) {
     for (const entry of Object.values(VERIFIED_LCSC_PARTS).slice(0, limit)) {
-      catalogMatches.push({ ...entry, source: 'verified_catalog', verified: true });
+      catalogMatches.push({ ...entry, source: 'local_catalog', verified: false });
     }
   }
 
@@ -570,12 +578,12 @@ export async function searchLcscParts(opts: {
       ? [...catalogMatches, ...filteredLiveResults]
       : [...filteredLiveResults, ...catalogMatches]
   ).slice(0, limit);
-  const source: 'live_lceda' | 'verified_catalog' | 'hybrid' =
+  const source: 'live_lceda' | 'local_catalog' | 'hybrid' =
     filteredLiveResults.length > 0 && catalogMatches.length > 0
       ? 'hybrid'
       : filteredLiveResults.length > 0
       ? 'live_lceda'
-      : 'verified_catalog';
+      : 'local_catalog';
 
   return {
     ok: true,
@@ -586,41 +594,7 @@ export async function searchLcscParts(opts: {
   };
 }
 
-interface StockMatcherRule {
-  test: (text: string, fp: string) => boolean;
-  lcscPart: string;
-}
-
-const STOCK_MATCHER_RULES: StockMatcherRule[] = [
-  { test: (t) => /st25dv04/i.test(t) && /tssop/i.test(t), lcscPart: 'C5221719' },
-  { test: (t) => /st25dv04/i.test(t), lcscPart: 'C3304276' },
-  { test: (t) => /nt3h2111/i.test(t), lcscPart: 'C2654859' },
-  { test: (t) => /ams1117.*3\.?3/i.test(t), lcscPart: 'C6186' },
-  { test: (t) => /ch340c/i.test(t), lcscPart: 'C14267' },
-  { test: (t) => /esp32-?s3/i.test(t), lcscPart: 'C501205' },
-  { test: (t) => /stm32f103c8/i.test(t), lcscPart: 'C8338' },
-  { test: (t) => /ws2812b/i.test(t), lcscPart: 'C2761795' },
-  { test: (t, fp) => /type-?c|usb-?c/i.test(t) || /type-?c-16/i.test(fp), lcscPart: 'C2765186' },
-  { test: (t, fp) => /0603/.test(fp + t) && /(led|发光).*(红|red)|led0603-?rd/i.test(t), lcscPart: 'C2286' },
-  { test: (t, fp) => /(led|发光).*(蓝|blue)|led0805-?bl/i.test(t) && !/0603/.test(fp), lcscPart: 'C2297' },
-  { test: (t, fp) => /(led|发光).*(绿|green)|led0805-?gr/i.test(t) && !/0603/.test(fp), lcscPart: 'C72043' },
-  { test: (t, fp) => /(led|发光)/i.test(t) || /led/i.test(fp), lcscPart: 'C84256' },
-  { test: (t, fp) => /0603/.test(fp + t) && /5\.1\s*k|5k1/i.test(t), lcscPart: 'C25879' },
-  { test: (t) => /5\.1\s*k|5k1/i.test(t), lcscPart: 'C17713' },
-  { test: (t) => /\b220\s*(r|ω|ohm)?\b/i.test(t), lcscPart: 'C17557' },
-  { test: (t) => /\b1\s*k\b|\b1000\s*(r|ω|ohm)?\b/i.test(t), lcscPart: 'C17513' },
-  { test: (t) => /\b10\s*k\b/i.test(t), lcscPart: 'C17414' },
-  { test: (t, fp) => /0603/.test(fp + t) && /100\s*nf|0\.1\s*uf/i.test(t), lcscPart: 'C14663' },
-  { test: (t) => /100\s*nf|0\.1\s*uf/i.test(t), lcscPart: 'C49678' },
-  { test: (t) => /10\s*uf/i.test(t), lcscPart: 'C15849' },
-  { test: (t) => /27\s*pf/i.test(t), lcscPart: 'C17526' },
-];
-
-/**
- * Deterministic LCSC part verification & auto-enrichment gate.
- * Verifies supplied LCSC IDs against the verified stock catalog, enriches common
- * passives/ICs when omitted, and flags unverified parts for live library check.
- */
+/** Catalog presence does not verify the engineering choice or authorize substitution. */
 export function verifyAndEnrichDesignParts(components: SchematicComponent[]): {
   components: SchematicComponent[];
   report: PartVerificationItem[];
@@ -628,47 +602,22 @@ export function verifyAndEnrichDesignParts(components: SchematicComponent[]): {
   const report: PartVerificationItem[] = [];
   const nextComponents = components.map((c) => {
     const rawCode = String(c.lcscPart || '').trim().toUpperCase();
-    if (rawCode && VERIFIED_LCSC_PARTS[rawCode]) {
-      const stock = VERIFIED_LCSC_PARTS[rawCode];
-      const genericFp = !c.footprint || /^(UNKNOWN|SMD|CUSTOM)$/i.test(c.footprint.trim());
-      report.push({
-        designator: c.designator,
-        requestedPart: rawCode,
-        verifiedLcscPart: rawCode,
-        status: 'verified',
-      });
-      return {
-        ...c,
-        lcscPart: rawCode,
-        footprint: genericFp ? stock.package : c.footprint,
-      };
+    const conflict = partConflict(c);
+    if (conflict) {
+      report.push({designator:c.designator,requestedPart:rawCode,status:'unverified',note:conflict});
+      return c;
     }
-    if (!rawCode) {
-      const hay = `${c.designator} ${c.name} ${c.value}`;
-      const fp = String(c.footprint || '');
-      const hitRule = STOCK_MATCHER_RULES.find((r) => r.test(hay, fp));
-      if (hitRule) {
-        const stock = VERIFIED_LCSC_PARTS[hitRule.lcscPart];
-        const genericFp = !c.footprint || /^(UNKNOWN|SMD|CUSTOM)$/i.test(c.footprint.trim());
-        report.push({
-          designator: c.designator,
-          verifiedLcscPart: stock.lcscPart,
-          status: 'enriched',
-          note: `已自动补全立创基础库编号 ${stock.lcscPart} (${stock.package})`,
-        });
-        return {
-          ...c,
-          lcscPart: stock.lcscPart,
-          footprint: genericFp ? stock.package : c.footprint,
-        };
-      }
+    if (rawCode && VERIFIED_LCSC_PARTS[rawCode]) {
+      report.push({designator:c.designator,requestedPart:rawCode,status:'catalog_match',
+        note:'本地目录收录此编号，实际型号、封装与引脚需核实'});
+      return {...c,lcscPart:rawCode};
     }
     report.push({
       designator: c.designator,
       requestedPart: rawCode || undefined,
       status: 'unverified',
       note: rawCode
-        ? `编号 ${rawCode} 不在本地已验证基础库目录，建议调用 search_lcsc_device 实时核验`
+        ? `编号 ${rawCode} 不在本地目录，建议调用 search_lcsc_device 实时核验`
         : `未指定 LCSC 编号，建议调用 search_lcsc_device 确认料号与引脚`,
     });
     return c;

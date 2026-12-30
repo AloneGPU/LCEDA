@@ -1,0 +1,718 @@
+{
+  "ok": true,
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "not_covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 36,
+    "buckLoopCount": 0,
+    "maxBuckLoopDistMm": null,
+    "decouplingCount": 5,
+    "maxDecouplingDistMm": 8.32,
+    "diffPairMaxSkewMm": null,
+    "minTrackClearanceMm": 0
+  },
+  "summary": {
+    "total": 23,
+    "errors": 18,
+    "warnings": 5
+  },
+  "findings": [
+    {
+      "id": "drc-clr-TOP-XTAL_IN-XTAL_OUT",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: XTAL_IN 与 XTAL_OUT 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 XTAL_IN 与 XTAL_OUT 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "XTAL_IN",
+        "XTAL_OUT"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 29.57,
+        "y": 22.25
+      },
+      "fixSuggestion": "拉大 XTAL_IN 与 XTAL_OUT 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-3V3-PA0",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: 3V3 与 PA0 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 3V3 与 PA0 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3",
+        "PA0"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 29.57,
+        "y": 24.25
+      },
+      "fixSuggestion": "拉大 3V3 与 PA0 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA1-PA2",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA1 与 PA2 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 PA1 与 PA2 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA1",
+        "PA2"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 29.57,
+        "y": 25.25
+      },
+      "fixSuggestion": "拉大 PA1 与 PA2 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA0-PA3",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA0 与 PA3 净间距 0.050mm < 0.127mm",
+      "description": "TOP 层上的 PA0 与 PA3 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0",
+        "PA3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 30.85,
+        "y": 26.53
+      },
+      "fixSuggestion": "拉大 PA0 与 PA3 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA0-PA4",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA0 与 PA4 净间距 0.050mm < 0.127mm",
+      "description": "TOP 层上的 PA0 与 PA4 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0",
+        "PA4"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 31.35,
+        "y": 26.53
+      },
+      "fixSuggestion": "拉大 PA0 与 PA4 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-PA0-PA5",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: PA0 与 PA5 净间距 0.050mm < 0.127mm",
+      "description": "TOP 层上的 PA0 与 PA5 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0",
+        "PA5"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 31.85,
+        "y": 26.53
+      },
+      "fixSuggestion": "拉大 PA0 与 PA5 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-USART1_RX-USART1_TX",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: USART1_RX 与 USART1_TX 净间距 0.000mm < 0.127mm",
+      "description": "TOP 层上的 USART1_RX 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "USART1_RX",
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 37.63,
+        "y": 22.75
+      },
+      "fixSuggestion": "拉大 USART1_RX 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "drc-clr-TOP-3V3-USART1_TX",
+      "code": "DRC-CLR-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线安全间距违例: 3V3 与 USART1_TX 净间距 0.020mm < 0.127mm",
+      "description": "TOP 层上的 3V3 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3",
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 37.63,
+        "y": 19.75
+      },
+      "fixSuggestion": "拉大 3V3 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。",
+      "cliPatchScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DRC-CLR-01",
+          "label": "规则 DRC-CLR-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-3V3",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: 3V3 (连接 13 个器件)",
+      "description": "原理图网络 3V3 连接了 J2, J4, C2, C4, C5, C6, C7, C8, C9, U1, U3, R3, R5，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J2",
+        "J4",
+        "C2",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "U1",
+        "U3",
+        "R3",
+        "R5"
+      ],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 3V3 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J2",
+          "label": "器件 J2"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA3",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA3 (连接 2 个器件)",
+      "description": "原理图网络 PA3 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J4",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA3"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA3 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J4",
+          "label": "器件 J4"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA4",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA4 (连接 2 个器件)",
+      "description": "原理图网络 PA4 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA4"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA4 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-PA5",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: PA5 (连接 2 个器件)",
+      "description": "原理图网络 PA5 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "J5",
+        "U1"
+      ],
+      "affectedNets": [
+        "PA5"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 PA5 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "J5",
+          "label": "器件 J5"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "pcb-unrouted-XTAL_OUT",
+      "code": "PCB-UNROUTED-01",
+      "domain": "CO_DESIGN",
+      "severity": "error",
+      "title": "PCB 未布线飞线网络: XTAL_OUT (连接 3 个器件)",
+      "description": "原理图网络 XTAL_OUT 连接了 C13, U1, Y1，PCB 铜线和过孔尚未接通所有端点。",
+      "affectedDesignators": [
+        "C13",
+        "U1",
+        "Y1"
+      ],
+      "affectedNets": [
+        "XTAL_OUT"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "在 PCB 编辑器中完成网络 XTAL_OUT 的全部走线并消除飞线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-UNROUTED-01",
+          "label": "规则 PCB-UNROUTED-01 (CO_DESIGN)"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "C13",
+          "label": "器件 C13"
+        },
+        {
+          "sourceType": "schematic_net",
+          "sourceId": "U1",
+          "label": "器件 U1"
+        }
+      ]
+    },
+    {
+      "id": "dfm-right-auto-trk-28-3",
+      "code": "DFM-RIGHT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "走线存在 90° 直角硬折: 网络 PA0 (TOP)",
+      "description": "走线在 (32.00, 38.00)mm 处形成 90° 硬折角。直角拐弯在蚀刻时易残留药水，并在高频下造成阻抗突变与尖端放电。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA0"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 32,
+        "y": 38
+      },
+      "fixSuggestion": "将网络 PA0 该折角改为两条 45° 段构成的 135° 钝角过渡，或使用圆弧走线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-RIGHT-01",
+          "label": "规则 DFM-RIGHT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-right-auto-trk-35-2",
+      "code": "DFM-RIGHT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "走线存在 90° 直角硬折: 网络 USART1_TX (TOP)",
+      "description": "走线在 (30.50, 7.00)mm 处形成 90° 硬折角。直角拐弯在蚀刻时易残留药水，并在高频下造成阻抗突变与尖端放电。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "USART1_TX"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 30.5,
+        "y": 7
+      },
+      "fixSuggestion": "将网络 USART1_TX 该折角改为两条 45° 段构成的 135° 钝角过渡，或使用圆弧走线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-RIGHT-01",
+          "label": "规则 DFM-RIGHT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-right-auto-trk-60-1",
+      "code": "DFM-RIGHT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "走线存在 90° 直角硬折: 网络 XTAL_IN (TOP)",
+      "description": "走线在 (27.90, 22.00)mm 处形成 90° 硬折角。直角拐弯在蚀刻时易残留药水，并在高频下造成阻抗突变与尖端放电。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "XTAL_IN"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 27.9,
+        "y": 22
+      },
+      "fixSuggestion": "将网络 XTAL_IN 该折角改为两条 45° 段构成的 135° 钝角过渡，或使用圆弧走线。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-RIGHT-01",
+          "label": "规则 DFM-RIGHT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-dead-auto-fanout-7-27.90|22.25",
+      "code": "DFM-DEAD-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线悬空死端: 网络 XTAL_OUT (TOP)",
+      "description": "网络 XTAL_OUT 的走线端点 (27.90, 22.25)mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "XTAL_OUT"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 27.9,
+        "y": 22.25
+      },
+      "fixSuggestion": "删除该死端线头，或延伸至目标焊盘/过孔完成连接。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DEAD-01",
+          "label": "规则 DFM-DEAD-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-dead-auto-fanout-13-30.85|28.20",
+      "code": "DFM-DEAD-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线悬空死端: 网络 PA3 (TOP)",
+      "description": "网络 PA3 的走线端点 (30.85, 28.20)mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 30.85,
+        "y": 28.2
+      },
+      "fixSuggestion": "删除该死端线头，或延伸至目标焊盘/过孔完成连接。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DEAD-01",
+          "label": "规则 DFM-DEAD-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-dead-auto-fanout-14-31.35|28.20",
+      "code": "DFM-DEAD-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线悬空死端: 网络 PA4 (TOP)",
+      "description": "网络 PA4 的走线端点 (31.35, 28.20)mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA4"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 31.35,
+        "y": 28.2
+      },
+      "fixSuggestion": "删除该死端线头，或延伸至目标焊盘/过孔完成连接。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DEAD-01",
+          "label": "规则 DFM-DEAD-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-dead-auto-fanout-15-31.85|28.20",
+      "code": "DFM-DEAD-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线悬空死端: 网络 PA5 (TOP)",
+      "description": "网络 PA5 的走线端点 (31.85, 28.20)mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "PA5"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 31.85,
+        "y": 28.2
+      },
+      "fixSuggestion": "删除该死端线头，或延伸至目标焊盘/过孔完成连接。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DEAD-01",
+          "label": "规则 DFM-DEAD-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-dead-auto-fanout-20-39.30|19.75",
+      "code": "DFM-DEAD-01",
+      "domain": "DFM",
+      "severity": "error",
+      "title": "走线悬空死端: 网络 3V3 (TOP)",
+      "description": "网络 3V3 的走线端点 (39.30, 19.75)mm 既不落在同网焊盘、过孔上，也未与其它同网走线相接，属于悬空死端线头，会形成天线效应并造成飞线残留。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 39.3,
+        "y": 19.75
+      },
+      "fixSuggestion": "删除该死端线头，或延伸至目标焊盘/过孔完成连接。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-DEAD-01",
+          "label": "规则 DFM-DEAD-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-redundant-auto-trk-43-auto-trk-48",
+      "code": "DFM-REDUNDANT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "存在冗余并行重复走线: 网络 SWDIO (TOP)",
+      "description": "同一网络 SWDIO 在 TOP 层有两段起止点几乎重合的走线（39.30, 20.75）→（39.00, 21.00）mm，属于冗余双线，会虚增铜量并干扰阻抗判断。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "SWDIO"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 39.3,
+        "y": 20.75
+      },
+      "fixSuggestion": "删除网络 SWDIO 的重复走线，只保留一条。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-REDUNDANT-01",
+          "label": "规则 DFM-REDUNDANT-01 (DFM)"
+        }
+      ]
+    },
+    {
+      "id": "dfm-redundant-auto-trk-80-auto-trk-86",
+      "code": "DFM-REDUNDANT-01",
+      "domain": "DFM",
+      "severity": "warning",
+      "title": "存在冗余并行重复走线: 网络 3V3 (TOP)",
+      "description": "同一网络 3V3 在 TOP 层有两段起止点几乎重合的走线（27.90, 23.75）→（31.00, 24.00）mm，属于冗余双线，会虚增铜量并干扰阻抗判断。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "3V3"
+      ],
+      "location": {
+        "view": "pcb",
+        "x": 27.9,
+        "y": 23.75
+      },
+      "fixSuggestion": "删除网络 3V3 的重复走线，只保留一条。",
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "DFM-REDUNDANT-01",
+          "label": "规则 DFM-REDUNDANT-01 (DFM)"
+        }
+      ]
+    }
+  ]
+}

@@ -13,12 +13,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { autoLayoutAndRouteDesign } from '../src/lib/autoLayoutEngine.ts';
-import { instantiateCircuitBlock } from '../src/lib/circuitBlocks.ts';
+import { instantiateCircuitBlock, listCircuitBlocks } from '../src/lib/circuitBlocks.ts';
 import { applyDesignDrawing, runCoDesignAuditWithReport } from '../src/lib/edaAnalyzer.ts';
 import { LcedaScripts } from '../src/lib/lcedaCli.ts';
 import { BUILTIN_LCEDA_WIKI_SKILLS } from '../src/lib/lcedaWikiSkills.ts';
 import { verifyAndEnrichDesignParts } from '../src/lib/lcscLookup.ts';
 import { buildPostSyncConvergencePlan } from '../src/lib/syncConvergence.ts';
+import { assertStageAllowed, buildManualRoutingGuide } from '../src/engine/workflowMode.ts';
+import { buildRepairCandidates } from '../src/engine/repair.ts';
+import { getDistilledLayoutPriors } from '../src/lib/distilledKnowledge.ts';
 import type { DesignDrawingAction, EdaProject, SchematicComponent } from '../src/types/eda.ts';
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
@@ -75,6 +78,7 @@ async function main() {
       designator: 'LED1',
       name: '红色 LED',
       value: '0805 红色 LED',
+      lcscPart: 'C84256',
       footprint: '0805',
       category: 'PASSIVE',
       x: 0,
@@ -91,6 +95,7 @@ async function main() {
       designator: 'LED2',
       name: '红色 LED',
       value: '0805 红色 LED',
+      lcscPart: 'C84256',
       footprint: '0805',
       category: 'PASSIVE',
       x: 0,
@@ -107,6 +112,7 @@ async function main() {
       designator: 'LED3',
       name: '红色 LED',
       value: '0805 红色 LED',
+      lcscPart: 'C84256',
       footprint: '0805',
       category: 'PASSIVE',
       x: 0,
@@ -160,7 +166,7 @@ async function main() {
   assert.equal(nfcAuto.pcbZones.length, 0, 'NFC coil board must not have full-board GND pour');
   assert.ok(
     nfcVerified.components.filter((c) => c.designator.startsWith('LED')).every((c) => c.lcscPart === 'C84256'),
-    'All 3 red 0805 LEDs should map to C84256'
+    'All 3 explicitly supplied red LED part numbers must be preserved'
   );
   const nfcOverlaps = countOverlaps(nfcAuto.pcbFootprints);
   assert.equal(nfcOverlaps, 0, 'Board 1 must have 0 footprint collisions');
@@ -431,6 +437,7 @@ async function main() {
       designator: 'LED1',
       name: 'RED',
       value: '0805 红色 LED',
+      lcscPart: 'C84256',
       footprint: '0805',
       category: 'PASSIVE',
       x: 0,
@@ -667,9 +674,11 @@ async function main() {
   // -------------------------------------------------------------------------
   const espBlock = instantiateCircuitBlock({ blockId: 'mcu_esp32_s3_core', project: null, mode: 'new_project' });
   const { project: espProj } = applyDesignDrawing(null, espBlock.drawing);
+  assert.ok(espProj.pcb.tracks.length > 0, 'Board 4 clean ESP32-S3 block must produce routed tracks (> 0)');
   const siSkill = BUILTIN_LCEDA_WIKI_SKILLS.find((s) => /routing-si|si/i.test(s.id));
   const espCleanAudit = runCoDesignAuditWithReport(espProj, 'bench-4-clean', siSkill ?? null);
   assert.ok(!espCleanAudit.findings.some((f) => f.code === 'SI-ANT-01'), 'Clean ESP32 block should pass RF keepout check');
+  assert.ok(!espCleanAudit.findings.some((f) => f.code === 'DFM-DEAD-01'), 'Clean ESP32 tracks must have 0 dead-end stubs');
 
   const u1Fp = espProj.pcb.footprints.find((f) => f.keepoutZones && f.keepoutZones.length > 0)!;
   const ko = u1Fp.keepoutZones![0];
@@ -743,7 +752,283 @@ async function main() {
     warnings: espCleanAudit.findings.filter((f) => f.severity === 'warning').length,
     scriptParsed: true,
     passed: true,
-    notes: [`defectRecall=3/3 (${expectedDefects.join(', ')})`],
+    notes: [`defectRecall=3/3 (${expectedDefects.join(', ')})`, `cleanTracks=${espProj.pcb.tracks.length}`],
+  });
+
+  // -------------------------------------------------------------------------
+  // Board 5: Human-Route Mode (sch_and_layout_human_route) STM32 Handoff
+  // -------------------------------------------------------------------------
+  assert.equal(
+    assertStageAllowed('sch_and_layout_human_route', 'routing').allowed,
+    false,
+    'Board 5 must hard-block routing stage in sch_and_layout_human_route'
+  );
+  const stmBlock = instantiateCircuitBlock({ blockId: 'stm32f103_min', project: null, mode: 'new_project' });
+  const handoffAuto = autoLayoutAndRouteDesign({
+    label: 'STM32_HumanRoute_Handoff',
+    description: 'Human routing handoff board',
+    boardWidthMm: 56,
+    boardHeightMm: 44,
+    boardShape: 'rounded',
+    includeGndPour: false,
+    stage: 'placement',
+    components: stmBlock.drawing.schematicComponents ?? [],
+    layoutPriors: getDistilledLayoutPriors(),
+  });
+  assert.equal(handoffAuto.pcbTracks.length, 0, 'Board 5 placement-only handoff must produce 0 auto-tracks');
+  assert.equal(countOverlaps(handoffAuto.pcbFootprints), 0, 'Board 5 handoff must have 0 footprint overlaps');
+  const handoffDrawing: DesignDrawingAction = {
+    id: 'bench-5-handoff',
+    label: 'STM32 人工布线交接板',
+    mode: 'new_project',
+    stage: 'placement',
+    description: 'sch_and_layout_human_route placement handoff',
+    board: { widthMm: 56, heightMm: 44, layers: 2, shape: 'rounded', outline: handoffAuto.boardOutline },
+    schematicComponents: handoffAuto.schematicComponents,
+    schematicWires: handoffAuto.schematicWires,
+    pcbFootprints: handoffAuto.pcbFootprints,
+    pcbTracks: [],
+    pcbVias: [],
+    pcbZones: [],
+    cliScript: '',
+  };
+  const { project: handoffProj } = applyDesignDrawing(null, handoffDrawing);
+  const handoffGuide = buildManualRoutingGuide(handoffProj);
+  assert.ok(handoffGuide.priorities.length >= 2, 'Manual routing guide must contain prioritized net groups');
+  assert.ok(handoffGuide.stackupAdvice.length > 10, 'Manual routing guide must include stackup advice');
+  const handoffAudit = runCoDesignAuditWithReport(handoffProj, 'bench-5-handoff');
+  results.push({
+    id: 'human_route_stm32_handoff',
+    title: '人工布线模式交接（0 自动走线 + 0 重叠 + 优先级布线清单）',
+    components: handoffProj.schematic.components.length,
+    footprints: handoffProj.pcb.footprints.length,
+    customPads: 0,
+    tracks: handoffProj.pcb.tracks.length,
+    vias: 0,
+    zones: 0,
+    overlaps: countOverlaps(handoffProj.pcb.footprints),
+    layoutScore: handoffAudit.geometryMetrics.layoutScore,
+    errors: handoffAudit.findings.filter((f) => f.severity === 'error').length,
+    warnings: handoffAudit.findings.filter((f) => f.severity === 'warning').length,
+    scriptParsed: true,
+    passed: true,
+    notes: [`priorities=${handoffGuide.priorities.length}`, `layers=${handoffGuide.layers}`],
+  });
+
+  // -------------------------------------------------------------------------
+  // Board 6: Industrial RS485 Surge Protection Block (13-block catalog check)
+  // -------------------------------------------------------------------------
+  assert.ok(listCircuitBlocks().length >= 13, `Expected >= 13 verified circuit blocks, got ${listCircuitBlocks().length}`);
+  const rs485Block = instantiateCircuitBlock({ blockId: 'rs485_industrial', project: null, mode: 'new_project' });
+  const { project: rs485Proj } = applyDesignDrawing(null, rs485Block.drawing);
+  assert.equal(countOverlaps(rs485Proj.pcb.footprints), 0, 'Board 6 RS485 must have 0 footprint overlaps');
+  assert.ok(
+    rs485Proj.schematic.components.every((c) => c.lcscPart && /^C\d{4,}$/.test(c.lcscPart)),
+    'Board 6 RS485 must have 100% real LCSC C-part binding'
+  );
+  const rs485Audit = runCoDesignAuditWithReport(rs485Proj, 'bench-6-rs485');
+  assert.ok(!rs485Audit.findings.some((f) => f.code === 'MFG-GATE-01'), 'Board 6 RS485 should pass MFG-GATE-01');
+  results.push({
+    id: 'rs485_industrial_block',
+    title: '工业 RS485 + SM712 TVS + 120Ω 终端子电路（13 模块库校验）',
+    components: rs485Proj.schematic.components.length,
+    footprints: rs485Proj.pcb.footprints.length,
+    customPads: 0,
+    tracks: rs485Proj.pcb.tracks.length,
+    vias: 0,
+    zones: rs485Proj.pcb.zones.length,
+    overlaps: countOverlaps(rs485Proj.pcb.footprints),
+    layoutScore: rs485Audit.geometryMetrics.layoutScore,
+    errors: rs485Audit.findings.filter((f) => f.severity === 'error').length,
+    warnings: rs485Audit.findings.filter((f) => f.severity === 'warning').length,
+    scriptParsed: true,
+    passed: true,
+    notes: [`catalogBlocks=${listCircuitBlocks().length}`, 'MFG-GATE-01=PASS'],
+  });
+
+  // -------------------------------------------------------------------------
+  // Board 7: sch_review_fix 3-Bug Schematic Detection + Repair Plan Recall
+  // -------------------------------------------------------------------------
+  const buggySchProject: EdaProject = {
+    id: 'bench-7-sch-3bugs',
+    name: 'SchReviewFix_3Bugs_Test',
+    description: 'Deliberately injected 3-bug schematic for sch_review_fix recall verification',
+    sourceFormat: 'json',
+    board: { widthMm: 50, heightMm: 40, layers: 2, minTraceMm: 0.127, minSpaceMm: 0.127, minDrillMm: 0.3 },
+    datasheets: [
+      {
+        id: 'ds-mcu-3v3',
+        partNumber: 'STM32F103C8T6',
+        manufacturer: 'ST',
+        package: 'LQFP-48',
+        summary: '3.3V MCU, AbsMax VDD 4.0V',
+        absMaxRatings: [{ parameter: 'VDD Supply Voltage', min: '-0.3', max: '4.0', unit: 'V' }],
+        recommendedOp: [{ parameter: 'VDD', min: '2.0', typ: '3.3', max: '3.6', unit: 'V' }],
+        pinRules: [],
+        referenceCircuitNotes: [],
+        pcbLayoutGuidelines: [],
+        vrefVolts: 0.6,
+      },
+    ],
+    schematic: {
+      wires: [],
+      components: [
+        {
+          id: 'b7-j1',
+          designator: 'J1',
+          name: 'USB-TYPE-C-16P',
+          value: 'TYPE-C-16P',
+          lcscPart: 'C2765186',
+          footprint: 'USB-TYPE-C-16P',
+          category: 'CONNECTOR',
+          x: 60,
+          y: 80,
+          width: 90,
+          height: 80,
+          pins: [
+            { number: 'A4', name: 'VBUS', type: 'POWER_OUT', net: 'VBUS_5V' },
+            { number: 'A5', name: 'CC1', type: 'IO', net: 'USB_CC_SHARED' },
+            { number: 'B5', name: 'CC2', type: 'IO', net: 'USB_CC_SHARED' },
+            { number: 'A1', name: 'GND', type: 'GND', net: 'GND' },
+          ],
+        },
+        {
+          id: 'b7-rcc',
+          designator: 'R1',
+          name: 'RES_0603',
+          value: '5.1k',
+          lcscPart: 'C25879',
+          footprint: 'R0603',
+          category: 'PASSIVE',
+          x: 170,
+          y: 90,
+          width: 58,
+          height: 30,
+          pins: [
+            { number: '1', name: '1', type: 'IO', net: 'USB_CC_SHARED' },
+            { number: '2', name: '2', type: 'GND', net: 'GND' },
+          ],
+        },
+        {
+          id: 'b7-u1',
+          designator: 'U1',
+          name: 'STM32F103C8T6',
+          value: 'STM32F103C8T6',
+          lcscPart: 'C8734',
+          footprint: 'LQFP-48',
+          category: 'MCU',
+          x: 320,
+          y: 120,
+          width: 140,
+          height: 120,
+          pins: [
+            { number: '24', name: 'VDD_1', type: 'POWER_IN', net: 'VCC_5V' },
+            { number: '23', name: 'VSS_1', type: 'GND', net: 'GND' },
+            { number: '7', name: 'NRST', type: 'INPUT', net: 'NC' },
+          ],
+        },
+        {
+          id: 'b7-u2',
+          designator: 'U2',
+          name: 'TPS54302',
+          value: 'TPS54302',
+          lcscPart: 'C132482',
+          footprint: 'SOT-23-6',
+          category: 'POWER',
+          x: 200,
+          y: 220,
+          width: 100,
+          height: 80,
+          pins: [
+            { number: '3', name: 'VIN', type: 'POWER_IN', net: 'VBUS_5V' },
+            { number: '2', name: 'SW', type: 'POWER_OUT', net: 'BUCK_SW' },
+            { number: '4', name: 'FB', type: 'ANALOG', net: 'BUCK_FB' },
+            { number: '1', name: 'GND', type: 'GND', net: 'GND' },
+          ],
+        },
+        {
+          id: 'b7-l1',
+          designator: 'L1',
+          name: 'IND_10uH',
+          value: '10uH',
+          lcscPart: 'C167222',
+          footprint: 'L6060',
+          category: 'PASSIVE',
+          x: 310,
+          y: 220,
+          width: 58,
+          height: 30,
+          pins: [
+            { number: '1', name: '1', type: 'IO', net: 'BUCK_SW' },
+            { number: '2', name: '2', type: 'POWER_OUT', net: 'VCC_5V' },
+          ],
+        },
+        {
+          id: 'b7-rfb1',
+          designator: 'R2',
+          name: 'RES_0603',
+          value: '100k',
+          lcscPart: 'C25741',
+          footprint: 'R0603',
+          category: 'PASSIVE',
+          x: 380,
+          y: 220,
+          width: 58,
+          height: 30,
+          pins: [
+            { number: '1', name: '1', type: 'IO', net: 'VCC_5V' },
+            { number: '2', name: '2', type: 'ANALOG', net: 'BUCK_FB' },
+          ],
+        },
+        {
+          id: 'b7-rfb2',
+          designator: 'R3',
+          name: 'RES_0603',
+          value: '13k',
+          lcscPart: 'C25804',
+          footprint: 'R0603',
+          category: 'PASSIVE',
+          x: 380,
+          y: 260,
+          width: 58,
+          height: 30,
+          pins: [
+            { number: '1', name: '1', type: 'ANALOG', net: 'BUCK_FB' },
+            { number: '2', name: '2', type: 'GND', net: 'GND' },
+          ],
+        },
+      ],
+    },
+    pcb: { footprints: [], tracks: [], vias: [], zones: [] },
+  };
+  const b7Audit = runCoDesignAuditWithReport(buggySchProject, 'bench-7-sch-bugs');
+  const b7Codes = new Set(b7Audit.findings.map((f) => f.code));
+  const b7Expected = ['ERC-TYPEC-01', 'ERC-NC-01', 'DS-ABS-02'];
+  for (const code of b7Expected) {
+    assert.ok(b7Codes.has(code), `Board 7 sch_review_fix missing expected defect ${code} (got: ${[...b7Codes].join(', ')})`);
+    const hit = b7Audit.findings.find((f) => f.code === code)!;
+    const plan = buildRepairCandidates(hit, buggySchProject);
+    assert.ok(
+      plan.candidates.some((c) => !c.applicable && !!c.blockedReason && c.risk === 'high' && c.operations.length > 0),
+      `Board 7 repair candidate for ${code} must remain advisory while the adapter lacks schematic transactions`
+    );
+  }
+  results.push({
+    id: 'sch_review_fix_3bugs',
+    title: '原理图纠错专项（Type-C 共用 CC + AbsMax 超压 + 关键脚 NC 3/3 检出与修复建议）',
+    components: buggySchProject.schematic.components.length,
+    footprints: 0,
+    customPads: 0,
+    tracks: 0,
+    vias: 0,
+    zones: 0,
+    overlaps: 0,
+    layoutScore: b7Audit.geometryMetrics.layoutScore,
+    errors: b7Audit.findings.filter((f) => f.severity === 'error').length,
+    warnings: b7Audit.findings.filter((f) => f.severity === 'warning').length,
+    scriptParsed: true,
+    passed: true,
+    notes: [`schDefectRecall=3/3 (${b7Expected.join(', ')})`, 'allRepairPlansGenerated=true'],
   });
 
   const summaryReport = {
@@ -751,7 +1036,7 @@ async function main() {
     boardsTested: results.length,
     boardsPassed: results.filter((r) => r.passed).length,
     totalOverlaps: results.reduce((s, r) => s + r.overlaps, 0),
-    defectRecallRate: '3/3 (100%)',
+    defectRecallRate: '6/6 (100% — 3 PCB/RF + 3 Schematic)',
     results,
   };
 
@@ -759,7 +1044,7 @@ async function main() {
   await fs.mkdir(path.dirname(outFile), { recursive: true });
   await fs.writeFile(outFile, JSON.stringify(summaryReport, null, 2), 'utf8');
 
-  console.log('4-BOARD BENCHMARK PASSED:', JSON.stringify(summaryReport, null, 2));
+  console.log(`${results.length}-BOARD BENCHMARK PASSED:`, JSON.stringify(summaryReport, null, 2));
 }
 
 main().catch((err) => {

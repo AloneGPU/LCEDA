@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "snapshotId": "live-snapshot",
+  "verificationScope": "rule_based_only",
+  "disclaimer": "本报告基于确定性规则合规检查与几何指标评估，不替代 SPICE 瞬态/环路仿真、热分析与 EMC 实测验证。",
+  "coverageSummary": [
+    {
+      "area": "原理图 ERC 与电源极性/冲突校验",
+      "status": "covered",
+      "method": "确定性网表拓扑图检查",
+      "note": "覆盖单端悬空、EN/NRST、NC 关键引脚、多驱动源冲突、推挽冲突、电源轨短接、I2C 上拉与 USB DP/DM 反接。"
+    },
+    {
+      "area": "Datasheet Vref 分压与极限耐压校核",
+      "status": "partially_covered",
+      "method": "公式与 AbsMax 规则绑定",
+      "note": "尚未绑定 Datasheet，仅执行通用网络校验。"
+    },
+    {
+      "area": "PCB 间距 DRC 与嘉立创 DFM 工艺",
+      "status": "covered",
+      "method": "二维线段几何间距 + 工艺阈值",
+      "note": "精确计算同层异网络线距、最小线宽与过孔孔径/焊环宽度。"
+    },
+    {
+      "area": "去耦距离、Buck 热环路与差分等长",
+      "status": "partially_covered",
+      "method": "几何质心距与走线总长评估",
+      "note": "提供量化距离与长度偏差指标，不替代三维电磁场提取与回流平面阻抗分析。"
+    },
+    {
+      "area": "丝印压焊盘与装配可制造性",
+      "status": "not_covered",
+      "method": "丝印包围盒与焊盘矩形交叠计算",
+      "note": "未采集到丝印数据：请在「CLI 与 MCP」页重新捕获实时工程以启用 DFM-SILK-01。"
+    },
+    {
+      "area": "电源环路稳定性、SPICE 瞬态与 EMC/热仿真",
+      "status": "not_covered",
+      "method": "未内置电路仿真引擎",
+      "note": "嘉立创EDA专业版及当前内核不执行 SPICE 仿真，复杂模拟/电源需在外部 ngspice 或实测中验证。"
+    }
+  ],
+  "geometryMetrics": {
+    "layoutScore": 98,
+    "buckLoopCount": 0,
+    "maxBuckLoopDistMm": null,
+    "decouplingCount": 5,
+    "maxDecouplingDistMm": 7.4,
+    "diffPairMaxSkewMm": null,
+    "minTrackClearanceMm": null
+  },
+  "summary": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1
+  },
+  "findings": [
+    {
+      "id": "pcb-pour-none",
+      "code": "PCB-POUR-NONE",
+      "domain": "PCB_SI",
+      "severity": "warning",
+      "title": "PCB 未设置 GND 参考地铺铜区",
+      "description": "当前板卡未检测到任何 GND 铺铜区域，高速信号与电源回流阻抗高、EMI 抗扰度差且不利于芯片散热。",
+      "affectedDesignators": [],
+      "affectedNets": [
+        "GND"
+      ],
+      "location": {
+        "view": "pcb"
+      },
+      "fixSuggestion": "建议在底层 (BOTTOM) 整板铺设 GND 铜皮并内缩板边 0.4mm，配合多个接地过孔缝合。",
+      "patchAction": {
+        "id": "patch-add-gnd-pour",
+        "label": "一键添加底层 GND 整板铺铜 (内缩 0.4mm)",
+        "target": "pcb",
+        "description": "在 PCB BOTTOM 层添加完整 GND 参考地平面并自动避让板边",
+        "changes": {
+          "addGndCopperPour": {
+            "layer": "BOTTOM",
+            "marginMm": 0.4
+          }
+        },
+        "cliScript": "lceda-pro invoke --session \"$S\" --code \"\nconst __num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };\nconst __pick = (o, fn, prop, fb) => {\n  try { if (o && typeof o[fn] === 'function') { const v = o[fn](); if (v !== undefined && v !== null) return v; } } catch (e) {}\n  return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;\n};\nconst __safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };\nconst __arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);\nconst __b64 = (blob) => new Promise((res) => {\n  try {\n    const fr = new FileReader();\n    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');\n    fr.onerror = () => res('');\n    fr.readAsDataURL(blob);\n  } catch (e) { res(''); }\n});\nconst __cls = (names) => {\n  for (const n of names) {\n    try { if (eda && eda[n]) return { name: n, api: eda[n] }; } catch (e) {}\n  }\n  return { name: null, api: null };\n};\n\nconst erc = await __safe(async () => {\n  await eda.sch_Document.save();\n  await __safe(() => eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }), null);\n  const verbose = await eda.sch_Drc.check(true, false, true);\n  return __arr(verbose).map((v) => ({\n    rule: v && v.rule, type: v && v.type,\n    primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n  }));\n}, { error: 'sch_Drc unavailable' });\nconst drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);\nconst drc = drcPassed ? [] : await __safe(async () => __arr(await eda.pcb_Drc.checkDetailed()).map((v) => ({\n  rule: v && v.rule, type: v && v.type,\n  primitives: __arr(v && v.primitives).map((p) => (p && (p.name || p.designator)) || String(p)),\n})), []);\nreturn {\n  erc: { count: __arr(erc).length, violations: __arr(erc) },\n  drc: { passed: Boolean(drcPassed), count: __arr(drc).length, violations: __arr(drc) },\n};\n\" --ext-uuid eda"
+      },
+      "evidenceRefs": [
+        {
+          "sourceType": "audit_rule",
+          "sourceId": "PCB-POUR-NONE",
+          "label": "规则 PCB-POUR-NONE (PCB_SI)"
+        }
+      ]
+    }
+  ]
+}

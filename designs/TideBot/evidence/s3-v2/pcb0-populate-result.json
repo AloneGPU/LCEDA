@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "value": {
+    "blankPreview": "",
+    "updateRes": false,
+    "vPadCount": 0,
+    "vPads": [],
+    "vPolys": 0,
+    "createdDev": null,
+    "devErr": "[object Object]",
+    "devInfo": null
+  },
+  "logs": [],
+  "durationMs": 2882,
+  "stdout": "{\"ok\":true,\"value\":{\"blankPreview\":\"\",\"updateRes\":false,\"vPadCount\":0,\"vPads\":[],\"vPolys\":0,\"createdDev\":null,\"devErr\":\"[object Object]\",\"devInfo\":null},\"logs\":[],\"durationMs\":2882}",
+  "stderr": "",
+  "argv": [
+    "invoke",
+    "--session",
+    "da39c1b5-347e-4e4e-88ed-58192e2f33eb",
+    "--code-file",
+    "C:\\Users\\31569\\AppData\\Local\\Temp\\lceda-copilot\\script-d57c66bfb114.js",
+    "--ext-uuid",
+    "eda",
+    "--timeout",
+    "120000"
+  ],
+  "display": "lceda-pro invoke --session da39c1b5-347e-4e4e-88ed-58192e2f33eb --code-file \"C:\\\\Users\\\\31569\\\\AppData\\\\Local\\\\Temp\\\\lceda-copilot\\\\script-d57c66bfb114.js\" --ext-uuid eda --timeout 120000"
+}

@@ -1,0 +1,99 @@
+{
+  "ok": true,
+  "source": "file",
+  "topology": {
+    "projectName": "CoreS3-interfaces.net",
+    "componentCount": 4,
+    "footprintCount": 0,
+    "detectedVoltageDomains": [],
+    "powerRails": [],
+    "buses": [
+      {
+        "type": "I2C",
+        "nets": [
+          "I2C_SYS_SDA",
+          "I2C_SYS_SCL"
+        ],
+        "devices": [
+          "MCU",
+          "TOUCH",
+          "IMU"
+        ],
+        "notes": "未检测到 I2C 上拉电阻，新增 I2C 器件前请补全 4.7kΩ 上拉"
+      },
+      {
+        "type": "SPI",
+        "nets": [
+          "SPI_LCD_MOSI",
+          "SPI_LCD_SCK"
+        ],
+        "devices": [
+          "MCU",
+          "LCD"
+        ],
+        "notes": "SPI 高速同步总线"
+      }
+    ],
+    "mcuPinMap": [
+      {
+        "designator": "MCU",
+        "value": "ESP32-S3",
+        "totalPins": 6,
+        "usedPins": [
+          {
+            "number": "G12",
+            "name": "PG12",
+            "net": "I2C_SYS_SDA",
+            "type": "IO"
+          },
+          {
+            "number": "G11",
+            "name": "PG11",
+            "net": "I2C_SYS_SCL",
+            "type": "IO"
+          },
+          {
+            "number": "G37",
+            "name": "PG37",
+            "net": "SPI_LCD_MOSI",
+            "type": "IO"
+          },
+          {
+            "number": "G36",
+            "name": "PG36",
+            "net": "SPI_LCD_SCK",
+            "type": "IO"
+          },
+          {
+            "number": "G3",
+            "name": "PG3",
+            "net": "LCD_CS",
+            "type": "IO"
+          },
+          {
+            "number": "G35",
+            "name": "PG35",
+            "net": "LCD_DC",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      }
+    ],
+    "nextDesignators": {
+      "U": "U1",
+      "R": "R1",
+      "C": "C1",
+      "L": "L1",
+      "D": "D1",
+      "J": "J1",
+      "Y": "Y1"
+    },
+    "suggestedFreePcbSlot": {
+      "x": 40,
+      "y": 30,
+      "boardWidthMm": 80,
+      "boardHeightMm": 60
+    }
+  }
+}

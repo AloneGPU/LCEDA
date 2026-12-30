@@ -173,6 +173,20 @@ export const LCEDA_WIKI_GUIDANCE_CARDS: WikiGuidanceCard[] = [
     ],
     fixPrescription: '将打在 SMD 焊盘上的过孔外移扇出（或升级 6 层沉金树脂塞孔盘中孔），铺铜连接改为十字梅花发散焊盘，移开压焊盘丝印，高压网络拉大间距并开隔离槽。',
   },
+  {
+    id: 'wiki-jlceda-exam-rubric',
+    topic: '嘉立创认证 PCB Layout 初级考试评分细则与 100 分制红线',
+    sourceUrl: 'https://wiki.lceda.cn/zh-hans/design-production/pcb-design/layout-guidance.html',
+    keywords: /考试|评分|认证|打分|扣分|泪滴|重铺铜|隔离地|iso_gnd|drv8876|电机|过孔上限|uart|丝印高度|arial|rubric|exam/i,
+    summary: '100 分制（75 分合格）：0 DRC、100% 布通、零干涉为一票否决红线；信号≥10mil、电源≥25mil、2A 主干≥60mil，单信号网≤2过孔，USB/UART 禁换层。',
+    rules: [
+      '一票否决（0 分红线）：PCB DRC 必须 0 错误（添加圆弧/线条泪滴后必须立即重建铺铜！）、网络 100% 布通、禁止器件重叠/越板框/轮廓内放件（抬高 OLED 改装配层除外）。',
+      '规则与线宽：1oz 线距 6mil、信号 ≥10mil、电源类 PWR_Class 默认 25mil/最小 13.5mil、2A 大电流主路径（如 +9V/电机驱动）≥60mil，过孔最小 12/24mil。',
+      '布线与隔离：晶振靠 MCU 禁放板边、禁底层走线并顶层包地；USB（DP/DM/UD+/UD-）与 UART（MCU_TX/RX）顶层直连严禁打孔换层；同信号网络过孔 ≤2 个；GND 与 ISO_GND 分域隔离顶底完整铺铜。',
+      '丝印与工艺扣分项（15 分，一处扣 1 分）：Arial 字体 ≥45mil、顶层朝向 ≤2 个方向；严禁直角/锐角、断头线、未从焊盘末端引出、从阻容感两焊盘中间穿过、线宽大于焊盘宽度、非 EP 盘中孔、丝印压焊盘/重叠。',
+    ],
+    fixPrescription: '对照 100 分评分卡逐项清零：消除直角/锐角与断头线、删除 USB/UART 换层过孔、限制单信号网过孔 ≤2 个、调小超焊盘宽走线、整理丝印 ≥45mil 且 ≤2 方向，加泪滴后必跑重建铺铜并确认 0 DRC。',
+  },
 ];
 
 function makeBuiltinRules(items: Array<Omit<CustomSkillRule, 'id' | 'enabled' | 'source'>>, prefix: string): CustomSkillRule[] {
@@ -596,6 +610,56 @@ export const BUILTIN_LCEDA_WIKI_SKILLS: CustomSkillProfile[] = [
     compiledSkillMd: `# 嘉立创官方·常见硬件翻车与设计报错纠错专集\n\n覆盖嘉立创 Wiki \`design-error-solve/error-01~03\` 及全站高频实测翻车纠错处方，详见 \`references/lceda-wiki-dfm-and-error-solving.md\`。`,
     createdAt: '嘉立创 Wiki 官方内置',
   },
+  {
+    id: 'builtin-wiki-exam-rubric',
+    name: '嘉立创认证·PCB Layout 初级考试严苛标准（100分制）',
+    targetDomain: '嘉立创初级认证 / 隔离电机控制板 / 竞赛与教学评估板',
+    hardwareBrief:
+      '基于嘉立创 EDA《PCB Layout 工程师（初级）专业技术证书考试说明》提炼：10/25/60mil 分级线宽、12/24mil 过孔、单信号网≤2过孔、USB/UART禁换层、Arial≥45mil 丝印≤2朝向、加泪滴必重建铺铜与 0 DRC 一票否决红线。',
+    fabConstraints: {
+      boardLayers: 2,
+      copperOz: 1,
+      minTraceMm: 0.254,
+      minSpaceMm: 0.152,
+      minDrillMm: 0.305,
+      preferredPackage: '0603',
+      impedanceRules: '常规信号 10mil、电源 PWR_Class 默认 25mil（局部可缩 13.5mil）、2A 电机/电源主干 ≥60mil；USB/UART 顶层禁换层',
+    },
+    boundPartNumbers: [],
+    referenceTopologySummary:
+      '0 DRC + 100% 布通率 + 0 物理干涉为一票否决红线；GND/ISO_GND 分域隔离顶底铺铜；单信号网过孔 ≤2；加泪滴后必重建铺铜。',
+    customRules: makeBuiltinRules(
+      [
+        {
+          category: 'DRC',
+          severity: 'error',
+          title: '[EXAM-VETO] 0 DRC 错误、100% 布通率、加泪滴后必须重建铺铜',
+          ruleText: 'PCB DRC 必须 0 错误、0 飞线、0 器件重叠/越界；任何泪滴操作完成后必须执行重建铺铜并复跑 DRC。',
+        },
+        {
+          category: 'DRC',
+          severity: 'warning',
+          title: '[EXAM-PWR] 分级线宽：信号 ≥10mil、电源 ≥25mil、2A 主干 ≥60mil',
+          ruleText: '常规信号线宽 10mil、电源网络类 PWR_Class 默认 25mil（局部可缩 13.5mil），2A 级电源/电机路径必须 ≥60mil 且导线宽度不得大于所连焊盘宽度。',
+        },
+        {
+          category: 'LAYOUT',
+          severity: 'error',
+          title: '[EXAM-VIA] USB/UART/晶振禁打孔换层，单信号网过孔 ≤2 个',
+          ruleText: 'USB_DP/DM/UD+/UD- 与 MCU_TX/RX 必须在顶层连接严禁打孔换层；晶振短直禁底层走线并顶层包地；同信号网络过孔总数 ≤2 个。',
+        },
+        {
+          category: 'LAYOUT',
+          severity: 'warning',
+          title: '[EXAM-CRAFT] 严禁直角/锐角、断头线、阻容焊盘中穿线、非 EP 盘中孔',
+          ruleText: '走线须从焊盘末端引出，杜绝直角/锐角/断头线与非芯片散热焊盘（EP）上的盘中孔；丝印采用 Arial ≥45mil、顶层朝向 ≤2 个方向、严禁压焊盘或重叠。',
+        },
+      ],
+      'wiki-exam'
+    ),
+    compiledSkillMd: `# 嘉立创认证·PCB Layout 初级考试严苛标准\n\n完整 100 分制评分细则与一票否决红线见 \`references/lceda-exam-rubric.md\`。`,
+    createdAt: '嘉立创认证考试标准内置',
+  },
 ];
 
 /**
@@ -629,7 +693,12 @@ export function retrieveWikiGuidanceForContext(opts: {
     if (fullText && card.keywords.test(fullText)) score += 4;
     // Slight baseline boost for general layout/routing/troubleshooting when doing broad reviews
     if (/审查|检查|review|audit|drc|erc|问题|优化|纠错|绘制|画/i.test(promptText)) {
-      if (card.id === 'wiki-layout-6steps' || card.id === 'wiki-routing-10errors' || card.id === 'wiki-dfm-tombstone-hv') {
+      if (
+        card.id === 'wiki-layout-6steps' ||
+        card.id === 'wiki-routing-10errors' ||
+        card.id === 'wiki-dfm-tombstone-hv' ||
+        card.id === 'wiki-jlceda-exam-rubric'
+      ) {
         score += 2;
       }
     }

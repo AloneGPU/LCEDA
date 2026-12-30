@@ -1,0 +1,419 @@
+{
+  "usbStats": {
+    "D_plus": 19.594,
+    "D_minus": 38.145,
+    "USB_DP": 7.213,
+    "USB_DM": 7.257,
+    "totalP": 26.807,
+    "totalN": 45.402,
+    "skewMm": 18.595
+  },
+  "summary": {
+    "tracks": 214,
+    "vias": 84,
+    "requiredConnections": 118,
+    "openConnections": 3,
+    "gaps": [
+      {
+        "net": "GND",
+        "islands": [
+          [
+            "C2.2",
+            "C3.2",
+            "C4.2",
+            "C5.2",
+            "C6.2",
+            "C7.2",
+            "C8.2",
+            "C9.2",
+            "C10.2",
+            "C11.2",
+            "C12.2",
+            "C13.2",
+            "C14.2",
+            "J1.A1B12",
+            "J1.B1A12",
+            "J1.2",
+            "J1.1",
+            "J1.4",
+            "J1.3",
+            "J3.2",
+            "J4.1",
+            "R1.2",
+            "R2.2",
+            "R13.2",
+            "SW1.3",
+            "SW1.4",
+            "SW2.3",
+            "SW2.4",
+            "U1.1",
+            "U1.40",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U1.41",
+            "U2.2",
+            "U3.9",
+            "U3.4",
+            "U3.1",
+            "U4.2",
+            "U4.4",
+            "U4.6",
+            "J2.1"
+          ],
+          [
+            "D1.2"
+          ],
+          [
+            "U3.8"
+          ]
+        ]
+      },
+      {
+        "net": "TOUCH",
+        "islands": [
+          [
+            "U1.22"
+          ],
+          [
+            "U4.1"
+          ]
+        ]
+      }
+    ],
+    "holeViolations": 1,
+    "holeSample": [
+      "UART_TX@TOP d=2.01mm to MH1"
+    ],
+    "antViolations": 0,
+    "antSample": []
+  },
+  "write": {
+    "segments": 574,
+    "vias": 84,
+    "saved": true
+  },
+  "verify": {
+    "ratlines": 3,
+    "drcCount": 52,
+    "drcSummary": [
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Other Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "Safe Spacing",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      },
+      {
+        "type": "No Connection",
+        "x": null,
+        "y": null,
+        "desc": null
+      }
+    ]
+  }
+}

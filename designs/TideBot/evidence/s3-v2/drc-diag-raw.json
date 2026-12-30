@@ -1,0 +1,1382 @@
+{
+  "drcType": [
+    "state",
+    "totalCount",
+    "failedItems",
+    "violations",
+    "checkedAt"
+  ],
+  "total": 52,
+  "sample": [
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1092.693,
+        "y": 363.425
+      },
+      "obj1": "b17050482fd623ae",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err775"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1368.6930000000002,
+        "y": 796.425
+      },
+      "obj1": "b65634ef6e88bbf5",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err776"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 608.693,
+        "y": 1544.4250000000002
+      },
+      "obj1": "7083358140a998f0",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err777"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 806.2789998359989,
+        "y": 1550.046
+      },
+      "obj1": "57c154d07a5cce5c",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err778"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1023.2789998359989,
+        "y": 1680.046
+      },
+      "obj1": "56deef0247eef24e",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err779"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1520.9540000000002,
+        "y": 1058.278999835999
+      },
+      "obj1": "a166f4a315897d7c",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err780"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 628.693,
+        "y": 1670.4250000000002
+      },
+      "obj1": "e0a5dde14b22ac0a",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err781"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 826.2789998359989,
+        "y": 1676.046
+      },
+      "obj1": "53bff0bb52b1dbb5",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err782"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 789.998,
+        "y": -79.55500000000002
+      },
+      "obj1": "83afc99cc9f2a593",
+      "obj1Type": "Device",
+      "obj2": "11137246fd2fb2c7",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err783"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1321.8315000000002,
+        "y": 530.464
+      },
+      "obj1": "3c63530a83dbf284",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err784"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1025.469,
+        "y": 1564.992
+      },
+      "obj1": "e079ab6a0fd77a45",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err785"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1222.469,
+        "y": 1564.992
+      },
+      "obj1": "d84e121ebe903875",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err786"
+    }
+  ],
+  "allSummarized": [
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "b17050482fd623ae",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "b65634ef6e88bbf5",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "7083358140a998f0",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "57c154d07a5cce5c",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "56deef0247eef24e",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "a166f4a315897d7c",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "e0a5dde14b22ac0a",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "53bff0bb52b1dbb5",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "83afc99cc9f2a593",
+      "obj2": "11137246fd2fb2c7",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "3c63530a83dbf284",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "e079ab6a0fd77a45",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "d84e121ebe903875",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "b27301f574cf1537",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "621c73d8655b3e4c",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "a187b349f235db1d",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "de4069ded0355855",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "3098e73eda5f2cc9",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "4a363de8c9353389",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "2c0601e4b9c7acc1",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "dd9f3c1639619b3b",
+      "obj2": "20cf82e94597601c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "039047f8585140c1",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "1641f760ba6bf11c",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "1cd65d6ab44c65dd",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "12dfbdac79fad8d5",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "1a981bc05a12d217",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "0db77ac809ebd4b8",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Other Spacing",
+      "rule": "otherClearance",
+      "obj1": "20cf82e94597601c",
+      "obj2": "1d6969fb60f38ceb",
+      "msg": "otherClearance",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "3259f93fa71a49e3",
+      "obj2": "1641f760ba6bf11ce10",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "9c56020af9115093",
+      "obj2": "83afc99cc9f2a593e36",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "c50b3f56891cc390",
+      "obj2": "4a363de8c9353389e75",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "0adb585ed7d03261",
+      "obj2": "4a363de8c9353389e75",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "3fc8ec1e18d02d82",
+      "obj2": "0db77ac809ebd4b8e15",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "243eeb449b49eea1",
+      "obj2": "2c0601e4b9c7acc1e18",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "dbc8c9ee4f81aba1",
+      "obj2": "c73e695f1bbfe726e9",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "29949b44205d2774",
+      "obj2": "c73e695f1bbfe726e9",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "08c7aef1d3101be5",
+      "obj2": "83afc99cc9f2a593e60",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "08c7aef1d3101be5",
+      "obj2": "83afc99cc9f2a593e60",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "08c7aef1d3101be5",
+      "obj2": "83afc99cc9f2a593e57",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "08c7aef1d3101be5",
+      "obj2": "83afc99cc9f2a593e57",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "1641f760ba6bf11ce10",
+      "obj2": "499af9fabe09eb51",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "c2b5399a37fe5d79",
+      "obj2": "20cf82e94597601c463938143bec382b",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "a44092032d2f8bbd",
+      "obj2": "20cf82e94597601c463938143bec382b",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "2ee7677a80324993",
+      "obj2": "83afc99cc9f2a593e55",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "1c6309853e096ae8",
+      "obj2": "83afc99cc9f2a593e55",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "cda73d6fc25b57a6",
+      "obj2": "83afc99cc9f2a593e56",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "obj1": "9c56020af9115093",
+      "obj2": "83afc99cc9f2a593e56",
+      "msg": "copperThickness1oz",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "dd9f3c1639619b3be16",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "dd9f3c1639619b3be17",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "8dbcddbc9863e6ab",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "1641f760ba6bf11ce8",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "c73e695f1bbfe726e7",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    },
+    {
+      "errType": "No Connection",
+      "rule": "Common",
+      "obj1": "4a363de8c9353389e75",
+      "msg": "Common",
+      "rawKeys": [
+        "ruleName",
+        "errorType",
+        "layerIds",
+        "position",
+        "obj1",
+        "obj1Type",
+        "obj2",
+        "obj2Type",
+        "explanation",
+        "minDistance",
+        "clearance",
+        "globalIndex"
+      ]
+    }
+  ],
+  "ratsSample": {
+    "items": [
+      {
+        "primitiveId": "ratdd9f3c1639619b3be16dd9f3c1639619b3be17",
+        "net": "GND",
+        "startId": "dd9f3c1639619b3be16",
+        "endId": "dd9f3c1639619b3be17",
+        "start": {
+          "x": 1369.3849999999995,
+          "y": 1237.8349999999998
+        },
+        "end": {
+          "x": 1369.3849999999995,
+          "y": 1218.155
+        },
+        "length": 19.679999999999893,
+        "locked": false
+      },
+      {
+        "primitiveId": "rat8dbcddbc9863e6ab1641f760ba6bf11ce8",
+        "net": "GND",
+        "startId": "8dbcddbc9863e6ab",
+        "endId": "1641f760ba6bf11ce8",
+        "start": {
+          "x": 797.244094488189,
+          "y": 246.06299212598427
+        },
+        "end": {
+          "x": 835,
+          "y": 316.76
+        },
+        "length": 80.1472103279674,
+        "locked": false
+      },
+      {
+        "primitiveId": "ratc73e695f1bbfe726e74a363de8c9353389e75",
+        "net": "TOUCH",
+        "startId": "c73e695f1bbfe726e7",
+        "endId": "4a363de8c9353389e75",
+        "start": {
+          "x": 1742.6,
+          "y": 1470.76
+        },
+        "end": {
+          "x": 1004.1950000000002,
+          "y": 1217
+        },
+        "length": 780.7919579663968,
+        "locked": false
+      }
+    ],
+    "hasMore": false,
+    "total": 3
+  }
+}

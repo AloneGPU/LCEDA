@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-16T12:16:57.083Z",
-  "boardsTested": 4,
-  "boardsPassed": 4,
+  "generatedAt": "2026-12-23T04:49:20.439Z",
+  "boardsTested": 7,
+  "boardsPassed": 7,
   "totalOverlaps": 0,
-  "defectRecallRate": "3/3 (100%)",
+  "defectRecallRate": "6/6 (100% — 3 PCB/RF + 3 Schematic)",
   "results": [
     {
       "id": "nfc_heart_bare_pads",
@@ -15,9 +15,9 @@
       "vias": 7,
       "zones": 0,
       "overlaps": 0,
-      "layoutScore": 89,
+      "layoutScore": 87,
       "errors": 1,
-      "warnings": 4,
+      "warnings": 5,
       "scriptParsed": true,
       "passed": true,
       "notes": [
@@ -34,13 +34,13 @@
       "vias": 33,
       "zones": 1,
       "overlaps": 0,
-      "layoutScore": 100,
-      "errors": 0,
-      "warnings": 0,
+      "layoutScore": 93,
+      "errors": 1,
+      "warnings": 2,
       "scriptParsed": true,
       "passed": true,
       "notes": [
-        "layoutScore=100/100, J1.x=7.4mm, 0 碰撞"
+        "layoutScore=93/100, J1.x=7.4mm, 0 碰撞"
       ]
     },
     {
@@ -68,17 +68,78 @@
       "components": 5,
       "footprints": 5,
       "customPads": 0,
-      "tracks": 0,
+      "tracks": 3,
       "vias": 0,
       "zones": 1,
       "overlaps": 0,
-      "layoutScore": 79,
-      "errors": 7,
+      "layoutScore": 76,
+      "errors": 8,
       "warnings": 0,
       "scriptParsed": true,
       "passed": true,
       "notes": [
-        "defectRecall=3/3 (SI-DIFF-03, PWR-TRK-CONSIST-01, SI-ANT-01)"
+        "defectRecall=3/3 (SI-DIFF-03, PWR-TRK-CONSIST-01, SI-ANT-01)",
+        "cleanTracks=3"
+      ]
+    },
+    {
+      "id": "human_route_stm32_handoff",
+      "title": "人工布线模式交接（0 自动走线 + 0 重叠 + 优先级布线清单）",
+      "components": 10,
+      "footprints": 10,
+      "customPads": 0,
+      "tracks": 0,
+      "vias": 0,
+      "zones": 0,
+      "overlaps": 0,
+      "layoutScore": 96,
+      "errors": 0,
+      "warnings": 2,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "priorities=4",
+        "layers=2"
+      ]
+    },
+    {
+      "id": "rs485_industrial_block",
+      "title": "工业 RS485 + SM712 TVS + 120Ω 终端子电路（13 模块库校验）",
+      "components": 5,
+      "footprints": 5,
+      "customPads": 0,
+      "tracks": 0,
+      "vias": 0,
+      "zones": 1,
+      "overlaps": 0,
+      "layoutScore": 91,
+      "errors": 3,
+      "warnings": 0,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "catalogBlocks=13",
+        "MFG-GATE-01=PASS"
+      ]
+    },
+    {
+      "id": "sch_review_fix_3bugs",
+      "title": "原理图纠错专项（Type-C 共用 CC + AbsMax 超压 + 关键脚 NC 3/3 检出与修复）",
+      "components": 7,
+      "footprints": 0,
+      "customPads": 0,
+      "tracks": 0,
+      "vias": 0,
+      "zones": 0,
+      "overlaps": 0,
+      "layoutScore": 66,
+      "errors": 10,
+      "warnings": 2,
+      "scriptParsed": true,
+      "passed": true,
+      "notes": [
+        "schDefectRecall=3/3 (ERC-TYPEC-01, ERC-NC-01, DS-ABS-02)",
+        "allRepairPlansGenerated=true"
       ]
     }
   ]

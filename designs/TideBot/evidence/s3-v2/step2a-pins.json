@@ -1,0 +1,390 @@
+{
+  "p1": {
+    "deleted": {
+      "deletedComps": [
+        "U2",
+        "C1",
+        "L1"
+      ],
+      "deletedWires": 10
+    },
+    "placed": [
+      {
+        "des": "D1",
+        "x": 400,
+        "y": 490,
+        "pins": [
+          {
+            "num": "1",
+            "name": "I/O1",
+            "x": 355,
+            "y": 500,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "2",
+            "name": "GND",
+            "x": 355,
+            "y": 490,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "3",
+            "name": "I/O2",
+            "x": 355,
+            "y": 480,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "4",
+            "name": "I/O2",
+            "x": 445,
+            "y": 480,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "5",
+            "name": "VBUS",
+            "x": 445,
+            "y": 490,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "6",
+            "name": "I/O1",
+            "x": 445,
+            "y": 500,
+            "rot": 0,
+            "nc": false
+          }
+        ]
+      },
+      {
+        "des": "U2",
+        "x": 720,
+        "y": 540,
+        "pins": [
+          {
+            "num": "1",
+            "name": "EN",
+            "x": 680,
+            "y": 550,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "2",
+            "name": "GND",
+            "x": 680,
+            "y": 540,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "3",
+            "name": "LX",
+            "x": 680,
+            "y": 530,
+            "rot": 180,
+            "nc": false
+          },
+          {
+            "num": "4",
+            "name": "IN",
+            "x": 760,
+            "y": 530,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "5",
+            "name": "FB",
+            "x": 760,
+            "y": 550,
+            "rot": 0,
+            "nc": false
+          }
+        ]
+      },
+      {
+        "des": "L1",
+        "x": 970,
+        "y": 540,
+        "pins": [
+          {
+            "num": "2",
+            "name": "2",
+            "x": 990,
+            "y": 540,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "1",
+            "name": "1",
+            "x": 950,
+            "y": 540,
+            "rot": 180,
+            "nc": false
+          }
+        ]
+      },
+      {
+        "des": "R12",
+        "x": 760,
+        "y": 640,
+        "pins": [
+          {
+            "num": "2",
+            "name": "2",
+            "x": 780,
+            "y": 640,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "1",
+            "name": "1",
+            "x": 740,
+            "y": 640,
+            "rot": 180,
+            "nc": false
+          }
+        ]
+      },
+      {
+        "des": "R13",
+        "x": 970,
+        "y": 640,
+        "pins": [
+          {
+            "num": "2",
+            "name": "2",
+            "x": 990,
+            "y": 640,
+            "rot": 0,
+            "nc": false
+          },
+          {
+            "num": "1",
+            "name": "1",
+            "x": 950,
+            "y": 640,
+            "rot": 180,
+            "nc": false
+          }
+        ]
+      }
+    ],
+    "texts": [
+      {
+        "id": "dec940dc54cda309",
+        "content": "01B   /   BUCK   ·   3.3 V"
+      },
+      {
+        "id": "b39f8220171a2254",
+        "content": "L1  3.9uH   /   check Isat, DCR and DC bias before release"
+      }
+    ],
+    "saved": true
+  },
+  "p2": {
+    "io8": {
+      "x": 225,
+      "y": 485,
+      "rot": 180
+    },
+    "alreadyWired": false,
+    "wired": [
+      225,
+      485,
+      145,
+      485
+    ],
+    "saved": true
+  },
+  "p3": {
+    "deletedU3": {
+      "deletedComps": [
+        "U3"
+      ],
+      "deletedWires": 12
+    },
+    "deletedJ2Wires": 8,
+    "u3": {
+      "des": "U3",
+      "x": 310,
+      "y": 500,
+      "pins": [
+        {
+          "num": "1",
+          "name": "SDO",
+          "x": 260,
+          "y": 525,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "2",
+          "name": "SDx",
+          "x": 260,
+          "y": 515,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "3",
+          "name": "VDDIO",
+          "x": 260,
+          "y": 505,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "4",
+          "name": "NC",
+          "x": 260,
+          "y": 495,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "5",
+          "name": "INT1",
+          "x": 260,
+          "y": 485,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "6",
+          "name": "INT2",
+          "x": 260,
+          "y": 475,
+          "rot": 180,
+          "nc": false
+        },
+        {
+          "num": "7",
+          "name": "VDD",
+          "x": 360,
+          "y": 475,
+          "rot": 0,
+          "nc": false
+        },
+        {
+          "num": "8",
+          "name": "GNDIO",
+          "x": 360,
+          "y": 485,
+          "rot": 0,
+          "nc": false
+        },
+        {
+          "num": "9",
+          "name": "GND",
+          "x": 360,
+          "y": 495,
+          "rot": 0,
+          "nc": false
+        },
+        {
+          "num": "10",
+          "name": "CS",
+          "x": 360,
+          "y": 505,
+          "rot": 0,
+          "nc": false
+        },
+        {
+          "num": "11",
+          "name": "NC",
+          "x": 360,
+          "y": 515,
+          "rot": 0,
+          "nc": false
+        },
+        {
+          "num": "12",
+          "name": "SCx",
+          "x": 360,
+          "y": 525,
+          "rot": 0,
+          "nc": false
+        }
+      ]
+    },
+    "j2Pins": [
+      {
+        "num": "1",
+        "name": "1",
+        "x": 740,
+        "y": 635,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "2",
+        "name": "2",
+        "x": 740,
+        "y": 625,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "3",
+        "name": "3",
+        "x": 740,
+        "y": 615,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "4",
+        "name": "4",
+        "x": 740,
+        "y": 605,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "5",
+        "name": "5",
+        "x": 740,
+        "y": 595,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "6",
+        "name": "6",
+        "x": 740,
+        "y": 585,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "7",
+        "name": "7",
+        "x": 740,
+        "y": 575,
+        "rot": 180,
+        "nc": false
+      },
+      {
+        "num": "8",
+        "name": "8",
+        "x": 740,
+        "y": 565,
+        "rot": 180,
+        "nc": false
+      }
+    ],
+    "saved": true
+  }
+}

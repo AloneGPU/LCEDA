@@ -8,7 +8,6 @@ interface CliMcpBridgeViewProps {
   bridgeConnected: boolean;
   activeSkill?: CustomSkillProfile | null;
   project?: EdaProject | null;
-  isMobileTerminal?: boolean;
   onBridgeUrlChange: (url: string) => void;
   onCheckBridge: () => Promise<void>;
   cliLogs: Array<{ id: string; command: string; output: string; ok: boolean }>;
@@ -22,7 +21,6 @@ export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
   bridgeConnected,
   activeSkill = null,
   project = null,
-  isMobileTerminal = false,
   onBridgeUrlChange,
   onCheckBridge,
   cliLogs,
@@ -96,7 +94,7 @@ export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
       (result.blockers?.join('、') || result.level || '请检查当前工程'));
   };
 
-  const unavailable = Boolean(busy) || !bridgeConnected || isMobileTerminal;
+  const unavailable = Boolean(busy) || !bridgeConnected;
   const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed';
   const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50';
   const field = 'min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-800';
@@ -114,11 +112,11 @@ export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
           <div>
             <h3 className={heading}><Plug size={17} />嘉立创 EDA 专业版</h3>
             <p role="status" className={'mt-2 text-xs ' + (bridgeConnected ? 'text-emerald-700' : 'text-slate-500')}>
-              {isMobileTerminal ? '移动端只读' : bridgeConnected ? '客户端已连接' : '客户端未连接'}
+              {bridgeConnected ? '客户端已连接' : '客户端未连接'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={button} disabled={!!busy || isMobileTerminal} onClick={() => void run('check', onCheckBridge)}>
+            <button type="button" className={button} disabled={!!busy} onClick={() => void run('check', onCheckBridge)}>
               <RefreshCw size={15} className={busy === 'check' ? 'animate-spin' : ''} />{busy === 'check' ? '检测中' : '检测连接'}
             </button>
             <button type="button" className={primary} disabled={unavailable || !onLiveCapture} onClick={() => onLiveCapture && void run('capture', onLiveCapture)}>
@@ -156,7 +154,7 @@ export const CliMcpBridgeView: React.FC<CliMcpBridgeViewProps> = ({
             <summary className="cursor-pointer font-medium">会话与只读诊断</summary>
             <div className="mt-3 flex flex-wrap gap-2">
               {diagnostics.map(([label, ...args]) => <button key={label} type="button" className={button}
-                disabled={!!busy || isMobileTerminal}
+                disabled={!!busy}
                 onClick={() => void run(label, () => onRunCliArgs(args, 'lceda-pro ' + args.join(' ')))}>
                 <Terminal size={14} />{label}
               </button>)}

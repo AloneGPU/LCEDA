@@ -40,6 +40,13 @@ export interface PinAnchor {
   side: 'left' | 'right';
 }
 
+export interface AutoLayoutPriors {
+  decouplingMaxMm?: number;
+  crystalMaxMm?: number;
+  esdMaxMm?: number;
+  buckInductorMaxMm?: number;
+}
+
 export interface AutoLayoutInput {
   label: string;
   description?: string;
@@ -60,6 +67,8 @@ export interface AutoLayoutInput {
   stage?: DesignStage;
   /** Optional already-approved footprints preserved when advancing from placement -> routing. */
   preserveFootprints?: PcbFootprint[];
+  /** Optional numeric spacing priors distilled from knowledge base (pure data, browser-safe). */
+  layoutPriors?: AutoLayoutPriors;
 }
 
 export interface AutoLayoutResult {
@@ -251,6 +260,31 @@ function insetPolygon(poly: Point2D[], center: Point2D, insetMm: number): Point2
  * Used by BOTH the schematic auto-router AND SchematicPcbCanvas.tsx so wires
  * always terminate cleanly on exact pin tips.
  */
+function splitSchematicPins(pins: SchematicPin[]) {
+  // Group inputs/power/antenna on left, outputs/GND/remaining on right
+  const leftPins: SchematicPin[] = [];
+  const rightPins: SchematicPin[] = [];
+  for (const p of pins) {
+    if (p.type === 'POWER_IN' || p.type === 'INPUT' || p.type === 'ANALOG' || /^(LA|LB|ANT|AC|IN|VIN|VCC|VDD|RF)/i.test(p.name)) {
+      leftPins.push(p);
+    } else if (p.type === 'OUTPUT' || p.type === 'POWER_OUT' || p.type === 'GND' || /^(OUT|VOUT|GND|VSS|LED|TX|DO)/i.test(p.name)) {
+      rightPins.push(p);
+    } else if (leftPins.length <= rightPins.length) {
+      leftPins.push(p);
+    } else {
+      rightPins.push(p);
+    }
+  }
+  // Balance if one side is completely empty
+  if (leftPins.length === 0 && rightPins.length > 1) {
+    leftPins.push(...rightPins.splice(0, Math.ceil(rightPins.length / 2)));
+  } else if (rightPins.length === 0 && leftPins.length > 1) {
+    rightPins.push(...leftPins.splice(Math.ceil(leftPins.length / 2)));
+  }
+
+  return { leftPins, rightPins };
+}
+
 export function getSchematicSymbolMetrics(comp: SchematicComponent): {
   width: number;
   height: number;
@@ -260,18 +294,18 @@ export function getSchematicSymbolMetrics(comp: SchematicComponent): {
   if (pinCount <= 2) {
     return { width: 72, height: 34, isTwoPin: true };
   }
-  const leftCount = Math.ceil(pinCount / 2);
-  const rightCount = pinCount - leftCount;
-  const rows = Math.max(leftCount, rightCount, 2);
+  const { leftPins, rightPins } = splitSchematicPins(comp.pins);
+  const rows = Math.max(leftPins.length, rightPins.length, 2);
+  const textWidth = (pins: SchematicPin[]) => Math.max(0,...pins.map(p => (p.name?.length || 0) * 6));
   return {
-    width: 148,
+    width: Math.max(148, 32 + textWidth(leftPins) + textWidth(rightPins)),
     height: Math.max(66, 28 + rows * 22),
     isTwoPin: false,
   };
 }
 
 export function getSchematicPinAnchors(comp: SchematicComponent): PinAnchor[] {
-  const pins = comp.pins ?? [];
+  const pins = comp.reversePreviewPins && comp.pins?.length === 2 ? [...comp.pins].reverse() : comp.pins ?? [];
   const { width, height, isTwoPin } = getSchematicSymbolMetrics(comp);
   const stub = 16;
 
@@ -300,27 +334,7 @@ export function getSchematicPinAnchors(comp: SchematicComponent): PinAnchor[] {
     return out;
   }
 
-  // Group inputs/power/antenna on left, outputs/GND/remaining on right
-  const leftPins: SchematicPin[] = [];
-  const rightPins: SchematicPin[] = [];
-  for (const p of pins) {
-    if (p.type === 'POWER_IN' || p.type === 'INPUT' || p.type === 'ANALOG' || /^(LA|LB|ANT|AC|IN|VIN|VCC|VDD|RF)/i.test(p.name)) {
-      leftPins.push(p);
-    } else if (p.type === 'OUTPUT' || p.type === 'POWER_OUT' || p.type === 'GND' || /^(OUT|VOUT|GND|VSS|LED|TX|DO)/i.test(p.name)) {
-      rightPins.push(p);
-    } else if (leftPins.length <= rightPins.length) {
-      leftPins.push(p);
-    } else {
-      rightPins.push(p);
-    }
-  }
-  // Balance if one side is completely empty
-  if (leftPins.length === 0 && rightPins.length > 1) {
-    leftPins.push(...rightPins.splice(0, Math.ceil(rightPins.length / 2)));
-  } else if (rightPins.length === 0 && leftPins.length > 1) {
-    rightPins.push(...leftPins.splice(Math.ceil(leftPins.length / 2)));
-  }
-
+  const { leftPins, rightPins } = splitSchematicPins(pins);
   const anchors: PinAnchor[] = [];
   const placeSide = (arr: SchematicPin[], side: 'left' | 'right') => {
     const n = arr.length;
@@ -357,16 +371,44 @@ function isGlobalRailNet(net: string): boolean {
 /**
  * Deterministic schematic auto-layout + orthogonal pin-to-pin Manhattan routing.
  */
-function layoutSchematic(rawComponents: SchematicComponent[]): {
+export function layoutSchematic(rawComponents: SchematicComponent[]): {
   components: SchematicComponent[];
   wires: SchematicWire[];
 } {
   const isMultiModule = rawComponents.length >= 10;
   const cols = new Map<number, SchematicComponent[]>();
-  for (const c of rawComponents) {
+  const symbols = rawComponents.map(({pinBounds, visibleLabels, ...c}) =>
+    ({ ...c, rotation: 0, reversePreviewPins: false, pins: c.pins.map(p => ({ ...p })) }));
+  // Reserve space beside a symbol for a directly connected resistor. Avoid
+  // combining stacked rows or branching nets into a single visual connection.
+  const pairs = new Map<string, Array<{c:SchematicComponent, a:PinAnchor}>>();
+  for (const c of symbols) for (const a of getSchematicPinAnchors(c)) {
+    const n = a.pin.net?.trim();
+    if (!n || /^NC$/i.test(n) || isGlobalRailNet(n)) continue;
+    if (!pairs.has(n)) pairs.set(n, []);
+    pairs.get(n)!.push({c,a});
+  }
+  const attached = new Map<SchematicComponent, Array<{part:SchematicComponent, side:string, dy:number}>>();
+  const moved = new Set<SchematicComponent>();
+  for (const pair of pairs.values()) {
+    if (pair.length !== 2 || pair[0].c === pair[1].c) continue;
+    const resistor = pair.find(e => /^R\d/i.test(e.c.designator) && e.c.pins.length === 2);
+    if (!resistor) continue;
+    const host = pair.find(e => e !== resistor)!;
+    if (moved.has(host.c) || moved.has(resistor.c) || attached.has(resistor.c)) continue;
+    const list = attached.get(host.c) ?? [];
+    const dy = host.a.tipY - host.c.y;
+    if (list.some(e => e.side === host.a.side && Math.abs(e.dy - dy) < 90)) continue;
+    resistor.c.reversePreviewPins = resistor.a.side === host.a.side;
+    list.push({part:resistor.c,side:host.a.side,dy});
+    attached.set(host.c,list);
+    moved.add(resistor.c);
+  }
+  for (const c of symbols) {
+    if (moved.has(c)) continue;
     const colIdx = classifySchematicColumn(c);
     const list = cols.get(colIdx) ?? [];
-    list.push({ ...c });
+    list.push(c);
     cols.set(colIdx, list);
   }
 
@@ -375,7 +417,8 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
   const subCols: SchematicComponent[][] = [];
   const MAX_COL_HEIGHT = 620;
   const ROW_GAP = isMultiModule ? 62 : 68;
-  const COL_GAP = isMultiModule ? 175 : 135;
+  const labelRoom = Math.max(60, ...rawComponents.flatMap(c => c.pins.map(p => 24 + (p.net?.length || 0) * 6)));
+  const COL_GAP = Math.max(isMultiModule ? 175 : 135, 2 * labelRoom + 20);
 
   for (const colKey of sortedColKeys) {
     const items = (cols.get(colKey) ?? []).sort((a, b) =>
@@ -401,7 +444,7 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
   }
 
   const positioned: SchematicComponent[] = [];
-  let cursorX = 80;
+  let cursorX = Math.max(80, labelRoom);
 
   for (const items of subCols) {
     let maxColW = 80;
@@ -410,6 +453,8 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
       if (m.width > maxColW) maxColW = m.width;
     }
 
+    const reserve = (side:string) => items.some(c => attached.get(c)?.some(e=>e.side===side)) ? COL_GAP + 72 : 0;
+    cursorX += reserve('left');
     let cursorY = 70;
     for (const item of items) {
       const m = getSchematicSymbolMetrics(item);
@@ -420,15 +465,25 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
         width: m.width,
         height: m.height,
       });
+      const host = positioned[positioned.length-1];
+      for (const {part,side,dy} of attached.get(item) ?? []) {
+        const size = getSchematicSymbolMetrics(part);
+        positioned.push({...part, width:size.width, height:size.height,
+          x:side==='left' ? host.x-COL_GAP-size.width : host.x+m.width+COL_GAP,
+          y:r2(host.y+dy-size.height/2)});
+      }
       cursorY += m.height + ROW_GAP;
     }
-    cursorX += maxColW + COL_GAP;
+    cursorX += maxColW + COL_GAP + reserve('right');
   }
 
   // Collect exact pin anchors grouped by net
   const netPins = new Map<string, Array<{ comp: SchematicComponent; anchor: PinAnchor }>>();
   for (const comp of positioned) {
     for (const anchor of getSchematicPinAnchors(comp)) {
+      anchor.pin.x = anchor.tipX;
+      anchor.pin.y = anchor.tipY;
+      delete anchor.pin.rotation;
       const net = anchor.pin.net?.trim();
       if (!net || net.toUpperCase() === 'NC') continue;
       const arr = netPins.get(net) ?? [];
@@ -439,7 +494,7 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
 
   const wires: SchematicWire[] = [];
   let wireSeq = 0;
-  let busChannelIdx = 0;
+
   const emitShortStub = (net: string, a: PinAnchor) => {
     const dx = a.side === 'right' ? 16 : -16;
     wires.push({
@@ -453,108 +508,21 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
   };
 
   for (const [net, endpoints] of netPins.entries()) {
-    if (endpoints.length < 2) continue;
-
-    const isPowerOrGlobal =
-      isGlobalRailNet(net) ||
-      /^(VCC|VDD|3V3|5V|VBUS|VBUS_5V|5V_IN|VIN|VOUT|1V8|AVDD)$/i.test(net);
-
-    if (isMultiModule && (isPowerOrGlobal || endpoints.length >= 4)) {
-      for (const ep of endpoints) {
-        emitShortStub(net, ep.anchor);
-      }
-      continue;
-    }
-
-    // For compact single-sheet boards (<10 parts), keep the clean bottom rail bus
-    if (isGlobalRailNet(net) && endpoints.length >= 3) {
-      let maxY = 0;
-      for (const c of positioned) maxY = Math.max(maxY, c.y + c.height);
-      const railY = r2(maxY + 42);
-      const railXs: number[] = [];
-      for (const ep of endpoints) {
-        const dropX = r2(ep.anchor.tipX + (ep.anchor.side === 'right' ? 12 : -12));
-        railXs.push(dropX);
-        wires.push({
-          id: `auto-w-${++wireSeq}`,
-          net,
-          points: [
-            { x: ep.anchor.tipX, y: ep.anchor.tipY },
-            { x: dropX, y: ep.anchor.tipY },
-            { x: dropX, y: railY },
-          ],
-        });
-      }
-      const minX = Math.min(...railXs);
-      const maxX = Math.max(...railXs);
-      if (maxX > minX) {
-        wires.push({
-          id: `auto-w-${++wireSeq}`,
-          net,
-          points: [
-            { x: r2(minX), y: railY },
-            { x: r2(maxX), y: railY },
-          ],
-        });
-      }
-      continue;
-    }
-
-    // Build Minimum Spanning Tree over pin tips and route short local edges orthogonally
-    const connected = new Set<number>([0]);
-    const edges: Array<[number, number]> = [];
-    while (connected.size < endpoints.length) {
-      let bestU = -1;
-      let bestV = -1;
-      let bestD = Infinity;
-      for (const u of connected) {
-        for (let v = 0; v < endpoints.length; v++) {
-          if (connected.has(v)) continue;
-          const a = endpoints[u].anchor;
-          const b = endpoints[v].anchor;
-          const d = Math.abs(a.tipX - b.tipX) + Math.abs(a.tipY - b.tipY);
-          if (d < bestD) {
-            bestD = d;
-            bestU = u;
-            bestV = v;
-          }
-        }
-      }
-      if (bestU < 0 || bestV < 0) break;
-      connected.add(bestV);
-      edges.push([bestU, bestV]);
-    }
-
-    const channelOffset = ((busChannelIdx++ % 5) - 2) * 12;
-
-    for (const [uIdx, vIdx] of edges) {
-      const a = endpoints[uIdx].anchor;
-      const b = endpoints[vIdx].anchor;
-      const dist = Math.abs(a.tipX - b.tipX) + Math.abs(a.tipY - b.tipY);
-      if (isMultiModule && dist > 320) {
-        emitShortStub(net, a);
-        emitShortStub(net, b);
+    // Only directly bridge facing pins in the same clear horizontal corridor.
+    // Each other pin gets one labeled stub. Never share a rail by screen position.
+    if (endpoints.length === 2) {
+      const [a,b] = endpoints.map(e => e.anchor).sort((u,v) => u.tipX - v.tipX);
+      if (a.side === 'right' && b.side === 'left' && a.tipY === b.tipY &&
+          b.tipX - a.tipX <= COL_GAP && !positioned.some(c =>
+            c.x < b.tipX && c.x + c.width > a.tipX &&
+            c.y - 24 <= a.tipY && c.y + c.height + 24 >= a.tipY)) {
+        wires.push({ id: `auto-w-${++wireSeq}`, net, points: [
+          { x: a.tipX, y: a.tipY }, { x: b.tipX, y: b.tipY },
+        ] });
         continue;
       }
-      const pts: Point2D[] = [{ x: a.tipX, y: a.tipY }];
-
-      if (Math.abs(a.tipY - b.tipY) < 1) {
-        pts.push({ x: b.tipX, y: b.tipY });
-      } else if (Math.abs(a.tipX - b.tipX) < 1) {
-        pts.push({ x: b.tipX, y: b.tipY });
-      } else {
-        const midX = r2((a.tipX + b.tipX) / 2 + channelOffset);
-        pts.push({ x: midX, y: a.tipY });
-        pts.push({ x: midX, y: b.tipY });
-        pts.push({ x: b.tipX, y: b.tipY });
-      }
-
-      wires.push({
-        id: `auto-w-${++wireSeq}`,
-        net,
-        points: pts,
-      });
     }
+    for (const {anchor} of endpoints) emitShortStub(net, anchor);
   }
 
   return { components: positioned, wires };
@@ -562,6 +530,15 @@ function layoutSchematic(rawComponents: SchematicComponent[]): {
 
 function inferFootprintSizeMm(pkg: string, pinCount: number): { w: number; h: number } {
   const p = pkg.toUpperCase();
+  if (/ESP32-?S3-?WROOM|ESP32-?WROOM|WROOM-?1|WROVER/.test(p)) return { w: 18.0, h: 25.5 };
+  if (/ESP32-?C3-?MINI|ESP32-?MINI|ESP-?12/.test(p)) return { w: 15.5, h: 20.5 };
+  if (/TF110|TF-?01|MICROSD|SD_CARD|SIM-SMD/.test(p)) return { w: 15.0, h: 15.5 };
+  if (/KF2EDG|3\.81|P3\.81|5\.08|P5\.08|TERMINAL|SCREW/.test(p)) {
+    const pitch = /5\.08/.test(p) ? 5.08 : 3.81;
+    const cols = Math.max(2, pinCount || 2);
+    return { w: r2(cols * pitch + 2.4), h: 8.5 };
+  }
+  if (/SMA[_-]|SMB[_-]|SMC[_-]|DO-214/.test(p)) return { w: 5.2, h: 3.0 };
   if (/0402/.test(p)) return { w: 1.8, h: 1.0 };
   if (/0603/.test(p)) return { w: 2.4, h: 1.4 };
   if (/0805/.test(p)) return { w: 3.0, h: 1.8 };
@@ -570,6 +547,7 @@ function inferFootprintSizeMm(pkg: string, pinCount: number): { w: number; h: nu
   if (/SOT-?23/.test(p)) return { w: 3.2, h: 2.8 };
   if (/SOT-?223/.test(p)) return { w: 6.8, h: 7.0 };
   if (/3225|CRYSTAL|XTAL/.test(p)) return { w: 3.8, h: 3.0 };
+  if (/SW-SMD|4\.2-W3\.3/.test(p)) return { w: 4.8, h: 4.0 };
   if (/SW-|KEY|TACT/.test(p)) return { w: 6.2, h: 6.2 };
   if (/DFN|QFN|XQFN/.test(p)) return { w: 3.2, h: 3.2 };
   if (/TSSOP-?8|MSOP-?8|SOP-?8|SOIC-?8/.test(p)) return { w: 6.2, h: 5.2 };
@@ -1262,6 +1240,7 @@ function placeAndRouteGeneralBoard(params: {
   center: Point2D;
   edgeMargin: number;
   includeGndPour?: boolean;
+  layoutPriors?: AutoLayoutPriors;
   makeFp: (c: SchematicComponent, x: number, y: number, rotation?: number) => PcbFootprint;
   skipRouting?: boolean;
   preserveFootprints?: PcbFootprint[];
@@ -1370,7 +1349,8 @@ function placeAndRouteGeneralBoard(params: {
   sideConns.forEach((c, idx) => {
     const frac = sideConns.length > 1 ? idx / (sideConns.length - 1) - 0.5 : 0;
     const { h } = inferFootprintSizeMm(c.footprint, c.pins.length);
-    const fp = placeWithoutOverlap(c, Math.max(4.2, h / 2 + 0.4), boardH * 0.50 + frac * Math.min(boardH * 0.45, 14), 270);
+    // Keep USB-C / 16P shield TH legs strictly inside the left board outline (>= 0.5mm clearance)
+    const fp = placeWithoutOverlap(c, Math.max(4.8, h / 2 + 1.0), boardH * 0.50 + frac * Math.min(boardH * 0.45, 14), 270);
     placedSideConns.push(fp);
   });
   const longHeaders = hdrConns.filter((c) => c.pins.length >= 8);
@@ -1418,6 +1398,10 @@ function placeAndRouteGeneralBoard(params: {
   });
   const allPlacedIcs = [...placedMcu, ...placedPower];
 
+  const xtalGap = Math.max(2.2, Math.min(4.2, (params.layoutPriors?.crystalMaxMm ?? 5.0) * 0.6));
+  const esdGap = Math.max(2.2, Math.min(4.0, (params.layoutPriors?.esdMaxMm ?? 4.0) * 0.75));
+  const decGap = Math.max(2.0, Math.min(3.4, params.layoutPriors?.decouplingMaxMm ?? 2.6));
+
   // 5. Crystals tight to their connected parent MCU (strictly inward from board edge)
   const placedCrystals: PcbFootprint[] = [];
   crystals.forEach((c, idx) => {
@@ -1427,7 +1411,7 @@ function placeAndRouteGeneralBoard(params: {
       placedMcu[0] ??
       allPlacedIcs[0];
     if (mcu) {
-      placedCrystals.push(placeWithoutOverlap(c, mcu.x - mcu.width / 2 - 3.0, mcu.y + (idx === 0 ? -2.2 : 2.8), 0));
+      placedCrystals.push(placeWithoutOverlap(c, mcu.x - mcu.width / 2 - xtalGap, mcu.y + (idx === 0 ? -2.2 : 2.8), 0));
     } else {
       placedCrystals.push(placeWithoutOverlap(c, boardW * 0.46, boardH * 0.46 + idx * 5.0, 0));
     }
@@ -1440,7 +1424,7 @@ function placeAndRouteGeneralBoard(params: {
     const usbFp = placedSideConns[0];
     ccResistors.forEach((r, idx) => {
       consumedIds.add(r.id);
-      placeWithoutOverlap(r, usbFp.x + usbFp.width / 2 + 3.0, usbFp.y + (idx === 0 ? -2.2 : 2.2), 0);
+      placeWithoutOverlap(r, usbFp.x + usbFp.width / 2 + esdGap, usbFp.y + (idx === 0 ? -2.2 : 2.2), 0);
     });
   }
   const xtalCaps = caps.filter((c) => c.pins.some((p) => /^OSC_?(IN|OUT)|X[12]$/i.test((p.net || '').trim())));
@@ -1486,13 +1470,13 @@ function placeAndRouteGeneralBoard(params: {
       const tier = Math.floor(slot / 4);
       const offsetShift = (tier % 3 - 1) * 3.8;
       if (quad === 0) {
-        placeWithoutOverlap(c, parent.x - parent.width / 2 - 2.6 - Math.floor(tier / 3) * 3.2, parent.y + offsetShift, 0);
+        placeWithoutOverlap(c, parent.x - parent.width / 2 - decGap - Math.floor(tier / 3) * 3.2, parent.y + offsetShift, 0);
       } else if (quad === 1) {
-        placeWithoutOverlap(c, parent.x + parent.width / 2 + 2.6 + Math.floor(tier / 3) * 3.2, parent.y + offsetShift, 0);
+        placeWithoutOverlap(c, parent.x + parent.width / 2 + decGap + Math.floor(tier / 3) * 3.2, parent.y + offsetShift, 0);
       } else if (quad === 2) {
-        placeWithoutOverlap(c, parent.x + offsetShift, parent.y - parent.height / 2 - 2.6 - Math.floor(tier / 3) * 2.8, 0);
+        placeWithoutOverlap(c, parent.x + offsetShift, parent.y - parent.height / 2 - decGap - Math.floor(tier / 3) * 2.8, 0);
       } else {
-        placeWithoutOverlap(c, parent.x + offsetShift, parent.y + parent.height / 2 + 2.6 + Math.floor(tier / 3) * 2.8, 0);
+        placeWithoutOverlap(c, parent.x + offsetShift, parent.y + parent.height / 2 + decGap + Math.floor(tier / 3) * 2.8, 0);
       }
     } else {
       placeWithoutOverlap(c, boardW * 0.5 + (idx % 3 - 1) * 4.8, boardH * 0.68 + Math.floor(idx / 3) * 4.4, 0);
@@ -1600,6 +1584,9 @@ function placeAndRouteGeneralBoard(params: {
   let trkSeq = 0;
   let viaSeq = 0;
 
+  const highCurrent = (net: string) =>
+    /^\+?(?:VCC|VDD|3V3|5V|VBUS|VBAT|VOUT|VIN|1V8|12V|24V|3\.3V)/i.test(net) ||
+    /(^|[_/.-])(SW|LX)\d*$/i.test(net);
   // Fine-pitch IC pads cannot escape on a 0.5 mm router grid when neighboring
   // pads already occupy every adjacent cell. Add short outward TOP fanouts and
   // route between their endpoints instead of the inaccessible pad centers.
@@ -1622,7 +1609,7 @@ function placeAndRouteGeneralBoard(params: {
       if (!endpoint) continue;
       endpoint.x = end.x;
       endpoint.y = end.y;
-      const widthMm = /^(VCC|VDD|3V3|5V|VBUS|VBAT|VOUT|VIN|1V8)/i.test(net) ? 0.35 : 0.25;
+      const widthMm = highCurrent(net) ? 0.35 : 0.25;
       tracks.push({ id: `auto-fanout-${++trkSeq}`, net, layer: 'TOP', widthMm, points: [start, end] });
       const nid = getNetId(net);
       const steps = Math.max(1, Math.ceil(escape / 0.25));
@@ -1895,7 +1882,7 @@ function placeAndRouteGeneralBoard(params: {
 
   for (const [net, pads] of nonGndNets) {
     const netId = getNetId(net);
-    const isPower = /^(VCC|VDD|3V3|5V|VBUS|VBAT|VOUT|VIN|1V8)/i.test(net);
+    const isPower = highCurrent(net);
     const widthMm = isPower ? 0.35 : 0.25;
 
     // Build Prim MST edge list
@@ -2162,7 +2149,8 @@ function layoutPcb(
   barePads: ParsedBarePadPair,
   includeGndPour: boolean,
   skipRouting = false,
-  preserveFootprints?: PcbFootprint[]
+  preserveFootprints?: PcbFootprint[],
+  layoutPriors?: AutoLayoutPriors
 ): {
   footprints: PcbFootprint[];
   tracks: PcbTrack[];
@@ -2247,6 +2235,7 @@ function layoutPcb(
       center,
       edgeMargin,
       includeGndPour,
+      layoutPriors,
       makeFp,
       skipRouting,
       preserveFootprints,
@@ -2727,7 +2716,6 @@ export function autoLayoutAndRouteDesign(input: AutoLayoutInput): AutoLayoutResu
       const n2 = flip ? barePads.nets[0] : barePads.nets[1];
       return {
         ...c,
-        lcscPart: c.lcscPart || 'C84256',
         footprint: /0805|0603|1206/.test(c.footprint || '') ? c.footprint : '0805',
         pins: [
           { number: '1', name: 'A', type: 'INPUT', net: n1 },
@@ -2804,7 +2792,8 @@ export function autoLayoutAndRouteDesign(input: AutoLayoutInput): AutoLayoutResu
     barePads,
     Boolean(input.includeGndPour),
     stage === 'placement',
-    input.preserveFootprints
+    input.preserveFootprints,
+    input.layoutPriors
   );
 
   return {

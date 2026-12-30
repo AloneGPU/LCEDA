@@ -1,0 +1,18 @@
+{
+  "deletedWires": 20,
+  "wired": 25,
+  "saved": true,
+  "drc": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "e510a488bdc45347",
+          "sheet": "69aa70f87fdf9157",
+          "name": "J2($3I18)"
+        }
+      ]
+    }
+  ]
+}

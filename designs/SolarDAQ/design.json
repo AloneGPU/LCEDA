@@ -1,0 +1,8696 @@
+{
+  "parts": [
+    {
+      "ref": "J1",
+      "id": "C19272845",
+      "page": "01 Solar and battery",
+      "x": 9,
+      "y": 76,
+      "value": "PV 6V",
+      "mpn": "B2B-XH-A",
+      "fp": "XH2.5-2A",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PV_IN"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -49.25,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 70.866,
+            "height": 70.866
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": 49.25,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 70.866,
+            "height": 70.866
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "",
+      "source": "https://atta.szlcsc.com/upload/public/pdf/source/20210915/55C2150F8D01CCBD7F61D7DC07E45ED6.pdf"
+    },
+    {
+      "ref": "F1",
+      "id": "C209713",
+      "page": "01 Solar and battery",
+      "x": 17,
+      "y": 75,
+      "value": "1.5A PPTC",
+      "mpn": "SMD1812P150TF/24_C209713",
+      "fp": "F1812_L4.5-W3.2-H1.0",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "PV_F"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PV_IN"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 72.97,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.381,
+            "height": 137.764,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -72.97,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.381,
+            "height": 137.764,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "PTTC(聚鼎)",
+      "source": "https://item.szlcsc.com/datasheet/SMD1812P150TF%252F24/210761.html"
+    },
+    {
+      "ref": "D1",
+      "id": "C9900023345",
+      "page": "01 Solar and battery",
+      "x": 26,
+      "y": 75,
+      "value": "SS34",
+      "mpn": "SS34",
+      "fp": "SMA_L4.3-W2.6-LS5.0-RD",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "K",
+          "type": "Undefined",
+          "net": "PV"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "A",
+          "type": "Undefined",
+          "net": "PV_F"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 94.645,
+          "y": 0.37,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 80.566,
+            "height": 63.78,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -94.645,
+          "y": -0.37,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 80.566,
+            "height": 63.78,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "",
+      "source": ""
+    },
+    {
+      "ref": "U1",
+      "id": "C54313",
+      "page": "01 Solar and battery",
+      "x": 26,
+      "y": 63,
+      "value": "BQ24074RGTR",
+      "mpn": "BQ24074RGTR",
+      "fp": "QFN-16_L3.0-W3.0-P0.50-EP1.7",
+      "pins": [
+        {
+          "x": -60,
+          "y": 35,
+          "number": "1",
+          "name": "TS",
+          "type": "Undefined",
+          "net": "NTC"
+        },
+        {
+          "x": -60,
+          "y": 65,
+          "number": "2",
+          "name": "BAT",
+          "type": "Power",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": -60,
+          "y": 75,
+          "number": "3",
+          "name": "BAT",
+          "type": "Power",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": 60,
+          "y": 45,
+          "number": "4",
+          "name": "CE#",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": 5,
+          "number": "5",
+          "name": "EN2",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -5,
+          "number": "6",
+          "name": "EN1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -25,
+          "number": "7",
+          "name": "PGOOD#",
+          "type": "Undefined",
+          "net": "PGOOD"
+        },
+        {
+          "x": 60,
+          "y": 75,
+          "number": "8",
+          "name": "VSS",
+          "type": "Power",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -45,
+          "number": "9",
+          "name": "CHG#",
+          "type": "Undefined",
+          "net": "CHG"
+        },
+        {
+          "x": 60,
+          "y": -75,
+          "number": "10",
+          "name": "OUT",
+          "type": "Power",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -65,
+          "number": "11",
+          "name": "OUT",
+          "type": "Power",
+          "net": "SYS"
+        },
+        {
+          "x": -60,
+          "y": -55,
+          "number": "12",
+          "name": "ILIM",
+          "type": "Undefined",
+          "net": "ILIM"
+        },
+        {
+          "x": -60,
+          "y": -75,
+          "number": "13",
+          "name": "IN",
+          "type": "Power",
+          "net": "PV"
+        },
+        {
+          "x": 60,
+          "y": 25,
+          "number": "14",
+          "name": "TMR",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -5,
+          "number": "15",
+          "name": "ITERM",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 15,
+          "number": "16",
+          "name": "ISET",
+          "type": "Undefined",
+          "net": "ISET"
+        },
+        {
+          "x": 60,
+          "y": 65,
+          "number": "17",
+          "name": "EP",
+          "type": "Power",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -59.055,
+          "y": 29.535,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -59.055,
+          "y": 9.845,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": -59.055,
+          "y": -9.835,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": -59.055,
+          "y": -29.525,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": -29.525,
+          "y": -59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": -9.835,
+          "y": -59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": 9.845,
+          "y": -59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": 29.535,
+          "y": -59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": 59.055,
+          "y": -29.525,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": 59.055,
+          "y": -9.835,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": 59.055,
+          "y": 9.845,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": 59.055,
+          "y": 29.535,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 33.465,
+            "height": 11.024
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": 29.535,
+          "y": 59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": 9.845,
+          "y": 59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": -9.835,
+          "y": 59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "16",
+          "x": -29.525,
+          "y": 59.055,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 33.465
+          },
+          "layer": 1
+        },
+        {
+          "n": "17",
+          "x": 0.005,
+          "y": 0.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "POLYGON",
+            "path": [
+              33.469,
+              33.469,
+              "L",
+              33.469,
+              -33.46,
+              -33.46,
+              -33.46,
+              -33.46,
+              16.737,
+              -16.727,
+              33.47,
+              33.469,
+              33.469
+            ]
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "TI(德州仪器)",
+      "source": "https://www.ti.com/cn/lit/ds/symlink/bq24074.pdf"
+    },
+    {
+      "ref": "C1",
+      "id": "C1779",
+      "page": "01 Solar and battery",
+      "x": 26,
+      "y": 67,
+      "value": "4.7uF",
+      "mpn": "CL21A475KAQNNNE",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PV"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A475KAQNNNE/2131.html"
+    },
+    {
+      "ref": "C2",
+      "id": "C15850",
+      "page": "01 Solar and battery",
+      "x": 21,
+      "y": 63,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BAT_SYS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "C3",
+      "id": "C15850",
+      "page": "01 Solar and battery",
+      "x": 31,
+      "y": 63,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "R1",
+      "id": "C22843",
+      "page": "01 Solar and battery",
+      "x": 31,
+      "y": 66,
+      "value": "1.5kΩ",
+      "mpn": "0603WAF1501T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "ILIM"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1501T5E/23570.html"
+    },
+    {
+      "ref": "R2",
+      "id": "C4177",
+      "page": "01 Solar and battery",
+      "x": 21,
+      "y": 67,
+      "value": "1.8kΩ",
+      "mpn": "0603WAF1801T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "ISET"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1801T5E/4584.html"
+    },
+    {
+      "ref": "R3",
+      "id": "C25804",
+      "page": "01 Solar and battery",
+      "x": 28,
+      "y": 58,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PGOOD"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "R4",
+      "id": "C25804",
+      "page": "01 Solar and battery",
+      "x": 32,
+      "y": 58,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "CHG"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "J2",
+      "id": "C131339",
+      "page": "01 Solar and battery",
+      "x": 6,
+      "y": 61,
+      "value": "1S + NTC",
+      "mpn": "B3B-PH-K-S(LF)(SN)",
+      "fp": "CONN-TH_B3B-PH-K-S",
+      "pins": [
+        {
+          "x": -20,
+          "y": -10,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PACK"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "NTC"
+        },
+        {
+          "x": -20,
+          "y": 10,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 0,
+          "y": 0,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 62.992,
+            "height": 62.992
+          },
+          "layer": 12
+        },
+        {
+          "n": "1",
+          "x": 78.74,
+          "y": 0,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 62.992,
+            "height": 62.992
+          },
+          "layer": 12
+        },
+        {
+          "n": "3",
+          "x": -78.74,
+          "y": 0,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 62.992,
+            "height": 62.992
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "JST",
+      "source": "https://item.szlcsc.com/datasheet/B3B-PH-K-S(LF)(SN)/142632.html"
+    },
+    {
+      "ref": "F2",
+      "id": "C20812",
+      "page": "01 Solar and battery",
+      "x": 7,
+      "y": 53,
+      "value": "2A PPTC",
+      "mpn": "SMD1812P200TF16",
+      "fp": "F1812_L4.5-W3.2-H1.0",
+      "pins": [
+        {
+          "x": -35,
+          "y": 5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PACK"
+        },
+        {
+          "x": 35,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "BAT_S"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 72.97,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.381,
+            "height": 137.764,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -72.97,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.381,
+            "height": 137.764,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "RUILON(瑞隆源)",
+      "source": "https://item.szlcsc.com/datasheet/SMD1812P200TF16/21524.html"
+    },
+    {
+      "ref": "R5",
+      "id": "C553969",
+      "page": "01 Solar and battery",
+      "x": 16,
+      "y": 54,
+      "value": "20mΩ",
+      "mpn": "WSL2512R0200FEA",
+      "fp": "R2512_L6.3-W3.2-H0.6",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BAT_S"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 120.72,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 50.493,
+            "height": 136.063,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -120.72,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 50.493,
+            "height": 136.063,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "VISHAY(威世)",
+      "source": "https://item.szlcsc.com/datasheet/WSL2512R0200FEA/575042.html"
+    },
+    {
+      "ref": "R21",
+      "id": "C23138",
+      "page": "01 Solar and battery",
+      "x": 10,
+      "y": 58,
+      "value": "330Ω",
+      "mpn": "0603WAF3300T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "VBAT_MON"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PACK"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
+    },
+    {
+      "ref": "U2",
+      "id": "C15483",
+      "page": "02 Regulation and metering",
+      "x": 48,
+      "y": 63,
+      "value": "TPS63020DSJR",
+      "mpn": "TPS63020DSJR",
+      "fp": "VSON-14_L4.0-W3.0-H1.0-P0.50",
+      "pins": [
+        {
+          "x": -60,
+          "y": -40,
+          "number": "1",
+          "name": "VINA",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": -60,
+          "y": -30,
+          "number": "2",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "number": "3",
+          "name": "FB",
+          "type": "Undefined",
+          "net": "FB"
+        },
+        {
+          "x": -60,
+          "y": -10,
+          "number": "4",
+          "name": "VOUT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": 0,
+          "number": "5",
+          "name": "VOUT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": 10,
+          "number": "6",
+          "name": "L2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "number": "7",
+          "name": "L2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "number": "8",
+          "name": "L1",
+          "type": "Undefined",
+          "net": "SW1"
+        },
+        {
+          "x": 60,
+          "y": 10,
+          "number": "9",
+          "name": "L1",
+          "type": "Undefined",
+          "net": "SW1"
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "number": "10",
+          "name": "VIN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -10,
+          "number": "11",
+          "name": "VIN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "number": "12",
+          "name": "EN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -30,
+          "number": "13",
+          "name": "PS/SYNC",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -40,
+          "number": "14",
+          "name": "PG",
+          "type": "Undefined"
+        },
+        {
+          "x": 0,
+          "y": 50,
+          "number": "15",
+          "name": "PGND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -59.059,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -39.369,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": -19.679,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": 0.001,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": 19.691,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": 19.691,
+          "y": 57.089,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": 0.001,
+          "y": 57.089,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": -19.679,
+          "y": 57.089,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": -39.369,
+          "y": 57.089,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": -59.059,
+          "y": 57.089,
+          "angle": 180,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": 59.061,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": 39.371,
+          "y": -57.091,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": 59.061,
+          "y": 57.089,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": 39.371,
+          "y": 57.089,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 9.843,
+            "height": 27.559,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": 0.001,
+          "y": -0.001,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "POLYGON",
+            "path": [
+              -86.614,
+              31.102,
+              "L",
+              -86.614,
+              23.228,
+              -56.299,
+              23.228,
+              -56.299,
+              12.992,
+              -86.614,
+              12.992,
+              -86.614,
+              5.118,
+              -56.299,
+              5.118,
+              -56.299,
+              -5.118,
+              -86.614,
+              -5.118,
+              -86.614,
+              -12.992,
+              -56.299,
+              -12.992,
+              -56.299,
+              -23.228,
+              -86.614,
+              -23.228,
+              -86.614,
+              -31.102,
+              86.614,
+              -31.102,
+              86.614,
+              -23.228,
+              56.299,
+              -23.228,
+              56.299,
+              -12.992,
+              86.614,
+              -12.992,
+              86.614,
+              -5.118,
+              56.299,
+              -5.118,
+              56.299,
+              5.118,
+              86.614,
+              5.118,
+              86.614,
+              12.992,
+              56.299,
+              12.992,
+              56.299,
+              23.228,
+              86.614,
+              23.228,
+              86.614,
+              31.102,
+              -86.614,
+              31.102
+            ]
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "TI(德州仪器)",
+      "source": "https://www.ti.com/cn/lit/ds/symlink/tps63020.pdf"
+    },
+    {
+      "ref": "L1",
+      "id": "C408444",
+      "page": "02 Regulation and metering",
+      "x": 55,
+      "y": 63,
+      "value": "1.5uH",
+      "mpn": "MWSA0603S-1R5MT",
+      "fp": "IND-SMD_L7.0-W6.6-H3.0",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SW1"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -118.106,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 94.488,
+            "height": 125.984,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": 118.114,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 94.488,
+            "height": 125.984,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "Sunlord(顺络)",
+      "source": "https://item.szlcsc.com/datasheet/MWSA0603S-1R5MT/397796.html"
+    },
+    {
+      "ref": "C4",
+      "id": "C15850",
+      "page": "02 Regulation and metering",
+      "x": 47,
+      "y": 67,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "C5",
+      "id": "C15850",
+      "page": "02 Regulation and metering",
+      "x": 51,
+      "y": 67,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "C6",
+      "id": "C14663",
+      "page": "02 Regulation and metering",
+      "x": 44,
+      "y": 62,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C7",
+      "id": "C97972",
+      "page": "02 Regulation and metering",
+      "x": 48,
+      "y": 58,
+      "value": "22uF",
+      "mpn": "GRM32ER71A226KE20L",
+      "fp": "C1210_L3.2-W2.5-H2.5",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/GRM32ER71A226KE20L/99181.html"
+    },
+    {
+      "ref": "C8",
+      "id": "C97972",
+      "page": "02 Regulation and metering",
+      "x": 48,
+      "y": 54.3,
+      "value": "22uF",
+      "mpn": "GRM32ER71A226KE20L",
+      "fp": "C1210_L3.2-W2.5-H2.5",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/GRM32ER71A226KE20L/99181.html"
+    },
+    {
+      "ref": "C9",
+      "id": "C97972",
+      "page": "02 Regulation and metering",
+      "x": 48,
+      "y": 50.6,
+      "value": "22uF",
+      "mpn": "GRM32ER71A226KE20L",
+      "fp": "C1210_L3.2-W2.5-H2.5",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/GRM32ER71A226KE20L/99181.html"
+    },
+    {
+      "ref": "R6",
+      "id": "C23203",
+      "page": "02 Regulation and metering",
+      "x": 43,
+      "y": 58,
+      "value": "560kΩ",
+      "mpn": "0603WAF5603T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "FB"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF5603T5E/23930.html"
+    },
+    {
+      "ref": "R7",
+      "id": "C25803",
+      "page": "02 Regulation and metering",
+      "x": 43,
+      "y": 56,
+      "value": "100kΩ",
+      "mpn": "0603WAF1003T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "FB"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1003T5E/26546.html"
+    },
+    {
+      "ref": "U3",
+      "id": "C49851",
+      "page": "02 Regulation and metering",
+      "x": 23,
+      "y": 45,
+      "value": "INA226AIDGSR",
+      "mpn": "INA226AIDGSR",
+      "fp": "MSOP-10_L3.0-W3.0-H1.1-LS5.0-P0.50",
+      "pins": [
+        {
+          "x": -50,
+          "y": -20,
+          "number": "1",
+          "name": "A1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -50,
+          "y": -10,
+          "number": "2",
+          "name": "A0",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -50,
+          "y": 0,
+          "number": "3",
+          "name": "Alert",
+          "type": "Undefined"
+        },
+        {
+          "x": -50,
+          "y": 10,
+          "number": "4",
+          "name": "SDA",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "number": "5",
+          "name": "SCL",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 50,
+          "y": 20,
+          "number": "6",
+          "name": "VS+",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 50,
+          "y": 10,
+          "number": "7",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 50,
+          "y": 0,
+          "number": "8",
+          "name": "VBUS",
+          "type": "Undefined",
+          "net": "VBAT_MON"
+        },
+        {
+          "x": 50,
+          "y": -10,
+          "number": "9",
+          "name": "VIN-",
+          "type": "Undefined",
+          "net": "SH_N"
+        },
+        {
+          "x": 50,
+          "y": -20,
+          "number": "10",
+          "name": "VIN+",
+          "type": "Undefined",
+          "net": "SH_P"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": -83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -19.68,
+          "y": -83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": 0,
+          "y": -83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": 19.69,
+          "y": -83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": 39.37,
+          "y": -83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": -39.37,
+          "y": 83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": -19.68,
+          "y": 83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": 0,
+          "y": 83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": 19.69,
+          "y": 83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": 39.37,
+          "y": 83.07,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 11.024,
+            "height": 63.78
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "TI(德州仪器)",
+      "source": "https://www.ti.com/cn/lit/ds/symlink/ina226.pdf"
+    },
+    {
+      "ref": "R8",
+      "id": "C22859",
+      "page": "02 Regulation and metering",
+      "x": 19,
+      "y": 51,
+      "value": "10Ω",
+      "mpn": "0603WAF100JT5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SH_P"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BAT_S"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF100JT5E/23586.html"
+    },
+    {
+      "ref": "R9",
+      "id": "C22859",
+      "page": "02 Regulation and metering",
+      "x": 23,
+      "y": 51,
+      "value": "10Ω",
+      "mpn": "0603WAF100JT5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SH_N"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BAT_SYS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF100JT5E/23586.html"
+    },
+    {
+      "ref": "C10",
+      "id": "C14663",
+      "page": "02 Regulation and metering",
+      "x": 22,
+      "y": 49,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SH_P"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SH_N"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C11",
+      "id": "C14663",
+      "page": "02 Regulation and metering",
+      "x": 27,
+      "y": 48,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "U4",
+      "id": "C8734",
+      "page": "03 STM32 acquisition",
+      "x": 52,
+      "y": 34,
+      "value": "STM32F103C8T6",
+      "mpn": "STM32F103C8T6",
+      "fp": "LQFP-48_L7.0-W7.0-H1.4-LS9.0-P0.50",
+      "pins": [
+        {
+          "x": -85,
+          "y": -115,
+          "number": "1",
+          "name": "VBAT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -85,
+          "y": -105,
+          "number": "2",
+          "name": "PC13-TAMPER-RTC",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -95,
+          "number": "3",
+          "name": "PC14-OSC32_IN",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -85,
+          "number": "4",
+          "name": "PC15-OSC32_OUT",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -75,
+          "number": "5",
+          "name": "PD0-OSC_IN",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -65,
+          "number": "6",
+          "name": "PD1-OSC_OUT",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -55,
+          "number": "7",
+          "name": "NRST",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": -85,
+          "y": -45,
+          "number": "8",
+          "name": "VSSA",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -85,
+          "y": -35,
+          "number": "9",
+          "name": "VDDA",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": -85,
+          "y": -25,
+          "number": "10",
+          "name": "PA0-WKUP",
+          "type": "Undefined",
+          "net": "PPS"
+        },
+        {
+          "x": -85,
+          "y": -15,
+          "number": "11",
+          "name": "PA1",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -5,
+          "number": "12",
+          "name": "PA2",
+          "type": "Undefined",
+          "net": "GNSS_RX"
+        },
+        {
+          "x": -85,
+          "y": 5,
+          "number": "13",
+          "name": "PA3",
+          "type": "Undefined",
+          "net": "GNSS_TX"
+        },
+        {
+          "x": -85,
+          "y": 15,
+          "number": "14",
+          "name": "PA4",
+          "type": "Undefined",
+          "net": "HX_CLK"
+        },
+        {
+          "x": -85,
+          "y": 25,
+          "number": "15",
+          "name": "PA5",
+          "type": "Undefined",
+          "net": "HX_DATA"
+        },
+        {
+          "x": -85,
+          "y": 35,
+          "number": "16",
+          "name": "PA6",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 45,
+          "number": "17",
+          "name": "PA7",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 55,
+          "number": "18",
+          "name": "PB0",
+          "type": "Undefined",
+          "net": "PGOOD"
+        },
+        {
+          "x": -85,
+          "y": 65,
+          "number": "19",
+          "name": "PB1",
+          "type": "Undefined",
+          "net": "CHG"
+        },
+        {
+          "x": -85,
+          "y": 75,
+          "number": "20",
+          "name": "PB2",
+          "type": "Undefined",
+          "net": "BOOT1"
+        },
+        {
+          "x": -85,
+          "y": 85,
+          "number": "21",
+          "name": "PB10",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 95,
+          "number": "22",
+          "name": "PB11",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 105,
+          "number": "23",
+          "name": "VSS_1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -85,
+          "y": 115,
+          "number": "24",
+          "name": "VDD_1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 85,
+          "y": 115,
+          "number": "25",
+          "name": "PB12",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 105,
+          "number": "26",
+          "name": "PB13",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 95,
+          "number": "27",
+          "name": "PB14",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 85,
+          "number": "28",
+          "name": "PB15",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 75,
+          "number": "29",
+          "name": "PA8",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 65,
+          "number": "30",
+          "name": "PA9",
+          "type": "Undefined",
+          "net": "ESP_RX"
+        },
+        {
+          "x": 85,
+          "y": 55,
+          "number": "31",
+          "name": "PA10",
+          "type": "Undefined",
+          "net": "ESP_TX"
+        },
+        {
+          "x": 85,
+          "y": 45,
+          "number": "32",
+          "name": "PA11",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 35,
+          "number": "33",
+          "name": "PA12",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 25,
+          "number": "34",
+          "name": "PA13",
+          "type": "Undefined",
+          "net": "SWDIO"
+        },
+        {
+          "x": 85,
+          "y": 15,
+          "number": "35",
+          "name": "VSS_2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 85,
+          "y": 5,
+          "number": "36",
+          "name": "VDD_2",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 85,
+          "y": -5,
+          "number": "37",
+          "name": "PA14",
+          "type": "Undefined",
+          "net": "SWCLK"
+        },
+        {
+          "x": 85,
+          "y": -15,
+          "number": "38",
+          "name": "PA15",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -25,
+          "number": "39",
+          "name": "PB3",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -35,
+          "number": "40",
+          "name": "PB4",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -45,
+          "number": "41",
+          "name": "PB5",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -55,
+          "number": "42",
+          "name": "PB6",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 85,
+          "y": -65,
+          "number": "43",
+          "name": "PB7",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": 85,
+          "y": -75,
+          "number": "44",
+          "name": "BOOT0",
+          "type": "Undefined",
+          "net": "BOOT0"
+        },
+        {
+          "x": 85,
+          "y": -85,
+          "number": "45",
+          "name": "PB8",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -95,
+          "number": "46",
+          "name": "PB9",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -105,
+          "number": "47",
+          "name": "VSS_3",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 85,
+          "y": -115,
+          "number": "48",
+          "name": "VDD_3",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -108.27,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -88.58,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": -68.9,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": -49.21,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": -29.53,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": -9.84,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": 9.84,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": 29.53,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": 49.21,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": 68.9,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": 88.58,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": 108.27,
+          "y": -167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": 167.32,
+          "y": -108.27,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": 167.32,
+          "y": -88.58,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": 167.32,
+          "y": -68.9,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "16",
+          "x": 167.32,
+          "y": -49.21,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "17",
+          "x": 167.32,
+          "y": -29.53,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "18",
+          "x": 167.32,
+          "y": -9.84,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "19",
+          "x": 167.32,
+          "y": 9.84,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "20",
+          "x": 167.32,
+          "y": 29.53,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "21",
+          "x": 167.32,
+          "y": 49.21,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "22",
+          "x": 167.32,
+          "y": 68.9,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "23",
+          "x": 167.32,
+          "y": 88.58,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "24",
+          "x": 167.32,
+          "y": 108.27,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "25",
+          "x": 108.27,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "26",
+          "x": 88.58,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "27",
+          "x": 68.9,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "28",
+          "x": 49.21,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "29",
+          "x": 29.53,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "30",
+          "x": 9.84,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "31",
+          "x": -9.84,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "32",
+          "x": -29.53,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "33",
+          "x": -49.21,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "34",
+          "x": -68.9,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "35",
+          "x": -88.58,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "36",
+          "x": -108.27,
+          "y": 167.32,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 10.63,
+            "height": 59.055
+          },
+          "layer": 1
+        },
+        {
+          "n": "37",
+          "x": -167.32,
+          "y": 108.27,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "38",
+          "x": -167.32,
+          "y": 88.58,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -167.32,
+          "y": 68.9,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "40",
+          "x": -167.32,
+          "y": 49.21,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "41",
+          "x": -167.32,
+          "y": 29.53,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "42",
+          "x": -167.32,
+          "y": 9.84,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "43",
+          "x": -167.32,
+          "y": -9.84,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "44",
+          "x": -167.32,
+          "y": -29.53,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "45",
+          "x": -167.32,
+          "y": -49.21,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "46",
+          "x": -167.32,
+          "y": -68.9,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "47",
+          "x": -167.32,
+          "y": -88.58,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        },
+        {
+          "n": "48",
+          "x": -167.32,
+          "y": -108.27,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "OVAL",
+            "width": 59.055,
+            "height": 10.63
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "ST(意法半导体)",
+      "source": "https://item.szlcsc.com/datasheet/STM32F103C8T6/9243.html"
+    },
+    {
+      "ref": "C12",
+      "id": "C14663",
+      "page": "03 STM32 acquisition",
+      "x": 59,
+      "y": 37,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C13",
+      "id": "C14663",
+      "page": "03 STM32 acquisition",
+      "x": 49,
+      "y": 41,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C14",
+      "id": "C14663",
+      "page": "03 STM32 acquisition",
+      "x": 45,
+      "y": 31,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C15",
+      "id": "C1779",
+      "page": "03 STM32 acquisition",
+      "x": 42,
+      "y": 34,
+      "value": "4.7uF",
+      "mpn": "CL21A475KAQNNNE",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A475KAQNNNE/2131.html"
+    },
+    {
+      "ref": "C16",
+      "id": "C14663",
+      "page": "03 STM32 acquisition",
+      "x": 53,
+      "y": 27,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C17",
+      "id": "C15849",
+      "page": "03 STM32 acquisition",
+      "x": 53,
+      "y": 25,
+      "value": "1uF",
+      "mpn": "CL10A105KB8NNNC",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VDDA"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL10A105KB8NNNC/16531.html"
+    },
+    {
+      "ref": "FB1",
+      "id": "C80165",
+      "page": "03 STM32 acquisition",
+      "x": 49,
+      "y": 25,
+      "value": "220R @100MHz",
+      "mpn": "BLM18PG221SN1D",
+      "fp": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": 27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/BLM18PG221SN1D/81310.html"
+    },
+    {
+      "ref": "R10",
+      "id": "C25804",
+      "page": "03 STM32 acquisition",
+      "x": 48,
+      "y": 28,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "NRST"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "C18",
+      "id": "C14663",
+      "page": "03 STM32 acquisition",
+      "x": 49,
+      "y": 22,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "R11",
+      "id": "C25804",
+      "page": "03 STM32 acquisition",
+      "x": 44,
+      "y": 36,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BOOT0"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "R12",
+      "id": "C25804",
+      "page": "03 STM32 acquisition",
+      "x": 59,
+      "y": 33,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BOOT1"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "J3",
+      "id": "C492403",
+      "page": "03 STM32 acquisition",
+      "x": 50,
+      "y": 6,
+      "value": "SWD VTref",
+      "mpn": "HDR-M_2.54_1x4P",
+      "fp": "HDR-TH_4P-P2.54-V-M_1",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SWDIO"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "SWCLK"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -150,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 66.929,
+            "height": 66.929,
+            "radius": 0
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": -50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "3",
+          "x": 50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "4",
+          "x": 150,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "id": "C492401",
+      "page": "03 STM32 acquisition",
+      "x": 42,
+      "y": 13,
+      "value": "RESET",
+      "mpn": "PZ254V-11-02P",
+      "fp": "HDR2.54-M-LI-1X2P",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 78.74,
+            "height": 78.74,
+            "radius": 0
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": 50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 78.74,
+            "height": 78.74
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "XFCN(兴飞)",
+      "source": "https://item.szlcsc.com/datasheet/PZ254V-11-02P/502957.html"
+    },
+    {
+      "ref": "J5",
+      "id": "C492401",
+      "page": "03 STM32 acquisition",
+      "x": 50,
+      "y": 13,
+      "value": "BOOT",
+      "mpn": "PZ254V-11-02P",
+      "fp": "HDR2.54-M-LI-1X2P",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BOOT0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 78.74,
+            "height": 78.74,
+            "radius": 0
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": 50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 78.74,
+            "height": 78.74
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "XFCN(兴飞)",
+      "source": "https://item.szlcsc.com/datasheet/PZ254V-11-02P/502957.html"
+    },
+    {
+      "ref": "R13",
+      "id": "C23162",
+      "page": "03 STM32 acquisition",
+      "x": 60,
+      "y": 41,
+      "value": "4.7kΩ",
+      "mpn": "0603WAF4701T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SCL"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF4701T5E/23889.html"
+    },
+    {
+      "ref": "R14",
+      "id": "C23162",
+      "page": "03 STM32 acquisition",
+      "x": 60,
+      "y": 43,
+      "value": "4.7kΩ",
+      "mpn": "0603WAF4701T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SDA"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF4701T5E/23889.html"
+    },
+    {
+      "ref": "U5",
+      "id": "C701341",
+      "page": "04 ESP32 radio",
+      "x": 11,
+      "y": 30,
+      "value": "ESP32-WROOM-32E-N4",
+      "mpn": "ESP32-WROOM-32E-N4",
+      "fp": "WIFI-SMD_L25.5-W18.0-H3.1-ESP32-WROOM-32E",
+      "pins": [
+        {
+          "x": -60,
+          "y": -90,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": -80,
+          "number": "2",
+          "name": "3V3",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": -70,
+          "number": "3",
+          "name": "EN",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        },
+        {
+          "x": -60,
+          "y": -60,
+          "number": "4",
+          "name": "SENSOR_VP",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -50,
+          "number": "5",
+          "name": "SENSOR_VN",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -40,
+          "number": "6",
+          "name": "IO34",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -30,
+          "number": "7",
+          "name": "IO35",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "number": "8",
+          "name": "IO32",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -10,
+          "number": "9",
+          "name": "IO33",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 0,
+          "number": "10",
+          "name": "IO25",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 10,
+          "number": "11",
+          "name": "IO26",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "number": "12",
+          "name": "IO27",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 30,
+          "number": "13",
+          "name": "IO14",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 40,
+          "number": "14",
+          "name": "IO12",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 50,
+          "number": "15",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": 60,
+          "number": "16",
+          "name": "IO13",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 70,
+          "number": "17",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 80,
+          "number": "18",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 90,
+          "number": "19",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 90,
+          "number": "20",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 80,
+          "number": "21",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 70,
+          "number": "22",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 60,
+          "number": "23",
+          "name": "IO15",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 50,
+          "number": "24",
+          "name": "IO2",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 40,
+          "number": "25",
+          "name": "IO0",
+          "type": "Undefined",
+          "net": "IO0"
+        },
+        {
+          "x": 60,
+          "y": 30,
+          "number": "26",
+          "name": "IO4",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "number": "27",
+          "name": "IO16",
+          "type": "Undefined",
+          "net": "ESP_RX"
+        },
+        {
+          "x": 60,
+          "y": 10,
+          "number": "28",
+          "name": "IO17",
+          "type": "Undefined",
+          "net": "ESP_TX"
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "number": "29",
+          "name": "IO5",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -10,
+          "number": "30",
+          "name": "IO18",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "number": "31",
+          "name": "IO19",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -30,
+          "number": "32",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -40,
+          "number": "33",
+          "name": "IO21",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -50,
+          "number": "34",
+          "name": "RXD0",
+          "type": "Undefined",
+          "net": "RX0"
+        },
+        {
+          "x": 60,
+          "y": -60,
+          "number": "35",
+          "name": "TXD0",
+          "type": "Undefined",
+          "net": "TX0"
+        },
+        {
+          "x": 60,
+          "y": -70,
+          "number": "36",
+          "name": "IO22",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -80,
+          "number": "37",
+          "name": "IO23",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -90,
+          "number": "38",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 0,
+          "y": -120,
+          "number": "39",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -354.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -304.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": -254.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": -204.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": -154.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": -104.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": -54.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": -4.43,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": 45.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": 95.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": 145.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": 195.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": 245.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": 295.57,
+          "y": -354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": 354.43,
+          "y": -224.995,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "16",
+          "x": 354.43,
+          "y": -174.995,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "17",
+          "x": 354.43,
+          "y": -124.995,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "18",
+          "x": 354.43,
+          "y": -74.995,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "19",
+          "x": 354.43,
+          "y": -24.995,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "20",
+          "x": 354.43,
+          "y": 25.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "21",
+          "x": 354.43,
+          "y": 75.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "22",
+          "x": 354.43,
+          "y": 125.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "23",
+          "x": 354.43,
+          "y": 175.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "24",
+          "x": 354.43,
+          "y": 225.005,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 82.677,
+            "height": 37.402,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "25",
+          "x": 295.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "26",
+          "x": 245.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "27",
+          "x": 195.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "28",
+          "x": 145.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "29",
+          "x": 95.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "30",
+          "x": 45.57,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "31",
+          "x": -4.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "32",
+          "x": -54.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "33",
+          "x": -104.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "34",
+          "x": -154.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "35",
+          "x": -204.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "36",
+          "x": -254.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "37",
+          "x": -304.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "38",
+          "x": -354.43,
+          "y": 354.335,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 37.402,
+            "height": 82.677,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -52.03,
+          "y": -59.065,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -52.03,
+          "y": -114.175,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -52.03,
+          "y": -3.935,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -107.15,
+          "y": -3.935,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -107.15,
+          "y": -59.055,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": -107.15,
+          "y": -114.175,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": 3.09,
+          "y": -114.175,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": 3.09,
+          "y": -59.055,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "39",
+          "x": 3.09,
+          "y": -3.935,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 35.433,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "ESPRESSIF(乐鑫)",
+      "source": "https://item.szlcsc.com/datasheet/ESP32-WROOM-32E-N4/736349.html"
+    },
+    {
+      "ref": "C19",
+      "id": "C14663",
+      "page": "04 ESP32 radio",
+      "x": 4,
+      "y": 18,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C20",
+      "id": "C97972",
+      "page": "04 ESP32 radio",
+      "x": 9,
+      "y": 18,
+      "value": "22uF",
+      "mpn": "GRM32ER71A226KE20L",
+      "fp": "C1210_L3.2-W2.5-H2.5",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -59.74,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 64.37,
+            "height": 106.299,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/GRM32ER71A226KE20L/99181.html"
+    },
+    {
+      "ref": "R15",
+      "id": "C25804",
+      "page": "04 ESP32 radio",
+      "x": 14,
+      "y": 19,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "EN_ESP"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "C21",
+      "id": "C15849",
+      "page": "04 ESP32 radio",
+      "x": 14,
+      "y": 17,
+      "value": "1uF",
+      "mpn": "CL10A105KB8NNNC",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL10A105KB8NNNC/16531.html"
+    },
+    {
+      "ref": "R16",
+      "id": "C25804",
+      "page": "04 ESP32 radio",
+      "x": 14,
+      "y": 43,
+      "value": "10kΩ",
+      "mpn": "0603WAF1002T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "IO0"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html"
+    },
+    {
+      "ref": "J6",
+      "id": "C492403",
+      "page": "04 ESP32 radio",
+      "x": 16,
+      "y": 6,
+      "value": "UART0 3V3",
+      "mpn": "HDR-M_2.54_1x4P",
+      "fp": "HDR-TH_4P-P2.54-V-M_1",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "RX0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "TX0"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -150,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 66.929,
+            "height": 66.929,
+            "radius": 0
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": -50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "3",
+          "x": 50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "4",
+          "x": 150,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 43.308,
+            "height": 43.308
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        }
+      ]
+    },
+    {
+      "ref": "J7",
+      "id": "C492401",
+      "page": "04 ESP32 radio",
+      "x": 27,
+      "y": 6,
+      "value": "DOWNLOAD",
+      "mpn": "PZ254V-11-02P",
+      "fp": "HDR2.54-M-LI-1X2P",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "IO0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 78.74,
+            "height": 78.74,
+            "radius": 0
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": 50,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 47.244,
+            "height": 47.244
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 78.74,
+            "height": 78.74
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "XFCN(兴飞)",
+      "source": "https://item.szlcsc.com/datasheet/PZ254V-11-02P/502957.html"
+    },
+    {
+      "ref": "U6",
+      "id": "C90770",
+      "page": "05 GNSS and climate",
+      "x": 89,
+      "y": 64,
+      "value": "ATGM336H-5N31",
+      "mpn": "ATGM336H-5N31",
+      "fp": "GPSM-SMD_L10.1-W9.7-H2.4-P1.1",
+      "pins": [
+        {
+          "x": -65,
+          "y": -40,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -65,
+          "y": -30,
+          "number": "2",
+          "name": "TXD",
+          "type": "Undefined",
+          "net": "GNSS_TX"
+        },
+        {
+          "x": -65,
+          "y": -20,
+          "number": "3",
+          "name": "RXD",
+          "type": "Undefined",
+          "net": "GNSS_RX"
+        },
+        {
+          "x": -65,
+          "y": -10,
+          "number": "4",
+          "name": "1PPS",
+          "type": "Undefined",
+          "net": "PPS"
+        },
+        {
+          "x": -65,
+          "y": 0,
+          "number": "5",
+          "name": "ON/OFF",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": 10,
+          "number": "6",
+          "name": "VBAT",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -65,
+          "y": 20,
+          "number": "7",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": 30,
+          "number": "8",
+          "name": "VCC",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -65,
+          "y": 40,
+          "number": "9",
+          "name": "NRESET",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": 40,
+          "number": "10",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 65,
+          "y": 30,
+          "number": "11",
+          "name": "RF_IN",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": 65,
+          "y": 20,
+          "number": "12",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 65,
+          "y": 10,
+          "number": "13",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": 0,
+          "number": "14",
+          "name": "VCC_RF",
+          "type": "Undefined",
+          "net": "RF_BIAS"
+        },
+        {
+          "x": 65,
+          "y": -10,
+          "number": "15",
+          "name": "Reserved",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -20,
+          "number": "16",
+          "name": "SDA",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -30,
+          "number": "17",
+          "name": "SCL",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -40,
+          "number": "18",
+          "name": "Reserved",
+          "type": "Undefined"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": 173.232,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": 129.922,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": 86.612,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": 43.312,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": 0.002,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": -43.308,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": -86.608,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": -129.918,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": -173.228,
+          "y": 189.428,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": -173.228,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": -129.918,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": -86.608,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": -43.308,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": 0.002,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": 43.312,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "16",
+          "x": 86.612,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "17",
+          "x": 129.922,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        },
+        {
+          "n": "18",
+          "x": 173.232,
+          "y": -189.432,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 27.559,
+            "height": 69.803
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "杭州中科微",
+      "source": "https://item.szlcsc.com/datasheet/ATGM336H-5N31/91958.html"
+    },
+    {
+      "ref": "L2",
+      "id": "C98077",
+      "page": "05 GNSS and climate",
+      "x": 88,
+      "y": 56,
+      "value": "47nH",
+      "mpn": "LQW18AN47NJ00D",
+      "fp": "IND-SMD_L1.6-W0.8-1",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "RF_BIAS"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": 27.56,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -27.56,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/LQW18AN47NJ00D/99286.html"
+    },
+    {
+      "ref": "J8",
+      "id": "C88373",
+      "page": "05 GNSS and climate",
+      "x": 85.7,
+      "y": 51,
+      "value": "Active GNSS",
+      "mpn": "U.FL-R-SMT-1(10)",
+      "fp": "ANT-SMD_UFL-R-SMT-1-10",
+      "pins": [
+        {
+          "x": -50,
+          "y": -10,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "number": "2",
+          "name": "SIN",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": 50,
+          "y": -10,
+          "number": "3",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": 30.019,
+          "y": 58.071,
+          "angle": 270,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 41.339,
+            "height": 86.614,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -30.02,
+          "y": 0.045,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 41.339,
+            "height": 43.307,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": 30.019,
+          "y": -58.071,
+          "angle": 270,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 0,
+            "height": 0
+          },
+          "shape": {
+            "padType": "RECT",
+            "width": 41.339,
+            "height": 86.614,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "HRS(广濑)",
+      "source": "https://item.szlcsc.com/datasheet/U.FL-R-SMT-1(10)/89552.html"
+    },
+    {
+      "ref": "FB2",
+      "id": "C80165",
+      "page": "05 GNSS and climate",
+      "x": 78,
+      "y": 71,
+      "value": "220R @100MHz",
+      "mpn": "BLM18PG221SN1D",
+      "fp": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": 27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/BLM18PG221SN1D/81310.html"
+    },
+    {
+      "ref": "C22",
+      "id": "C15850",
+      "page": "05 GNSS and climate",
+      "x": 82,
+      "y": 71,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "C23",
+      "id": "C14663",
+      "page": "05 GNSS and climate",
+      "x": 86,
+      "y": 72,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "U7",
+      "id": "C2909890",
+      "page": "05 GNSS and climate",
+      "x": 106,
+      "y": 40,
+      "value": "SHT40-AD1B-R2",
+      "mpn": "SHT40-AD1B-R2",
+      "fp": "DFN-4_L1.5-W1.5-P0.8",
+      "pins": [
+        {
+          "x": -35,
+          "y": 0,
+          "number": "1",
+          "name": "SDA",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": -35,
+          "y": 10,
+          "number": "2",
+          "name": "SCL",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 35,
+          "y": 10,
+          "number": "3",
+          "name": "VDD",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 35,
+          "y": 0,
+          "number": "4",
+          "name": "VSS",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 35,
+          "y": -10,
+          "number": "5",
+          "name": "EP",
+          "type": "Undefined"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -26.67,
+          "y": 15.75,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 19.882,
+            "height": 16.535,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -26.67,
+          "y": -15.75,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 19.882,
+            "height": 16.535,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": 26.67,
+          "y": -15.75,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 19.882,
+            "height": 16.535,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": 26.67,
+          "y": 15.75,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 19.882,
+            "height": 16.535,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "Sensirion(瑞士盛思锐)",
+      "source": "https://item.szlcsc.com/datasheet/SHT40-AD1B-R2/3188621.html"
+    },
+    {
+      "ref": "C24",
+      "id": "C14663",
+      "page": "05 GNSS and climate",
+      "x": 106,
+      "y": 37,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "U8",
+      "id": "C43656",
+      "page": "06 Load cell",
+      "x": 85,
+      "y": 15,
+      "value": "HX711",
+      "mpn": "HX711",
+      "fp": "SOP-16_L9.9-W3.9-H1.5-LS6.0-P1.27",
+      "pins": [
+        {
+          "x": -65,
+          "y": -35,
+          "number": "1",
+          "name": "VSUP",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -65,
+          "y": -25,
+          "number": "2",
+          "name": "BASE",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": -15,
+          "number": "3",
+          "name": "AVDD",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -65,
+          "y": -5,
+          "number": "4",
+          "name": "VFB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -65,
+          "y": 5,
+          "number": "5",
+          "name": "AGND",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -65,
+          "y": 15,
+          "number": "6",
+          "name": "VBG",
+          "type": "Undefined",
+          "net": "VBG"
+        },
+        {
+          "x": -65,
+          "y": 25,
+          "number": "7",
+          "name": "INNA",
+          "type": "Undefined",
+          "net": "A_N"
+        },
+        {
+          "x": -65,
+          "y": 35,
+          "number": "8",
+          "name": "INPA",
+          "type": "Undefined",
+          "net": "A_P"
+        },
+        {
+          "x": 65,
+          "y": 35,
+          "number": "9",
+          "name": "INNB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": 25,
+          "number": "10",
+          "name": "INPB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": 15,
+          "number": "11",
+          "name": "PD_SCK",
+          "type": "Undefined",
+          "net": "HX_CLK"
+        },
+        {
+          "x": 65,
+          "y": 5,
+          "number": "12",
+          "name": "DOUT",
+          "type": "Undefined",
+          "net": "HX_DATA"
+        },
+        {
+          "x": 65,
+          "y": -5,
+          "number": "13",
+          "name": "XO",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -15,
+          "number": "14",
+          "name": "XI",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": -25,
+          "number": "15",
+          "name": "RATE",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": -35,
+          "number": "16",
+          "name": "DVDD",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -175,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": -125,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "3",
+          "x": -75,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "4",
+          "x": -25,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "5",
+          "x": 25,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "6",
+          "x": 75,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "7",
+          "x": 125,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "8",
+          "x": 175,
+          "y": -113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "16",
+          "x": -175,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "15",
+          "x": -125,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "14",
+          "x": -75,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "13",
+          "x": -25,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "12",
+          "x": 25,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "11",
+          "x": 75,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "10",
+          "x": 125,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        },
+        {
+          "n": "9",
+          "x": 175,
+          "y": 113.09,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "OVAL",
+            "width": 22.047,
+            "height": 68.701
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "AVIA(海芯科技)",
+      "source": "https://item.szlcsc.com/datasheet/HX711/44649.html"
+    },
+    {
+      "ref": "J9",
+      "id": "C41422491",
+      "page": "06 Load cell",
+      "x": 100,
+      "y": 6,
+      "value": "E+ E- A+ A-",
+      "mpn": "B4B-XH-A",
+      "fp": "XH2.5-4A",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "SIG_P"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "SIG_N"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": 147.639,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "2",
+          "x": 49.209,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "3",
+          "x": -49.211,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        },
+        {
+          "n": "4",
+          "x": -147.641,
+          "y": 0,
+          "angle": 0,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 39.37,
+            "height": 39.37
+          },
+          "shape": {
+            "padType": "ELLIPSE",
+            "width": 66.929,
+            "height": 66.929
+          },
+          "layer": 12
+        }
+      ],
+      "manufacturer": "",
+      "source": ""
+    },
+    {
+      "ref": "R17",
+      "id": "C22775",
+      "page": "06 Load cell",
+      "x": 91,
+      "y": 10,
+      "value": "100Ω",
+      "mpn": "0603WAF1000T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "A_P"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "SIG_P"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
+    },
+    {
+      "ref": "R18",
+      "id": "C22775",
+      "page": "06 Load cell",
+      "x": 87,
+      "y": 10,
+      "value": "100Ω",
+      "mpn": "0603WAF1000T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "A_N"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "SIG_N"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
+    },
+    {
+      "ref": "C25",
+      "id": "C14663",
+      "page": "06 Load cell",
+      "x": 87,
+      "y": 8,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "A_P"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "A_N"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C26",
+      "id": "C14663",
+      "page": "06 Load cell",
+      "x": 83.8,
+      "y": 8,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VBG"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C27",
+      "id": "C14663",
+      "page": "06 Load cell",
+      "x": 81,
+      "y": 10,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "C28",
+      "id": "C15850",
+      "page": "06 Load cell",
+      "x": 77,
+      "y": 10,
+      "value": "10uF",
+      "mpn": "CL21A106KAYNNNE_C15850",
+      "fp": "C0805_L2.0-W1.3-H1.3",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -39.37,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 55.512,
+            "height": 53.15,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "SAMSUNG(三星)",
+      "source": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html"
+    },
+    {
+      "ref": "C29",
+      "id": "C14663",
+      "page": "06 Load cell",
+      "x": 80,
+      "y": 21,
+      "value": "100nF",
+      "mpn": "CC0603KRX7R9BB104",
+      "fp": "C0603_L1.6-W0.8-H0.8",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -27.56,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 35.433,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "YAGEO(国巨)",
+      "source": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html"
+    },
+    {
+      "ref": "FB3",
+      "id": "C80165",
+      "page": "06 Load cell",
+      "x": 73,
+      "y": 10,
+      "value": "220R @100MHz",
+      "mpn": "BLM18PG221SN1D",
+      "fp": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ],
+      "pads": [
+        {
+          "n": "1",
+          "x": -27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "2",
+          "x": 27.555,
+          "y": 0,
+          "angle": 180,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.496,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "muRata(村田)",
+      "source": "https://item.szlcsc.com/datasheet/BLM18PG221SN1D/81310.html"
+    },
+    {
+      "ref": "R19",
+      "id": "C21189",
+      "page": "06 Load cell",
+      "x": 85,
+      "y": 21,
+      "value": "0Ω",
+      "mpn": "0603WAF0000T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "AGND"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF0000T5E/21903.html"
+    },
+    {
+      "ref": "R20",
+      "id": "C25803",
+      "page": "06 Load cell",
+      "x": 75,
+      "y": 22,
+      "value": "100kΩ",
+      "mpn": "0603WAF1003T5E",
+      "fp": "R0603",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "HX_CLK"
+        }
+      ],
+      "pads": [
+        {
+          "n": "2",
+          "x": 29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        },
+        {
+          "n": "1",
+          "x": -29.66,
+          "y": 0,
+          "angle": 0,
+          "hole": null,
+          "shape": {
+            "padType": "RECT",
+            "width": 31.751,
+            "height": 34.016,
+            "radius": 0
+          },
+          "layer": 1
+        }
+      ],
+      "manufacturer": "UNI-ROYAL(厚声)",
+      "source": "https://item.szlcsc.com/datasheet/0603WAF1003T5E/26546.html"
+    }
+  ],
+  "nets": {
+    "PV_IN": [
+      "J1.1",
+      "F1.1"
+    ],
+    "GND": [
+      "J1.2",
+      "U1.4",
+      "U1.6",
+      "U1.8",
+      "U1.17",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "R1.2",
+      "R2.2",
+      "J2.3",
+      "U2.2",
+      "U2.13",
+      "U2.15",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "C9.2",
+      "R7.2",
+      "U3.1",
+      "U3.2",
+      "U3.7",
+      "C11.2",
+      "U4.8",
+      "U4.23",
+      "U4.35",
+      "U4.47",
+      "C12.2",
+      "C13.2",
+      "C14.2",
+      "C15.2",
+      "C16.2",
+      "C17.2",
+      "C18.2",
+      "R11.2",
+      "R12.2",
+      "J3.4",
+      "J4.2",
+      "U5.1",
+      "U5.15",
+      "U5.38",
+      "U5.39",
+      "C19.2",
+      "C20.2",
+      "C21.2",
+      "J6.1",
+      "J7.2",
+      "U6.1",
+      "U6.10",
+      "U6.12",
+      "J8.1",
+      "J8.3",
+      "C22.2",
+      "C23.2",
+      "U7.4",
+      "C24.2",
+      "C29.2",
+      "R19.2",
+      "R20.2"
+    ],
+    "PV_F": [
+      "F1.2",
+      "D1.2"
+    ],
+    "PV": [
+      "D1.1",
+      "U1.13",
+      "C1.1"
+    ],
+    "NTC": [
+      "U1.1",
+      "J2.2"
+    ],
+    "BAT_SYS": [
+      "U1.2",
+      "U1.3",
+      "C2.1",
+      "R5.2",
+      "R9.1"
+    ],
+    "SYS": [
+      "U1.5",
+      "U1.10",
+      "U1.11",
+      "C3.1",
+      "U2.1",
+      "U2.10",
+      "U2.11",
+      "U2.12",
+      "C4.1",
+      "C5.1",
+      "C6.1"
+    ],
+    "PGOOD": [
+      "U1.7",
+      "R3.1",
+      "U4.18"
+    ],
+    "CHG": [
+      "U1.9",
+      "R4.1",
+      "U4.19"
+    ],
+    "ILIM": [
+      "U1.12",
+      "R1.1"
+    ],
+    "ISET": [
+      "U1.16",
+      "R2.1"
+    ],
+    "3V3": [
+      "R3.2",
+      "R4.2",
+      "U2.4",
+      "U2.5",
+      "C7.1",
+      "C8.1",
+      "C9.1",
+      "R6.1",
+      "U3.6",
+      "C11.1",
+      "U4.1",
+      "U4.24",
+      "U4.36",
+      "U4.48",
+      "C12.1",
+      "C13.1",
+      "C14.1",
+      "C15.1",
+      "FB1.1",
+      "R10.2",
+      "J3.1",
+      "J5.2",
+      "R13.1",
+      "R14.1",
+      "U5.2",
+      "C19.1",
+      "C20.1",
+      "R15.2",
+      "R16.2",
+      "FB2.1",
+      "U7.3",
+      "C24.1",
+      "U8.16",
+      "C29.1",
+      "FB3.1"
+    ],
+    "PACK": [
+      "J2.1",
+      "F2.1",
+      "R21.1"
+    ],
+    "BAT_S": [
+      "F2.2",
+      "R5.1",
+      "R8.1"
+    ],
+    "VBAT_MON": [
+      "R21.2",
+      "U3.8"
+    ],
+    "FB": [
+      "U2.3",
+      "R6.2",
+      "R7.1"
+    ],
+    "SW2": [
+      "U2.6",
+      "U2.7",
+      "L1.2"
+    ],
+    "SW1": [
+      "U2.8",
+      "U2.9",
+      "L1.1"
+    ],
+    "SDA": [
+      "U3.4",
+      "U4.43",
+      "R14.2",
+      "U7.1"
+    ],
+    "SCL": [
+      "U3.5",
+      "U4.42",
+      "R13.2",
+      "U7.2"
+    ],
+    "SH_N": [
+      "U3.9",
+      "R9.2",
+      "C10.2"
+    ],
+    "SH_P": [
+      "U3.10",
+      "R8.2",
+      "C10.1"
+    ],
+    "NRST": [
+      "U4.7",
+      "R10.1",
+      "C18.1",
+      "J4.1"
+    ],
+    "VDDA": [
+      "U4.9",
+      "C16.1",
+      "C17.1",
+      "FB1.2"
+    ],
+    "PPS": [
+      "U4.10",
+      "U6.4"
+    ],
+    "GNSS_RX": [
+      "U4.12",
+      "U6.3"
+    ],
+    "GNSS_TX": [
+      "U4.13",
+      "U6.2"
+    ],
+    "HX_CLK": [
+      "U4.14",
+      "U8.11",
+      "R20.1"
+    ],
+    "HX_DATA": [
+      "U4.15",
+      "U8.12"
+    ],
+    "BOOT1": [
+      "U4.20",
+      "R12.1"
+    ],
+    "ESP_RX": [
+      "U4.30",
+      "U5.27"
+    ],
+    "ESP_TX": [
+      "U4.31",
+      "U5.28"
+    ],
+    "SWDIO": [
+      "U4.34",
+      "J3.2"
+    ],
+    "SWCLK": [
+      "U4.37",
+      "J3.3"
+    ],
+    "BOOT0": [
+      "U4.44",
+      "R11.1",
+      "J5.1"
+    ],
+    "EN_ESP": [
+      "U5.3",
+      "R15.1",
+      "C21.1",
+      "J6.4"
+    ],
+    "IO0": [
+      "U5.25",
+      "R16.1",
+      "J7.1"
+    ],
+    "RX0": [
+      "U5.34",
+      "J6.2"
+    ],
+    "TX0": [
+      "U5.35",
+      "J6.3"
+    ],
+    "GNSS_3V3": [
+      "U6.6",
+      "U6.8",
+      "FB2.2",
+      "C22.1",
+      "C23.1"
+    ],
+    "RF": [
+      "U6.11",
+      "L2.2",
+      "J8.2"
+    ],
+    "RF_BIAS": [
+      "U6.14",
+      "L2.1"
+    ],
+    "AVDD": [
+      "U8.1",
+      "U8.3",
+      "J9.1",
+      "C27.1",
+      "C28.1",
+      "FB3.2"
+    ],
+    "AGND": [
+      "U8.4",
+      "U8.5",
+      "U8.9",
+      "U8.10",
+      "U8.14",
+      "U8.15",
+      "J9.2",
+      "C26.2",
+      "C27.2",
+      "C28.2",
+      "R19.1"
+    ],
+    "VBG": [
+      "U8.6",
+      "C26.1"
+    ],
+    "A_N": [
+      "U8.7",
+      "R18.2",
+      "C25.2"
+    ],
+    "A_P": [
+      "U8.8",
+      "R17.2",
+      "C25.1"
+    ],
+    "SIG_P": [
+      "J9.3",
+      "R17.1"
+    ],
+    "SIG_N": [
+      "J9.4",
+      "R18.1"
+    ]
+  }
+}

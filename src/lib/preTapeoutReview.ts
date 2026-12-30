@@ -14,6 +14,7 @@ import { evaluateBoardSelfReview, runCoDesignAuditWithReport } from './edaAnalyz
 import { analyzeCircuitTopology } from './topologyAnalyzer';
 
 export interface LiveInspectionSummary {
+  documentId?: string;
   ok: boolean;
   boardName?: string;
   officialDrcCount: number;
@@ -89,7 +90,11 @@ function uniqStrings(arr: string[], max = 8): string[] {
 export function runPreTapeoutCrossReview(
   opts: RunPreTapeoutCrossReviewOptions
 ): PreTapeoutReviewReport {
-  const { project, customSkill = null, liveInspection = null } = opts;
+  const { project, customSkill = null } = opts;
+  // Local drafts and unrelated open documents must be reviewed separately.
+  const live = opts.liveInspection;
+  const liveInspection = live?.ok && live.documentId && (!project || project.capture?.pcbDocumentId === live.documentId)
+    && [live.officialDrcCount, live.ratTotal, live.outOfBoardCount].every(n => Number.isSafeInteger(n) && n >= 0) ? live : null;
   const findings: PreTapeoutFinding[] = [];
   const existingKeys = new Set<string>();
 
@@ -395,9 +400,10 @@ export function runPreTapeoutCrossReview(
     const sub = findings.filter((f) => f.angle === aid);
     const hasP0 = sub.some((f) => f.risk === 'P0');
     const hasP1 = sub.some((f) => f.risk === 'P1');
-    const status: 'pass' | 'warn' | 'fail' = hasP0 ? 'fail' : hasP1 ? 'warn' : 'pass';
+    const status: PreTapeoutReviewReport['angles'][number]['status'] =
+      hasP0 ? 'fail' : hasP1 ? 'warn' : !comps.length || !fps.length ? 'pending' : 'pass';
     const summary =
-      sub.length === 0
+      status === 'pending' ? '缺少原理图器件或 PCB 封装，待补充工程数据。' : sub.length === 0
         ? '本维度未发现自动检出的风险，仍需结合实物尺寸人工终检。'
         : `检出 ${sub.length} 项重点（P0:${sub.filter((x) => x.risk === 'P0').length} / P1:${sub.filter((x) => x.risk === 'P1').length} / P2:${sub.filter((x) => x.risk === 'P2').length}），首项：${sub[0].title}`;
     return {
@@ -706,7 +712,7 @@ export function runPreTapeoutCrossReview(
     {
       id: 'schematic_readability',
       label: '1. 原理图可读性与逻辑',
-      status: !project ? 'pending' : schP0 > 0 ? 'fail' : schP1 > 0 ? 'pending' : 'pass',
+      status: !comps.length ? 'pending' : schP0 > 0 ? 'fail' : schP1 > 0 ? 'pending' : 'pass',
       evidence: !project
         ? '仅连接真机 PCB，未加载本地原理图网表与图纸模型'
         : schP0 > 0
@@ -728,7 +734,7 @@ export function runPreTapeoutCrossReview(
     {
       id: 'pour_return_path',
       label: '3. 铺铜、接地与回流',
-      status: hasPourFail ? 'fail' : !hasGndReturn ? 'pending' : 'pass',
+      status: hasPourFail ? 'fail' : !project || !boardMetrics?.hasGndPour ? 'pending' : 'pass',
       evidence: hasPourFail
         ? '存在天线净空冲突、铺铜异常或未连接飞线'
         : !hasGndReturn
@@ -740,22 +746,22 @@ export function runPreTapeoutCrossReview(
     {
       id: 'electrical',
       label: '4. 电气 ERC / DRC 连通',
-      status: !project && !liveInspection?.ok ? 'pending' : hasElecFail ? 'fail' : 'pass',
+      status: hasElecFail ? 'fail' : 'pending',
       evidence: !project && !liveInspection?.ok
         ? '未加载本地工程且未连接桌面客户端'
         : hasElecFail
         ? `确定性错误 ${detErrors} · 真机DRC ${liveInspection?.ok ? liveInspection.officialDrcCount : '-'} · 飞线 ${liveInspection?.ok ? liveInspection.ratTotal : '-'}`
-        : `确定性 0 错${liveInspection?.ok ? ` · 真机 DRC=0 / 飞线=0` : '（真机端未接入，建议同步后复跑真机 DRC）'}`,
+        : `官方 ERC 待核验${liveInspection?.ok ? ` · 官方 DRC ${liveInspection.officialDrcCount} / 飞线 ${liveInspection.ratTotal}` : '（真机端未接入，建议同步后复跑真机 DRC）'}`,
     },
     {
       id: 'manufacturing',
       label: '5. 制造与 DFM / BOM 条件',
-      status: !project && !liveInspection?.ok ? 'pending' : hasMfgFail ? 'fail' : hasMfgWarn ? 'pending' : 'pass',
+      status: hasMfgFail ? 'fail' : 'pending',
       evidence: hasMfgFail
         ? '存在 DFM P0 违规或封装越界，暂不可制板'
         : hasMfgWarn
         ? '存在 DFM P1 提醒或 LCSC 料号未齐备；请注意可制板不代表 SMT 贴装已批准'
-        : 'DFM 工艺与基础物料条件通过（发板前请复核导出 Gerber/CPL）',
+        : '待核对制造文件、料号与实际板厂工艺',
     },
     {
       id: 'real_board_bringup',
@@ -777,7 +783,7 @@ export function runPreTapeoutCrossReview(
   const readinessLevel: PreTapeoutReviewReport['readinessLevel'] =
     hasP0 || liveBlocked || detErrors > 0
       ? 'high_risk_block'
-      : hasP1 || detWarnings > 0
+      : !comps.length || !fps.length || !liveInspection?.ok || hasP1 || detWarnings > 0
       ? 'fix_before_tapeout'
       : 'ready_after_manual_check';
 
@@ -788,8 +794,8 @@ export function runPreTapeoutCrossReview(
     disclaimer: 'ERC/DRC 0 报错 ≠ 可直接打板；请务必按以下三维交叉核对、工整度五条红线及人工终检清单逐项确认后再导出 Gerber 发板。',
     readinessLevel,
     ercDrcSummary: {
-      deterministicErrors: detErrors,
-      deterministicWarnings: detWarnings,
+      deterministicErrors: project ? detErrors : null,
+      deterministicWarnings: project ? detWarnings : null,
       liveDrcCount: liveInspection?.ok ? liveInspection.officialDrcCount : null,
       liveRatlinesCount: liveInspection?.ok ? liveInspection.ratTotal : null,
       liveOutOfBoardCount: liveInspection?.ok ? liveInspection.outOfBoardCount : null,

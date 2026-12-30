@@ -216,14 +216,17 @@ export class LcedaAdapter implements EdaAdapter {
       };
     }
     const value = (invoked.value ?? {}) as {
+      committed?: boolean; rolledBack?: boolean;
       applied?: Array<Record<string, unknown>>;
       failed?: Array<{ op: string; error: string }>;
     };
     const applied = value.applied ?? [];
-    const failed = value.failed ?? [];
+    const failed = [...(value.failed ?? [])];
+    if (value.committed !== true || value.rolledBack) failed.push({op:'commit',error:value.rolledBack ? '事务已回滚' : '未确认提交'});
     return {
-      ok: failed.length === 0,
-      applied,
+      ok: failed.length === 0 && applied.length === ops.length,
+      rolledBack: value.rolledBack === true,
+      applied: value.committed && !value.rolledBack ? applied : [],
       failed,
       durationMs,
       error: failed.length ? failed.map((f) => `${f.op}: ${f.error}`).join('; ') : undefined,

@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "value": {
+    "ok": true,
+    "newFp": "382f2e3f457a8df0",
+    "newFpUuid": "382f2e3f457a8df0",
+    "actualFpLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+    "targetLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+    "updateRes": false,
+    "verifyPads": 8,
+    "verifyPolys": 3,
+    "hasMH1": false,
+    "newDev": null,
+    "newDevUuid": null,
+    "actualDevLib": "",
+    "devModRes": null,
+    "devGetAfter": null,
+    "devErrors": [
+      {
+        "srcLib": "0819f05c4eef4c71ace90d822a990e87",
+        "dstLib": "e62d3a55a0bd40afa99c1502b3ee01c5"
+      },
+      {
+        "srcLib": "0819f05c4eef4c71ace90d822a990e87",
+        "dstLib": "511284459eea43799a7167b93da981ce"
+      },
+      {
+        "srcLib": "0819f05c4eef4c71ace90d822a990e87",
+        "dstLib": "project"
+      },
+      {
+        "srcLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+        "dstLib": "e62d3a55a0bd40afa99c1502b3ee01c5"
+      },
+      {
+        "srcLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+        "dstLib": "511284459eea43799a7167b93da981ce"
+      },
+      {
+        "srcLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+        "dstLib": "project"
+      },
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "e62d3a55a0bd40afa99c1502b3ee01c5"
+      },
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "511284459eea43799a7167b93da981ce"
+      },
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "project"
+      }
+    ],
+    "copyErrors": [
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "project"
+      },
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "e62d3a55a0bd40afa99c1502b3ee01c5"
+      },
+      {
+        "srcLib": "511284459eea43799a7167b93da981ce",
+        "dstLib": "511284459eea43799a7167b93da981ce"
+      },
+      {
+        "srcLib": "e62d3a55a0bd40afa99c1502b3ee01c5",
+        "dstLib": "project"
+      }
+    ]
+  },
+  "logs": [],
+  "durationMs": 4765,
+  "stdout": "{\"ok\":true,\"value\":{\"ok\":true,\"newFp\":\"382f2e3f457a8df0\",\"newFpUuid\":\"382f2e3f457a8df0\",\"actualFpLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"targetLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"updateRes\":false,\"verifyPads\":8,\"verifyPolys\":3,\"hasMH1\":false,\"newDev\":null,\"newDevUuid\":null,\"actualDevLib\":\"\",\"devModRes\":null,\"devGetAfter\":null,\"devErrors\":[{\"srcLib\":\"0819f05c4eef4c71ace90d822a990e87\",\"dstLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\"},{\"srcLib\":\"0819f05c4eef4c71ace90d822a990e87\",\"dstLib\":\"511284459eea43799a7167b93da981ce\"},{\"srcLib\":\"0819f05c4eef4c71ace90d822a990e87\",\"dstLib\":\"project\"},{\"srcLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"dstLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\"},{\"srcLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"dstLib\":\"511284459eea43799a7167b93da981ce\"},{\"srcLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"dstLib\":\"project\"},{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\"},{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"511284459eea43799a7167b93da981ce\"},{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"project\"}],\"copyErrors\":[{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"project\"},{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\"},{\"srcLib\":\"511284459eea43799a7167b93da981ce\",\"dstLib\":\"511284459eea43799a7167b93da981ce\"},{\"srcLib\":\"e62d3a55a0bd40afa99c1502b3ee01c5\",\"dstLib\":\"project\"}]},\"logs\":[],\"durationMs\":4765}",
+  "stderr": "",
+  "argv": [
+    "invoke",
+    "--session",
+    "da39c1b5-347e-4e4e-88ed-58192e2f33eb",
+    "--code-file",
+    "C:\\Users\\31569\\AppData\\Local\\Temp\\lceda-copilot\\script-2450f7f35267.js",
+    "--ext-uuid",
+    "eda",
+    "--timeout",
+    "120000"
+  ],
+  "display": "lceda-pro invoke --session da39c1b5-347e-4e4e-88ed-58192e2f33eb --code-file \"C:\\\\Users\\\\31569\\\\AppData\\\\Local\\\\Temp\\\\lceda-copilot\\\\script-2450f7f35267.js\" --ext-uuid eda --timeout 120000"
+}

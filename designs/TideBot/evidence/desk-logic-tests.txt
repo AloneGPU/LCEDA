@@ -1,0 +1,17 @@
+[PASS] Glyph table covers all UI strings (incl. J and V)
+[PASS] Boot-hold immunity ignores touch held during startup
+[PASS] 25ms debounce rejects 15ms glitch
+[PASS] Quick 35ms tap accepted and starts Focus
+[PASS] Rapid double-tap switches BUDDY -> CLOCK
+[PASS] Double-tap cycles BUDDY -> CLOCK -> FOCUS -> WATCH -> BUDDY
+[PASS] Focus tap start/pause, running long-press ignored, paused 1.6s hold resets
+[PASS] 25m Focus -> alarm/NVS+1/jump -> manual ack -> manual 5m break -> alarm=2/total unchanged
+[PASS] Pre-alarm queued tap is flushed and does not silently dismiss alarm
+[PASS] Stopwatch runs in background, ignores running hold, resets when paused
+[PASS] Wall-clock rolls over midnight cleanly (23:59:58 + 5s -> 00:00:03)
+[PASS] 32-bit millis() wrap-around preserves elapsed, stopwatch, and wall-clock
+[PASS] Hold on 2nd tap triggers HOLD reset, NOT NEXT page switch
+[PASS] Serial parser validates STATUS, CAL, TIME HH:MM:SS, malformed TIME, and unknown cmds
+[PASS] IMU 4-failure offline -> 3s retry -> 32 stable calibration & disturbance reset
+
+SUMMARY: 15 passed, 0 failed

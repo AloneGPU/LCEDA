@@ -1,0 +1,238 @@
+{
+  "ok": true,
+  "p2Saved": true,
+  "p3Saved": true,
+  "io6Pos": {
+    "x6": 225,
+    "y6": 545
+  },
+  "u5Pins": [
+    {
+      "num": "1",
+      "name": "+",
+      "x": 375,
+      "y": 175,
+      "rot": 180
+    },
+    {
+      "num": "3",
+      "name": "-",
+      "x": 375,
+      "y": 155,
+      "rot": 180
+    },
+    {
+      "num": "4",
+      "name": "OUT",
+      "x": 455,
+      "y": 165,
+      "rot": 0
+    },
+    {
+      "num": "5",
+      "name": "V+",
+      "x": 415,
+      "y": 195,
+      "rot": 90
+    },
+    {
+      "num": "2",
+      "name": "GND",
+      "x": 415,
+      "y": 135,
+      "rot": 270
+    }
+  ],
+  "u5Map": {
+    "1": "MIC_VREF",
+    "2": "GND",
+    "3": "MIC_INV",
+    "4": "MIC_ADC",
+    "5": "3V3"
+  },
+  "wiredCount": 25,
+  "drc": [
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "MIC_AC、MIC_AC",
+      "primitives": [
+        {
+          "primitiveId": "2a60b801a813565c",
+          "sheet": "69aa70f87fdf9157",
+          "name": "$3N72"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "MIC_ADC、MIC_INV",
+      "primitives": [
+        {
+          "primitiveId": "6b43bc3aeadccdaa",
+          "sheet": "69aa70f87fdf9157",
+          "name": "$3N75"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "MIC_VREF、MIC_VREF",
+      "primitives": [
+        {
+          "primitiveId": "7c292a6c236c0482",
+          "sheet": "69aa70f87fdf9157",
+          "name": "$3N78"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、MIC_VREF",
+      "primitives": [
+        {
+          "primitiveId": "0cb93bca3c2eed8c",
+          "sheet": "69aa70f87fdf9157",
+          "name": "$3N80"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ONENETNAME",
+      "net": "GND、3V3",
+      "primitives": [
+        {
+          "primitiveId": "cce2936bf5d23f01",
+          "sheet": "69aa70f87fdf9157",
+          "name": "$3N81"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "3d46ec696e493d67",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_RAW"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "d3776c4a8743c2f6",
+          "sheet": "69aa70f87fdf9157",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "6bc679a751dd309b",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_RAW"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "5856f114650493c0",
+          "sheet": "69aa70f87fdf9157",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "9f9eae8feff553bf",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_RAW"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "ed96a24cdcdd0cea",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_INV"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "9e65e4c9e73804e1",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_INV"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "16a70b41e7b66cbb",
+          "sheet": "69aa70f87fdf9157",
+          "name": "MIC_ADC"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "eec4ec95d6a232f4",
+          "sheet": "69aa70f87fdf9157",
+          "name": "3V3"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "NETOBJECTONGRID",
+      "primitives": [
+        {
+          "primitiveId": "053f032b85a8fa82",
+          "sheet": "69aa70f87fdf9157",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "e510a488bdc45347",
+          "sheet": "69aa70f87fdf9157",
+          "name": "J2($3I18)"
+        }
+      ]
+    }
+  ],
+  "hasNetlist": true
+}

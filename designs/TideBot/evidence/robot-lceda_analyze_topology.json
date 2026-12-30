@@ -1,0 +1,546 @@
+{
+  "ok": true,
+  "source": "file",
+  "topology": {
+    "projectName": "robot.net",
+    "componentCount": 38,
+    "footprintCount": 0,
+    "detectedVoltageDomains": [
+      5,
+      3.3
+    ],
+    "powerRails": [
+      {
+        "net": "VBUS",
+        "nominalVolts": 5,
+        "sources": [
+          "J1",
+          "D1"
+        ],
+        "loads": [],
+        "decouplingCaps": []
+      },
+      {
+        "net": "3V3",
+        "nominalVolts": 3.3,
+        "sources": [
+          "J3",
+          "J4",
+          "J2"
+        ],
+        "loads": [],
+        "decouplingCaps": [
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C8",
+          "C9",
+          "C10",
+          "C13",
+          "C14",
+          "C12"
+        ]
+      }
+    ],
+    "buses": [
+      {
+        "type": "I2C",
+        "nets": [
+          "I2C_SDA",
+          "I2C_SCL"
+        ],
+        "devices": [
+          "J3",
+          "U1",
+          "R10",
+          "U3",
+          "R11"
+        ],
+        "notes": "已检测到上拉电阻"
+      },
+      {
+        "type": "SPI",
+        "nets": [
+          "SPI_MOSI",
+          "SPI_SCK"
+        ],
+        "devices": [
+          "U1",
+          "J2"
+        ],
+        "notes": "SPI 高速同步总线"
+      },
+      {
+        "type": "UART",
+        "nets": [
+          "UART_TX",
+          "UART_RX"
+        ],
+        "devices": [
+          "J4",
+          "U1"
+        ],
+        "notes": "异步串口通信（注意 TX↔RX 交叉及电平域匹配）"
+      },
+      {
+        "type": "USB",
+        "nets": [
+          "CC1",
+          "D-",
+          "D+",
+          "CC2",
+          "USB_DM",
+          "USB_DP"
+        ],
+        "devices": [
+          "J1",
+          "R1",
+          "D1",
+          "R8",
+          "R9",
+          "R2",
+          "U1"
+        ],
+        "notes": "USB 差分/CC 接口（需 90Ω 差分与 CC 5.1k 下拉）"
+      }
+    ],
+    "mcuPinMap": [
+      {
+        "designator": "J1",
+        "value": "TYPE-C-31-M-12",
+        "totalPins": 14,
+        "usedPins": [
+          {
+            "number": "A1B12",
+            "name": "PA1B12",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "B1A12",
+            "name": "PB1A12",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "A4B9",
+            "name": "PA4B9",
+            "net": "VBUS",
+            "type": "IO"
+          },
+          {
+            "number": "B4A9",
+            "name": "PB4A9",
+            "net": "VBUS",
+            "type": "IO"
+          },
+          {
+            "number": "A5",
+            "name": "PA5",
+            "net": "CC1",
+            "type": "IO"
+          },
+          {
+            "number": "B7",
+            "name": "PB7",
+            "net": "D-",
+            "type": "IO"
+          },
+          {
+            "number": "A7",
+            "name": "PA7",
+            "net": "D-",
+            "type": "IO"
+          },
+          {
+            "number": "A6",
+            "name": "PA6",
+            "net": "D+",
+            "type": "IO"
+          },
+          {
+            "number": "B6",
+            "name": "PB6",
+            "net": "D+",
+            "type": "IO"
+          },
+          {
+            "number": "B5",
+            "name": "PB5",
+            "net": "CC2",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      },
+      {
+        "designator": "D1",
+        "value": "USBLC6-2SC6",
+        "totalPins": 6,
+        "usedPins": [
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "5",
+            "name": "P5",
+            "net": "VBUS",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "D-",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "D-",
+            "type": "IO"
+          },
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "D+",
+            "type": "IO"
+          },
+          {
+            "number": "6",
+            "name": "P6",
+            "net": "D+",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      },
+      {
+        "designator": "U1",
+        "value": "ESP32-S3-WROOM-1-N16R8",
+        "totalPins": 19,
+        "usedPins": [
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "40",
+            "name": "P40",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "41",
+            "name": "P41",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "13",
+            "name": "P13",
+            "net": "USB_DM",
+            "type": "IO"
+          },
+          {
+            "number": "14",
+            "name": "P14",
+            "net": "USB_DP",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "EN",
+            "type": "IO"
+          },
+          {
+            "number": "27",
+            "name": "P27",
+            "net": "BOOT",
+            "type": "IO"
+          },
+          {
+            "number": "18",
+            "name": "P18",
+            "net": "LCD_CS",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "I2C_SDA",
+            "type": "IO"
+          },
+          {
+            "number": "5",
+            "name": "P5",
+            "net": "I2C_SCL",
+            "type": "IO"
+          },
+          {
+            "number": "37",
+            "name": "P37",
+            "net": "UART_TX",
+            "type": "IO"
+          },
+          {
+            "number": "36",
+            "name": "P36",
+            "net": "UART_RX",
+            "type": "IO"
+          },
+          {
+            "number": "12",
+            "name": "P12",
+            "net": "LCD_BLK",
+            "type": "IO"
+          },
+          {
+            "number": "17",
+            "name": "P17",
+            "net": "LCD_DC",
+            "type": "IO"
+          },
+          {
+            "number": "19",
+            "name": "P19",
+            "net": "SPI_MOSI",
+            "type": "IO"
+          },
+          {
+            "number": "20",
+            "name": "P20",
+            "net": "SPI_SCK",
+            "type": "IO"
+          },
+          {
+            "number": "21",
+            "name": "P21",
+            "net": "LCD_RST",
+            "type": "IO"
+          },
+          {
+            "number": "22",
+            "name": "P22",
+            "net": "TOUCH",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      },
+      {
+        "designator": "U4",
+        "value": "TTP223-BA6_C80757",
+        "totalPins": 6,
+        "usedPins": [
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "6",
+            "name": "P6",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "5",
+            "name": "P5",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "TOUCH",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "SENSE",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      },
+      {
+        "designator": "J2",
+        "value": "2.54-1*8P母环保",
+        "totalPins": 8,
+        "usedPins": [
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "7",
+            "name": "P7",
+            "net": "LCD_CS",
+            "type": "IO"
+          },
+          {
+            "number": "8",
+            "name": "P8",
+            "net": "LCD_BLK",
+            "type": "IO"
+          },
+          {
+            "number": "6",
+            "name": "P6",
+            "net": "LCD_DC",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "SPI_MOSI",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "SPI_SCK",
+            "type": "IO"
+          },
+          {
+            "number": "5",
+            "name": "P5",
+            "net": "LCD_RST",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      },
+      {
+        "designator": "U3",
+        "value": "SC7A20HTR",
+        "totalPins": 9,
+        "usedPins": [
+          {
+            "number": "1",
+            "name": "P1",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "4",
+            "name": "P4",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "8",
+            "name": "P8",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "9",
+            "name": "P9",
+            "net": "GND",
+            "type": "IO"
+          },
+          {
+            "number": "3",
+            "name": "P3",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "7",
+            "name": "P7",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "10",
+            "name": "P10",
+            "net": "3V3",
+            "type": "IO"
+          },
+          {
+            "number": "2",
+            "name": "P2",
+            "net": "I2C_SDA",
+            "type": "IO"
+          },
+          {
+            "number": "12",
+            "name": "P12",
+            "net": "I2C_SCL",
+            "type": "IO"
+          }
+        ],
+        "sparePins": []
+      }
+    ],
+    "nextDesignators": {
+      "U": "U5",
+      "R": "R14",
+      "C": "C15",
+      "L": "L2",
+      "D": "D2",
+      "J": "J5",
+      "Y": "Y1"
+    },
+    "suggestedFreePcbSlot": {
+      "x": 40,
+      "y": 30,
+      "boardWidthMm": 80,
+      "boardHeightMm": 60
+    }
+  }
+}

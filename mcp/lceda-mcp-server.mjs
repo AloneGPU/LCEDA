@@ -42,12 +42,58 @@ import {
   NETLIST_SCRIPT,
   SYNC_SCRIPT,
   exportScript,
-  placeComponentsScript,
 } from './lceda-scripts.mjs';
 import { RULE_CATALOG, RULE_CODES, summarizeRules } from './lceda-rules.mjs';
 
 const execFileAsync = promisify(execFile);
 const SERVER_URL = (process.env.LCEDA_SERVER_URL || 'http://127.0.0.1:3102').replace(/\/$/, '');
+
+function resolveMcpProfile() {
+  const argv = process.argv.slice(2);
+  let raw = process.env.LCEDA_MCP_PROFILE || 'full';
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg.startsWith('--profile=')) {
+      raw = arg.slice('--profile='.length);
+    } else if (arg === '--profile' && argv[i + 1]) {
+      raw = argv[i + 1];
+      i++;
+    }
+  }
+  return String(raw).trim().toLowerCase() === 'core' ? 'core' : 'full';
+}
+
+const MCP_PROFILE = resolveMcpProfile();
+
+/**
+ * High-level hardware engineering & self-evolution toolset (`LCEDA_MCP_PROFILE=core`, 17 tools).
+ * Zero overlap with low-level official JLCEDA CLI/MCP wrappers (`lceda_cli`, `lceda_session`,
+ * `lceda_doc_api`, `lceda_invoke`, etc.) so host agents can pair official CLI/MCP + Co-Design MCP
+ * cleanly while saving ~50% tool-schema prompt tokens.
+ */
+const CORE_TOOL_NAMES = new Set([
+  'lceda_capabilities',
+  'lceda_capture_project',
+  'lceda_analyze_topology',
+  'lceda_audit_codesign',
+  'lceda_list_rules',
+  'lceda_list_circuit_blocks',
+  'lceda_instantiate_circuit_block',
+  'lceda_calc_circuit',
+  'lceda_read_datasheet',
+  'lceda_search_lcsc',
+  'lceda_staged_design',
+  'lceda_draw_and_sync',
+  'lceda_export_schematic_preview',
+  'lceda_manage_pcb_constraints',
+  'lceda_wiki_guidance',
+  'lceda_learn_epro',
+  'lceda_get_learned_patterns',
+  'lceda_design_enclosure',
+  'lceda_lcsc_auth_status',
+  'lceda_lcsc_compare_bom',
+  'lceda_lcsc_replace_preview',
+]);
 
 let snapshotVersion = 1;
 
@@ -355,6 +401,45 @@ function calcCircuit(args) {
     const strayPf = Number(args.strayPf ?? 4);
     return { mode, crystalClPf: clPf, pcbStrayPf: strayPf, recommendedC1C2Pf: Number((2 * (clPf - strayPf)).toFixed(1)) };
   }
+  if (mode === 'impedance' || mode === 'solve_width_for_impedance') {
+    const type = String(args.impedanceType || 'diff_microstrip');
+    const H = Math.max(1, Number(args.heightMil ?? 4.5));
+    const T = Math.max(0.3, Number(args.thicknessMil ?? 1.4));
+    const Er = Math.max(1, Number(args.er ?? 4.3));
+    const S = Math.max(0.5, Number(args.spacingMil ?? 8));
+    const zOf = (W) => {
+      if (type === 'microstrip') return (87 / Math.sqrt(Er + 1.41)) * Math.log((5.98 * H) / (0.8 * W + T));
+      if (type === 'stripline') return (60 / Math.sqrt(Er)) * Math.log((4 * H) / (Math.PI * (W + T)));
+      if (type === 'diff_stripline') return (120 / Math.sqrt(Er)) * Math.log((2 * H) / (Math.PI * (W + T + S)));
+      const zs = (87 / Math.sqrt(Er + 1.41)) * Math.log((5.98 * H) / (0.8 * W + T));
+      return 2 * zs * (1 - 0.48 * Math.exp((-0.96 * S) / H));
+    };
+    if (mode === 'impedance') {
+      const W = Math.max(0.5, Number(args.widthMil ?? 8));
+      return { mode, type, widthMil: W, widthMm: Number((W * 0.0254).toFixed(3)), impedanceOhm: Number(zOf(W).toFixed(2)) };
+    }
+    const target = Number(args.targetOhm ?? 90);
+    let lo = 1.0, hi = 180.0;
+    for (let i = 0; i < 80; i++) {
+      const mid = (lo + hi) / 2;
+      const z = zOf(mid);
+      if (Math.abs(z - target) < 0.01) { lo = hi = mid; break; }
+      if (z > target) lo = mid; else hi = mid;
+    }
+    const fw = (lo + hi) / 2;
+    const fz = zOf(fw);
+    return { mode, type, targetOhm: target, widthMil: Number(fw.toFixed(2)), widthMm: Number((fw * 0.0254).toFixed(3)), achievedOhm: Number(fz.toFixed(2)), errorOhm: Number((fz - target).toFixed(2)) };
+  }
+  if (mode === 'ipc2221_trace_width') {
+    const I = Math.max(0.01, Number(args.currentA ?? 1.5));
+    const dT = Math.max(1, Number(args.tempRiseC ?? 10));
+    const oz = Math.max(0.5, Number(args.copperOz ?? 1));
+    const layer = args.layer === 'internal' ? 'internal' : 'external';
+    const k = layer === 'external' ? 0.048 : 0.024;
+    const areaMil2 = Math.pow(I / (k * Math.pow(dT, 0.44)), 1 / 0.725);
+    const widthMil = areaMil2 / (oz * 1.378);
+    return { mode, currentA: I, tempRiseC: dT, copperOz: oz, layer, minWidthMil: Number(widthMil.toFixed(2)), minWidthMm: Number((widthMil * 0.0254).toFixed(3)), crossSectionMil2: Number(areaMil2.toFixed(2)) };
+  }
   return { error: `Unsupported mode: ${mode}` };
 }
 
@@ -443,10 +528,12 @@ const TOOLS = [
   {
     name: 'lceda_capture_project',
     description:
-      'Capture the live editor design (schematic primitives + Protel2 netlist + PCB tracks/vias/pours/silk) and map it to the EdaProject model. Uses the HTTP backend for full fidelity; falls back to a compact capture.',
+      'Capture the live editor design (schematic primitives + Protel2 netlist + PCB tracks/arcs/vias/pours/regions/silk) and map it to the EdaProject model. Supports explicit sessionId and expectedDocument locking.',
     inputSchema: {
       type: 'object',
       properties: {
+        sessionId: { type: 'string', description: 'Explicit EasyEDA Pro session UUID to lock capture target' },
+        expectedDocument: { type: 'string', description: 'Expected PCB document UUID; rejects capture if active PCB differs' },
         projectName: { type: 'string', description: 'Override project name' },
         minTraceMm: { type: 'number', description: 'Override fab min trace' },
         minSpaceMm: { type: 'number', description: 'Override fab min clearance' },
@@ -523,7 +610,7 @@ const TOOLS = [
   },
   {
     name: 'lceda_calc_circuit',
-    description: 'Engineering calculator: voltage_divider, solve_divider_rbot, rc_delay, trace_ampacity (IPC-2221), crystal_load_caps.',
+    description: 'Engineering calculator: voltage_divider, solve_divider_rbot, rc_delay, trace_ampacity, ipc2221_trace_width, crystal_load_caps, impedance (microstrip/stripline/diff), solve_width_for_impedance (bisection solver for 50/90/100 Ohm).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -535,6 +622,15 @@ const TOOLS = [
         capacitanceFarads: { type: 'number' },
         traceWidthMm: { type: 'number' },
         copperOz: { type: 'number' },
+        currentA: { type: 'number' },
+        tempRiseC: { type: 'number' },
+        layer: { type: 'string', description: 'external | internal' },
+        impedanceType: { type: 'string', description: 'microstrip | stripline | diff_microstrip | diff_stripline' },
+        widthMil: { type: 'number' },
+        heightMil: { type: 'number' },
+        spacingMil: { type: 'number' },
+        er: { type: 'number' },
+        targetOhm: { type: 'number' },
         clPf: { type: 'number' },
         strayPf: { type: 'number' },
       },
@@ -606,19 +702,26 @@ const TOOLS = [
         project: { type: 'object', description: 'Optional captured EdaProject snapshot' },
         approved: { type: 'boolean', description: 'Must be true together with dryRun=false to mutate real canvas' },
         dryRun: { type: 'boolean', description: 'Default true (preview only)' },
+        workflowMode: { type: 'string', description: 'Optional workflow mode: full_stack | sch_only | sch_review_fix | sch_and_layout_human_route' },
       },
       required: ['operations'],
     },
   },
   {
     name: 'lceda_run_drc_erc',
-    description: 'Run native schematic ERC + PCB DRC in the editor (verbose violations), after saving and waiting for canvas consistency.',
+    description: 'Run read-only native schematic ERC + PCB DRC in the editor (verbose violations). Does NOT save or mutate the canvas.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'lceda_sync_schematic_to_pcb',
     description: 'Design → Import Changes (schematic→PCB), save, then re-run ERC + DRC to confirm the sync actually took effect.',
-    inputSchema: { type: 'object', properties: {} },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        approved: { type: 'boolean', description: 'Require explicit confirmation before importing changes' },
+        workflowMode: { type: 'string', description: 'Optional workflow mode guard (blocked in sch_only / sch_review_fix)' },
+      },
+    },
   },
   {
     name: 'lceda_export_artifacts',
@@ -643,7 +746,7 @@ const TOOLS = [
   },
   {
     name: 'lceda_place_components',
-    description: 'Place schematic components in batch via verified `lib_Device.getByLcscIds`/`search` + `sch_PrimitiveComponent.create` + `toAsync().setState_Designator`. Dry-run by default.',
+    description: 'Preview component placement inputs only. This tool cannot write to a schematic.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -683,16 +786,17 @@ const TOOLS = [
   },
   {
     name: 'lceda_draw_and_sync',
-    description: 'Run AI Co-Design Sub-Agent to auto-generate Schematic + PCB + zones + read-back audit for a prompt, and optionally sync in-place to the open EasyEDA Pro window (pass dry_run=false).',
+    description: 'Run AI Co-Design Sub-Agent to auto-generate Schematic + PCB + zones + read-back audit for a prompt, and optionally submit a new board (dry_run=false, approved=true).',
     inputSchema: {
       type: 'object',
       properties: {
         task: { type: 'string', description: 'Hardware design task / prompt' },
         project: { type: 'object', description: 'Optional existing EdaProject context' },
         customSkill: { type: 'object', description: 'Optional compiled custom skill profile' },
-        target: { type: 'object', description: 'Optional existing { schUuid, pcbUuid, boardName } for in-place redraw' },
+        approved: { type: 'boolean', description: 'Explicit user approval for creation of a new board only.' },
         autoConverge: { type: 'boolean', description: 'When true together with dry_run=false, run transactional post-sync DRC auto-convergence loop' },
-        dry_run: { type: 'boolean', description: 'When true (default), generate & return design/CLI scripts without mutating EasyEDA Pro; pass false to sync in-place.' },
+        workflowMode: { type: 'string', description: 'Optional workflow mode: full_stack | sch_only | sch_review_fix | sch_and_layout_human_route' },
+        dry_run: { type: 'boolean', description: 'When true (default), generate & return design/CLI scripts without mutating EasyEDA Pro; pass false with approval to create a new board.' },
       },
       required: ['task'],
     },
@@ -712,6 +816,7 @@ const TOOLS = [
         boardHeightMm: { type: 'number' },
         boardShape: { type: 'string', description: 'rectangle | rounded | circle | heart' },
         includeGndPour: { type: 'boolean' },
+        workflowMode: { type: 'string', description: 'Optional workflow mode: full_stack | sch_only | sch_review_fix | sch_and_layout_human_route' },
       },
       required: ['stage'],
     },
@@ -734,6 +839,8 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        approved: { type: 'boolean', description: 'Required for sync_project after user confirmation' },
+        workflowMode: { type: 'string', enum: ['full_stack','sch_only','sch_review_fix','sch_and_layout_human_route'] },
         kind: { type: 'string', description: 'sync_project | export_manufacture' },
         project: { type: 'object', description: 'EdaProject payload when kind=sync_project' },
         mode: { type: 'string', description: 'new_board | current_sch | current_pcb (for sync_project)' },
@@ -754,7 +861,124 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'lceda_learn_epro',
+    description: 'Preview learning from a native .epro or .eprj3 project. Returns a candidate only. Ask the user to review and approve before POST /api/v1/learn/activate with ticket and approved=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        filePath: { type: 'string', description: 'Absolute local path to a .epro or .eprj3 archive' },
+        tags: { type: 'array', items: { type: 'string' }, description: 'Optional domain tags (e.g. ["stm32","2layer","compact"])' },
+        notes: { type: 'string', description: 'Optional engineering notes on why this board is a good reference' },
+      },
+      required: ['filePath'],
+    },
+  },
+  {
+    name: 'lceda_get_learned_patterns',
+    description: 'Retrieve the self-evolving learned .epro library: aggregated Schematic/PCB layout priors, evolved design rules, and cross-board verified golden LCSC part catalog.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'lceda_export_schematic_preview',
+    description: 'Export a crisp high-resolution PNG of the live EasyEDA Pro schematic page (via sch_ManufactureData.getPngFile) with ERC + primitive counts and a Visual QA checklist. MANDATORY after drawing or modifying a schematic to catch border overflows, pin-column shorts, sideways GND flags, and MPN text overlap before syncing to PCB.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        widthPx: { type: 'number', description: 'Output PNG width in pixels (default 2400, range 800..4000)' },
+        sessionId: { type: 'string', description: 'Optional EasyEDA Pro CLI session ID' },
+        savePath: { type: 'string', description: 'Optional local path to save the exported PNG (defaults to data/previews/schematic-*.png)' },
+        includeBase64: { type: 'boolean', description: 'Include raw base64 PNG in JSON response (default false to save tokens; inspect savedPath instead)' },
+      },
+    },
+  },
+  {
+    name: 'lceda_manage_pcb_constraints',
+    description: 'Manage native EasyEDA Pro PCB constraints & finishing tools: differential pairs (create/list/delete), equal-length net groups (create/list/delete), auto-arrange colliding silkscreen off pads, teardrops, and 4-layer inner planes.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', description: 'diff_pair | equal_length | auto_silkscreen | teardrops | four_layer_planes' },
+        action: { type: 'string', description: 'list | create | delete (for diff_pair / equal_length)' },
+        name: { type: 'string', description: 'Differential pair or equal-length group name' },
+        positiveNet: { type: 'string', description: 'Positive net (or inner1Net for four_layer_planes)' },
+        negativeNet: { type: 'string', description: 'Negative net (or inner2Net for four_layer_planes)' },
+        nets: { type: 'array', items: { type: 'string' }, description: 'Nets for equal_length group' },
+        clearanceMil: { type: 'number', description: 'Pad clearance mil for auto_silkscreen (default 18)' },
+        dryRun: { type: 'boolean', description: 'Preview generated eda.* script without mutating the editor' },
+      },
+      required: ['kind'],
+    },
+  },
+  {
+    name: 'lceda_design_enclosure',
+    description: 'Generate a parametric, 3D-printable PCB enclosure driven by product purpose (outdoor_waterproof, optical_counter, desktop_instrument, handheld_portable, din_industrial, compact_3dprint). Automatically reads PCB size, M3 mounting holes, edge connectors, and outputs preview/base/lid STL + OpenSCAD .scad + Build123d Python script.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        purpose: { type: 'string', description: 'Product purpose / environment description' },
+        presetId: { type: 'string', description: 'outdoor_waterproof | optical_counter | desktop_instrument | handheld_portable | din_industrial | compact_3dprint' },
+        boardWidthMm: { type: 'number' },
+        boardHeightMm: { type: 'number' },
+        wallMm: { type: 'number' },
+        bottomHeadroomMm: { type: 'number' },
+        topHeadroomMm: { type: 'number' },
+        mountingEars: { type: 'boolean' },
+        ventSlots: { type: 'boolean' },
+        channelCount: { type: 'number' },
+        project: { type: 'object', description: 'Optional inline EdaProject; defaults to latest captured project on backend' },
+      },
+    },
+  },
+  {
+    name: 'lceda_lcsc_auth_status',
+    description: 'Check LCSC Mall QR-code login session status & EasyEDA Pro client library readiness (returns QR login URL and masked status without exposing raw cookies).',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'lceda_lcsc_compare_bom',
+    description: 'Compare active schematic BOM components against LCSC Mall + EasyEDA Pro library candidates (JLCPCB Basic Library preference, footprint match, recommendations).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project: { type: 'object', description: 'Optional inline EdaProject; defaults to latest captured project' },
+        designators: { type: 'array', items: { type: 'string' }, description: 'Optional list of designators to compare' },
+        limit: { type: 'number', description: 'Max components (default 20)' },
+      },
+    },
+  },
+  {
+    name: 'lceda_lcsc_replace_preview',
+    description: 'Preview a safe schematic component replacement with an LCSC Mall candidate (footprint/pin compatibility checks + transactional EasyEDA Pro script). Read-only preview.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project: { type: 'object', description: 'Optional inline EdaProject' },
+        designator: { type: 'string', description: 'Target designator (e.g. R1, U2)' },
+        candidate: {
+          type: 'object',
+          properties: {
+            lcscPart: { type: 'string' },
+            name: { type: 'string' },
+            value: { type: 'string' },
+            mpn: { type: 'string' },
+            manufacturer: { type: 'string' },
+            package: { type: 'string' },
+          },
+          required: ['lcscPart'],
+        },
+      },
+      required: ['designator', 'candidate'],
+    },
+  },
 ];
+
+const ALL_TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
+const ACTIVE_TOOLS = MCP_PROFILE === 'core' ? TOOLS.filter((t) => CORE_TOOL_NAMES.has(t.name)) : TOOLS;
+const ACTIVE_TOOL_NAMES = new Set(ACTIVE_TOOLS.map((t) => t.name));
 
 /* ------------------------------- dispatch -------------------------------- */
 
@@ -765,20 +989,29 @@ async function resolveProject(args) {
   if (args.filePath && !args.live) {
     return { project: loadProjectFromFile(String(args.filePath)), source: 'file' };
   }
+  const sid = args.sessionId || getActiveSession() || undefined;
+  const expectedDocument = args.expectedDocument || undefined;
   const backend = await callBackendJson(
     '/api/live/capture',
     'POST',
     {
       projectName: args.projectName,
       rules: { minTraceMm: args.minTraceMm, minSpaceMm: args.minSpaceMm, minDrillMm: args.minDrillMm, layers: args.layers },
-      sessionId: getActiveSession() || undefined,
+      sessionId: sid,
+      expectedDocument,
     },
     180_000
   );
   if (backend.ok && backend.data?.project) {
     return { project: backend.data.project, source: 'live_backend', diagnostics: backend.data.diagnostics };
   }
-  const capture = await invokeScript(COMPACT_CAPTURE_SCRIPT, { timeoutMs: 120_000 });
+  if (backend.status === 409) {
+    throw new Error(`Live capture rejected (409): ${backend.data?.error || 'session or document mismatch'}`);
+  }
+  if (expectedDocument) {
+    throw new Error(`Live backend capture failed (${backend.status || 'network'}): ${backend.data?.error || 'refusing compact fallback when expectedDocument is locked'}`);
+  }
+  const capture = await invokeScript(COMPACT_CAPTURE_SCRIPT, { sessionId: sid, timeoutMs: 120_000 });
   if (!capture.ok) {
     throw new Error(`Live capture failed: ${capture.error?.message || 'unknown'}${capture.hint ? ` (${capture.hint})` : ''}`);
   }
@@ -798,7 +1031,15 @@ async function handleTool(name, args) {
     case 'lceda_capabilities': {
       const caps = await getCapabilities();
       const backendOk = await backendAlive();
-      return { ...caps, backend: { url: SERVER_URL, alive: backendOk }, snapshotVersion, hints: caps.hint ? [caps.hint] : [] };
+      return {
+        ...caps,
+        mcpProfile: MCP_PROFILE,
+        exposedTools: ACTIVE_TOOLS.length,
+        totalTools: TOOLS.length,
+        backend: { url: SERVER_URL, alive: backendOk },
+        snapshotVersion,
+        hints: caps.hint ? [caps.hint] : [],
+      };
     }
 
     case 'lceda_session': {
@@ -1025,11 +1266,31 @@ async function handleTool(name, args) {
     }
 
     case 'lceda_engine_execute': {
+      const wfMode = String(args.workflowMode || 'full_stack');
+      const ops = Array.isArray(args.operations) ? args.operations : [];
+      const hasPcbOp = ops.some((o) =>
+        ['setTrackWidth', 'createPour', 'deletePours', 'rebuildPours', 'moveComponent', 'setViaSize'].includes(String(o?.kind || ''))
+      );
+      if ((wfMode === 'sch_only' || wfMode === 'sch_review_fix') && hasPcbOp) {
+        return {
+          ok: false,
+          blockedByWorkflowMode: wfMode,
+          error: { code: 'MODE_BLOCKED', message: `[模式拦截: ${wfMode}] 当前模式禁止执行 PCB 写回操作。` },
+        };
+      }
+      if (wfMode === 'sch_and_layout_human_route' && ops.some((o) => String(o?.kind || '') === 'setTrackWidth')) {
+        return {
+          ok: false,
+          blockedByWorkflowMode: wfMode,
+          error: { code: 'MODE_BLOCKED', message: '[模式拦截: sch_and_layout_human_route] 人工布线模式禁止执行走线写回操作。' },
+        };
+      }
       const backend = await callBackendJson(
         '/api/engine/execute',
         'POST',
         {
           operations: args.operations,
+          workflowMode: wfMode,
           project: args.project,
           approved: args.approved === true,
           dryRun: args.dryRun !== false,
@@ -1047,6 +1308,16 @@ async function handleTool(name, args) {
     }
 
     case 'lceda_sync_schematic_to_pcb': {
+      const wfMode = String(args.workflowMode || 'full_stack');
+      if (wfMode === 'sch_only' || wfMode === 'sch_review_fix') {
+        return {
+          ok: false,
+          blockedByWorkflowMode: wfMode,
+          error: { code: 'MODE_BLOCKED', message: `[模式拦截: ${wfMode}] 当前模式禁止将原理图同步到 PCB。` },
+        };
+      }
+      if (args.approved !== true || !['full_stack','sch_and_layout_human_route'].includes(wfMode) || args.dryRun || args.dry_run)
+        return {ok:false,error:{code:'APPROVAL_REQUIRED',message:'请先确认目标 PCB 与导入操作'}};
       const res = await invokeScript(SYNC_SCRIPT, { timeoutMs: 240_000 });
       return res.ok ? { ok: true, ...(res.value || {}) } : res;
     }
@@ -1075,22 +1346,10 @@ async function handleTool(name, args) {
     case 'lceda_place_components': {
       const items = Array.isArray(args.items) ? args.items : [];
       if (!items.length) return { ok: false, error: { code: 'INVALID_ARGS', message: 'items[] is required' } };
-      const script = placeComponentsScript(items);
-      const bytes = Buffer.byteLength(script, 'utf8');
-      if (args.dry_run !== false) {
-        const built = buildCliCommand(Commands.invoke({ sessionId: '$S', code: script, extUuid: 'eda' }));
-        return {
-          ok: true,
-          dryRun: true,
-          count: items.length,
-          payloadBytes: bytes,
-          transport: bytes > CODE_SAFE_BYTES ? 'code-file' : 'code',
-          command: built.display,
-          items,
-        };
+      if (args.dry_run === false) {
+        return { ok: false, error: { code: 'PREVIEW_ONLY', message: '仅支持预览。原理图写入需通过工作台审批及事务检查。' } };
       }
-      const res = await invokeScript(script, { timeoutMs: 240_000 });
-      return res.ok ? { ok: true, ...(res.value || {}) } : res;
+      return { ok: true, dryRun: true, count: items.length, items };
     }
 
     case 'lceda_search_lcsc': {
@@ -1101,6 +1360,14 @@ async function handleTool(name, args) {
 
     case 'lceda_draw_and_sync': {
       if (!args.task) return { ok: false, error: { code: 'INVALID_ARGS', message: 'task is required' } };
+      const wfMode = String(args.workflowMode || 'full_stack');
+      if (wfMode !== 'full_stack' && args.dry_run === false) {
+        return {
+          ok: false,
+          blockedByWorkflowMode: wfMode,
+          error: { code: 'MODE_BLOCKED', message: `[模式拦截: ${wfMode}] 非全栈模式禁止直接 draw_and_sync 写回整板 PCB，请改用 lceda_staged_design。` },
+        };
+      }
       const subRes = await callBackendJson(
         '/api/v1/subagent/invoke',
         'POST',
@@ -1109,6 +1376,7 @@ async function handleTool(name, args) {
           project: args.project || null,
           customSkill: args.customSkill || null,
           dry_run: args.dry_run !== false,
+          workflowMode: wfMode,
         },
         180_000
       );
@@ -1116,20 +1384,24 @@ async function handleTool(name, args) {
         return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_draw_and_sync.` } };
       }
       const data = subRes.data;
-      if (args.dry_run === false && data?.updatedProject) {
-        const syncRes = await callBackendJson(
-          '/api/cli/sync-project',
-          'POST',
-          {
-            project: data.updatedProject,
-            target: args.target || undefined,
-            mode: args.target ? 'append' : 'new_board',
-            autoConverge: args.autoConverge === true,
-            sessionId: getActiveSession() || undefined,
-          },
-          240_000
-        );
-        return { ...data, liveSync: syncRes.ok ? syncRes.data : { ok: false, error: syncRes.error || 'Live sync failed' } };
+      if (args.dry_run === false) {
+        const reject = (code,message) => ({ ...data, ok:false, syncStatus:'not_submitted', error:{code,message} });
+        if (args.approved !== true || args.target) return reject('APPROVAL_REQUIRED','需确认新建板卡，禁止覆盖旧板');
+        if (!data?.ok || !data.updatedProject || !data.proposedDrawings?.length)
+          return reject('NO_DESIGN','没有可提交的设计');
+        const stage = data.proposedDrawings.at(-1)?.stage;
+        if (!['routing','full'].includes(stage) || data.milestoneReport?.sixDimAcceptance?.electricalErcDrc === 'blocked')
+          return reject('REVIEW_REQUIRED','阶段尚未完成或规则检查存在错误');
+        const syncRes = await callBackendJson('/api/cli/sync-project', 'POST', {
+          project: data.updatedProject, workflowMode:wfMode, approved:true, mode:'new_board',
+          autoConverge:args.autoConverge === true, sessionId:getActiveSession() || undefined,
+        }, 240_000);
+        const liveSync = syncRes.data ?? {ok:false,error:syncRes.error};
+        const committed = syncRes.ok && liveSync?.ok === true && liveSync?.value?.ok === true &&
+          !!liveSync.value.pcbUuid && !!liveSync.value.schUuid;
+        const verified = committed && liveSync.routing?.state === 'verified';
+        return {...data, ok:verified, liveSync, syncStatus:verified ? 'routing_verified' : committed ? 'review' : 'unconfirmed',
+          ...(!verified && {error:liveSync.error || liveSync.routing?.reason || '尚未取得完整同步复读结果'})};
       }
       return data;
     }
@@ -1157,7 +1429,7 @@ async function handleTool(name, args) {
       const kind = String(args.kind || 'export_manufacture');
       const endpoint = kind === 'sync_project' ? '/api/jobs/sync-project' : '/api/jobs/export-manufacture';
       const backend = await callBackendJson(endpoint, 'POST', args, 15_000);
-      if (backend.ok) return backend.data;
+      if (backend.ok || backend.data?.error) return backend.data;
       return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to enqueue async jobs.` } };
     }
 
@@ -1168,6 +1440,59 @@ async function handleTool(name, args) {
       const backend = await callBackendJson(endpoint, 'GET', undefined, 10_000);
       if (backend.ok) return backend.data;
       return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to inspect async jobs.` } };
+    }
+
+    case 'lceda_learn_epro': {
+      const backend = await callBackendJson(
+        '/api/v1/learn/epro',
+        'POST',
+        { filePath: args.filePath, tags: args.tags || [], notes: args.notes || '', source: 'mcp_agent' },
+        60_000
+      );
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_learn_epro.` } };
+    }
+
+    case 'lceda_get_learned_patterns': {
+      const backend = await callBackendJson('/api/v1/learn/library', 'GET', undefined, 15_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to read learned .epro patterns.` } };
+    }
+
+    case 'lceda_export_schematic_preview': {
+      const backend = await callBackendJson('/api/v1/tools/schematic-preview', 'POST', args || {}, 60_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_export_schematic_preview.` } };
+    }
+
+    case 'lceda_manage_pcb_constraints': {
+      const backend = await callBackendJson('/api/v1/tools/pcb-constraints', 'POST', args, 60_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_manage_pcb_constraints.` } };
+    }
+
+    case 'lceda_design_enclosure': {
+      const backend = await callBackendJson('/api/v1/tools/enclosure-design', 'POST', args || {}, 45_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_design_enclosure.` } };
+    }
+
+    case 'lceda_lcsc_auth_status': {
+      const backend = await callBackendJson('/api/v1/lcsc/auth/status', 'GET', undefined, 15_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to check LCSC auth status.` } };
+    }
+
+    case 'lceda_lcsc_compare_bom': {
+      const backend = await callBackendJson('/api/v1/lcsc/compare-bom', 'POST', args || {}, 90_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_lcsc_compare_bom.` } };
+    }
+
+    case 'lceda_lcsc_replace_preview': {
+      const backend = await callBackendJson('/api/v1/lcsc/replace-preview', 'POST', args || {}, 30_000);
+      if (backend.ok) return backend.data;
+      return { ok: false, error: { code: 'SERVER_UNAVAILABLE', message: `Start the LCEDA server on ${SERVER_URL} to run lceda_lcsc_replace_preview.` } };
     }
 
     default:
@@ -1202,9 +1527,18 @@ rl.on('line', async (line) => {
       });
     }
     if (req.method === 'ping') return reply({});
-    if (req.method === 'tools/list') return reply({ tools: TOOLS });
+    if (req.method === 'tools/list') return reply({ tools: ACTIVE_TOOLS });
     if (req.method === 'tools/call') {
       const { name, arguments: args = {} } = req.params || {};
+      if (!ACTIVE_TOOL_NAMES.has(name)) {
+        if (ALL_TOOL_NAMES.has(name)) {
+          return reply(null, {
+            code: -32602,
+            message: `Tool "${name}" is disabled under LCEDA_MCP_PROFILE=core (17 high-level tools). Use LCEDA_MCP_PROFILE=full (or --profile=full) for standalone low-level tools, or call the official JLCEDA CLI/MCP directly.`,
+          });
+        }
+        return reply(null, { code: -32601, message: `Unknown tool: ${name}` });
+      }
       const out = await handleTool(name, args);
       if (out === null) return reply(null, { code: -32601, message: `Unknown tool: ${name}` });
       return reply(textResult(out));

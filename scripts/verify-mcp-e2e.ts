@@ -18,10 +18,10 @@ interface JsonRpcResponse {
   error?: { code?: number; message?: string };
 }
 
-function createMcpClient() {
-  const child = spawn(process.execPath, ['mcp/lceda-mcp-server.mjs'], {
+function createMcpClient(extraEnv: Record<string, string> = {}, extraArgs: string[] = []) {
+  const child = spawn(process.execPath, ['mcp/lceda-mcp-server.mjs', ...extraArgs], {
     cwd: process.cwd(),
-    env: { ...process.env, LCEDA_SERVER_URL: SERVER_URL },
+    env: { ...process.env, LCEDA_SERVER_URL: SERVER_URL, ...extraEnv },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
@@ -102,41 +102,96 @@ async function main() {
     assert.equal(init.serverInfo?.name, 'lceda-codesign-agent');
     client.notify('notifications/initialized');
 
-    // 2. List tools (31)
+    // 2. List tools (35)
     const listRes = (await client.request('tools/list')) as { tools?: Array<{ name: string }> };
     const toolNames = (listRes.tools || []).map((t) => t.name);
-    assert.equal(toolNames.length, 31, `Expected 31 MCP tools, got ${toolNames.length}`);
+    assert.equal(toolNames.length, 35, `Expected 35 MCP tools, got ${toolNames.length}`);
     assert.ok(!toolNames.includes('lceda_autoroute'));
     for (const required of [
       'lceda_search_lcsc',
       'lceda_staged_design',
       'lceda_draw_and_sync',
+      'lceda_export_schematic_preview',
       'lceda_job_submit',
       'lceda_job_status',
       'lceda_wiki_guidance',
       'lceda_audit_codesign',
+      'lceda_learn_epro',
+      'lceda_get_learned_patterns',
+      'lceda_manage_pcb_constraints',
     ]) {
       assert.ok(toolNames.includes(required), `Missing required MCP tool: ${required}`);
     }
 
     // 3. Probe capabilities & backend health
     const caps = await client.callTool('lceda_capabilities');
+    assert.equal(caps.mcpProfile, 'full', 'Default profile should be full');
+    assert.equal(caps.exposedTools, 35);
     assert.equal((caps.backend as { alive?: boolean })?.alive, true, `Backend ${SERVER_URL} must be alive`);
 
-    // 4. List rules (50)
+    // 4. List rules (62)
     const rulesOut = await client.callTool('lceda_list_rules');
     const ruleCodes = new Set(((rulesOut.rules as Array<{ code: string }>) || []).map((r) => r.code));
-    assert.equal(ruleCodes.size, 50, 'Expected 50 deterministic rules');
-    assert.ok(ruleCodes.has('PWR-TRK-CONSIST-01') && ruleCodes.has('DFM-SKILL-01'));
+    assert.equal(ruleCodes.size, 62, 'Expected 62 deterministic rules');
+    assert.ok(
+      ruleCodes.has('PWR-TRK-CONSIST-01') &&
+        ruleCodes.has('DFM-SKILL-01') &&
+        ruleCodes.has('MFG-GATE-01') &&
+        ruleCodes.has('SI-DIFF-SKEW-01') &&
+        ruleCodes.has('SI-4L-STACK-01') &&
+        ruleCodes.has('PCB-VIA-LIMIT-01') &&
+        ruleCodes.has('SI-NO-VIA-01') &&
+        ruleCodes.has('DFM-TRK-PAD-01') &&
+        ruleCodes.has('DFM-SILK-SPEC-01') &&
+        ruleCodes.has('SCH-LAYOUT-OVERFLOW-01') &&
+        ruleCodes.has('SCH-MPN-CLUTTER-01') &&
+        ruleCodes.has('SCH-GND-ORIENT-01') &&
+        ruleCodes.has('SCH-PIN-WIRE-SHORT-01') &&
+        ruleCodes.has('SCH-TOPOLOGY-STUB-01')
+    );
 
     // 5. Search LCSC
     const lcscOut = await client.callTool('lceda_search_lcsc', { query: 'C84256' });
     const hits = (lcscOut.results as Array<{ lcscPart?: string; package?: string }>) || [];
     assert.ok(hits.some((h) => h.lcscPart === 'C84256' && h.package === 'LED0805'));
 
-    // 6. Wiki Guidance
+    // 6. Wiki Guidance & Self-Learning Pattern Library
     const wikiOut = await client.callTool('lceda_wiki_guidance', { query: 'DC-DC 热环路 盘中孔' });
     assert.ok(((wikiOut.cards as unknown[]) || []).length >= 1, 'Wiki guidance should return matching cards');
+
+    const learnedOut = await client.callTool('lceda_get_learned_patterns');
+    assert.equal(learnedOut.ok, true, 'lceda_get_learned_patterns should succeed');
+    assert.ok(Array.isArray(learnedOut.records) && learnedOut.records.length >= 1, 'Seeded .epro library should be readable via MCP');
+
+    // 6b. Impedance width solver, IPC-2221 trace width & dry-run native diff-pair/silkscreen constraints
+    const impOut = await client.callTool('lceda_calc_circuit', {
+      mode: 'solve_width_for_impedance',
+      impedanceType: 'diff_microstrip',
+      targetOhm: 90,
+      heightMil: 4.5,
+      spacingMil: 6,
+    });
+    assert.equal(impOut.ok, true);
+    assert.ok(Number(impOut.widthMil) > 2 && Number(impOut.widthMil) < 20, 'USB 90 Ohm width should solve cleanly');
+
+    const ipcOut = await client.callTool('lceda_calc_circuit', { mode: 'ipc2221_trace_width', currentA: 2.0, layer: 'external' });
+    assert.equal(ipcOut.ok, true);
+    assert.ok(Number(ipcOut.minWidthMm) > 0.5, '2A external trace width should exceed 0.5mm');
+
+    const diffDry = await client.callTool('lceda_manage_pcb_constraints', {
+      kind: 'diff_pair',
+      action: 'create',
+      name: 'USB_FS',
+      positiveNet: 'USB_DP',
+      negativeNet: 'USB_DM',
+      dryRun: true,
+    });
+    assert.equal(diffDry.ok, true);
+    assert.ok(String(diffDry.script || '').includes('createDifferentialPair'), 'Dry-run diff_pair script should call official createDifferentialPair');
+
+    const silkDry = await client.callTool('lceda_manage_pcb_constraints', { kind: 'auto_silkscreen', dryRun: true });
+    assert.equal(silkDry.ok, true);
+    assert.ok(String(silkDry.script || '').includes('pcb_PrimitiveString.modify'), 'Dry-run auto_silkscreen should call pcb_PrimitiveString.modify');
 
     // 7. Staged Design (placement -> routing) + Audit Co-Design
     const seedComps = [
@@ -212,9 +267,53 @@ async function main() {
       assert.equal(capMap[k]?.status, 'supported', `Expected capability ${k}=supported`);
     }
 
+    // 9. Verify LCEDA_MCP_PROFILE=core (17 high-level tools, zero raw-CLI overlap)
+    const coreClient = createMcpClient({ LCEDA_MCP_PROFILE: 'core' });
+    let coreToolCount = 0;
+    try {
+      await coreClient.request('initialize', {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'verify-mcp-e2e-core', version: '1.0.0' },
+      });
+      coreClient.notify('notifications/initialized');
+      const coreList = (await coreClient.request('tools/list')) as { tools?: Array<{ name: string }> };
+      const coreNames = (coreList.tools || []).map((t) => t.name);
+      coreToolCount = coreNames.length;
+      assert.equal(coreNames.length, 17, `Expected 17 core MCP tools, got ${coreNames.length}`);
+      for (const excluded of ['lceda_cli', 'lceda_session', 'lceda_doc_api', 'lceda_invoke', 'lceda_format_validate']) {
+        assert.ok(!coreNames.includes(excluded), `Core profile must exclude low-level CLI wrapper: ${excluded}`);
+      }
+      for (const included of [
+        'lceda_audit_codesign',
+        'lceda_staged_design',
+        'lceda_export_schematic_preview',
+        'lceda_calc_circuit',
+        'lceda_manage_pcb_constraints',
+        'lceda_learn_epro',
+        'lceda_wiki_guidance',
+      ]) {
+        assert.ok(coreNames.includes(included), `Core profile missing high-level tool: ${included}`);
+      }
+      const coreCaps = await coreClient.callTool('lceda_capabilities');
+      assert.equal(coreCaps.mcpProfile, 'core');
+      assert.equal(coreCaps.exposedTools, 17);
+      assert.equal(coreCaps.totalTools, 35);
+      let blockedMsg = '';
+      try {
+        await coreClient.callTool('lceda_cli', { args: ['doctor'] });
+      } catch (err) {
+        blockedMsg = err instanceof Error ? err.message : String(err);
+      }
+      assert.ok(blockedMsg.includes('LCEDA_MCP_PROFILE=core'), `Expected core profile block message, got: ${blockedMsg}`);
+    } finally {
+      coreClient.close();
+    }
+
     console.log('MCP STDIO E2E PASSED:', {
       server: init.serverInfo?.name,
       toolCount: toolNames.length,
+      coreToolCount,
       rules: ruleCodes.size,
       stagedTracks: (((p2.drawing as { pcbTracks?: unknown[] })?.pcbTracks) ?? []).length,
       auditFindings: (auditOut.findings as unknown[]).length,

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="968" height="746" viewBox="0 0 968 746"><rect width="100%" height="100%" fill="#f8fafc"/><text x="40" y="24" font-family="sans-serif" font-size="16" font-weight="700">STM32F103C8T6 V1 · 74×52mm · LOCAL ROUTING PREVIEW</text><path d="M 840.64 40 L 867.64 44.32 L 892 56.68 L 911.3199999999999 76 L 923.6800000000001 100.36 L 928 127.36 L 928 576.64 L 923.6800000000001 603.64 L 911.3199999999999 628 L 892 647.3199999999999 L 867.64 659.6800000000001 L 840.64 664 L 127.36 664 L 100.36 659.6800000000001 L 76 647.3199999999999 L 56.68 628 L 44.32 603.64 L 40 576.64 L 40 127.36 L 44.32 100.36 L 56.68 76 L 76 56.68 L 100.36 44.32 L 127.36 40 Z" fill="#d9f4e6" stroke="#0f766e" stroke-width="3"/><rect x="52" y="52" width="864" height="600" fill="#0f766e" opacity=".06"/><polyline points="131.2,398.32 136,398.32 136,370 142,370 142,322 250,322 250,298 260.68,298 260.68,300.4" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USB_CC1 TOP 0.25mm</title></polyline>
+<polyline points="121.84,305.68 124,305.68 124,382 100,382 100,412 136,412 136,424 148,424 148,430 166,430 166,436 172,436 172,442 178,442 178,451.12 175,451.12" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USB_CC2 TOP 0.25mm</title></polyline>
+<polyline points="221.92000000000002,350.44 271.48,350.44 271.48,443.79999999999995 320.92,443.79999999999995" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>PA0 TOP 0.25mm</title></polyline>
+<polyline points="746.08,338.20000000000005 533.5600000000001,338.20000000000005 533.5600000000001,465.40000000000003 320.92,465.40000000000003" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>PA6 TOP 0.25mm</title></polyline>
+<polyline points="221.92000000000002,341.20000000000005 319.84000000000003,341.20000000000005 319.84000000000003,425.79999999999995 417.64,425.79999999999995" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>PA8 TOP 0.25mm</title></polyline>
+<polyline points="746.08,344.32 581.92,344.32 581.92,472.59999999999997 417.64,472.59999999999997" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>PB6 TOP 0.25mm</title></polyline>
+<polyline points="417.64,479.79999999999995 470.20000000000005,479.79999999999995 470.20000000000005,566.92 522.64,566.92" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>BOOT0 TOP 0.25mm</title></polyline>
+<polyline points="767.92,293.20000000000005 766,293.20000000000005 766,280 772,280 772,262 778,262 778,237.28000000000003 776.3199999999999,237.28000000000003" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>LED_A TOP 0.25mm</title></polyline>
+<polyline points="286.48,427.96 286.48,430 274,430 274,436 268,436 268,582.4000000000001 270.64,582.4000000000001" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>XTAL_OUT TOP 0.25mm</title></polyline>
+<polyline points="505,450.76 505,448 526,448 526,442 532,442 532,418 550,418 550,400 712,400 712,388 748,388 748,376 760,376 760,370 824.3199999999999,370 824.3199999999999,366.64" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USART1_TX TOP 0.25mm</title></polyline>
+<polyline points="417.64,433 461.32,433 461.32,438.15999999999997 505,438.15999999999997" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USART1_RX TOP 0.25mm</title></polyline>
+<polyline points="505,438.15999999999997 505,436 484,436" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USART1_RX TOP 0.25mm</title></polyline>
+<polyline points="484,436 838,436" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>USART1_RX BOTTOM 0.25mm</title></polyline>
+<polyline points="838,436 838,448 838.1200000000001,455.43999999999994" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USART1_RX TOP 0.25mm</title></polyline>
+<polyline points="722.8,398.08 722.8,400 736,400 736,424 754.96,424 754.96,422.32" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="140.56,398.32 142,398.32 142,388 148,388 148,382" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="148,382 148,286" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>USB_DP BOTTOM 0.25mm</title></polyline>
+<polyline points="148,286 148,292 136,292 136,305.68 131.2,305.68" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="505,475.84000000000003 505,478 526,478 526,472 550,472" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="550,472 562,472 562,454 574,454 574,448 700,448" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>USB_DP BOTTOM 0.25mm</title></polyline>
+<polyline points="700,448 700,442 724,442 724,436 736,436 736,406 722.8,406 722.8,398.08" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="140.56,398.32 140.56,406 148,406 148,412 304,412 304,400 472,400 472,448 490,448 490,478 505,478 505,475.84000000000003" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DP TOP 0.25mm</title></polyline>
+<polyline points="722.8,422.32 722.8,424 712,424 712,418 706,418" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DM TOP 0.25mm</title></polyline>
+<polyline points="706,418 748,418 748,412 772,412" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>USB_DM BOTTOM 0.25mm</title></polyline>
+<polyline points="772,412 766,412 766,400 754.96,400 754.96,398.08" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DM TOP 0.25mm</title></polyline>
+<polyline points="505,488.43999999999994 505,490 550,490" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DM TOP 0.25mm</title></polyline>
+<polyline points="550,490 568,490 568,484 592,484 592,478 682,478 682,460" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>USB_DM BOTTOM 0.25mm</title></polyline>
+<polyline points="682,460 682,430 700,430 700,424 722.8,424 722.8,422.32" fill="none" stroke="#7c3aed" stroke-width="1.1"  opacity=".76"><title>USB_DM TOP 0.25mm</title></polyline>
+<polyline points="609.16,464.32 609.16,466 622,466 622,472 646,472 646,484 724,484 724,472 757.36,472 757.36,470.68" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>NRST TOP 0.25mm</title></polyline>
+<polyline points="189.88,190 190,178 196,178 196,160 250,160 250,154" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USB_5V TOP 0.25mm</title></polyline>
+<polyline points="250,154 256,154 256,172 280,172 280,190 322.96,190 322.96,196.96" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USB_5V TOP 0.25mm</title></polyline>
+<polyline points="149.92000000000002,305.68 169.96,305.68 169.96,190 189.88,190" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>USB_5V TOP 0.25mm</title></polyline>
+<polyline points="220.24,494.43999999999994 220,502 220,532 220.24,540.04" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="313.84000000000003,541.5999999999999 322,541.5999999999999 322,494.32 320.92,494.32" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="322.96,257.44 322.96,256 334,256 334,292 355.84000000000003,292 355.84000000000003,291.28000000000003" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="254.32,257.44 254.32,256 322.96,256 322.96,257.44" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="390.64,540.4000000000001 394,540.4000000000001 394,550 400,550 400,556 448.24,556 448.24,553.5999999999999" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="390.64,540.4000000000001 390.64,538 400,538 400,526 418,526 418,494.32 417.64,494.32" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="313.84000000000003,541.5999999999999 322,541.5999999999999 322,556 352,556 352,550 382,550 382,540.4000000000001 390.64,540.4000000000001" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="355.84000000000003,291.28000000000003 364,291.28000000000003 364,304 394,304 394,298 448,298 448.24,289.6" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="220.24,540.04 226,540.04 226,526 256,526" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="256,526 304,526" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>3V3 BOTTOM 0.35mm</title></polyline>
+<polyline points="304,526 304,538 313.84000000000003,538 313.84000000000003,541.5999999999999" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="322.96,257.44 322.96,256 334,256 334,250 340,250 340,214 346,214 346,196 364,196 364,181.60000000000002 365.20000000000005,181.60000000000002" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="751.84,237.28000000000003 760,237.28000000000003 760,220 778,220 778,208 838,208 838,179.32 837.4000000000001,179.32" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="569.5600000000001,513.64 569.5600000000001,514 694,514 694,508 784,508 784,470.68 781.84,470.68" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="781.84,470.68 784,470.68 784,400 778,400 778,388 772,388 772,382" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="772,382 760,382 760,376 754,376 754,256" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3" opacity=".76"><title>3V3 BOTTOM 0.35mm</title></polyline>
+<polyline points="754,256 754,237.28000000000003 751.84,237.28000000000003" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>3V3 TOP 0.35mm</title></polyline>
+<polyline points="168.64000000000001,398.32 168.64000000000001,383.92" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="178.12,398.32 192.52,398.32" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="178.12,305.68 192.52,305.68" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="809.8000000000001,293.79999999999995 824.1999999999999,293.79999999999995" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="851.92,366.64 866.3199999999999,366.64" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="254.32,196.96 268.71999999999997,196.96" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="320.92,436.59999999999997 306.52,436.59999999999997" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="417.64,447.40000000000003 436.84000000000003,447.40000000000003" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="505,425.56000000000006 519.4000000000001,425.56000000000006" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="248.07999999999998,453.88 233.68,453.88" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="286.48,453.88 300.88,453.88" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="280.36,300.4 294.76,300.4" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="194.68,451.12 209.07999999999998,451.12" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="659.8,464.32 659.8,449.91999999999996" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="214.35999999999999,190 228.76,190" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="389.68,181.60000000000002 404.08,181.60000000000002" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="269.68,154 284.08,154" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="239.92000000000002,494.43999999999994 254.32,494.43999999999994" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="467.91999999999996,289.6 482.32,289.6" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="375.52,291.28000000000003 375.52,276.88" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="333.52,541.5999999999999 333.52,527.2" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="239.92000000000002,540.04 254.32,540.04" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="410.32,540.4000000000001 424.72,540.4000000000001" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="379.12,246.39999999999998 393.52,246.39999999999998" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="404.32,585.28 418.71999999999997,585.28" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="290.32,582.4000000000001 304.71999999999997,582.4000000000001" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline>
+<polyline points="547.12,566.92 561.52,566.92" fill="none" stroke="#d97706" stroke-width="1.1"  opacity=".76"><title>GND TOP 0.35mm</title></polyline><circle cx="484" cy="436" r="2.2" fill="#475569"><title>USART1_RX via</title></circle>
+<circle cx="838" cy="436" r="2.2" fill="#475569"><title>USART1_RX via</title></circle>
+<circle cx="148" cy="382" r="2.2" fill="#475569"><title>USB_DP via</title></circle>
+<circle cx="148" cy="286" r="2.2" fill="#475569"><title>USB_DP via</title></circle>
+<circle cx="550" cy="472" r="2.2" fill="#475569"><title>USB_DP via</title></circle>
+<circle cx="700" cy="448" r="2.2" fill="#475569"><title>USB_DP via</title></circle>
+<circle cx="706" cy="418" r="2.2" fill="#475569"><title>USB_DM via</title></circle>
+<circle cx="772" cy="412" r="2.2" fill="#475569"><title>USB_DM via</title></circle>
+<circle cx="550" cy="490" r="2.2" fill="#475569"><title>USB_DM via</title></circle>
+<circle cx="682" cy="460" r="2.2" fill="#475569"><title>USB_DM via</title></circle>
+<circle cx="256" cy="526" r="2.2" fill="#475569"><title>3V3 via</title></circle>
+<circle cx="304" cy="526" r="2.2" fill="#475569"><title>3V3 via</title></circle>
+<circle cx="772" cy="382" r="2.2" fill="#475569"><title>3V3 via</title></circle>
+<circle cx="754" cy="256" r="2.2" fill="#475569"><title>3V3 via</title></circle>
+<circle cx="168.64000000000001" cy="383.92" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="192.52" cy="398.32" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="192.52" cy="305.68" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="824.1999999999999" cy="293.79999999999995" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="866.3199999999999" cy="366.64" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="268.71999999999997" cy="196.96" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="306.52" cy="436.59999999999997" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="436.84000000000003" cy="447.40000000000003" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="519.4000000000001" cy="425.56000000000006" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="233.68" cy="453.88" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="300.88" cy="453.88" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="294.76" cy="300.4" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="209.07999999999998" cy="451.12" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="659.8" cy="449.91999999999996" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="228.76" cy="190" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="404.08" cy="181.60000000000002" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="284.08" cy="154" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="254.32" cy="494.43999999999994" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="482.32" cy="289.6" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="375.52" cy="276.88" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="333.52" cy="527.2" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="254.32" cy="540.04" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="424.72" cy="540.4000000000001" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="393.52" cy="246.39999999999998" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="418.71999999999997" cy="585.28" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="304.71999999999997" cy="582.4000000000001" r="2.2" fill="#475569"><title>GND via</title></circle>
+<circle cx="561.52" cy="566.92" r="2.2" fill="#475569"><title>GND via</title></circle><g><rect x="99.64" y="296.79999999999995" width="91.19999999999999" height="110.39999999999999" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>J1 USB-TYPE-C-16P</title></rect><text x="145.24" y="355" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">J1</text></g>
+<g><rect x="172" y="332.79999999999995" width="624" height="38.400000000000006" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>J4 HDR-TH_20P-P2.54-V-M</title></rect><text x="484" y="355" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">J4</text></g>
+<g><rect x="172" y="332.79999999999995" width="624" height="38.400000000000006" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>J5 HDR-TH_20P-P2.54-V-M</title></rect><text x="484" y="355" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">J5</text></g>
+<g><rect x="804.4" y="168.39999999999998" width="38.400000000000006" height="136.32" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>J2 HDR-TH_4P-P2.54-V-M-1</title></rect><text x="823.5999999999999" y="239.56" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">J2</text></g>
+<g><rect x="818.9200000000001" y="358.12" width="38.400000000000006" height="105.84" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>J3 HDR-TH_3P-P2.54-V-M-1</title></rect><text x="838.1200000000001" y="414.04" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">J3</text></g>
+<g><rect x="247.84" y="185.2" width="81.6" height="84" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>U3 SOT-223</title></rect><text x="288.64" y="230.2" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">U3</text></g>
+<g><rect x="311.68" y="395.2" width="115.19999999999999" height="115.19999999999999" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>U1 LQFP-48</title></rect><text x="369.28000000000003" y="455.79999999999995" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">U1</text></g>
+<g><rect x="498.87999999999994" y="408.4" width="76.80000000000001" height="122.39999999999999" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>U2 SOP-16</title></rect><text x="537.28" y="472.59999999999997" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">U2</text></g>
+<g><rect x="719.6800000000001" y="393.40000000000003" width="38.400000000000006" height="33.599999999999994" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>U4 SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL</title></rect><text x="738.88" y="413.20000000000005" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">U4</text></g>
+<g><rect x="244.48000000000002" y="422.91999999999996" width="45.599999999999994" height="36" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>Y1 CRYSTAL-SMD_4P-L3.2-W2.5-BL</title></rect><text x="267.28000000000003" y="443.91999999999996" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">Y1</text></g>
+<g><rect x="256.12" y="292" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>R1 R0603</title></rect><text x="270.52" y="303.4" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">R1</text></g>
+<g><rect x="170.44" y="442.7199999999999" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>R2 R0603</title></rect><text x="184.84" y="454.12" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">R2</text></g>
+<g><rect x="597.28" y="427.12" width="74.4" height="74.4" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>SW1 SW-SMD_4P</title></rect><text x="634.48" y="467.32" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">SW1</text></g>
+<g><rect x="184.12" y="179.2" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C1 C0805</title></rect><text x="202.12" y="193" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C1</text></g>
+<g><rect x="359.44" y="170.8" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C2 C0805</title></rect><text x="377.44" y="184.60000000000002" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C2</text></g>
+<g><rect x="245.44" y="145.60000000000002" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C3 C0603</title></rect><text x="259.84000000000003" y="157" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C3</text></g>
+<g><rect x="215.68" y="486.03999999999996" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C4 C0603</title></rect><text x="230.07999999999998" y="497.43999999999994" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C4</text></g>
+<g><rect x="443.68" y="281.20000000000005" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C5 C0603</title></rect><text x="458.08000000000004" y="292.6" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C5</text></g>
+<g><rect x="351.28000000000003" y="282.88" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C6 C0603</title></rect><text x="365.68" y="294.28000000000003" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C6</text></g>
+<g><rect x="309.28000000000003" y="533.1999999999999" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C7 C0603</title></rect><text x="323.68" y="544.5999999999999" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C7</text></g>
+<g><rect x="215.68" y="531.64" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C8 C0603</title></rect><text x="230.07999999999998" y="543.04" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C8</text></g>
+<g><rect x="443.68" y="545.1999999999999" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C9 C0603</title></rect><text x="458.08000000000004" y="556.5999999999999" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C9</text></g>
+<g><rect x="386.08" y="532" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C10 C0603</title></rect><text x="400.48" y="543.4000000000001" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C10</text></g>
+<g><rect x="354.88" y="238" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C11 C0603</title></rect><text x="369.28000000000003" y="249.39999999999998" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C11</text></g>
+<g><rect x="380.08" y="576.8799999999999" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C12 C0603</title></rect><text x="394.48" y="588.28" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C12</text></g>
+<g><rect x="266.08" y="574" width="28.799999999999997" height="16.799999999999997" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>C13 C0603</title></rect><text x="280.48" y="585.4000000000001" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">C13</text></g>
+<g><rect x="737.6800000000001" y="282.40000000000003" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>D1 LED0805</title></rect><text x="755.6800000000001" y="296.20000000000005" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">D1</text></g>
+<g><rect x="751.5999999999999" y="459.88" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>R3 R0805</title></rect><text x="769.5999999999999" y="473.68" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">R3</text></g>
+<g><rect x="516.88" y="556.12" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>R4 R0805</title></rect><text x="534.88" y="569.92" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">R4</text></g>
+<g><rect x="746.08" y="226.48000000000002" width="36" height="21.6" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.1"><title>R5 R0805</title></rect><text x="764.08" y="240.28000000000003" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f172a">R5</text></g><text x="40" y="726" font-family="sans-serif" font-size="11" fill="#475569">橙=TOP · 灰虚线=BOTTOM · 紫=USB D+/D- · 未调用嘉立创内置自动布线</text></svg>

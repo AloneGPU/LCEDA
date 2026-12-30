@@ -1,0 +1,248 @@
+{
+  "ok": true,
+  "report": {
+    "id": "pretapeout-1797398532516",
+    "boardName": "STM32F103C8T6 Compact Minimum System Review",
+    "generatedAt": "2026/12/16 13:22:12",
+    "disclaimer": "ERC/DRC 0 报错 ≠ 可直接打板；请务必按以下三维交叉核对、工整度五条红线及人工终检清单逐项确认后再导出 Gerber 发板。",
+    "readinessLevel": "fix_before_tapeout",
+    "ercDrcSummary": {
+      "deterministicErrors": 0,
+      "deterministicWarnings": 1,
+      "liveDrcCount": null,
+      "liveRatlinesCount": null,
+      "liveOutOfBoardCount": null
+    },
+    "angles": [
+      {
+        "id": "electrical_logic",
+        "title": "角度 1 · 原理图电气逻辑与上电安全",
+        "status": "pass",
+        "summary": "检出 1 项重点（P0:0 / P1:0 / P2:1），首项：外部 USB/供电接口未检出专用 ESD/TVS 防护器件",
+        "findingCount": 1
+      },
+      {
+        "id": "symbol_footprint_polarity",
+        "title": "角度 2 · 符号-封装-极性-丝印与朝向",
+        "status": "pass",
+        "summary": "本维度未发现自动检出的风险，仍需结合实物尺寸人工终检。",
+        "findingCount": 0
+      },
+      {
+        "id": "current_decoupling_return",
+        "title": "角度 3 · 载流-去耦-净空与地回流",
+        "status": "warn",
+        "summary": "检出 2 项重点（P0:0 / P1:2 / P2:0），首项：[PCB-POUR-NONE] PCB 未设置 GND 参考地铺铜区",
+        "findingCount": 2
+      }
+    ],
+    "findings": [
+      {
+        "id": "pt-PCB-POUR-NONE-1",
+        "angle": "current_decoupling_return",
+        "risk": "P1",
+        "title": "[PCB-POUR-NONE] PCB 未设置 GND 参考地铺铜区",
+        "detail": "当前板卡未检测到任何 GND 铺铜区域，高速信号与电源回流阻抗高、EMI 抗扰度差且不利于芯片散热。",
+        "targets": [
+          "GND"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "建议在底层 (BOTTOM) 整板铺设 GND 铜皮并内缩板边 0.4mm，配合多个接地过孔缝合。"
+      },
+      {
+        "id": "pt-no-gnd-pour",
+        "angle": "current_decoupling_return",
+        "risk": "P1",
+        "title": "未检测到底层/整板 GND 大面积铺铜参考平面",
+        "detail": "缺少完整地平面会使高速时钟（晶振/USB/SWD）回流路径变长、EMI 增大且抗干扰下降。",
+        "targets": [
+          "GND"
+        ],
+        "verifyMethod": "在 PCB 底层确认 GND 铺铜连通完整、无大面积孤岛/死铜，晶振下方避免跨分割缝。",
+        "fixSuggestion": "在 BottomLayer 创建 GND 铺铜并执行铺铜重建与缝合过孔（射频天线净空区除外）。"
+      },
+      {
+        "id": "pt-external-esd",
+        "angle": "electrical_logic",
+        "risk": "P2",
+        "title": "外部 USB/供电接口未检出专用 ESD/TVS 防护器件",
+        "detail": "直接插拔接口缺少 VBUS/D+/D- TVS 防护时，人体静电或热插拔浪涌可能击穿串口桥或 MCU IO。",
+        "targets": [
+          "J1"
+        ],
+        "verifyMethod": "核对产品是否需要裸板热插拔；量产或经常插拔建议在 USB D+/D-/VBUS 靠近接口处加低容值 ESD/TVS。",
+        "fixSuggestion": "可在接口紧邻位置追加 USBLC6-2SC6 等低结电容 ESD 保护器件，并串联防反接/PTC。"
+      }
+    ],
+    "manualChecklist": [
+      {
+        "id": "chk-power-rating",
+        "category": "供电与耐压",
+        "risk": "P1",
+        "title": "核对所有输入电源、LDO/DC-DC 耐压余量及电容额定电压（建议 ≥ 2× 工作电压）",
+        "targets": [
+          "USB_5V",
+          "3V3",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "打开原理图逐个核对供电树前后级耐压、MLCC 降额余量，确认无 5V 误接入 3.3V IO 域。",
+        "checked": false
+      },
+      {
+        "id": "chk-key-pins",
+        "category": "关键引脚",
+        "risk": "P0",
+        "title": "核对 BOOT0/NRST/EN 上下拉、UART TXD↔RXD 交叉与 USB CC1/CC2 独立 5.1kΩ 下拉",
+        "targets": [
+          "J1",
+          "U1"
+        ],
+        "howToVerify": "按芯片手册引脚真值表逐条勾选：上电默认状态确定、下载/复位可正常工作、通信线未直连同向反接。",
+        "checked": false
+      },
+      {
+        "id": "chk-footprint-polarity",
+        "category": "封装与方向",
+        "risk": "P0",
+        "title": "交叉核对器件 LCSC 料号、1脚方向、LED/二极管极性丝印与 Type-C/排针板边朝向",
+        "targets": [
+          "J1",
+          "J2",
+          "J4",
+          "J5",
+          "Y1",
+          "D1"
+        ],
+        "howToVerify": "开启 PCB 3D 预览检查 Type-C 开口朝板外、LED 阴极丝印方向正确、晶振 2/4 脚对应封装一致。",
+        "checked": false
+      },
+      {
+        "id": "chk-current-via",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "确认 VBUS/电源主干线宽（≥0.4~0.8mm）、换层多过孔及芯片 100nF 去耦贴近引脚（≤5mm）",
+        "targets": [
+          "USB_5V",
+          "3V3",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "在 PCB 中用测量工具实测电源线宽与去耦回流路径，确认每颗去耦电容紧贴 VDD/VSS 引脚且地过孔就近打孔。",
+        "checked": false
+      },
+      {
+        "id": "chk-mech-pokayoke",
+        "category": "结构与防呆",
+        "risk": "P1",
+        "title": "确认定位孔/外框尺寸、丝印不压焊盘、接插件防呆与插拔不干涉相邻器件",
+        "targets": [
+          "BoardOutline",
+          "J1",
+          "J2",
+          "J4"
+        ],
+        "howToVerify": "检查 3D 模型与实物外壳/杜邦线/Type-C 公头包胶尺寸，确认无立碑焊盘不对称、无丝印压露铜焊盘。",
+        "checked": false
+      },
+      {
+        "id": "chk-rf-osc-keepout",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "核对天线/NFC 线圈净空区无铺铜遮挡，晶振下方地平面连续不跨分割",
+        "targets": [
+          "Y1"
+        ],
+        "howToVerify": "检查 Top/Bottom 铺铜边界是否与天线/线圈保持足够净空，高速晶振走线尽量短直且包地不穿缝。",
+        "checked": false
+      }
+    ],
+    "tidinessRedlines": [
+      {
+        "code": "RL-1",
+        "title": "无依据碎折、绕回或冗余换层",
+        "status": "not_verified",
+        "evidence": "本地无走线几何，需在嘉立创EDA真机图面人工核对无依据碎折、绕回与冗余换层。",
+        "targets": []
+      },
+      {
+        "code": "RL-2",
+        "title": "总线散乱或不受控耦合",
+        "status": "not_verified",
+        "evidence": "未检出高速/差分/总线走线数据，需图面核对成组线道与参考面。",
+        "targets": [
+          "USART1_TX",
+          "USART1_RX",
+          "USB_CC1",
+          "USB_CC2",
+          "SWDIO"
+        ]
+      },
+      {
+        "code": "RL-3",
+        "title": "薄弱接入（焊盘交接铜宽 / 盘中孔风险）",
+        "status": "not_verified",
+        "evidence": "本地无完整焊盘/过孔走线拓扑，需核对焊盘交接铜宽与盘中孔风险。",
+        "targets": []
+      },
+      {
+        "code": "RL-4",
+        "title": "无依据的供电窄颈",
+        "status": "not_verified",
+        "evidence": "本地无电源主干铜线数据，需在真机检查大电流路径无细颈与并联过孔数量。",
+        "targets": []
+      },
+      {
+        "code": "RL-5",
+        "title": "丝印居中跨座歧义与同名混淆",
+        "status": "not_verified",
+        "evidence": "未采集到丝印图元：禁止用无报错自动判通过！请人工确认每个插座 1 脚/正负极独立标注、多芯片同名网络前缀与丝印不压焊盘。",
+        "targets": [
+          "J1",
+          "J2",
+          "J4",
+          "J5",
+          "D1"
+        ]
+      }
+    ],
+    "dimensionMatrix": [
+      {
+        "id": "schematic_readability",
+        "label": "1. 原理图可读性与逻辑",
+        "status": "pass",
+        "evidence": "26 器件网表通过（终检请核对图面标注清晰度）"
+      },
+      {
+        "id": "routing_tidiness",
+        "label": "2. 布局与布线工整度",
+        "status": "pending",
+        "evidence": "红线存在待核验项（5 项未采集全几何），需图面复核"
+      },
+      {
+        "id": "pour_return_path",
+        "label": "3. 铺铜、接地与回流",
+        "status": "pending",
+        "evidence": "未检测到连续 GND 参考平面或底层铺铜"
+      },
+      {
+        "id": "electrical",
+        "label": "4. 电气 ERC / DRC 连通",
+        "status": "pass",
+        "evidence": "确定性 0 错（真机端未接入，建议同步后复跑真机 DRC）"
+      },
+      {
+        "id": "manufacturing",
+        "label": "5. 制造与 DFM / BOM 条件",
+        "status": "pass",
+        "evidence": "DFM 工艺与基础物料条件通过（发板前请复核导出 Gerber/CPL）"
+      },
+      {
+        "id": "real_board_bringup",
+        "label": "6. 实板性能与首板验证",
+        "status": "pending",
+        "evidence": "尚未执行实物打板、受控限流上电与示波器/功能实测（电脑验证不可替代实板验证）。"
+      }
+    ]
+  }
+}

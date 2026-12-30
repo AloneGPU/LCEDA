@@ -1,0 +1,44 @@
+{
+  "routed": [
+    {
+      "ok": true,
+      "from": [
+        34.81,
+        35.24
+      ],
+      "to": [
+        35.81,
+        36.05
+      ],
+      "segs": 17,
+      "vias": 1,
+      "explored": 7029
+    },
+    {
+      "ok": true,
+      "from": [
+        14.97,
+        18.2
+      ],
+      "to": [
+        18.05,
+        19.22
+      ],
+      "segs": 18,
+      "vias": 1,
+      "explored": 22909
+    }
+  ],
+  "saved": true,
+  "mhCount": 0,
+  "m3Count": 4,
+  "lineCount": 820,
+  "viaCount": 209,
+  "ratlines": 0,
+  "ratsItems": [],
+  "byRule": {
+    "Other Spacing|otherClearance": 52
+  },
+  "otherNonJ2Count": 8,
+  "safeCount": 0
+}

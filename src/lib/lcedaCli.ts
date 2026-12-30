@@ -21,6 +21,8 @@
  * in Node (tsx), and be mirrored by the zero-dependency MCP kernel (`mcp/lceda-core.mjs`).
  */
 
+import { getEffectiveDesignPriors } from './learnedPriorsRuntime';
+
 export type LcedaBinary = 'lceda-pro' | 'easyeda-pro';
 export type CliRunMode = 'offline' | 'half_offline' | 'online';
 
@@ -420,6 +422,33 @@ export interface ScriptResultHint {
   mutates: boolean;
 }
 
+const DOCUMENT_TRANSACTION_JS = `
+const canTransact = doc => doc && ['beginCommandGroup','commitCommandGroup','rollbackCommandGroup'].every(name => typeof doc[name] === 'function');
+const withGroup = async (doc, uuid, run) => {
+  if (!canTransact(doc)) throw Error('客户端未提供该文档的事务接口，仅能预览并人工交接');
+  const check = async () => {
+    const active = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+    if (!uuid || active?.uuid !== uuid) throw Error('目标图页未就绪或发生切换');
+  };
+  await check();
+  const group = await doc.beginCommandGroup('LCEDA 工作台提交');
+  if (!group?.groupId) throw Error('未取得命令组，已取消写入');
+  let result;
+  try {
+    result = await run();
+    if (result?.ok === false) throw Error(result.error || '图页写入未完成');
+    await check();
+    if (await doc.commitCommandGroup(group.groupId) !== true) throw Error('未确认提交');
+  } catch (e) {
+    if (await doc.rollbackCommandGroup(group.groupId) !== true) throw Error('回滚未确认，请核实图页');
+    throw e;
+  }
+  await check();
+  if (await doc.save() === false) throw Error('已提交，保存失败，请检查图页');
+  return result;
+};
+`;
+
 const LCSC_SAFE_SEARCH_JS = `
 const detectRole = (it) => {
   const des = String(it.designator || '').toUpperCase();
@@ -472,56 +501,11 @@ const prefetchLcscIds = async (ids) => {
   }
   // When getByLcscIds omits supplierId, map single-request fallbacks lazily inside searchDevice
 };
-const resolveStandardPassiveLcsc = (role, val, fp) => {
-  const v = String(val || '').toUpperCase().replace(/\\s+/g, '');
-  const f = String(fp || '').toUpperCase();
-  const is0805 = /0805/.test(f);
-  if (role === 'RES') {
-    if (/5\\.1K|5K1/.test(v)) return is0805 ? 'C17713' : 'C25879';
-    if (/10K/.test(v)) return is0805 ? 'C17414' : 'C25804';
-    if (/^1K|1\\.0K|1KΩ/.test(v)) return 'C17513';
-    if (/220/.test(v)) return 'C17557';
-    if (/330/.test(v)) return 'C23138';
-  }
-  if (role === 'CAP') {
-    if (/100N|0\\.1U/.test(v)) return is0805 ? 'C49678' : 'C14663';
-    if (/10U/.test(v)) return 'C15849';
-    if (/16P/.test(v)) return 'C1644';
-    if (/22P/.test(v)) return 'C1653';
-    if (/27P/.test(v)) return 'C17526';
-  }
-  return '';
-};
 const searchDevice = async (it) => {
   const role = detectRole(it);
-  const candidates = [];
-  const lcsc = it.lcscPart ? String(it.lcscPart).trim().toUpperCase() : '';
-  if (/^C\\d{4,}$/.test(lcsc)) candidates.push({ key: lcsc, exactSupplier: lcsc });
-  const mappedStd = !lcsc ? resolveStandardPassiveLcsc(role, it.value || it.name, it.footprint) : '';
-  if (mappedStd) candidates.push({ key: mappedStd, exactSupplier: mappedStd });
-  if (role === 'NFC_IC') {
-    if (it.name) candidates.push({ key: String(it.name).trim() });
-    candidates.push(
-      { key: 'C5221719', exactSupplier: 'C5221719' },
-      { key: 'C3304276', exactSupplier: 'C3304276' },
-      { key: 'C2654859', exactSupplier: 'C2654859' },
-      { key: 'C710403', exactSupplier: 'C710403' }
-    );
-  } else if (role === 'LED') {
-    candidates.push({ key: /0603/.test(String(it.footprint || '')) ? 'C2286' : 'C84256', exactSupplier: /0603/.test(String(it.footprint || '')) ? 'C2286' : 'C84256' });
-  } else if (role === 'RES') {
-    if (it.value && it.footprint) candidates.push({ key: (String(it.footprint) + ' ' + String(it.value)).trim() });
-    candidates.push({ key: 'C17557', exactSupplier: 'C17557' });
-  } else if (role === 'CAP') {
-    if (it.value && it.footprint) candidates.push({ key: (String(it.footprint) + ' ' + String(it.value)).trim() });
-    candidates.push({ key: 'C49678', exactSupplier: 'C49678' });
-  } else if (role === 'DIODE') {
-    if (it.name) candidates.push({ key: String(it.name).trim() });
-    candidates.push({ key: '1N4148' }, { key: 'SS14' }, { key: 'BAT54S' });
-  } else {
-    if (it.name) candidates.push({ key: String(it.name).trim() });
-    if (it.value && it.footprint) candidates.push({ key: (String(it.footprint) + ' ' + String(it.value)).trim() });
-  }
+  const lcsc = String(it.lcscPart || '').trim().toUpperCase();
+  if (!/^C[1-9][0-9]*$/.test(lcsc)) return null;
+  const candidates = [{key:lcsc,exactSupplier:lcsc}];
   for (const c of candidates) {
     if (!c.key) continue;
     if (c.exactSupplier) {
@@ -606,7 +590,12 @@ const normalizePinTok = (s) => {
   if (/^(DN|DN1|DN2|D-|DM|UD-|USB_DM|USB_DN|USB_D-)$/.test(u)) return '__USB_DM__';
   if (/^(GND|VSS|GND1|GND2|VSS1|VSS2|VSS_1|VSS_2|AVSS|DGND|PGND)$/.test(u)) return '__GND__';
   if (/^(VBUS|VBUS1|VBUS2)$/.test(u)) return '__VBUS__';
-  if (/^(VCC|VDD|VDD1|VDD2|AVDD|VDDA)$/.test(u)) return u.replace(/\\d+$/, '');
+  if (/^(VCC|VDD|VDD1|VDD2|AVDD|VDDA|\\+3V3|3V3|3\\.3V|\\+5V|5V)$/.test(u)) return u.replace(/^\\+/, '').replace(/\\d+$/, '');
+  if (/^(TXD|UART_TX|TX)$/.test(u)) return '__TXD__';
+  if (/^(RXD|UART_RX|RX)$/.test(u)) return '__RXD__';
+  if (/^(RTS#?|nRTS)$/.test(u)) return '__RTS__';
+  if (/^(DTR#?|nDTR)$/.test(u)) return '__DTR__';
+  if (/^(V3|V3V3)$/.test(u)) return '__V3__';
   return u;
 };
 const matchExpectedPin = (rpNum, rpName, pIdx, realPinCount, expectedPins, designator) => {
@@ -707,7 +696,7 @@ for (const cp of allCustomPads) {
 }
 if (lastCustomLabel && eda.pcb_PrimitiveString && typeof eda.pcb_PrimitiveString.create === 'function') {
   const avgX = allCustomPads.reduce((s, p) => s + Number(p.x || 0), 0) / (allCustomPads.length || 1);
-  await __safe(() => eda.pcb_PrimitiveString.create(3, toX(avgX), toY(lastCustomLabel.y), lastCustomLabel.text, undefined, 32, 6, 0, 0, false, false, 0, false), null);
+  await __safe(() => eda.pcb_PrimitiveString.create(3, toX(avgX), toY(lastCustomLabel.y), lastCustomLabel.text, undefined, 32, 6, 0, 0, false, false, false, false), null);
 }
 
 // 1. Draw NFC spiral coil traces & pre-routed NFC feed/LED traces (exact smooth geometry)
@@ -963,6 +952,93 @@ if (zonesSpec.length && eda.pcb_PrimitivePour && typeof eda.pcb_PrimitivePour.cr
       touchedLayers.add(layerId);
     }
   }
+  // Plan A (做法 A): Before rebuilding Top copper pour, auto-place Top-layer NO_FILLS/NO_POURS ([6, 7])
+  // keepout regions beneath every crystal (Y*/X*/XTAL*) so copper does not add parasitic capacitance under OSC pins,
+  // while keeping Bottom GND plane continuous (with routing already kept clear beneath crystal bodies).
+  if (touchedLayers.has(1) && eda.pcb_PrimitiveRegion && typeof eda.pcb_PrimitiveRegion.create === 'function') {
+    const oldRegs = await __safe(() => eda.pcb_PrimitiveRegion.getAll(), []);
+    const oldXtalIds = (Array.isArray(oldRegs) ? oldRegs : [])
+      .filter((r) => /^XTAL_/i.test(String(__pick(r, 'getState_RegionName', 'regionName', ''))))
+      .map((r) => String(__pick(r, 'getState_PrimitiveId', 'primitiveId', '')))
+      .filter(Boolean);
+    if (oldXtalIds.length) {
+      await __safe(() => eda.pcb_PrimitiveRegion.delete(oldXtalIds), null);
+    }
+    const allComps = await __safe(() => eda.pcb_PrimitiveComponent.getAll(), []);
+    const padMarginMil = 0.35 * MM;
+    for (const c of (Array.isArray(allComps) ? allComps : [])) {
+      const ref = String(__pick(c, 'getState_Designator', 'designator', '')).toUpperCase();
+      if (!/^(Y|X|XTAL)\d/i.test(ref)) continue;
+      const cid = c.globalIndex || __pick(c, 'getState_PrimitiveId', 'primitiveId', null);
+      if (!cid) continue;
+      const pins = await __safe(() => eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(cid), []);
+      if (!Array.isArray(pins) || !pins.length) continue;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pins) {
+        const px = __num(__pick(p, 'getState_X', 'x', NaN));
+        const py = __num(__pick(p, 'getState_Y', 'y', NaN));
+        const g = __pick(p, 'getState_Pad', 'pad', null);
+        const pw = Array.isArray(g) ? Math.max(__num(g[1], 40), __num(g[2], 40)) : 45;
+        if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+        minX = Math.min(minX, px - pw / 2);
+        maxX = Math.max(maxX, px + pw / 2);
+        minY = Math.min(minY, py - pw / 2);
+        maxY = Math.max(maxY, py + pw / 2);
+      }
+      if (!Number.isFinite(minX) || !(maxX > minX && maxY > minY)) continue;
+      const rx = Number((minX - padMarginMil).toFixed(3));
+      const ryTop = Number((maxY + padMarginMil).toFixed(3));
+      const rw = Number((maxX - minX + padMarginMil * 2).toFixed(3));
+      const rh = Number((maxY - minY + padMarginMil * 2).toFixed(3));
+      const rPoly = await __safe(() => eda.pcb_MathPolygon.createComplexPolygon([['R', rx, ryTop, rw, rh, 0, 0]]), null);
+      if (rPoly) {
+        await __safe(() => eda.pcb_PrimitiveRegion.create(1, rPoly, [6, 7], 'XTAL_' + ref + '_NO_POUR_TOP', 10, false), null);
+      }
+    }
+    // RF / ESP32 PCB antenna dual-layer NO_POURS ([6, 7]) keepout (from official ESP32 .epro pattern)
+    const rfKeepouts = Array.isArray(spec.keepoutZones) ? spec.keepoutZones : [];
+    for (let kIdx = 0; kIdx < rfKeepouts.length; kIdx++) {
+      const kz = rfKeepouts[kIdx];
+      if (!kz || !(Number(kz.width) > 0 && Number(kz.height) > 0)) continue;
+      const kx = toX(Number(kz.x) || 0), kyTop = toY(Number(kz.y) || 0);
+      const kw = Number(kz.width) * MM, kh = Number(kz.height) * MM;
+      const kPoly = await __safe(() => eda.pcb_MathPolygon.createComplexPolygon([['R', kx, kyTop, kw, kh, 0, 0]]), null);
+      if (!kPoly) continue;
+      await __safe(() => eda.pcb_PrimitiveRegion.create(1, kPoly, [6, 7], 'RF_KEEPOUT_TOP_' + kIdx, 10, false), null);
+      await __safe(() => eda.pcb_PrimitiveRegion.create(2, kPoly, [6, 7], 'RF_KEEPOUT_BOT_' + kIdx, 10, false), null);
+    }
+  }
+  // Golden .epro pattern (天空星 85% / 地阔星 61% GND vias): place open-area 12/20mil GND stitching via grid before final pour rebuild
+  if (touchedLayers.has(1) && touchedLayers.has(2) && eda.pcb_PrimitiveVia && typeof eda.pcb_PrimitiveVia.create === 'function') {
+    const existingPads = __arr(await __safe(() => eda.pcb_PrimitivePad.getAll(), []));
+    const existingLines = __arr(await __safe(() => eda.pcb_PrimitiveLine.getAll(), [])).filter((l) => [1, 2].includes(Number(__pick(l, 'getState_Layer', 'layer', -1))));
+    const existingVias = __arr(await __safe(() => eda.pcb_PrimitiveVia.getAll(), []));
+    const padPts = existingPads.map((p) => ({ x: __num(__pick(p, 'getState_X', 'x', NaN)), y: __num(__pick(p, 'getState_Y', 'y', NaN)), r: 42 })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const viaPts = existingVias.map((v) => ({ x: __num(__pick(v, 'getState_X', 'x', NaN)), y: __num(__pick(v, 'getState_Y', 'y', NaN)) })).filter((v) => Number.isFinite(v.x) && Number.isFinite(v.y));
+    const segPts = existingLines.map((l) => ({
+      x1: __num(__pick(l, 'getState_StartX', 'startX', NaN)), y1: __num(__pick(l, 'getState_StartY', 'startY', NaN)),
+      x2: __num(__pick(l, 'getState_EndX', 'endX', NaN)), y2: __num(__pick(l, 'getState_EndY', 'endY', NaN)),
+    })).filter((s) => Number.isFinite(s.x1) && Number.isFinite(s.x2));
+    const distSegMil = (px, py, s) => {
+      const dx = s.x2 - s.x1, dy = s.y2 - s.y1, l2 = dx * dx + dy * dy || 1e-9;
+      const t = Math.max(0, Math.min(1, ((px - s.x1) * dx + (py - s.y1) * dy) / l2));
+      return Math.hypot(px - (s.x1 + t * dx), py - (s.y1 + t * dy));
+    };
+    const pitchMm = Number(spec.learnedStitchPitchMm) > 2 ? Number(spec.learnedStitchPitchMm) : 4.5, edgeMm = 2.0, maxStitch = 36;
+    const stitchDrillMil = Number(spec.learnedViaDrillMil) >= 8 ? Number(spec.learnedViaDrillMil) : 12;
+    const stitchOuterMil = Number(spec.learnedViaOuterMil) >= stitchDrillMil + 4 ? Number(spec.learnedViaOuterMil) : 20;
+    let stitched = 0;
+    for (let sx = edgeMm; sx <= W - edgeMm && stitched < maxStitch; sx += pitchMm) {
+      for (let sy = edgeMm; sy <= H - edgeMm && stitched < maxStitch; sy += pitchMm) {
+        const vx = toX(sx), vy = toY(sy);
+        if (padPts.some((p) => Math.hypot(vx - p.x, vy - p.y) < p.r + 22)) continue;
+        if (viaPts.some((v) => Math.hypot(vx - v.x, vy - v.y) < 36)) continue;
+        if (segPts.some((s) => distSegMil(vx, vy, s) < 24)) continue;
+        const mv = await __safe(() => eda.pcb_PrimitiveVia.create('GND', vx, vy, stitchDrillMil, stitchOuterMil), null);
+        if (mv) { viaPts.push({ x: vx, y: vy }); stitched += 1; }
+      }
+    }
+  }
   for (const lid of touchedLayers) {
     await __safe(() => eda.pcb_PrimitivePour.rebuildCopperRegionsByLayer(lid), null);
   }
@@ -972,11 +1048,29 @@ if (zonesSpec.length && eda.pcb_PrimitivePour && typeof eda.pcb_PrimitivePour.cr
 }
 `;
 
+const SCH_CHECK_JS = `
+const erc = await eda.sch_Drc.check(true, false, true);
+if (!Array.isArray(erc) || erc.some(v => v?.type !== 'warn' || typeof v.rule !== 'string'))
+  throw Error('原理图检查有错误或未取得有效检查结果');
+const ercWarnings = erc.map(v => v.rule);
+`;
+
+const VERIFY_PLACEMENT_JS = `
+const verifyPlacement = async (pid, ref, x, y, angle) => {
+  const c = await eda.pcb_PrimitiveComponent.get(pid);
+  const value = (prop) => __pick(c, 'getState_' + prop, prop[0].toLowerCase() + prop.slice(1), undefined);
+  const close = (actual, expected) => Number.isFinite(actual) && Math.abs(actual - expected) < 0.01;
+  if (!c || String(value('Designator')).trim().toUpperCase() !== ref ||
+      !close(value('X'), x) || !close(value('Y'), y) || !close((value('Rotation') - angle) % 360, 0))
+    throw Error('封装回读与目标不一致: ' + ref);
+};
+`;
+
 const PCB_DRC_CHECK_JS = `
 const drcRes = await __safe(() => eda.pcb_Drc.check(true, false, true), null);
 if (Array.isArray(drcRes)) {
-  for (const cat of drcRes) officialDrcCount += Number(cat && cat.count) || 0;
-}
+  for (const cat of drcRes) officialDrcCount += Number.isSafeInteger(cat?.count) && cat.count >= 0 ? cat.count : NaN;
+} else officialDrcCount = null;
 const rawDetailed = await __safe(() => (eda.pcb_Drc && typeof eda.pcb_Drc.checkDetailed === 'function' ? eda.pcb_Drc.checkDetailed() : null), null);
 const detailedList = Array.isArray(rawDetailed)
   ? rawDetailed
@@ -1133,11 +1227,16 @@ return { ok: updated > 0, net: ${JSON.stringify(net)}, matched: matched.length, 
   /** Design → Import Changes (schematic → PCB), then re-runs both checks. */
   importChangesAndRunDrc(): string {
     return script(`
-const imported = await __safe(() => eda.pcb_Document.importChanges(undefined, true), null);
-await __safe(() => eda.pcb_Document.save(), null);
-const drcPassed = await __safe(() => eda.pcb_Drc.check(true, false, false), null);
-const erc = await __safe(async () => __arr(await eda.sch_Drc.check(true, false, true)).length, null);
-return { ok: true, imported: imported !== null, drcPassed: Boolean(drcPassed), ercViolationCount: erc };
+${DOCUMENT_TRANSACTION_JS}
+const active = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+if (active?.documentType !== 3) throw Error('请先打开目标 PCB');
+return await withGroup(eda.pcb_Document, active.uuid, async () => {
+  if (await eda.pcb_Document.importChanges(undefined, true) !== true) throw Error('导入变更未确认');
+  const drcPassed = await eda.pcb_Drc.check(true, false, false);
+  const erc = await eda.sch_Drc.check(true, false, true);
+  if (typeof drcPassed !== 'boolean' || !Array.isArray(erc)) throw Error('未取得有效检查结果');
+  return {ok:true, imported:true, drcPassed, ercViolationCount: erc.length};
+});
 `);
   },
 
@@ -1210,12 +1309,18 @@ return { ok: createdCount > 0, createdCount, total: items.length, created };
   },
 
   /**
-   * End-to-end real Schematic drawing in EasyEDA Pro:
-   * 1. Searches LCSC library with multi-key fallback (lcscPart -> partName -> package+value)
-   * 2. Places each component with clean non-overlapping spacing & sets designator
-   * 3. Reads REAL placed pin coordinates via `getAllPinsByPrimitiveId`
-   * 4. Draws exact unrounded orthogonal wire stubs + NetFlags (GND/Power) + NetLabels
-   *    so the schematic is electrically connected and ready for `PCB_Document.importChanges`.
+   * Two-Phase Adaptive Bento-Grid Topology Schematic Engine in EasyEDA Pro:
+   *  - Phase 1 (Place & Measure): Prefetches verified LCSC parts, places each component,
+   *    cleans verbose >=10-char MPN labels into crisp short engineering values, auto-orients
+   *    2-pin decoupling/pull-up/pull-down/LED passives vertically (power/signal TOP, GND BOT),
+   *    and measures EVERY real symbol's exact pin bounding box via `getAllPinsByPrimitiveId`.
+   *  - Phase 2 (Adaptive Bento-Grid + Subcircuit Synthesis): Recognizes textbook subcircuits
+   *    (decap banks with shared top/bot rails, vertical R+LED chains) and dynamically sizes
+   *    every blue transparent rounded frame (`fill: 'none'`) + outer dark banner to fit real
+   *    symbol heights (even 440-unit ESP32-S3-WROOM-1 / 160-unit microSD) with ZERO overflows.
+   *  - Phase 3 (Pin-Column-Safe Fanout): 100% upright (`rot=0`) GND flags, contiguous-only GND
+   *    busing, sandwiched-pin horizontal bypasses, non-crossing middle power stubs, and
+   *    split-segment non-overlapping signal stubs.
    */
   drawSchematicComplete(payload: {
     components: Array<{
@@ -1228,8 +1333,10 @@ return { ok: createdCount > 0, createdCount, total: items.length, created };
       y: number;
       pins: Array<{ number: string; name: string; type?: string; net?: string }>;
     }>;
+    title?: string;
   }): string {
     const json = JSON.stringify(payload.components);
+    const sheetTitle = JSON.stringify(payload.title || 'AI Co-Design Schematic (Bento-Grid Topology)');
     return script(`
 const curDoc = await __safe(() => (eda.dmt_SelectControl && eda.dmt_SelectControl.getCurrentDocumentInfo ? eda.dmt_SelectControl.getCurrentDocumentInfo() : null), null);
 const docType = curDoc && (curDoc.documentType ?? curDoc.type);
@@ -1238,13 +1345,119 @@ if (docType !== undefined && docType !== 1 && dtStr !== 'SCHEMATIC' && dtStr !==
   return { ok: false, error: '当前激活标签不是原理图页面（documentType=' + String(docType) + '）。请先在嘉立创 EDA 中打开或新建一张原理图标签页，再点击「写入原理图到 EDA」。' };
 }
 
+${DOCUMENT_TRANSACTION_JS}
+return await withGroup(eda.sch_Document, curDoc?.uuid, async () => {
 const items = ${json};
+const sheetTitle = ${sheetTitle};
 ${LCSC_SAFE_SEARCH_JS}
 
+await prefetchLcscIds(items.map((it) => it && it.lcscPart).filter(Boolean));
+
+const snap5 = (v) => Math.round(v / 5) * 5;
+const snap10 = (v) => Math.round(v / 10) * 10;
+const isGndNet = (n) => /^(GND|AGND|DGND|PGND|VSS|GND_ISO)$/i.test(String(n || '').trim());
+const isPwrNet = (n) => /^(\\+?3V3|3\\.3V|\\+?5V|\\+?12V|\\+?24V|\\+?1V8|VCC|VDD|VDDA|AVDD|DVDD|VBUS|VBUS_5V|VIN5|VOUT|VIN|VBAT|VSYS)$/i.test(String(n || '').trim());
+const shortCleanVal = (it) => {
+  const raw = String((it && (it.value || it.name)) || '').trim();
+  if (!raw) return '';
+  if (raw.length <= 12 && !/^[0-9A-Z]{10,}$/.test(raw)) return raw;
+  const m = raw.match(/(\\d+(?:\\.\\d+)?\\s*(?:[pnuµmkMG]?F|[kKmMrRΩ]|uH|nH|mH|MHz|kHz|V))/i);
+  return m ? m[1].replace(/\\s+/g, '') : raw.slice(0, 12);
+};
+
 const placed = [];
+const unmatchedPins = [];
+const unconnectedComponents = [];
 let wiredPins = 0;
 let netFlags = 0;
 let netLabels = 0;
+let bentoBoxesDrawn = 0;
+let subcircuitsWired = 0;
+let mpnsCleaned = 0;
+
+const wire = async (pts, net = '') => {
+  const clean = pts.map((v) => snap5(v));
+  if (clean.length < 4) return null;
+  if (clean.length === 4 && clean[0] === clean[2] && clean[1] === clean[3]) return null;
+  const w = await __safe(() => eda.sch_PrimitiveWire.create(clean, net || ''), null);
+  if (w) wiredPins += 1;
+  return w;
+};
+const pwrFlag = async (net, x, y) => {
+  const f = await __safe(() => eda.sch_PrimitiveComponent.createNetFlag('Power', net, snap5(x), snap5(y), 0, false), null);
+  if (f) netFlags += 1;
+  return f;
+};
+const gndFlag = async (x, y, net = 'GND') => {
+  const f = await __safe(() => eda.sch_PrimitiveComponent.createNetFlag('Ground', net, snap5(x), snap5(y), 0, false), null);
+  if (f) netFlags += 1;
+  return f;
+};
+const splitStubPin = async (p, clearLen = 16, labelLen = 48) => {
+  if (!p.net || p.net.toUpperCase() === 'NC') return;
+  let dx = 1, dy = 0;
+  if (p.rot === 0) { dx = 1; dy = 0; }
+  else if (p.rot === 180) { dx = -1; dy = 0; }
+  else if (p.rot === 90) { dx = 0; dy = 1; }
+  else if (p.rot === 270) { dx = 0; dy = -1; }
+  const mx = p.x + dx * clearLen;
+  const my = p.y + dy * clearLen;
+  const fx = p.x + dx * (clearLen + labelLen);
+  const fy = p.y + dy * (clearLen + labelLen);
+  await wire([p.x, p.y, mx, my], '');
+  const lw = await wire([mx, my, fx, fy], p.net);
+  if (lw) netLabels += 1;
+};
+
+const classifyMod = (it) => {
+  const txt = (String(it.designator || '') + ' ' + String(it.name || '') + ' ' + String(it.value || '') + ' ' + (Array.isArray(it.pins) ? it.pins.map((p) => p.net || '').join(' ') : '')).toUpperCase();
+  if (/ESP32|STM32|RP2040|GD32|CH32|NRF52|ATMEGA|MCU/.test(txt)) return 'MCU';
+  if (/TYPE-?C|USB|CH340|CP210|FT232|CC1|CC2|VBUS/.test(txt)) return 'USB';
+  if (/AMS1117|LDO|TPS54|BUCK|BOOST|ME6211|SS34|VIN5|PWR|\\+5V.*\\+3V3/.test(txt)) return 'POWER';
+  if (/AIN\\d|CUR\\d|ADC|4-20|0-10|SENSOR|SHT|BMP|NTC/.test(txt)) return 'ANALOG';
+  if (/RS485|RS_A|RS_B|SP3485|SM712|CAN|SD_|TF110|I2C|OW_DATA|SPI|UART|NFC|RFID/.test(txt)) return 'COMM';
+  if (/XTAL|CRYSTAL|OSC|SW\\d|KEY|BOOT|RESET|NRST|LED/.test(txt)) return 'CTRL';
+  return 'SUPPORT';
+};
+const MOD_ORDER = [
+  { key: 'POWER', title: '1. Power & LDO 电源模块' },
+  { key: 'USB', title: '2. USB-C & UART 接口' },
+  { key: 'CTRL', title: '3. Clock / Reset / LED 控制与指示' },
+  { key: 'MCU', title: '4. Core MCU 核心主控' },
+  { key: 'ANALOG', title: '5. Analog / Sensor 采集前端' },
+  { key: 'COMM', title: '6. Bus / Storage 通信与存储' },
+  { key: 'SUPPORT', title: '7. Decoupling & Support 辅助电路' },
+];
+
+// =========================================================================
+// PHASE 1: Place all verified LCSC components, orient 2-pin passives, measure real pin bboxes
+// =========================================================================
+const nodes = [];
+const readMatchedPins = async (pid, cx, cy, expectedPins, designator) => {
+  const raw = pid && eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId
+    ? __arr(await __safe(() => eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(pid), []))
+    : [];
+  const matchedExpSet = new Set();
+  const pins = raw.map((rp, pIdx) => {
+    const num = String(__pick(rp, 'getState_PinNumber', 'pinNumber', __pick(rp, 'getState_Number', 'number', pIdx + 1))).trim();
+    const name = String(__pick(rp, 'getState_PinName', 'pinName', __pick(rp, 'getState_Name', 'name', ''))).trim();
+    const x = Math.round(__num(__pick(rp, 'getState_X', 'x', cx), cx));
+    const y = Math.round(__num(__pick(rp, 'getState_Y', 'y', cy), cy));
+    const rawRot = __pick(rp, 'getState_Rotation', 'rotation', null);
+    let rot = rawRot !== null && rawRot !== undefined && Number.isFinite(Number(rawRot)) ? ((Number(rawRot) % 360) + 360) % 360 : 0;
+    if (rawRot === null || rawRot === undefined) {
+      const dx = x - cx, dy = y - cy;
+      rot = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 0 : 180) : (dy >= 0 ? 90 : 270);
+    }
+    const matched = matchExpectedPin(num, name, pIdx, raw.length, expectedPins, designator);
+    const net = matched && matched.net ? String(matched.net).trim() : '';
+    if (matched && net && net.toUpperCase() !== 'NC') {
+      matchedExpSet.add(String(matched.number || '') + ':' + String(matched.name || '') + ':' + net);
+    }
+    return { num, name, x, y, dx: x - cx, dy: y - cy, rot, net: net.toUpperCase() === 'NC' ? '' : net };
+  });
+  return { pins, matchedExpSet };
+};
 
 for (let i = 0; i < items.length; i++) {
   const it = items[i];
@@ -1253,53 +1466,553 @@ for (let i = 0; i < items.length; i++) {
     placed.push({ designator: it.designator, ok: false, error: '立创库未匹配到器件: ' + (it.lcscPart || it.name || it.value) });
     continue;
   }
-  // Spread schematic coordinates comfortably on EasyEDA Pro 10-mil grid (Cartesian Y-up)
-  const sx = Math.round((Number(it.x) || (100 + (i % 4) * 260)) * 1.45 / 10) * 10;
-  const sy = Math.round((600 - (Number(it.y) || (80 + Math.floor(i / 4) * 180)) * 1.35) / 10) * 10;
+  const stageX = 200 + (i % 10) * 200;
+  const stageY = 2200 - Math.floor(i / 10) * 200;
   try {
     const devRef = found.hit.libraryUuid && found.hit.uuid ? { libraryUuid: found.hit.libraryUuid, uuid: found.hit.uuid } : found.hit;
-    const comp = await eda.sch_PrimitiveComponent.create(devRef, sx, sy, '', 0, false, true, true);
+    const comp = await eda.sch_PrimitiveComponent.create(devRef, stageX, stageY, '', 0, false, true, true);
     const pid = comp ? __pick(comp, 'getState_PrimitiveId', 'primitiveId', null) : null;
     await setDesignatorOfficial(comp, pid, it.designator);
-
-    const realPins = pid && eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId
-      ? __arr(await __safe(() => eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(pid), []))
-      : [];
     const expectedPins = Array.isArray(it.pins) ? it.pins : [];
-    const compX = comp ? __num(__pick(comp, 'getState_X', 'x', sx), sx) : sx;
-    const compY = comp ? __num(__pick(comp, 'getState_Y', 'y', sy), sy) : sy;
+    const expectedWired = expectedPins.filter((ep) => ep && ep.net && String(ep.net).trim() && String(ep.net).trim().toUpperCase() !== 'NC');
+    const role = detectRole(it);
+    let rot = 0;
+    let measured = await readMatchedPins(pid, stageX, stageY, expectedPins, it.designator);
 
-    for (let pIdx = 0; pIdx < realPins.length; pIdx++) {
-      const rp = realPins[pIdx];
-      const pNum = String(__pick(rp, 'getState_PinNumber', 'pinNumber', __pick(rp, 'getState_Number', 'number', pIdx + 1))).trim();
-      const pName = String(__pick(rp, 'getState_PinName', 'pinName', __pick(rp, 'getState_Name', 'name', ''))).trim();
-      const matched = matchExpectedPin(pNum, pName, pIdx, realPins.length, expectedPins, it.designator);
-      const net = matched && matched.net ? String(matched.net).trim() : '';
-      if (!net || net.toUpperCase() === 'NC') continue;
-
-      const fo = await fanoutPinOfficial(rp, net, compX, compY, pIdx, realPins.length);
-      wiredPins += fo.wired;
-      netFlags += fo.flag;
-      netLabels += fo.port;
+    // Auto-orient 2-pin decoupling caps, pull-up/pull-down resistors, and LEDs VERTICALLY (Power/Signal TOP, GND BOT)
+    const isTwoPinPassive = measured.pins.length === 2 && (role === 'CAP' || role === 'RES' || role === 'LED');
+    let isVerticalPassive = false;
+    if (isTwoPinPassive && pid && eda.sch_PrimitiveComponent.modify) {
+      const n0 = measured.pins[0].net || '';
+      const n1 = measured.pins[1].net || '';
+      const hasGnd = isGndNet(n0) || isGndNet(n1);
+      const hasPwr = isPwrNet(n0) || isPwrNet(n1);
+      if (hasGnd || hasPwr || role === 'LED') {
+        rot = 90;
+        await __safe(() => eda.sch_PrimitiveComponent.modify(pid, { x: stageX, y: stageY, rotation: rot }), null);
+        measured = await readMatchedPins(pid, stageX, stageY, expectedPins, it.designator);
+        const topP = measured.pins[0].y >= measured.pins[1].y ? measured.pins[0] : measured.pins[1];
+        const botP = measured.pins[0].y >= measured.pins[1].y ? measured.pins[1] : measured.pins[0];
+        const topShouldBePwr = hasPwr && !isPwrNet(topP.net) && isPwrNet(botP.net);
+        const botShouldBeGnd = !hasPwr && hasGnd && isGndNet(topP.net) && !isGndNet(botP.net);
+        if (topShouldBePwr || botShouldBeGnd) {
+          rot = 270;
+          await __safe(() => eda.sch_PrimitiveComponent.modify(pid, { x: stageX, y: stageY, rotation: rot }), null);
+          measured = await readMatchedPins(pid, stageX, stageY, expectedPins, it.designator);
+        }
+        isVerticalPassive = true;
+      }
     }
 
-    placed.push({
-      designator: it.designator,
-      matchedName: found.hit.name,
-      supplierId: found.hit.supplierId,
-      pinCount: realPins.length,
-      ok: Boolean(comp),
-      primitiveId: pid,
+    // Measure exact bounding box including stub/label clearance on each side
+    let minDx = -25, maxDx = 25, minDy = -25, maxDy = 25;
+    let hasLeftSig = false, hasRightSig = false, hasLeftGnd = false, hasRightGnd = false;
+    for (const p of measured.pins) {
+      if (p.dx < minDx) minDx = p.dx;
+      if (p.dx > maxDx) maxDx = p.dx;
+      if (p.dy < minDy) minDy = p.dy;
+      if (p.dy > maxDy) maxDy = p.dy;
+      if (p.net) {
+        if (p.rot === 180) { if (isGndNet(p.net)) hasLeftGnd = true; else hasLeftSig = true; }
+        if (p.rot === 0) { if (isGndNet(p.net)) hasRightGnd = true; else hasRightSig = true; }
+      }
+    }
+    const padLeft = isVerticalPassive ? 38 : (hasLeftSig ? 82 : (hasLeftGnd ? 35 : 22));
+    const padRight = isVerticalPassive ? 48 : (hasRightSig ? 82 : (hasRightGnd ? 35 : 22));
+    const padTop = isVerticalPassive ? 42 : 36;
+    const padBot = isVerticalPassive ? 42 : 42;
+    const boxLeft = minDx - padLeft;
+    const boxRight = maxDx + padRight;
+    const boxTop = maxDy + padTop;
+    const boxBot = minDy - padBot;
+
+    const compUnmatched = expectedWired.filter((ep) => !measured.matchedExpSet.has(String(ep.number || '') + ':' + String(ep.name || '') + ':' + String(ep.net || '').trim()));
+    for (const u of compUnmatched) {
+      unmatchedPins.push({ designator: it.designator, pin: String(u.number || u.name || '?'), net: String(u.net || '') });
+    }
+    nodes.push({
+      idx: i, it, pid, comp, found, role, rot, isVerticalPassive,
+      modKey: classifyMod(it),
+      pins: measured.pins,
+      expectedWiredCount: expectedWired.length,
+      unmatchedCount: compUnmatched.length,
+      boxLeft, boxRight, boxTop, boxBot,
+      cellW: Math.max(80, Math.ceil((boxRight - boxLeft) / 10) * 10),
+      cellH: Math.max(95, Math.ceil((boxTop - boxBot) / 10) * 10),
+      placedX: stageX, placedY: stageY,
+      handledBySubcircuit: false,
+      wiredCount: 0,
     });
   } catch (e) {
     placed.push({ designator: it.designator, ok: false, error: String(e && e.message ? e.message : e) });
   }
 }
 
-await __safe(() => eda.sch_Document.save(), null);
+// Batch-clean verbose >=10-char MPN labels into crisp engineering values
+const nodeByPid = {};
+for (const n of nodes) if (n.pid) nodeByPid[n.pid] = n;
+if (eda.sch_PrimitiveAttribute && eda.sch_PrimitiveAttribute.getAll && eda.sch_PrimitiveAttribute.modify) {
+  const allAttrs = __arr(await __safe(() => eda.sch_PrimitiveAttribute.getAll(), []));
+  for (const a of allAttrs) {
+    const parentId = __pick(a, 'getState_ParentPrimitiveId', 'parentPrimitiveId', null);
+    const nd = parentId && nodeByPid[parentId];
+    if (!nd) continue;
+    const key = String(__pick(a, 'getState_Key', 'key', '')).toLowerCase();
+    const val = String(__pick(a, 'getState_Value', 'value', ''));
+    const aid = __pick(a, 'getState_PrimitiveId', 'primitiveId', null);
+    if (!aid) continue;
+    const isIc = /^U\\d|^IC\\d/i.test(String(nd.it.designator || ''));
+    const cleanV = shortCleanVal(nd.it);
+    if (key === 'name' && !isIc && cleanV && val.length >= 8 && val !== cleanV) {
+      await __safe(() => eda.sch_PrimitiveAttribute.modify(aid, { value: cleanV, valueVisible: true, keyVisible: false }), null);
+      mpnsCleaned += 1;
+    } else if ((key === 'value' || key === 'manufacturer part') && val.length >= 10) {
+      await __safe(() => eda.sch_PrimitiveAttribute.modify(aid, { valueVisible: false, keyVisible: false }), null);
+      mpnsCleaned += 1;
+    }
+  }
+}
+
+// =========================================================================
+// PHASE 2: Subcircuit Detection + Adaptive Bento-Grid Packing (Zero Overflows!)
+// =========================================================================
+const moveNode = async (nd, x, y, rot = nd.rot) => {
+  const sx = snap5(x), sy = snap5(y);
+  await __safe(() => eda.sch_PrimitiveComponent.modify(nd.pid, { x: sx, y: sy, rotation: rot }), null);
+  nd.placedX = sx;
+  nd.placedY = sy;
+  nd.rot = rot;
+  const res = await readMatchedPins(nd.pid, sx, sy, Array.isArray(nd.it.pins) ? nd.it.pins : [], nd.it.designator);
+  nd.pins = res.pins;
+  return nd.pins;
+};
+
+const groups = new Map();
+for (const nd of nodes) {
+  if (!groups.has(nd.modKey)) groups.set(nd.modKey, []);
+  groups.get(nd.modKey).push(nd);
+}
+const activeMods = MOD_ORDER.filter((m) => (groups.get(m.key) || []).length > 0);
+const useBento = nodes.length >= 6;
+
+// Build layout blocks inside each module: Decap Banks, Vertical R+LED Chains, and Individual Nodes
+const buildModuleBlocks = (modNodes) => {
+  const used = new Set();
+  const blocks = [];
+
+  // 1) Detect Vertical R + LED series chains
+  for (const led of modNodes) {
+    if (used.has(led.idx) || led.role !== 'LED' || !led.isVerticalPassive) continue;
+    const midPin = led.pins.find((p) => p.net && !isGndNet(p.net) && !isPwrNet(p.net));
+    const gndPin = led.pins.find((p) => isGndNet(p.net));
+    if (!midPin || !gndPin) continue;
+    const res = modNodes.find((r) => !used.has(r.idx) && r.role === 'RES' && r.isVerticalPassive && r.pins.some((p) => p.net === midPin.net));
+    if (!res) continue;
+    used.add(led.idx);
+    used.add(res.idx);
+    blocks.push({ kind: 'LED_CHAIN', res, led, midNet: midPin.net, w: 115, h: 215 });
+  }
+
+  // 2) Detect Decoupling Cap Banks (2+ vertical caps sharing same power rail + GND)
+  const capsByRail = new Map();
+  for (const c of modNodes) {
+    if (used.has(c.idx) || c.role !== 'CAP' || !c.isVerticalPassive) continue;
+    const pwrP = c.pins.find((p) => isPwrNet(p.net));
+    const gndP = c.pins.find((p) => isGndNet(p.net));
+    if (!pwrP || !gndP) continue;
+    if (!capsByRail.has(pwrP.net)) capsByRail.set(pwrP.net, []);
+    capsByRail.get(pwrP.net).push(c);
+  }
+  for (const [rail, caps] of capsByRail.entries()) {
+    if (caps.length < 2) continue;
+    for (let start = 0; start < caps.length; start += 6) {
+      const chunk = caps.slice(start, start + 6);
+      if (chunk.length < 2) continue;
+      for (const c of chunk) used.add(c.idx);
+      blocks.push({ kind: 'DECAP_BANK', rail, caps: chunk, w: chunk.length * 80 + 40, h: 165 });
+    }
+  }
+
+  // 3) Remaining nodes (sorted: ICs/connectors first, passives after)
+  const rest = modNodes.filter((n) => !used.has(n.idx)).sort((a, b) => b.pins.length - a.pins.length);
+  for (const nd of rest) {
+    blocks.push({ kind: 'SINGLE', nd, w: nd.cellW, h: nd.cellH });
+  }
+  return blocks;
+};
+
+const modLayouts = [];
+for (const mod of activeMods) {
+  const modNodes = groups.get(mod.key) || [];
+  const blocks = buildModuleBlocks(modNodes);
+  // Pack blocks into clean variable-height rows targeting ~480..620 box width
+  const targetW = mod.key === 'MCU' ? Math.max(500, ...blocks.map((b) => b.w)) : Math.max(460, Math.min(640, blocks.reduce((s, b) => s + b.w, 0) / Math.max(1, Math.ceil(blocks.length / 3))));
+  const rows = [];
+  let curRow = [], curW = 0, curH = 0;
+  for (const blk of blocks) {
+    if (curRow.length > 0 && curW + blk.w + 20 > targetW) {
+      rows.push({ items: curRow, rowW: curW, rowH: curH });
+      curRow = [];
+      curW = 0;
+      curH = 0;
+    }
+    curRow.push(blk);
+    curW += (curRow.length > 1 ? 20 : 0) + blk.w;
+    curH = Math.max(curH, blk.h);
+  }
+  if (curRow.length) rows.push({ items: curRow, rowW: curW, rowH: curH });
+
+  const padX = 25, padTop = 25, padTitleBot = 45, rowGap = 20;
+  const bw = snap10(Math.max(280, Math.max(...rows.map((r) => r.rowW)) + padX * 2));
+  const bh = snap10(Math.max(180, rows.reduce((s, r) => s + r.rowH, 0) + Math.max(0, rows.length - 1) * rowGap + padTop + padTitleBot));
+  modLayouts.push({ mod, rows, bw, bh, padX, padTop, rowGap });
+}
+
+// Arrange Bento boxes into a balanced 2- or 3-column grid
+const colsPerRow = modLayouts.length <= 4 ? 2 : 3;
+const colWidths = [];
+const gridRowHeights = [];
+for (let mIdx = 0; mIdx < modLayouts.length; mIdx++) {
+  const r = Math.floor(mIdx / colsPerRow);
+  const c = mIdx % colsPerRow;
+  colWidths[c] = Math.max(colWidths[c] || 0, modLayouts[mIdx].bw);
+  gridRowHeights[r] = Math.max(gridRowHeights[r] || 0, modLayouts[mIdx].bh);
+}
+const boxGap = 20;
+const colX = [25];
+for (let c = 1; c < colsPerRow; c++) colX[c] = snap10(colX[c - 1] + colWidths[c - 1] + boxGap);
+const totalW = snap10(colX[colsPerRow - 1] + (colWidths[colsPerRow - 1] || 320) + 25);
+const totalH = snap10(gridRowHeights.reduce((s, h) => s + h, 0) + Math.max(0, gridRowHeights.length - 1) * boxGap + 70);
+const rowTopY = [totalH - 40];
+for (let r = 1; r < gridRowHeights.length; r++) rowTopY[r] = snap10(rowTopY[r - 1] - gridRowHeights[r - 1] - boxGap);
+
+// Outer professional sheet border + banner cleanly above top row
+if (useBento && eda.sch_PrimitiveRectangle && eda.sch_PrimitiveRectangle.create) {
+  await __safe(() => eda.sch_PrimitiveRectangle.create(5, totalH, totalW, totalH, 0, 0, '#0F172A', 'none', 1.8, null, null), null);
+  if (eda.sch_PrimitiveText && eda.sch_PrimitiveText.create) {
+    await __safe(() => eda.sch_PrimitiveText.create(snap5(5 + totalW / 2), totalH - 18, sheetTitle, 0, '#0F172A', null, 16, true, false, false, 4), null);
+  }
+}
+
+// =========================================================================
+// PHASE 3: Place & Wire Every Bento Box (Subcircuits + Pin-Column-Safe Fanout)
+// =========================================================================
+const wireSingleNode = async (nd) => {
+  const bySide = { L: [], R: [], T: [], B: [] };
+  for (const p of nd.pins) {
+    if (!p.net) continue;
+    if (p.rot === 180) bySide.L.push(p);
+    else if (p.rot === 0) bySide.R.push(p);
+    else if (p.rot === 90) bySide.T.push(p);
+    else bySide.B.push(p);
+  }
+
+  // Handle vertical 2-pin passives cleanly (TOP pin up, BOT pin down)
+  if (nd.isVerticalPassive && nd.pins.length === 2) {
+    const sorted = [...nd.pins].sort((a, b) => b.y - a.y);
+    const topP = sorted[0], botP = sorted[1];
+    if (topP.net) {
+      if (isPwrNet(topP.net)) {
+        await wire([topP.x, topP.y, topP.x, topP.y + 15], '');
+        await pwrFlag(topP.net, topP.x, topP.y + 15);
+      } else if (isGndNet(topP.net)) {
+        await wire([topP.x, topP.y, topP.x + 20, topP.y, topP.x + 20, botP.y - 15], '');
+        await gndFlag(topP.x + 20, botP.y - 15, topP.net);
+      } else {
+        await wire([topP.x, topP.y, topP.x, topP.y + 15], '');
+        const lw = await wire([topP.x, topP.y + 15, topP.x + 40, topP.y + 15], topP.net);
+        if (lw) netLabels += 1;
+      }
+      nd.wiredCount += 1;
+    }
+    if (botP.net) {
+      if (isGndNet(botP.net)) {
+        await wire([botP.x, botP.y, botP.x, botP.y - 15], '');
+        await gndFlag(botP.x, botP.y - 15, botP.net);
+      } else if (isPwrNet(botP.net)) {
+        await wire([botP.x, botP.y, botP.x + 20, botP.y, botP.x + 20, botP.y + 15], '');
+        await pwrFlag(botP.net, botP.x + 20, botP.y + 15);
+      } else {
+        await wire([botP.x, botP.y, botP.x, botP.y - 15], '');
+        const lw = await wire([botP.x, botP.y - 15, botP.x + 40, botP.y - 15], botP.net);
+        if (lw) netLabels += 1;
+      }
+      nd.wiredCount += 1;
+    }
+    return;
+  }
+
+  // Handle LEFT and RIGHT pin columns with pin-column-safe contiguous GND busing & non-crossing power!
+  for (const sideKey of ['L', 'R']) {
+    const dir = sideKey === 'L' ? -1 : 1;
+    // Sort top-to-bottom (descending Y)
+    const sidePins = bySide[sideKey].sort((a, b) => b.y - a.y);
+    if (!sidePins.length) continue;
+    const minY = sidePins[sidePins.length - 1].y;
+    const hasNonGndBelow = (idx) => sidePins.slice(idx + 1).some((q) => !isGndNet(q.net));
+    const hasAnyAbove = (idx) => idx > 0;
+
+    let idx = 0;
+    while (idx < sidePins.length) {
+      const p = sidePins[idx];
+      if (isGndNet(p.net)) {
+        // Collect CONTIGUOUS run of GND pins (no non-GND pins between them!)
+        let end = idx;
+        while (end + 1 < sidePins.length && isGndNet(sidePins[end + 1].net)) end += 1;
+        const run = sidePins.slice(idx, end + 1);
+        const clearAllBelow = !hasNonGndBelow(end);
+        const gx = clearAllBelow ? p.x + dir * 20 : p.x + dir * 74;
+        for (const gp of run) {
+          await wire([gp.x, gp.y, gx, gp.y], '');
+          nd.wiredCount += 1;
+        }
+        const runTopY = run[0].y;
+        const runBotY = run[run.length - 1].y;
+        const gndY = clearAllBelow ? runBotY - 15 : minY - 15;
+        await wire([gx, runTopY, gx, gndY], '');
+        await gndFlag(gx, gndY, run[0].net);
+        idx = end + 1;
+        continue;
+      }
+      if (isPwrNet(p.net)) {
+        if (!hasAnyAbove(idx)) {
+          // Topmost pin on this side: clean upward Power flag!
+          await wire([p.x, p.y, p.x + dir * 20, p.y, p.x + dir * 20, p.y + 15], '');
+          await pwrFlag(p.net, p.x + dir * 20, p.y + 15);
+        } else {
+          // Sandwiched power pin: clean horizontal split-stub (ZERO vertical crossing upper pins!)
+          await splitStubPin(p, 14, 40);
+        }
+        nd.wiredCount += 1;
+        idx += 1;
+        continue;
+      }
+      await splitStubPin(p, 16, 48);
+      nd.wiredCount += 1;
+      idx += 1;
+    }
+  }
+
+  // Handle TOP and BOTTOM pins cleanly
+  for (const p of bySide.T) {
+    if (isPwrNet(p.net)) {
+      await wire([p.x, p.y, p.x, p.y + 15], '');
+      await pwrFlag(p.net, p.x, p.y + 15);
+    } else if (isGndNet(p.net)) {
+      await wire([p.x, p.y, p.x, p.y + 15, p.x + 30, p.y + 15, p.x + 30, p.y - 15], '');
+      await gndFlag(p.x + 30, p.y - 15, p.net);
+    } else {
+      await splitStubPin(p, 15, 40);
+    }
+    nd.wiredCount += 1;
+  }
+  for (const p of bySide.B) {
+    if (isGndNet(p.net)) {
+      await wire([p.x, p.y, p.x, p.y - 15], '');
+      await gndFlag(p.x, p.y - 15, p.net);
+    } else if (isPwrNet(p.net)) {
+      await wire([p.x, p.y, p.x, p.y - 15, p.x + 25, p.y - 15, p.x + 25, p.y + 5], '');
+      await pwrFlag(p.net, p.x + 25, p.y + 5);
+    } else {
+      await splitStubPin(p, 15, 40);
+    }
+    nd.wiredCount += 1;
+  }
+};
+
+for (let mIdx = 0; mIdx < modLayouts.length; mIdx++) {
+  const ml = modLayouts[mIdx];
+  const r = Math.floor(mIdx / colsPerRow);
+  const c = mIdx % colsPerRow;
+  const bx = colX[c];
+  const bw = colWidths[c];
+  const byTop = rowTopY[r];
+  const bh = gridRowHeights[r];
+  const byBot = byTop - bh;
+
+  if (useBento) {
+    if (eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.create === 'function') {
+      const rect = await __safe(() => eda.sch_PrimitiveRectangle.create(bx, byTop, bw, bh, 4, 0, '#2563EB', 'none', 1.2, null, null), null);
+      if (rect) bentoBoxesDrawn += 1;
+    }
+    if (eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.create === 'function') {
+      await __safe(() => eda.sch_PrimitiveText.create(snap5(bx + bw / 2), byBot + 12, ml.mod.title, 0, '#1D4ED8', null, 12, true, false, false, 4), null);
+    }
+  }
+
+  let cursorY = byTop - ml.padTop;
+  for (const row of ml.rows) {
+    let cursorX = bx + ml.padX;
+    for (const blk of row.items) {
+      if (blk.kind === 'DECAP_BANK') {
+        const capY = snap5(cursorY - row.rowH / 2);
+        const placedCaps = [];
+        for (let k = 0; k < blk.caps.length; k++) {
+          const cap = blk.caps[k];
+          const cx = snap5(cursorX + 40 + k * 80);
+          const pins = await moveNode(cap, cx, capY, cap.rot);
+          const sorted = [...pins].sort((a, b) => b.y - a.y);
+          placedCaps.push({ cap, top: sorted[0], bot: sorted[sorted.length - 1] });
+          cap.wiredCount += 2;
+        }
+        const topRailY = snap5(Math.max(...placedCaps.map((p) => p.top.y)) + 15);
+        const botRailY = snap5(Math.min(...placedCaps.map((p) => p.bot.y)) - 15);
+        const xFirst = placedCaps[0].top.x, xLast = placedCaps[placedCaps.length - 1].top.x;
+        const xMid = snap5((xFirst + xLast) / 2);
+        await wire([xFirst, topRailY, xLast, topRailY], '');
+        for (const pc of placedCaps) await wire([pc.top.x, pc.top.y, pc.top.x, topRailY], '');
+        await wire([xMid, topRailY, xMid, topRailY + 20], '');
+        await pwrFlag(blk.rail, xMid, topRailY + 20);
+        await wire([xFirst, botRailY, xLast, botRailY], '');
+        for (const pc of placedCaps) await wire([pc.bot.x, pc.bot.y, pc.bot.x, botRailY], '');
+        await gndFlag(xMid, botRailY, 'GND');
+        subcircuitsWired += 1;
+      } else if (blk.kind === 'LED_CHAIN') {
+        const cx = snap5(cursorX + 45);
+        const rY = snap5(cursorY - 50);
+        const lY = snap5(cursorY - 135);
+        const rPins = await moveNode(blk.res, cx, rY, blk.res.rot);
+        const lPins = await moveNode(blk.led, cx, lY, blk.led.rot);
+        const rSorted = [...rPins].sort((a, b) => b.y - a.y);
+        const lSorted = [...lPins].sort((a, b) => b.y - a.y);
+        // Ensure R bottom pin is midNet and LED top pin is midNet
+        let rTop = rSorted[0], rBot = rSorted[1];
+        if (rTop.net === blk.midNet && rBot.net !== blk.midNet) {
+          const rot2 = blk.res.rot === 90 ? 270 : 90;
+          const rp2 = await moveNode(blk.res, cx, rY, rot2);
+          const s2 = [...rp2].sort((a, b) => b.y - a.y);
+          rTop = s2[0]; rBot = s2[1];
+        }
+        let lTop = lSorted[0], lBot = lSorted[1];
+        if (lBot.net === blk.midNet && lTop.net !== blk.midNet) {
+          const rot2 = blk.led.rot === 90 ? 270 : 90;
+          const lp2 = await moveNode(blk.led, cx, lY, rot2);
+          const s2 = [...lp2].sort((a, b) => b.y - a.y);
+          lTop = s2[0]; lBot = s2[1];
+        }
+        if (isPwrNet(rTop.net)) {
+          await wire([rTop.x, rTop.y, rTop.x, rTop.y + 15], '');
+          await pwrFlag(rTop.net, rTop.x, rTop.y + 15);
+        } else if (rTop.net) {
+          await wire([rTop.x, rTop.y, rTop.x, rTop.y + 15], '');
+          const lw = await wire([rTop.x, rTop.y + 15, rTop.x + 40, rTop.y + 15], rTop.net);
+          if (lw) netLabels += 1;
+        }
+        await wire([rBot.x, rBot.y, lTop.x, lTop.y], blk.midNet);
+        await wire([lBot.x, lBot.y, lBot.x, lBot.y - 15], '');
+        await gndFlag(lBot.x, lBot.y - 15, lBot.net || 'GND');
+        blk.res.wiredCount += 2;
+        blk.led.wiredCount += 2;
+        subcircuitsWired += 1;
+      } else {
+        const nd = blk.nd;
+        const px = snap5(cursorX - nd.boxLeft);
+        const py = snap5(cursorY - nd.boxTop);
+        await moveNode(nd, px, py, nd.rot);
+        await wireSingleNode(nd);
+      }
+      cursorX += blk.w + 20;
+    }
+    cursorY -= row.rowH + ml.rowGap;
+  }
+}
+
+for (const nd of nodes) {
+  if (nd.expectedWiredCount > 0 && nd.wiredCount === 0) {
+    unconnectedComponents.push({ designator: nd.it.designator, value: nd.it.value, expectedPins: nd.expectedWiredCount, realPins: nd.pins.length });
+  }
+  placed.push({
+    designator: nd.it.designator,
+    matchedName: nd.found.hit.name,
+    supplierId: nd.found.hit.supplierId,
+    pinCount: nd.pins.length,
+    wiredCount: nd.wiredCount,
+    unmatchedCount: nd.unmatchedCount,
+    ok: Boolean(nd.comp),
+    primitiveId: nd.pid,
+  });
+}
+
 await __safe(() => eda.dmt_EditorControl.zoomToAllPrimitives(), null);
 const placedCount = placed.filter((c) => c.ok).length;
-return { ok: placedCount > 0, placedCount, total: items.length, wiredPins, netFlags, netLabels, placed };
+const warnings = [];
+if (unconnectedComponents.length > 0) {
+  warnings.push('严重警告：' + unconnectedComponents.map((c) => c.designator + '(' + c.value + ')').join(', ') + ' 有 0 根引脚连线成功，请检查库器件引脚编号！');
+}
+if (unmatchedPins.length > 0) {
+  warnings.push('共有 ' + unmatchedPins.length + ' 根预期引脚未匹配到真实符号引脚，请复核 unmatchedPins。');
+}
+${SCH_CHECK_JS}
+return {
+  ercWarnings,
+  ok: placedCount > 0 && placedCount === items.length && !unmatchedPins.length && !unconnectedComponents.length,
+  placedCount,
+  total: items.length,
+  bentoBoxesDrawn,
+  subcircuitsWired,
+  mpnsCleaned,
+  wiredPins,
+  netFlags,
+  netLabels,
+  unconnectedComponents,
+  unmatchedPins: unmatchedPins.slice(0, 40),
+  warnings,
+  placed,
+};
+});
+`);
+  },
+
+  /**
+   * Exports a high-resolution PNG snapshot of the active (or first) EasyEDA Pro schematic page
+   * together with instant ERC + primitive counts so any host agent can run a Visual QA loop
+   * instead of stopping blindly at `erc: true`.
+   */
+  exportSchematicPreview(widthPx = 2400): string {
+    const w = Math.max(800, Math.min(4000, Math.round(Number(widthPx) || 2400)));
+    return script(`
+const info = await __safe(() => eda.dmt_Schematic.getCurrentSchematicPageInfo(), null);
+let pageName = (info && info.name) || 'P1';
+if (!info) {
+  const schs = __arr(await __safe(() => eda.dmt_Schematic.getAllSchematicsInfo(), []));
+  const firstPage = schs[0] && __arr(schs[0].page)[0];
+  if (firstPage && firstPage.uuid) {
+    const tab = await __safe(() => eda.dmt_EditorControl.openDocument(firstPage.uuid), null);
+    await __safe(() => eda.dmt_EditorControl.waitForDocumentReady(tab || firstPage.uuid, 15000), null);
+    pageName = firstPage.name || pageName;
+  }
+}
+await __safe(() => eda.dmt_EditorControl.zoomToAllPrimitives(), null);
+const comps = __arr(await __safe(() => eda.sch_PrimitiveComponent.getAll(), []));
+const wires = __arr(await __safe(() => eda.sch_PrimitiveWire.getAll(), []));
+const rects = __arr(await __safe(() => eda.sch_PrimitiveRectangle.getAll(), []));
+const ercDetails = await __safe(() => eda.sch_Drc.check(true, false, true), null);
+const ercIssueCount = Array.isArray(ercDetails) ? ercDetails.length : null;
+const ercPassed = ercIssueCount === null ? null : ercIssueCount === 0;
+let pngBase64 = null;
+let byteLength = 0;
+if (eda.sch_ManufactureData && typeof eda.sch_ManufactureData.getPngFile === 'function') {
+  const f = await __safe(() => eda.sch_ManufactureData.getPngFile('sch_preview.png', {width:${w}}), null);
+  if (f && typeof f.arrayBuffer === 'function') {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    byteLength = buf.length;
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
+    pngBase64 = btoa(bin);
+  }
+}
+return {
+  ok: Boolean(pngBase64),
+  pageName,
+  widthPx: ${w},
+  byteLength,
+  componentCount: comps.length,
+  wireCount: wires.length,
+  boxCount: rects.length,
+  ercPassed,
+  ercIssueCount,
+  pngBase64,
+};
 `);
   },
 
@@ -1327,7 +2040,7 @@ return { ok: placedCount > 0, placedCount, total: items.length, wiredPins, netFl
     tracks: Array<{
       id?: string;
       net: string;
-      layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2';
+      layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2' | 'INNER3' | 'INNER4' | 'INNER5' | 'INNER6';
       widthMm: number;
       points: Array<{ x: number; y: number }>;
     }>;
@@ -1344,7 +2057,7 @@ return { ok: placedCount > 0, placedCount, total: items.length, wiredPins, netFl
       layer?: 'TOP' | 'BOTTOM';
       label?: string;
     }>;
-    zones?: Array<{ net: string; layer: 'TOP' | 'BOTTOM'; x: number; y: number; width: number; height: number }>;
+    zones?: Array<{ net: string; layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2' | 'INNER3' | 'INNER4' | 'INNER5' | 'INNER6'; x: number; y: number; width: number; height: number }>;
     syncFromSch?: boolean;
   }): string {
     const json = JSON.stringify(payload);
@@ -1356,6 +2069,8 @@ if (docType !== undefined && docType !== 3 && dtStr !== 'PCB' && dtStr !== '3') 
   return { ok: false, error: '当前激活标签不是 PCB 页面（documentType=' + String(docType) + '）。请先在嘉立创 EDA 中打开或切换到 PCB 标签页，再点击「写入 PCB 到 EDA」。' };
 }
 
+${DOCUMENT_TRANSACTION_JS}
+return await withGroup(eda.pcb_Document, curDoc?.uuid, async () => {
 const spec = ${json};
 const MM = 1 / 0.0254;
 const OX = 1000;
@@ -1370,7 +2085,8 @@ if (spec.syncFromSch && eda.pcb_Document && typeof eda.pcb_Document.importChange
   importedFromSch = Boolean(await __safe(() => eda.pcb_Document.importChanges(undefined, true), false));
 }
 
-// 1. Draw custom Board Outline on Layer 11 (BOARD_OUTLINE)
+if (spec.syncFromSch && !importedFromSch) throw Error('未确认原理图变更导入');
+ // 1. Draw custom Board Outline on Layer 11 (BOARD_OUTLINE)
 let outlineDrawn = false;
 const pts = Array.isArray(spec.outline) ? spec.outline : [];
 if (pts.length >= 3) {
@@ -1404,6 +2120,7 @@ for (const efp of existingFps) {
   if (des) fpByDes.set(des, efp);
 }
 
+${VERIFY_PLACEMENT_JS}
 let footprintsPlaced = 0;
 for (const fp of (spec.footprints || [])) {
   if (/^(L_ANT|ANT|COIL)/i.test(String(fp.designator || '')) && /COIL_FEED/i.test(String(fp.package || ''))) continue;
@@ -1415,7 +2132,8 @@ for (const fp of (spec.footprints || [])) {
   if (ex) {
     const pid = __pick(ex, 'getState_PrimitiveId', 'primitiveId', null);
     if (pid) {
-      await __safe(() => eda.pcb_PrimitiveComponent.modify(pid, { x: px, y: py, rotation: rot }), null);
+      await eda.pcb_PrimitiveComponent.modify(pid, { x: px, y: py, rotation: rot });
+      await verifyPlacement(pid, desKey, px, py, rot);
       footprintsPlaced += 1;
     }
   } else {
@@ -1423,10 +2141,10 @@ for (const fp of (spec.footprints || [])) {
     if (found && found.hit && eda.pcb_PrimitiveComponent && typeof eda.pcb_PrimitiveComponent.create === 'function') {
       const created = await __safe(() => eda.pcb_PrimitiveComponent.create(found.hit, 1, px, py, rot, false), null);
       const pid = created ? __pick(created, 'getState_PrimitiveId', 'primitiveId', null) : null;
-      if (pid && fp.designator) {
-        await __safe(() => eda.pcb_PrimitiveComponent.modify(pid, { designator: String(fp.designator) }), null);
-      }
-      if (created) footprintsPlaced += 1;
+      if (!pid || !desKey) throw Error('封装创建未确认: ' + desKey);
+      await eda.pcb_PrimitiveComponent.modify(pid, { designator: String(fp.designator) });
+      await verifyPlacement(pid, desKey, px, py, rot);
+      footprintsPlaced += 1;
     }
   }
 }
@@ -1439,8 +2157,7 @@ let officialDrcCount = 0;
 const drcViolations = [];
 ${REAL_PAD_ROUTING_JS}
 ${PCB_POURS_JS}
-
-await __safe(() => eda.pcb_Document.save(), null);
+if (!outlineDrawn || footprintsPlaced < (spec.footprints || []).filter(f => !/COIL_FEED/i.test(f.package || '')).length) throw Error("板框或封装不完整");
 await __safe(() => eda.dmt_EditorControl.zoomToAllPrimitives(), null);
 ${PCB_DRC_CHECK_JS}
 return {
@@ -1451,11 +2168,15 @@ return {
   footprintsPlaced,
   trackSegsDrawn,
   needsLocalRouting: !isNfcCoilBoard,
+  routingHandoffNote: !isNfcCoilBoard && trackSegsDrawn === 0
+    ? '常规板卡铜走线由后续 routeSyncedPcb 按真实焊盘坐标自动计算并写回（drawPcbComplete 仅落板框/封装/NFC线圈）。'
+    : undefined,
   viasDrawn,
   zonesDrawn,
   officialDrcCount,
   drcViolations,
 };
+});
 `);
   },
 
@@ -1494,7 +2215,7 @@ return {
     pcbTracks: Array<{
       id?: string;
       net: string;
-      layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2';
+      layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2' | 'INNER3' | 'INNER4' | 'INNER5' | 'INNER6';
       widthMm: number;
       points: Array<{ x: number; y: number }>;
     }>;
@@ -1511,11 +2232,17 @@ return {
       layer?: 'TOP' | 'BOTTOM';
       label?: string;
     }>;
-    pcbZones?: Array<{ net: string; layer: 'TOP' | 'BOTTOM'; x: number; y: number; width: number; height: number }>;
-    /** Board previously created by this tool for the same project: redraw IN PLACE instead of creating another board. */
+    pcbZones?: Array<{ net: string; layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2' | 'INNER3' | 'INNER4' | 'INNER5' | 'INNER6'; x: number; y: number; width: number; height: number }>;
+    /** Legacy callers specifying a target are rejected before writing. */
     target?: { schUuid?: string; pcbUuid?: string; boardName?: string };
   }): string {
-    const json = JSON.stringify(payload);
+    const priors = getEffectiveDesignPriors();
+    const json = JSON.stringify({
+      ...payload,
+      learnedViaDrillMil: priors.viaDrillMil,
+      learnedViaOuterMil: priors.viaOuterMil,
+      learnedStitchPitchMm: priors.stitchingPitchMm,
+    });
     return script(`
 const spec = ${json};
 const log = [];
@@ -1527,57 +2254,16 @@ if (!curProj) {
   return { ok: false, error: '嘉立创 EDA 中当前未打开任何工程。请先在客户端新建或打开一个工程，再点击「一键同步写入嘉立创EDA」。' };
 }
 
-// 1. Smart board targeting: if the open project's Board1 Schematic is EMPTY (blank test project),
-// draw directly into Board1 (Schematic1 + PCB1) so the user immediately sees both tabs populated!
-// Otherwise create a fresh Board (non-destructive so existing designs are never touched).
-let schUuid = null;
-let schPageUuid = null;
-let pcbUuid = null;
-let boardName = null;
-let reusedBlankBoard = false;
-
-const allSchs = __arr(await __safe(() => eda.dmt_Schematic.getAllSchematicsInfo(), []));
-const allPcbs = __arr(await __safe(() => eda.dmt_Pcb.getAllPcbsInfo(), []));
-let replaceExisting = false;
-
-// 1a. In-place update: the board this tool created earlier for the SAME design is reused and fully redrawn
-// (old AI primitives cleared first) -> every modification updates ONE schematic + ONE PCB, never piles up new boards.
-if (spec.target && spec.target.schUuid && spec.target.pcbUuid) {
-  const ts = allSchs.find((s) => s && s.uuid === spec.target.schUuid);
-  const tp = allPcbs.find((b) => b && b.uuid === spec.target.pcbUuid);
-  const tPage = ts && __arr(ts.page)[0];
-  const tPageUuid = tPage && (tPage.uuid || tPage.documentUuid);
-  if (ts && tp && tPageUuid) {
-    schUuid = ts.uuid;
-    schPageUuid = tPageUuid;
-    pcbUuid = tp.uuid;
-    boardName = spec.target.boardName || ts.parentBoardName || 'Board';
-    reusedBlankBoard = true;
-    replaceExisting = true;
-  }
-}
-
-if (!schUuid && allSchs.length > 0 && allPcbs.length > 0) {
-  const s0 = allSchs[0];
-  const p0 = __arr(s0 && s0.page)[0];
-  const candPageUuid = p0 && (p0.uuid || p0.documentUuid);
-  const candPcb = allPcbs.find((b) => b && b.parentBoardName && b.parentBoardName === s0.parentBoardName) || allPcbs[0];
-  if (candPageUuid && candPcb && candPcb.uuid) {
-    const tab = await __safe(() => eda.dmt_EditorControl.openDocument(candPageUuid), null);
-    await __safe(() => eda.dmt_EditorControl.waitForDocumentReady(tab || candPageUuid, 10000), null);
-    const curComps = __arr(await __safe(() => eda.sch_PrimitiveComponent.getAll(), [])).filter((c) => {
-      try { return c && c.getState_Designator && c.getState_Designator() != null; } catch (e) { return false; }
-    });
-    if (curComps.length === 0) {
-      schUuid = s0.uuid;
-      schPageUuid = candPageUuid;
-      pcbUuid = candPcb.uuid;
-      boardName = s0.parentBoardName || 'Board1';
-      reusedBlankBoard = true;
-    }
-  }
-}
-
+${DOCUMENT_TRANSACTION_JS}
+if (spec.target) return {ok:false,error:'禁止复用旧图页'};
+if (!canTransact(eda.sch_Document) || !canTransact(eda.pcb_Document))
+  return {ok:false,error:'客户端缺少原理图或 PCB 事务接口，未新建板卡。请使用网表和 BOM 人工交接。'};
+if (!curProj.uuid || !canTransact(eda.dmt_Project)) throw Error('缺少工程级事务，未创建图页或板卡');
+const group = await eda.dmt_Project.beginCommandGroup('工作台整板同步');
+if (!group?.groupId) throw Error('未获得工程级命令组');
+try {
+const syncBoard = async () => {
+let schUuid = null, schPageUuid = null, pcbUuid = null, boardName = null;
 if (!schUuid || !pcbUuid) {
   schUuid = await __safe(() => eda.dmt_Schematic.createSchematic(), null);
   if (!schUuid) {
@@ -1595,7 +2281,7 @@ if (!schUuid || !pcbUuid) {
   }
   if (!schPageUuid) {
     const allPages = __arr(await __safe(() => eda.dmt_Schematic.getAllSchematicPagesInfo(), []));
-    const foundPage = allPages.find((p) => p && (p.parentSchematicUuid === schUuid || p.parentUuid === schUuid)) || allPages[allPages.length - 1];
+    const foundPage = allPages.find((p) => p && (p.parentSchematicUuid === schUuid || p.parentUuid === schUuid));
     schPageUuid = foundPage ? (foundPage.uuid || foundPage.documentUuid || null) : null;
   }
   pcbUuid = await __safe(() => eda.dmt_Pcb.createPcb(), null);
@@ -1609,7 +2295,8 @@ if (!schUuid || !pcbUuid) {
     }
   }
 }
-log.push({ step: 'targetBoard', reusedBlankBoard, replaceExisting, boardName, schUuid, schPageUuid, pcbUuid });
+if (!schUuid || !schPageUuid || !pcbUuid || !boardName) throw Error('无法确认新建板卡和两张图页，请核对项目');
+log.push({ step: 'targetBoard', boardName, schUuid, schPageUuid, pcbUuid });
 
 ${LCSC_SAFE_SEARCH_JS}
 
@@ -1619,24 +2306,15 @@ let wiredPins = 0;
 let netFlags = 0;
 let netLabels = 0;
 const schResults = [];
+let schematicWarnings;
 
 if (schPageUuid) {
   const schTab = await __safe(() => eda.dmt_EditorControl.openDocument(schPageUuid), null);
   await __safe(() => eda.dmt_EditorControl.waitForDocumentReady(schTab || schPageUuid, 15000), null);
 
-  if (replaceExisting) {
-    // Clear the previous AI drawing on this schematic page before redrawing (in-place update)
-    for (const clsName of ['sch_PrimitiveWire', 'sch_PrimitiveRectangle', 'sch_PrimitiveText', 'sch_PrimitiveComponent']) {
-      const cls = eda[clsName];
-      if (!cls || typeof cls.getAll !== 'function' || typeof cls.delete !== 'function') continue;
-      const olds = __arr(await __safe(() => cls.getAll(), []));
-      const oldIds = olds.map((o) => __pick(o, 'getState_PrimitiveId', 'primitiveId', null)).filter(Boolean);
-      if (oldIds.length) await __safe(() => cls.delete(oldIds), null);
-    }
-  }
-
+  await withGroup(eda.sch_Document, schPageUuid, async () => {
   const items = Array.isArray(spec.schematicComponents) ? spec.schematicComponents : [];
-  await prefetchLcscIds(['C84256', 'C2286', 'C17557', 'C17513', 'C17414', 'C25804', 'C25879', 'C17713', 'C23138', 'C14663', 'C49678', 'C15849', 'C1644', 'C1653', 'C17526', 'C5221719', 'C3304276', 'C2654859', ...items.map((x) => x.lcscPart)]);
+  await prefetchLcscIds(items.map(x => x.lcscPart).filter(Boolean));
   let minBoxX = Infinity, maxBoxX = -Infinity, minBoxY = Infinity, maxBoxY = -Infinity;
   const stagedSch = [];
   for (let i = 0; i < items.length; i++) {
@@ -1690,140 +2368,515 @@ if (schPageUuid) {
     }
   }
 
-  const modBuckets = [
-    { key: 'power', title: '电源与供电 (Power / USB)', items: [] },
-    { key: 'mcu', title: '主控 MCU 与时钟复位 (MCU / Clock / Reset)', items: [] },
-    { key: 'comm', title: '接口与通信调试 (Interfaces / USB-UART / SWD)', items: [] },
-    { key: 'misc', title: '去耦滤波与外设指示 (Decoupling / Peripherals)', items: [] },
-  ];
+  // === Textbook A4 Bento-Grid Topology Schematic Engine (Distilled from 立创·地阔星 / 梁山派·天空星) ===
+  const snap5 = (v) => Math.round(v / 5) * 5;
+  const snap10 = (v) => Math.round(v / 10) * 10;
+  const isPwrNet = (n) => /^(GND|AGND|DGND|PGND|VSS|VCC|VDD|3V3|5V|VBUS|VBUS_5V|5V_IN|3V3_VDDA|V_RF|VCC_RF|VOUT|VIN)$/i.test(String(n || '').trim());
+  const isGndNet = (n) => /^(GND|AGND|DGND|PGND|VSS)$/i.test(String(n || '').trim());
+  const isPosPwrNet = (n) => isPwrNet(n) && !isGndNet(n);
+  const getPinsArr = (sc) => (Array.isArray(sc.it && sc.it.pins) ? sc.it.pins : []);
+  const getNetsArr = (sc) => getPinsArr(sc).map((p) => String((p && p.net) || '').trim().toUpperCase()).filter((n) => n && n !== 'NC');
+
+  // Hide overly long verbose manufacturer strings on small LEDs/switches without altering BOM/LCSC metadata!
+  const hideMpnPids = new Set(stagedSch.filter((sc) => /^(D|LED|SW)\\d*$/i.test(String((sc.it && sc.it.designator) || ''))).map((sc) => sc.pid).filter(Boolean));
+  if (hideMpnPids.size && eda.sch_PrimitiveAttribute && typeof eda.sch_PrimitiveAttribute.getAll === 'function' && typeof eda.sch_PrimitiveAttribute.modify === 'function') {
+    const allAttrs = __arr(await __safe(() => eda.sch_PrimitiveAttribute.getAll(), []));
+    for (const a of allAttrs) {
+      const parentId = __pick(a, 'getState_ParentPrimitiveId', 'parentPrimitiveId', null);
+      if (!parentId || !hideMpnPids.has(parentId)) continue;
+      const k = String(__pick(a, 'getState_Key', 'key', '')).toLowerCase();
+      const v = String(__pick(a, 'getState_Value', 'value', ''));
+      if ((k === 'name' || k === 'value') && v.length >= 8) {
+        const aid = __pick(a, 'getState_PrimitiveId', 'primitiveId', null);
+        if (aid) await __safe(() => eda.sch_PrimitiveAttribute.modify(aid, { valueVisible: false, keyVisible: false }), null);
+      }
+    }
+  }
+
+  const drawWire = async (pts, net = '') => {
+    const clean = pts.map((v) => snap5(v));
+    if (clean.length < 4) return null;
+    if (clean.length === 4 && clean[0] === clean[2] && clean[1] === clean[3]) return null;
+    const w = await __safe(() => eda.sch_PrimitiveWire.create(clean, net || ''), null);
+    if (w) wiredPins += 1;
+    return w;
+  };
+  const placePwrFlag = async (net, x, y, rot = 0) => {
+    const f = await __safe(() => eda.sch_PrimitiveComponent.createNetFlag('Power', net, snap5(x), snap5(y), rot, false), null);
+    if (f) netFlags += 1;
+    return f;
+  };
+  const placeGndFlag = async (x, y, rot = 0, net = 'GND') => {
+    const f = await __safe(() => eda.sch_PrimitiveComponent.createNetFlag('Ground', net, snap5(x), snap5(y), rot, false), null);
+    if (f) netFlags += 1;
+    return f;
+  };
+  const readResolvedPins = async (sc) => {
+    const finalPins = sc.pid && eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId
+      ? __arr(await __safe(() => eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(sc.pid), []))
+      : [];
+    const expectedPins = getPinsArr(sc);
+    return finalPins.map((rp, pIdx) => {
+      const pNum = String(__pick(rp, 'getState_PinNumber', 'pinNumber', __pick(rp, 'getState_Number', 'number', pIdx + 1))).trim();
+      const pName = String(__pick(rp, 'getState_PinName', 'pinName', __pick(rp, 'getState_Name', 'name', ''))).trim();
+      const matched = matchExpectedPin(pNum, pName, pIdx, finalPins.length, expectedPins, sc.it.designator);
+      const net = matched && matched.net ? String(matched.net).trim() : '';
+      const x = __num(__pick(rp, 'getState_X', 'x', NaN));
+      const y = __num(__pick(rp, 'getState_Y', 'y', NaN));
+      const rawRot = __pick(rp, 'getState_Rotation', 'rotation', 0);
+      const rot = Number.isFinite(Number(rawRot)) ? ((Number(rawRot) % 360) + 360) % 360 : 0;
+      return { rp, num: pNum, name: pName, net, x, y, rot, ref: sc.it.designator, pinCount: finalPins.length };
+    }).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  };
+  const moveComp = async (sc, x, y, rotation = 0) => {
+    if (sc.pid && eda.sch_PrimitiveComponent && typeof eda.sch_PrimitiveComponent.modify === 'function') {
+      await __safe(() => eda.sch_PrimitiveComponent.modify(sc.pid, { x: snap5(x), y: snap5(y), rotation }), null);
+    }
+    return await readResolvedPins(sc);
+  };
+  // Self-verifying vertical orientation: guarantees Power/Signal on TOP (+y) and GND/Cathode on BOTTOM (-y)!
+  const placeVertical = async (sc, x, y, topNetPred) => {
+    let pins = await moveComp(sc, x, y, 90);
+    if (pins.length === 2) {
+      const top = pins[0].y >= pins[1].y ? pins[0] : pins[1];
+      const bot = pins[0].y >= pins[1].y ? pins[1] : pins[0];
+      if (!topNetPred(top.net) && topNetPred(bot.net)) pins = await moveComp(sc, x, y, 270);
+    }
+    const sorted = [...pins].sort((a, b) => b.y - a.y);
+    return { top: sorted[0], bot: sorted[sorted.length - 1], pins };
+  };
+  // Self-verifying horizontal orientation: guarantees Input on LEFT (-x) and Output on RIGHT (+x)!
+  const placeHorizontal = async (sc, x, y, leftNetPred) => {
+    let pins = await moveComp(sc, x, y, 0);
+    if (pins.length === 2) {
+      const left = pins[0].x <= pins[1].x ? pins[0] : pins[1];
+      const right = pins[0].x <= pins[1].x ? pins[1] : pins[0];
+      if (!leftNetPred(left.net) && leftNetPred(right.net)) pins = await moveComp(sc, x, y, 180);
+    }
+    const sorted = [...pins].sort((a, b) => a.x - b.x);
+    return { left: sorted[0], right: sorted[sorted.length - 1], pins };
+  };
+  // Split-segment outward stub: blank clearance lead + labeled outer wire -> ZERO pin-number overlap!
+  const splitStubPin = async (p, clearLen = 20, labelLen = 50) => {
+    if (!p.net || p.net.toUpperCase() === 'NC') return;
+    let dx = 1, dy = 0;
+    if (p.rot === 0) { dx = 1; dy = 0; }
+    else if (p.rot === 180) { dx = -1; dy = 0; }
+    else if (p.rot === 90) { dx = 0; dy = 1; }
+    else if (p.rot === 270) { dx = 0; dy = -1; }
+    const mx = p.x + dx * clearLen, my = p.y + dy * clearLen;
+    const fx = p.x + dx * (clearLen + labelLen), fy = p.y + dy * (clearLen + labelLen);
+    await drawWire([p.x, p.y, mx, my], '');
+    await drawWire([mx, my, fx, fy], p.net);
+  };
+  const drawBentoBox = async (x1, yBot, x2, yTop, title) => {
+    const w = x2 - x1, h = yTop - yBot;
+    if (eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.create === 'function') {
+      await __safe(() => eda.sch_PrimitiveRectangle.create(x1, yTop, w, h, 4, 0, '#2563EB', 'none', 1.2, null, null), null);
+    }
+    if (title && eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.create === 'function') {
+      await __safe(() => eda.sch_PrimitiveText.create(x1 + w / 2, yBot + 10, title, 0, '#1D4ED8', null, 11, true, false, false, 4), null);
+    }
+    minBoxX = Math.min(minBoxX, x1); maxBoxX = Math.max(maxBoxX, x2);
+    minBoxY = Math.min(minBoxY, yBot); maxBoxY = Math.max(maxBoxY, yTop);
+  };
+
+  // Classify components into 10 Atomic Bento Sub-Circuits (ZERO "Supporting Components" graveyard!)
+  const buckets = { usb: [], ldo: [], led: [], reset: [], boot: [], decap: [], swd: [], mcu: [], headers: [], clock: [], aux: [] };
+  const assigned = new Map();
+  let ldo3v3SmallCaps = 0;
+
   for (const sc of stagedSch) {
     const dU = String((sc.it && sc.it.designator) || '').trim().toUpperCase();
     const nU = (String((sc.it && sc.it.name) || '') + ' ' + String((sc.it && sc.it.value) || '') + ' ' + String((sc.found && sc.found.hit && sc.found.hit.name) || '')).toUpperCase();
-    const netsStr = (Array.isArray(sc.it && sc.it.pins) ? sc.it.pins.map((p) => String(p.net || '').toUpperCase()).join(' ') : '');
-    if (/^(F|FB)\\d*$/.test(dU) || /(TYPE-?C|AMS1117|LM1117|ME6211|HT7333|RT9013|LDO|REGULATOR|VBUS|5V_IN)/.test(nU)) {
-      modBuckets[0].items.push(sc);
-    } else if (/^(Y|SW)\\d*$/.test(dU) || /(STM32|ESP32|RP2040|NRF52|ATMEGA|GD32|CH32|CRYSTAL|XTAL|OSC|TACT|RESET|BOOT)/.test(nU) || /NRST|OSC_IN|OSC_OUT|BOOT0/.test(netsStr)) {
-      modBuckets[1].items.push(sc);
-    } else if (/^U\\d+$/.test(dU) && !/(CH340|CP210|FT232|MAX485|CAN|RS485|LDO|1117)/.test(nU) && sc.pinCount >= 16) {
-      modBuckets[1].items.push(sc);
-    } else if (/^J\\d+$/.test(dU) || /(CH340|CP210|FT232|UART|SWD|STLINK|HEADER|USB|PINHDR|CONN)/.test(nU)) {
-      if (/(VBUS|USB_DP|USB_DM)/.test(netsStr) && /(TYPE-?C|USB)/.test(nU)) {
-        modBuckets[0].items.push(sc);
-      } else {
-        modBuckets[2].items.push(sc);
-      }
+    const netsStr = getNetsArr(sc).join(' ');
+    if (/(TYPE-?C|USB-?C|USBLC6|TPD2E|ESD)/.test(nU) || (/^J\\d+$/.test(dU) && /(VBUS|USB_DP|USB_DM|USB_CC)/.test(netsStr))) assigned.set(sc, 'usb');
+    else if (/(AMS1117|LM1117|ME6211|HT7333|RT9013|TPS54|BUCK|LDO|REGULATOR)/.test(nU)) assigned.set(sc, 'ldo');
+    else if (/^(Y|X|XTAL)\\d*$/.test(dU) || /(CRYSTAL|XTAL|OSC)/.test(nU)) assigned.set(sc, 'clock');
+    else if (/^(D|LED)\\d*$/.test(dU) && !/(DIODE|SCHOTTKY|TVS|SS34|1N58)/.test(nU)) assigned.set(sc, 'led');
+    else if (/^SW\\d*$/.test(dU) || /(TACT|RESET|KEY)/.test(nU)) assigned.set(sc, 'reset');
+    else if (/^J\\d+$/.test(dU) && /BOOT/.test(netsStr)) assigned.set(sc, 'boot');
+    else if (/^J\\d+$/.test(dU) && /(SWDIO|SWCLK|SWD|JTAG)/.test(netsStr)) assigned.set(sc, 'swd');
+    else if (/^FB\\d*$/.test(dU)) assigned.set(sc, 'decap');
+    else if (/^U\\d+$/.test(dU) && !/(CH340|CP210|FT232|MAX485|CAN|RS485|LDO|1117|USBLC)/.test(nU) && sc.pinCount >= 16) assigned.set(sc, 'mcu');
+    else if (/^(H|J)\\d+$/.test(dU) && sc.pinCount >= 6) assigned.set(sc, 'headers');
+    else if (/(CH340|CP210|FT232|UART|RS485|CAN|SENSOR)/.test(nU)) assigned.set(sc, 'aux');
+  }
+  // Pass 2: Pull EVERY passive (R/C/L/D) into the exact atomic sub-circuit it serves by netlist affinity!
+  for (const sc of stagedSch) {
+    if (assigned.has(sc)) continue;
+    const dU = String((sc.it && sc.it.designator) || '').trim().toUpperCase();
+    const nU = (String((sc.it && sc.it.name) || '') + ' ' + String((sc.it && sc.it.value) || '')).toUpperCase();
+    const nets = getNetsArr(sc);
+    const netsStr = nets.join(' ');
+    if (/OSC|XTAL/.test(netsStr)) assigned.set(sc, 'clock');
+    else if (/NRST|RESET/.test(netsStr)) assigned.set(sc, 'reset');
+    else if (/BOOT|PB2/.test(netsStr)) assigned.set(sc, 'boot');
+    else if (/LED|PWR_LED|USR_LED/.test(netsStr) || [...assigned.entries()].some(([o, b]) => b === 'led' && getNetsArr(o).some((n) => !isPwrNet(n) && nets.includes(n)))) assigned.set(sc, 'led');
+    else if (/USB_CC|USB_DP|USB_DM|PA12|PA11/.test(netsStr)) assigned.set(sc, 'usb');
+    else if (/VDDA/.test(netsStr)) assigned.set(sc, 'decap');
+    else if (/^C\\d+$/.test(dU) && (nets.includes('VBUS_5V') || nets.includes('VBUS') || nets.includes('5V') || nets.includes('5V_IN'))) assigned.set(sc, 'ldo');
+    else if (/^C\\d+$/.test(dU) && nets.some((n) => isPosPwrNet(n)) && nets.some((n) => isGndNet(n))) {
+      if (buckets.ldo.length > 0 || [...assigned.values()].includes('ldo')) {
+        if (/10U|22U|4\\.7U|47U/.test(nU) || ldo3v3SmallCaps < 1) {
+          if (!/10U|22U|4\\.7U|47U/.test(nU)) ldo3v3SmallCaps++;
+          assigned.set(sc, 'ldo');
+        } else assigned.set(sc, 'decap');
+      } else assigned.set(sc, 'decap');
     } else {
-      modBuckets[3].items.push(sc);
+      let matched = null;
+      for (const net of nets) {
+        if (isPwrNet(net)) continue;
+        for (const [other, blk] of assigned.entries()) {
+          if (getNetsArr(other).includes(net)) { matched = blk; break; }
+        }
+        if (matched) break;
+      }
+      assigned.set(sc, matched || 'aux');
     }
   }
-  const activeMods = modBuckets.filter((m) => m.items.length > 0);
-  const gapX = 200;
-  const gapY = 170;
-  const padX = 110;
-  const padTop = 140;
-  const padBot = 90;
-  for (const mod of activeMods) {
-    const maxRowW = Math.min(1900, Math.max(960, Math.ceil(Math.sqrt(mod.items.length)) * 360));
-    let cx = 0;
-    let cy = 0;
-    let rH = 0;
-    let maxW = 420;
-    mod.placements = [];
-    for (const sc of mod.items) {
-      if (cx > 0 && cx + sc.symW > maxRowW) {
-        cx = 0;
-        cy += rH + gapY;
-        rH = 0;
-      }
-      mod.placements.push({ sc, offX: cx + sc.offL + 50, offY: cy + sc.offU + 40 });
-      cx += sc.symW + gapX;
-      if (cx > maxW) maxW = cx;
-      if (sc.symH > rH) rH = sc.symH;
-    }
-    mod.contentW = Math.max(400, maxW - gapX + 100);
-    mod.contentH = Math.max(240, cy + rH + 80);
-    mod.boxW = mod.contentW + padX * 2;
-    mod.boxH = mod.contentH + padTop + padBot;
+  for (const [sc, blk] of assigned.entries()) {
+    buckets[blk].push(sc);
+    schResults.push({ designator: sc.it.designator, matched: sc.found.hit.name, supplierId: sc.found.hit.supplierId, ok: Boolean(sc.comp) });
   }
-  const modCols = activeMods.length <= 1 ? 1 : 2;
-  const colWidths = [0, 0];
-  const rowHeights = [0, 0, 0, 0];
-  activeMods.forEach((mod, idx) => {
-    const col = idx % modCols;
-    const row = Math.floor(idx / modCols);
-    if (mod.boxW > colWidths[col]) colWidths[col] = mod.boxW;
-    if (mod.boxH > rowHeights[row]) rowHeights[row] = mod.boxH;
-  });
-  const modGapX = 260;
-  const modGapY = 240;
-  const originX = 120;
-  const originTopY = 1800;
 
-  for (let mIdx = 0; mIdx < activeMods.length; mIdx++) {
-    const mod = activeMods[mIdx];
-    const col = mIdx % modCols;
-    const row = Math.floor(mIdx / modCols);
-    let modLeftX = originX;
-    for (let c = 0; c < col; c++) modLeftX += colWidths[c] + modGapX;
-    let modTopY = originTopY;
-    for (let r = 0; r < row; r++) modTopY -= (rowHeights[r] + modGapY);
-
-    if (eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.create === 'function') {
-      await __safe(() => eda.sch_PrimitiveRectangle.create(modLeftX, modTopY, mod.boxW, mod.boxH, 10, 0, '#0066CC', 'none', 2, null, null), null);
-    }
-    if (eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.create === 'function') {
-      await __safe(() => eda.sch_PrimitiveText.create(modLeftX + mod.boxW / 2, modTopY - 24, mod.title, 0, '#0066CC', null, 15, true, false, false, 4), null);
-    }
-
-    if (modLeftX < minBoxX) minBoxX = modLeftX;
-    if (modLeftX + mod.boxW > maxBoxX) maxBoxX = modLeftX + mod.boxW;
-    if (modTopY - mod.boxH < minBoxY) minBoxY = modTopY - mod.boxH;
-    if (modTopY > maxBoxY) maxBoxY = modTopY;
-
-    for (const pl of mod.placements) {
-      const sc = pl.sc;
-      const targetX = Math.round((modLeftX + padX + pl.offX) / 10) * 10;
-      const targetY = Math.round((modTopY - padTop - pl.offY) / 10) * 10;
-      if (sc.pid && eda.sch_PrimitiveComponent && typeof eda.sch_PrimitiveComponent.modify === 'function') {
-        await __safe(() => eda.sch_PrimitiveComponent.modify(sc.pid, { x: targetX, y: targetY }), null);
+  // Generic compact vertical-shunt renderer for any non-standard or auxiliary Bento box
+  const renderGenericCompactBox = async (items, x1, yBot, x2, yTop, title) => {
+    await drawBentoBox(x1, yBot, x2, yTop, title);
+    const shunts = items.filter((sc) => sc.pinCount === 2 && getNetsArr(sc).some((n) => isGndNet(n)));
+    const others = items.filter((sc) => !shunts.includes(sc));
+    let cx = x1 + 65, cy = yTop - 65;
+    for (const sc of others) {
+      const pins = sc.pinCount === 2
+        ? (await placeHorizontal(sc, cx, cy, (n) => isPosPwrNet(n))).pins
+        : await moveComp(sc, cx, cy, 0);
+      for (const p of pins) {
+        if (!p.net) continue;
+        if (isGndNet(p.net)) { await drawWire([p.x, p.y, p.x, p.y - 15], ''); await placeGndFlag(p.x, p.y - 15, 0); }
+        else if (isPosPwrNet(p.net) && pins.length <= 6) { await drawWire([p.x, p.y, p.x, p.y + 15], ''); await placePwrFlag(p.net, p.x, p.y + 15, 0); }
+        else await splitStubPin(p, 15, 40);
       }
-
-      const finalPins = sc.pid && eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId
-        ? __arr(await __safe(() => eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(sc.pid), []))
-        : [];
-      const expectedPins = Array.isArray(sc.it.pins) ? sc.it.pins : [];
-      const compX = targetX;
-      const compY = targetY;
-
-      for (let pIdx = 0; pIdx < finalPins.length; pIdx++) {
-        const rp = finalPins[pIdx];
-        const pNum = String(__pick(rp, 'getState_PinNumber', 'pinNumber', __pick(rp, 'getState_Number', 'number', pIdx + 1))).trim();
-        const pName = String(__pick(rp, 'getState_PinName', 'pinName', __pick(rp, 'getState_Name', 'name', ''))).trim();
-        const matched = matchExpectedPin(pNum, pName, pIdx, finalPins.length, expectedPins, sc.it.designator);
-        const net = matched && matched.net ? String(matched.net).trim() : '';
-        if (!net || net.toUpperCase() === 'NC') continue;
-
-        const fo = await fanoutPinOfficial(rp, net, compX, compY, pIdx, finalPins.length);
-        wiredPins += fo.wired;
-        netFlags += fo.flag;
-        netLabels += fo.port;
+      cx += Math.max(95, Math.min(180, sc.offL + sc.offR + 65));
+      if (cx > x2 - 65) { cx = x1 + 65; cy -= 95; }
+    }
+    if (shunts.length) {
+      const sy = Math.max(yBot + 55, Math.min(cy - 10, yBot + 70));
+      const placed = [];
+      let sx = x1 + 45;
+      for (const sc of shunts) {
+        const res = await placeVertical(sc, sx, sy, (n) => !isGndNet(n));
+        placed.push(res);
+        if (res.top && res.top.net) {
+          if (isPosPwrNet(res.top.net)) { await drawWire([res.top.x, res.top.y, res.top.x, res.top.y + 15], ''); await placePwrFlag(res.top.net, res.top.x, res.top.y + 15, 0); }
+          else { await drawWire([res.top.x, res.top.y, res.top.x, res.top.y + 10], ''); await drawWire([res.top.x, res.top.y + 10, res.top.x + 35, res.top.y + 10], res.top.net); }
+        }
+        sx += 50;
       }
-      schResults.push({ designator: sc.it.designator, matched: sc.found.hit.name, supplierId: sc.found.hit.supplierId, ok: Boolean(sc.comp) });
+      const gndY = sy - 30;
+      for (const p of placed) if (p.bot) await drawWire([p.bot.x, p.bot.y, p.bot.x, gndY], '');
+      if (placed.length >= 2) await drawWire([placed[0].bot.x, gndY, placed[placed.length - 1].bot.x, gndY], '');
+      await placeGndFlag(snap10((placed[0].bot.x + placed[placed.length - 1].bot.x) / 2), gndY, 0);
+    }
+  };
+
+  // === DYNAMIC A4 BENTO-GRID EXECUTION (X: [20..1280], Y: [40..885], 10-unit gutters!) ===
+  const hasFullMcuBoard = buckets.mcu.length > 0 || buckets.ldo.length > 0 || buckets.clock.length > 0;
+  if (!hasFullMcuBoard) {
+    // Compact single/dual-row Bento layout for simple boards (e.g., NFC cards, LED boards, sensor breakouts)
+    const activeEntries = Object.entries(buckets).filter(([, arr]) => arr.length > 0);
+    const cols = Math.min(3, Math.max(1, activeEntries.length));
+    const colW = Math.max(280, Math.min(420, Math.floor(1240 / cols)));
+    const rowH = 240;
+    for (let idx = 0; idx < activeEntries.length; idx++) {
+      const [k, arr] = activeEntries[idx];
+      const col = idx % cols, row = Math.floor(idx / cols);
+      const x1 = 20 + col * (colW + 10);
+      const yTop = 860 - row * (rowH + 10);
+      await renderGenericCompactBox(arr, x1, yTop - rowH, x1 + colW, yTop, k.toUpperCase());
+    }
+  } else {
+    // ROW 1 (TOP): Y = [655..875] -> USB/ESD | LDO | LED | Reset | Boot
+    if (buckets.usb.length) {
+      await drawBentoBox(20, 655, 400, 875, 'Type-C 供电与 ESD 保护');
+      const usbConn = buckets.usb.find((sc) => /^J\\d+$/i.test(sc.it.designator));
+      const esdIc = buckets.usb.find((sc) => /^U\\d+$/i.test(sc.it.designator));
+      const ccRes = buckets.usb.filter((sc) => /^R\\d+$/i.test(sc.it.designator) && getNetsArr(sc).some((n) => /CC/.test(n)));
+      const otherUsb = buckets.usb.filter((sc) => sc !== usbConn && sc !== esdIc && !ccRes.includes(sc));
+      if (usbConn) {
+        const probe0 = await moveComp(usbConn, 85, 775, 0);
+        const leftCnt = probe0.filter((p) => p.x < 85).length;
+        const jPins = leftCnt > probe0.length / 2 ? await moveComp(usbConn, 85, 775, 180) : probe0;
+        const lGnd = jPins.filter((p) => p.x < 85 && isGndNet(p.net)).sort((a, b) => a.y - b.y);
+        if (lGnd.length >= 2) {
+          const gx = lGnd[0].x - 15;
+          for (const p of lGnd) await drawWire([p.x, p.y, gx, p.y], '');
+          await drawWire([gx, lGnd[0].y, gx, lGnd[lGnd.length - 1].y], '');
+          await drawWire([gx, lGnd[0].y, gx, lGnd[0].y - 10], '');
+          await placeGndFlag(gx, lGnd[0].y - 10, 0);
+        }
+        for (const p of jPins.filter((p) => p.x > 85)) {
+          if (!p.net) continue;
+          if (isGndNet(p.net)) { await drawWire([p.x, p.y, p.x + 40, p.y], ''); await placeGndFlag(p.x + 40, p.y, 90); }
+          else await splitStubPin(p, 15, 45);
+        }
+      }
+      if (esdIc) {
+        const u2Pins = await moveComp(esdIc, 285, 825, 0);
+        for (const p of u2Pins) {
+          if (!p.net) continue;
+          if (isGndNet(p.net)) { await drawWire([p.x, p.y, p.x - 20, p.y], ''); await placeGndFlag(p.x - 20, p.y, 270); }
+          else if (isPosPwrNet(p.net)) { await drawWire([p.x, p.y, p.x + 25, p.y], p.net); }
+          else { const dir = p.x < 285 ? -1 : 1; await drawWire([p.x, p.y, p.x + dir * 25, p.y], p.net); }
+        }
+      }
+      if (ccRes.length) {
+        const placedCc = [];
+        for (let i = 0; i < ccRes.length; i++) {
+          const r = await placeVertical(ccRes[i], 215 + i * 55, 725, (n) => !isGndNet(n));
+          placedCc.push(r);
+          if (r.top && r.top.net) { await drawWire([r.top.x, r.top.y, r.top.x, r.top.y + 10], ''); await drawWire([r.top.x, r.top.y + 10, r.top.x + 35, r.top.y + 10], r.top.net); }
+        }
+        const ccGndY = 695;
+        for (const r of placedCc) if (r.bot) await drawWire([r.bot.x, r.bot.y, r.bot.x, ccGndY], '');
+        if (placedCc.length >= 2) await drawWire([placedCc[0].bot.x, ccGndY, placedCc[placedCc.length - 1].bot.x, ccGndY], '');
+        await placeGndFlag(snap10((placedCc[0].bot.x + placedCc[placedCc.length - 1].bot.x) / 2), ccGndY, 0);
+      }
+      for (let i = 0; i < otherUsb.length; i++) {
+        const sc = otherUsb[i];
+        const r = await placeVertical(sc, 350 - i * 40, 725, (n) => isPosPwrNet(n));
+        if (r.top && r.top.net) { await drawWire([r.top.x, r.top.y, r.top.x, r.top.y + 15], ''); if (isPosPwrNet(r.top.net)) await placePwrFlag(r.top.net, r.top.x, r.top.y + 15, 0); }
+        if (r.bot && r.bot.net) { await drawWire([r.bot.x, r.bot.y, r.bot.x, 695], ''); await drawWire([r.bot.x, 695, r.bot.x + 35, 695], r.bot.net); }
+      }
+    }
+
+    if (buckets.ldo.length) {
+      await drawBentoBox(410, 655, 715, 875, 'LDO 稳压电源电路');
+      const reg = buckets.ldo.find((sc) => /^U\\d+$/i.test(sc.it.designator));
+      const inCaps = buckets.ldo.filter((sc) => sc !== reg && getNetsArr(sc).some((n) => /VBUS|5V|VIN/.test(n)));
+      const outCaps = buckets.ldo.filter((sc) => sc !== reg && !inCaps.includes(sc));
+      const pIn = [], pOut = [];
+      for (let i = 0; i < inCaps.length; i++) pIn.push(await placeVertical(inCaps[i], 435 + i * 40, 745, (n) => !isGndNet(n)));
+      const regPins = reg ? await moveComp(reg, 550, 775, 0) : [];
+      for (let i = 0; i < outCaps.length; i++) pOut.push(await placeVertical(outCaps[i], 625 + i * 40, 745, (n) => !isGndNet(n)));
+      const vinPin = regPins.find((p) => /VIN|IN|VBUS|5V/i.test(p.name + ' ' + p.net));
+      const voutR = regPins.filter((p) => /VOUT|OUT|3V3/i.test(p.name + ' ' + p.net)).sort((a, b) => b.x - a.x)[0];
+      const voutL = regPins.filter((p) => /VOUT|OUT|3V3/i.test(p.name + ' ' + p.net) && p !== voutR)[0];
+      const gndPin = regPins.find((p) => isGndNet(p.net) || /GND/i.test(p.name));
+      const inNet = (vinPin && vinPin.net) || (pIn[0] && pIn[0].top && pIn[0].top.net) || 'VBUS_5V';
+      const outNet = (voutR && voutR.net) || (pOut[0] && pOut[0].top && pOut[0].top.net) || '3V3';
+      if (vinPin && pIn.length) {
+        await drawWire([pIn[0].top.x, pIn[0].top.y, pIn[0].top.x, vinPin.y, vinPin.x, vinPin.y], '');
+        for (const c of pIn) await drawWire([c.top.x, c.top.y, c.top.x, vinPin.y], '');
+        await drawWire([pIn[0].top.x, vinPin.y, pIn[0].top.x, vinPin.y + 25], '');
+        await placePwrFlag(inNet, pIn[0].top.x, vinPin.y + 25, 0);
+      }
+      if (voutR && pOut.length) {
+        const lastOut = pOut[pOut.length - 1];
+        await drawWire([voutR.x, voutR.y, lastOut.top.x, voutR.y], '');
+        for (const c of pOut) await drawWire([c.top.x, c.top.y, c.top.x, voutR.y], '');
+        await drawWire([lastOut.top.x, voutR.y, lastOut.top.x, voutR.y + 20], '');
+        await placePwrFlag(outNet, lastOut.top.x, voutR.y + 20, 0);
+      }
+      if (voutL) await drawWire([voutL.x, voutL.y, voutL.x - 30, voutL.y], outNet);
+      if (gndPin) {
+        await drawWire([gndPin.x, gndPin.y, gndPin.x - 25, gndPin.y, gndPin.x - 25, gndPin.y + 15], '');
+        await placeGndFlag(gndPin.x - 25, gndPin.y + 15, 270);
+      }
+      const allLdoCaps = [...pIn, ...pOut].filter((c) => c.bot);
+      if (allLdoCaps.length) {
+        const gy = 705;
+        for (const c of allLdoCaps) await drawWire([c.bot.x, c.bot.y, c.bot.x, gy], '');
+        await drawWire([allLdoCaps[0].bot.x, gy, allLdoCaps[allLdoCaps.length - 1].bot.x, gy], '');
+        await placeGndFlag(550, gy, 0);
+      }
+    }
+
+    if (buckets.led.length) {
+      await drawBentoBox(725, 655, 905, 875, 'LED 状态指示');
+      const leds = buckets.led.filter((sc) => /^(D|LED)/i.test(sc.it.designator));
+      const resList = buckets.led.filter((sc) => !leds.includes(sc));
+      for (let i = 0; i < leds.length; i++) {
+        const led = leds[i];
+        const ledNets = getNetsArr(led);
+        const pairR = resList.find((r) => getNetsArr(r).some((n) => !isPwrNet(n) && ledNets.includes(n)));
+        const sharedNet = pairR ? getNetsArr(pairR).find((n) => !isPwrNet(n) && ledNets.includes(n)) : '';
+        const bx = 765 + i * 80;
+        if (pairR) {
+          const rP = await placeVertical(pairR, bx, 825, (n) => isPosPwrNet(n));
+          const dP = await placeVertical(led, bx, 735, (n) => n.toUpperCase() === sharedNet);
+          if (rP.top && rP.top.net) { await drawWire([rP.top.x, rP.top.y, rP.top.x, rP.top.y + 10], ''); await placePwrFlag(rP.top.net, rP.top.x, rP.top.y + 10, 0); }
+          await drawWire([rP.bot.x, rP.bot.y, dP.top.x, dP.top.y], sharedNet || '');
+          if (dP.bot && isGndNet(dP.bot.net)) { await drawWire([dP.bot.x, dP.bot.y, dP.bot.x, 700], ''); await placeGndFlag(dP.bot.x, 700, 0); }
+          else if (dP.bot && dP.bot.net) { await drawWire([dP.bot.x, dP.bot.y, dP.bot.x, 700], ''); await drawWire([dP.bot.x, 700, dP.bot.x + 40, 700], dP.bot.net); }
+        }
+      }
+    }
+
+    if (buckets.reset.length) {
+      await drawBentoBox(915, 655, 1075, 875, '复位电路 (Reset)');
+      const rRst = buckets.reset.find((sc) => /^R\\d+$/i.test(sc.it.designator));
+      const cRst = buckets.reset.find((sc) => /^C\\d+$/i.test(sc.it.designator));
+      const swRst = buckets.reset.find((sc) => /^SW\\d+$/i.test(sc.it.designator));
+      const nrstBusY = 780, rstGndY = 710;
+      const rP = rRst ? await placeVertical(rRst, 1005, 820, (n) => isPosPwrNet(n)) : null;
+      const cP = cRst ? await placeVertical(cRst, 1005, 745, (n) => !isGndNet(n)) : null;
+      const swPins = swRst ? await moveComp(swRst, 960, 750, 0) : [];
+      const rstNet = (rP && rP.bot && rP.bot.net) || (cP && cP.top && cP.top.net) || 'NRST';
+      if (rP && rP.top) { await drawWire([rP.top.x, rP.top.y, rP.top.x, rP.top.y + 10], ''); await placePwrFlag(rP.top.net || '3V3', rP.top.x, rP.top.y + 10, 0); await drawWire([rP.bot.x, rP.bot.y, rP.bot.x, nrstBusY], ''); }
+      if (cP && cP.top) { await drawWire([cP.top.x, cP.top.y, cP.top.x, nrstBusY], ''); await drawWire([cP.bot.x, cP.bot.y, cP.bot.x, rstGndY], ''); }
+      for (const p of swPins) {
+        if (!p.net) continue;
+        if (isGndNet(p.net)) await drawWire([p.x, p.y, p.x, rstGndY, 1005, rstGndY], '');
+        else await drawWire([p.x, p.y, p.x, nrstBusY, 1005, nrstBusY], '');
+      }
+      await drawWire([1005, nrstBusY, 1065, nrstBusY], rstNet);
+      await placeGndFlag(975, rstGndY, 0);
+    }
+
+    if (buckets.boot.length) {
+      await drawBentoBox(1085, 655, 1280, 875, 'BOOT 启动配置');
+      const jBoot = buckets.boot.find((sc) => /^J\\d+$/i.test(sc.it.designator));
+      const rBoot = buckets.boot.filter((sc) => /^R\\d+$/i.test(sc.it.designator));
+      const rSeries = rBoot.find((sc) => !getNetsArr(sc).some((n) => isGndNet(n)));
+      const rPd = rBoot.filter((sc) => sc !== rSeries);
+      if (jBoot) {
+        const jPins = await moveComp(jBoot, 1250, 810, 0);
+        const p1 = jPins.find((p) => isPosPwrNet(p.net));
+        const p3 = jPins.find((p) => isGndNet(p.net));
+        const p2 = jPins.find((p) => p !== p1 && p !== p3);
+        if (p1) { await drawWire([p1.x, p1.y, p1.x - 15, p1.y, p1.x - 15, p1.y + 15], ''); await placePwrFlag(p1.net, p1.x - 15, p1.y + 15, 0); }
+        if (p3) { await drawWire([p3.x, p3.y, p3.x - 15, p3.y, p3.x - 15, p3.y - 15], ''); await placeGndFlag(p3.x - 15, p3.y - 15, 0); }
+        if (p2 && rSeries) {
+          const rP = await placeHorizontal(rSeries, 1145, p2.y, (n) => n !== p2.net);
+          await drawWire([p2.x, p2.y, p2.x - 15, p2.y], '');
+          await drawWire([p2.x - 15, p2.y, rP.right.x, rP.right.y], p2.net);
+          await drawWire([rP.left.x, rP.left.y, 1095, rP.left.y], rP.left.net || 'BOOT0');
+        }
+      }
+      for (let i = 0; i < rPd.length; i++) {
+        const rP = await placeVertical(rPd[i], 1175 + i * 45, 740, (n) => !isGndNet(n));
+        if (rP.top && rP.top.net) { await drawWire([rP.top.x, rP.top.y, rP.top.x, rP.top.y + 10], ''); await drawWire([rP.top.x, rP.top.y + 10, rP.top.x - 50, rP.top.y + 10], rP.top.net); }
+        if (rP.bot) { await drawWire([rP.bot.x, rP.bot.y, rP.bot.x, 705], ''); await placeGndFlag(rP.bot.x, 705, 0); }
+      }
+    }
+
+    // ROW 2 (MIDDLE): Y = [220..645] -> Decap/VDDA + SWD | MCU | Headers
+    if (buckets.decap.length) {
+      await drawBentoBox(20, 420, 400, 645, '主控电源去耦与滤波');
+      const fb = buckets.decap.find((sc) => /^FB\\d*$/i.test(sc.it.designator));
+      const vddaCaps = buckets.decap.filter((sc) => sc !== fb && getNetsArr(sc).some((n) => /VDDA/.test(n)));
+      const mainCaps = buckets.decap.filter((sc) => sc !== fb && !vddaCaps.includes(sc));
+      const decTopY = 545, decBotY = 485;
+      const pMain = [], pVdda = [];
+      for (let i = 0; i < mainCaps.length; i++) pMain.push(await placeVertical(mainCaps[i], 45 + i * 50, 520, (n) => !isGndNet(n)));
+      const fbP = fb ? await placeHorizontal(fb, 45 + Math.max(1, mainCaps.length) * 50 + 10, decTopY, (n) => !/VDDA/i.test(n)) : null;
+      const vStartX = fbP ? fbP.right.x + 45 : 45 + mainCaps.length * 50 + 15;
+      for (let i = 0; i < vddaCaps.length; i++) pVdda.push(await placeVertical(vddaCaps[i], vStartX + i * 45, 520, (n) => !isGndNet(n)));
+      if (pMain.length) {
+        const rightEnd = fbP ? fbP.left.x : pMain[pMain.length - 1].top.x;
+        await drawWire([pMain[0].top.x, decTopY, rightEnd, decTopY], '');
+        for (const c of pMain) await drawWire([c.top.x, c.top.y, c.top.x, decTopY], '');
+        const midX = snap10((pMain[0].top.x + pMain[pMain.length - 1].top.x) / 2);
+        await drawWire([midX, decTopY, midX, decTopY + 25], '');
+        await placePwrFlag((pMain[0].top && pMain[0].top.net) || '3V3', midX, decTopY + 25, 0);
+      }
+      if (fbP && pVdda.length) {
+        await drawWire([fbP.right.x, decTopY, pVdda[pVdda.length - 1].top.x, decTopY], '');
+        for (const c of pVdda) await drawWire([c.top.x, c.top.y, c.top.x, decTopY], '');
+        const midV = snap10((pVdda[0].top.x + pVdda[pVdda.length - 1].top.x) / 2);
+        await drawWire([midV, decTopY, midV, decTopY + 25], '');
+        await placePwrFlag((pVdda[0].top && pVdda[0].top.net) || '3V3_VDDA', midV, decTopY + 25, 0);
+      }
+      const allDec = [...pMain, ...pVdda].filter((c) => c.bot);
+      if (allDec.length) {
+        for (const c of allDec) await drawWire([c.bot.x, c.bot.y, c.bot.x, decBotY], '');
+        await drawWire([allDec[0].bot.x, decBotY, allDec[allDec.length - 1].bot.x, decBotY], '');
+        await placeGndFlag(snap10((allDec[0].bot.x + allDec[allDec.length - 1].bot.x) / 2), decBotY, 0);
+      }
+    }
+
+    if (buckets.swd.length) {
+      await drawBentoBox(20, 220, 400, 410, 'SWD 调试下载接口');
+      const jSwd = buckets.swd[0];
+      const jPins = await moveComp(jSwd, 235, 320, 0);
+      for (const p of jPins) {
+        if (!p.net) continue;
+        if (isPosPwrNet(p.net)) { await drawWire([p.x, p.y, p.x - 35, p.y, p.x - 35, p.y + 15], ''); await placePwrFlag(p.net, p.x - 35, p.y + 15, 0); }
+        else if (isGndNet(p.net)) { await drawWire([p.x, p.y, p.x - 35, p.y, p.x - 35, p.y - 15], ''); await placeGndFlag(p.x - 35, p.y - 15, 0); }
+        else await splitStubPin(p, 20, 55);
+      }
+    }
+
+    if (buckets.mcu.length) {
+      await drawBentoBox(410, 220, 915, 645, '主控芯片 (MCU Core)');
+      const u1Pins = await moveComp(buckets.mcu[0], 660, 435, 0);
+      for (const p of u1Pins) await splitStubPin(p, 25, 55);
+    }
+
+    if (buckets.headers.length) {
+      await drawBentoBox(925, 220, 1280, 645, '全引脚拓展排针');
+      for (let i = 0; i < buckets.headers.length; i++) {
+        const hPins = await moveComp(buckets.headers[i], i === 0 ? 1055 : 1150, 435, i === 0 ? 0 : 180);
+        for (const p of hPins) await splitStubPin(p, 20, 55);
+      }
+    }
+
+    // ROW 3 (BOTTOM): Y = [40..210] -> Pierce Crystals | Title Block (or Auxiliary)
+    if (buckets.clock.length) {
+      await drawBentoBox(20, 40, 570, 210, '晶振时钟电路 (Pierce Oscillators)');
+      const xtals = buckets.clock.filter((sc) => /^(Y|X|XTAL)/i.test(sc.it.designator));
+      const xCaps = buckets.clock.filter((sc) => !xtals.includes(sc));
+      const xtalGndY = 85;
+      for (let i = 0; i < xtals.length; i++) {
+        const ySc = xtals[i];
+        const yNets = getNetsArr(ySc).filter((n) => !isGndNet(n));
+        const cx = 155 + i * 275;
+        const yP = await placeHorizontal(ySc, cx, 165, (n) => n.toUpperCase() === (yNets[0] || ''));
+        const cLeft = xCaps.find((c) => getNetsArr(c).includes((yP.left && yP.left.net || '').toUpperCase()));
+        const cRight = xCaps.find((c) => c !== cLeft && getNetsArr(c).includes((yP.right && yP.right.net || '').toUpperCase()));
+        const clP = cLeft ? await placeVertical(cLeft, cx - 40, 120, (n) => !isGndNet(n)) : null;
+        const crP = cRight ? await placeVertical(cRight, cx + 40, 120, (n) => !isGndNet(n)) : null;
+        if (yP.left && clP) {
+          await drawWire([cx - 110, yP.left.y, clP.top.x, yP.left.y], yP.left.net);
+          await drawWire([clP.top.x, yP.left.y, yP.left.x, yP.left.y], '');
+          await drawWire([clP.top.x, clP.top.y, clP.top.x, yP.left.y], '');
+        }
+        if (yP.right && crP) {
+          await drawWire([yP.right.x, yP.right.y, crP.top.x, yP.right.y], '');
+          await drawWire([crP.top.x, yP.right.y, cx + 110, yP.right.y], yP.right.net);
+          await drawWire([crP.top.x, crP.top.y, crP.top.x, yP.right.y], '');
+        }
+        if (clP && crP) {
+          await drawWire([clP.bot.x, clP.bot.y, clP.bot.x, xtalGndY, crP.bot.x, xtalGndY, crP.bot.x, crP.bot.y], '');
+          await placeGndFlag(cx, xtalGndY, 0);
+        }
+      }
+    }
+
+    if (buckets.aux.length) {
+      await renderGenericCompactBox(buckets.aux, 580, 40, 1280, 210, '扩展外设模块 (Auxiliary)');
+    } else {
+      await drawBentoBox(580, 40, 1280, 210, '');
+      if (eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.create === 'function') {
+        await __safe(() => eda.sch_PrimitiveText.create(600, 175, String(spec.boardLabel || 'AI Hardware Design'), 0, '#0F172A', null, 15, true, false, false, 0), null);
+        await __safe(() => eda.sch_PrimitiveText.create(600, 130, '排版规范: A4 十宫格 Bento-Grid 拓扑引擎 (立创·地阔星 / 梁山派·天空星标准)', 0, '#334155', null, 11, false, false, false, 0), null);
+        await __safe(() => eda.sch_PrimitiveText.create(600, 95, '工艺门禁: 去耦电容就近立式共地 · 皮尔斯晶振拓扑 · 晶振顶层禁铺铜 + GND 屏蔽孔', 0, '#475569', null, 10, false, false, false, 0), null);
+      }
     }
   }
   if (schPlaced > 0 && Number.isFinite(minBoxX)) {
-    const bx = minBoxX - 90;
-    const bw = Math.max(420, (maxBoxX - minBoxX) + 180);
-    const bh = Math.max(280, (maxBoxY - minBoxY) + 210);
-    const bTopY = maxBoxY + 120;
-    if (activeMods.length > 1 && eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.create === 'function') {
-      await __safe(() => eda.sch_PrimitiveRectangle.create(bx, bTopY, bw, bh, 12, 0, '#64748B', 'none', 1, null, null), null);
-    }
-    if (eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.create === 'function') {
-      await __safe(() => eda.sch_PrimitiveText.create(bx + bw / 2, bTopY - 20, String(spec.boardLabel || 'AI Circuit'), 0, '#0F172A', null, 18, true, false, false, 4), null);
+    const bx = minBoxX - 10;
+    const bw = Math.max(420, (maxBoxX - minBoxX) + 20);
+    const bh = Math.max(280, (maxBoxY - minBoxY) + 20);
+    const bTopY = maxBoxY + 10;
+    if (eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.create === 'function') {
+      await __safe(() => eda.sch_PrimitiveRectangle.create(bx, bTopY, bw, bh, 0, 0, '#475569', 'none', 1.8, null, null), null);
     }
   }
-  await __safe(() => eda.sch_Document.save(), null);
+  if (!schPlaced || schPlaced !== items.length || schResults.some(c => !c.ok)) throw Error('原理图器件未完整匹配');
+  ${SCH_CHECK_JS}
+  schematicWarnings = ercWarnings;
+  });
   if (eda.sch_Document.waitForAllDocsConsistent) {
     await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 30000 });
   }
@@ -1841,20 +2894,12 @@ if (pcbUuid) {
   const pcbTab = await __safe(() => eda.dmt_EditorControl.openDocument(pcbUuid), null);
   await __safe(() => eda.dmt_EditorControl.waitForDocumentReady(pcbTab || pcbUuid, 15000), null);
 
-  if (reusedBlankBoard) {
-    // Preserve existing track and via geometry during in-place sync.
-    for (const clsName of ['pcb_PrimitivePolyline', 'pcb_PrimitivePad', 'pcb_PrimitiveString', 'pcb_PrimitiveComponent', 'pcb_PrimitivePour']) {
-      const cls = eda[clsName];
-      if (!cls || typeof cls.getAll !== 'function' || typeof cls.delete !== 'function') continue;
-      const olds = __arr(await __safe(() => cls.getAll(), []));
-      const oldIds = olds.map((o) => __pick(o, 'getState_PrimitiveId', 'primitiveId', null)).filter(Boolean);
-      if (oldIds.length) await __safe(() => cls.delete(oldIds), null);
-    }
-  }
-
+  return await withGroup(eda.pcb_Document, pcbUuid, async () => {
   if (eda.pcb_Document && typeof eda.pcb_Document.importChanges === 'function') {
-    importedFromSch = Boolean(await __safe(() => eda.pcb_Document.importChanges(schUuid, true), false));
+    importedFromSch = await eda.pcb_Document.importChanges(schUuid, true) === true;
   }
+  if (!importedFromSch) throw Error('未能从对应原理图导入 PCB 变更');
+  ${VERIFY_PLACEMENT_JS}
 
   const MM = 1 / 0.0254;
   const OX = 1000;
@@ -1901,20 +2946,11 @@ if (pcbUuid) {
     if (ex) {
       const pid = __pick(ex, 'getState_PrimitiveId', 'primitiveId', null);
       if (pid) {
-        await __safe(() => eda.pcb_PrimitiveComponent.modify(pid, { x: px, y: py, rotation: rot }), null);
+        await eda.pcb_PrimitiveComponent.modify(pid, { x: px, y: py, rotation: rot });
+      await verifyPlacement(pid, desKey, px, py, rot);
         footprintsPlaced += 1;
       }
-    } else {
-      const found = await searchDevice({ designator: fp.designator, name: fp.name, value: fp.name, footprint: fp.package, lcscPart: fp.lcscPart });
-      if (found && found.hit && eda.pcb_PrimitiveComponent && typeof eda.pcb_PrimitiveComponent.create === 'function') {
-        const created = await __safe(() => eda.pcb_PrimitiveComponent.create(found.hit, 1, px, py, rot, false), null);
-        const pid = created ? __pick(created, 'getState_PrimitiveId', 'primitiveId', null) : null;
-        if (pid && fp.designator) {
-          await __safe(() => eda.pcb_PrimitiveComponent.modify(pid, { designator: String(fp.designator) }), null);
-        }
-        if (created) footprintsPlaced += 1;
-      }
-    }
+    } else throw Error('已导入的 PCB 中找不到封装: ' + desKey);
   }
 
   // Emit explicit NFC geometry only.
@@ -1924,7 +2960,8 @@ if (pcbUuid) {
 ${REAL_PAD_ROUTING_JS}
 ${PCB_POURS_JS}
 
-  await __safe(() => eda.pcb_Document.save(), null);
+  if (!outlineDrawn || footprintsPlaced < (spec.pcbFootprints || []).filter(f => !/COIL_FEED/i.test(f.package || '')).length)
+    throw Error('板框或封装未完整写入');
   await __safe(() => eda.dmt_EditorControl.zoomToAllPrimitives(), null);
 ${PCB_DRC_CHECK_JS}
   log.push({ step: 'officialDrc', officialDrcCount, violationCount: drcViolations.length, zonesDrawn });
@@ -1948,31 +2985,24 @@ ${PCB_DRC_CHECK_JS}
     officialDrcCount,
     drcViolations,
     schResults,
+    ercWarnings: schematicWarnings,
     log,
   };
+  });
 }
 
-return {
-  ok: schPlaced > 0 || outlineDrawn || footprintsPlaced > 0 || trackSegsDrawn > 0,
-  boardName: boardName || safeName,
-  schUuid,
-  schPageUuid,
-  pcbUuid,
-  schPlaced,
-  wiredPins,
-  netFlags,
-  netLabels,
-  importedFromSch,
-  outlineDrawn,
-  footprintsPlaced,
-  trackSegsDrawn,
-  viasDrawn,
-  zonesDrawn: 0,
-  officialDrcCount: 0,
-  drcViolations: [],
-  schResults,
-  log,
+throw Error('未找到新建 PCB');
 };
+const result = await syncBoard();
+if (!result?.ok || (await eda.dmt_Project.getCurrentProjectInfo())?.uuid !== curProj.uuid)
+  throw Error('整板提交未确认或当前工程已切换');
+if (await eda.dmt_Project.commitCommandGroup(group.groupId) !== true) throw Error('工程提交未确认');
+return result;
+} catch (error) {
+  if (await eda.dmt_Project.rollbackCommandGroup(group.groupId) !== true)
+    throw Error('工程回滚未确认，请检查客户端');
+  throw error;
+}
 `);
   },
 
@@ -2132,8 +3162,243 @@ const complex = await __safe(() => eda.pcb_MathPolygon.createComplexPolygon([rec
 if (!complex) return { ok: false, error: { code: 'POLYGON_INVALID', message: 'createComplexPolygon rejected the rectangle source.', rect } };
 const pour = await __safe(() => eda.pcb_PrimitivePour.create('GND', layerId, complex, 'solid', false, 'GND'), null);
 if (!pour) return { ok: false, error: { code: 'POUR_CREATE_FAILED', message: 'PCB_PrimitivePour.create failed (layer/net rejected?).' } };
+let xtalRegions = 0;
+if (layerId === 1 && eda.pcb_PrimitiveRegion && typeof eda.pcb_PrimitiveRegion.create === 'function') {
+  const oldRegs = await __safe(() => eda.pcb_PrimitiveRegion.getAll(), []);
+  const oldIds = (Array.isArray(oldRegs) ? oldRegs : [])
+    .filter((r) => /^XTAL_/i.test(String(__pick(r, 'getState_RegionName', 'regionName', ''))))
+    .map((r) => String(__pick(r, 'getState_PrimitiveId', 'primitiveId', '')))
+    .filter(Boolean);
+  if (oldIds.length) await __safe(() => eda.pcb_PrimitiveRegion.delete(oldIds), null);
+  const allComps = await __safe(() => eda.pcb_PrimitiveComponent.getAll(), []);
+  const padMarginMil = 0.35 / 0.0254;
+  for (const c of (Array.isArray(allComps) ? allComps : [])) {
+    const ref = String(__pick(c, 'getState_Designator', 'designator', '')).toUpperCase();
+    if (!/^(Y|X|XTAL)\d/i.test(ref)) continue;
+    const cid = c.globalIndex || __pick(c, 'getState_PrimitiveId', 'primitiveId', null);
+    if (!cid) continue;
+    const pins = await __safe(() => eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(cid), []);
+    if (!Array.isArray(pins) || !pins.length) continue;
+    let cx1 = Infinity, cx2 = -Infinity, cy1 = Infinity, cy2 = -Infinity;
+    for (const p of pins) {
+      const px = __num(__pick(p, 'getState_X', 'x', NaN));
+      const py = __num(__pick(p, 'getState_Y', 'y', NaN));
+      const g = __pick(p, 'getState_Pad', 'pad', null);
+      const pw = Array.isArray(g) ? Math.max(__num(g[1], 40), __num(g[2], 40)) : 45;
+      if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+      cx1 = Math.min(cx1, px - pw / 2); cx2 = Math.max(cx2, px + pw / 2);
+      cy1 = Math.min(cy1, py - pw / 2); cy2 = Math.max(cy2, py + pw / 2);
+    }
+    if (!Number.isFinite(cx1) || !(cx2 > cx1 && cy2 > cy1)) continue;
+    const rPoly = await __safe(() => eda.pcb_MathPolygon.createComplexPolygon([['R', Number((cx1 - padMarginMil).toFixed(3)), Number((cy2 + padMarginMil).toFixed(3)), Number((cx2 - cx1 + padMarginMil * 2).toFixed(3)), Number((cy2 - cy1 + padMarginMil * 2).toFixed(3)), 0, 0]]), null);
+    if (rPoly && await __safe(() => eda.pcb_PrimitiveRegion.create(1, rPoly, [6, 7], 'XTAL_' + ref + '_NO_POUR_TOP', 10, false), null)) {
+      xtalRegions += 1;
+    }
+  }
+}
 await __safe(() => eda.pcb_PrimitivePour.rebuildCopperRegionsByLayer(layerId), null);
-return { ok: true, layer: layerId, net: 'GND', fillMethod: 'solid', rect, bounds: { minX, minY, maxX, maxY }, sizeMm: { w, h }, pour };
+return { ok: true, layer: layerId, net: 'GND', fillMethod: 'solid', rect, bounds: { minX, minY, maxX, maxY }, sizeMm: { w, h }, xtalRegions, pour };
+`);
+  },
+
+  /**
+   * Configures 4-layer board inner reference planes (Inner1 = L15 GND, Inner2 = L16 Power/GND)
+   * following JLCEDA recommended stackup: Top(Sig) - Inner1(Solid GND) - Inner2(PWR/GND) - Bottom(Sig).
+   */
+  addFourLayerInnerPlanes(inner1Net = 'GND', inner2Net = '3V3', clearanceMm = 0.35): string {
+    return script(`
+const inset = ${Math.max(0.2, clearanceMm)};
+const outlineLayerId = 11;
+const lineCls = __cls(['pcb_PrimitiveLine', 'pcb_PrimitivePolyline', 'pcb_PrimitiveTrack']);
+if (!lineCls) return { ok: false, error: 'PCB primitive classes unavailable' };
+const raw = __arr(await __safe(() => lineCls.getAll(), []));
+const pts = [];
+for (const p of raw) {
+  if (__num(__pick(p, 'getState_Layer', 'layer', -1)) !== outlineLayerId) continue;
+  const sx = __num(__pick(p, 'getState_StartX', 'startX', NaN)), sy = __num(__pick(p, 'getState_StartY', 'startY', NaN));
+  const ex = __num(__pick(p, 'getState_EndX', 'endX', NaN)), ey = __num(__pick(p, 'getState_EndY', 'endY', NaN));
+  if ([sx, sy, ex, ey].every(Number.isFinite)) { pts.push([sx, sy], [ex, ey]); }
+}
+if (!pts.length) return { ok: false, error: 'No layer-11 board outline found' };
+let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+for (const q of pts) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); }
+const w = maxX - minX - inset * 2, h = maxY - minY - inset * 2;
+const rect = ['R', minX + inset, -maxY + inset, w, h, 0];
+const complex = await __safe(() => eda.pcb_MathPolygon.createComplexPolygon([rect]), null);
+if (!complex) return { ok: false, error: 'createComplexPolygon failed for inner planes' };
+const created = [];
+for (const cfg of [{ layer: 15, net: ${JSON.stringify(inner1Net)} }, { layer: 16, net: ${JSON.stringify(inner2Net)} }]) {
+  const pour = await __safe(() => eda.pcb_PrimitivePour.create(cfg.net, cfg.layer, complex, 'solid', false, cfg.net), null);
+  if (pour) {
+    created.push(cfg);
+    await __safe(() => eda.pcb_PrimitivePour.rebuildCopperRegionsByLayer(cfg.layer), null);
+  }
+}
+await __safe(() => eda.pcb_PrimitivePour.rebuildAllCopperRegions(), null);
+return { ok: created.length > 0, created, bounds: { minX, minY, maxX, maxY } };
+`);
+  },
+
+  /**
+   * Adds pad/via teardrops (matching 立创·天空星 763 teardrops / 地阔星 161 teardrops) using
+   * native EasyEDA Pro teardrop API when available, gracefully reporting capability otherwise.
+   */
+  addTeardrops(): string {
+    return script(`
+const doc = eda.pcb_Document;
+if (doc && typeof doc.addTeardrops === 'function') {
+  const res = await __safe(() => doc.addTeardrops(), null);
+  // Mandatory JLCEDA exam & DFM rule: rebuild all copper pours immediately after adding teardrops to prevent DRC clashes!
+  const rebuiltPours = await __safe(() => eda.pcb_PrimitivePour.rebuildAllCopperRegions(), null);
+  return { ok: true, mode: 'native_addTeardrops', result: res, rebuiltPours: rebuiltPours !== null };
+}
+const tdCls = eda.pcb_PrimitiveTeardrop || null;
+if (tdCls && typeof tdCls.create === 'function') {
+  const existing = __arr(await __safe(() => tdCls.getAll(), []));
+  return { ok: true, mode: 'primitive_teardrop_ready', existingCount: existing.length, note: '添加泪滴后务必执行 rebuildAllCopperRegions 重建铺铜防 DRC 报错。' };
+}
+return { ok: true, mode: 'manual_menu_recommended', note: '当前客户端版本未暴露脚本化泪滴批处理接口，请在嘉立创EDA菜单「工具 → 泪滴」生成，完成后务必按 Shift+B 重建铺铜！' };
+`);
+  },
+
+  /**
+   * Native EasyEDA Pro Differential Pair Constraint manager (eda.pcb_Drc.createDifferentialPair /
+   * getAllDifferentialPairs / deleteDifferentialPair) — writes rules directly into official DRC table.
+   */
+  manageDifferentialPair(
+    action: 'list' | 'create' | 'delete',
+    params?: { name?: string; positiveNet?: string; negativeNet?: string }
+  ): string {
+    const pJson = JSON.stringify({ action, ...(params ?? {}) });
+    return script(`
+const req = ${pJson};
+if (!eda.pcb_Drc) return { ok: false, error: 'pcb_Drc API unavailable — open a PCB tab first.' };
+if (req.action === 'list') {
+  if (typeof eda.pcb_Drc.getAllDifferentialPairs !== 'function') return { ok: false, error: 'getAllDifferentialPairs unsupported in this EDA version' };
+  const rows = __arr(await __safe(() => eda.pcb_Drc.getAllDifferentialPairs(), []));
+  return { ok: true, action: 'list', count: rows.length, pairs: rows };
+}
+if (req.action === 'create') {
+  if (!req.name || !req.positiveNet || !req.negativeNet) return { ok: false, error: 'name, positiveNet, negativeNet are required' };
+  if (typeof eda.pcb_Drc.createDifferentialPair !== 'function') return { ok: false, error: 'createDifferentialPair unsupported in this EDA version' };
+  const created = await __safe(() => eda.pcb_Drc.createDifferentialPair(String(req.name), String(req.positiveNet), String(req.negativeNet)), false);
+  return { ok: Boolean(created), action: 'create', name: req.name, positiveNet: req.positiveNet, negativeNet: req.negativeNet };
+}
+if (req.action === 'delete') {
+  if (!req.name) return { ok: false, error: 'name is required' };
+  if (typeof eda.pcb_Drc.deleteDifferentialPair !== 'function') return { ok: false, error: 'deleteDifferentialPair unsupported in this EDA version' };
+  const deleted = await __safe(() => eda.pcb_Drc.deleteDifferentialPair(String(req.name)), false);
+  return { ok: Boolean(deleted), action: 'delete', name: req.name };
+}
+return { ok: false, error: 'Unsupported action: ' + String(req.action) };
+`);
+  },
+
+  /**
+   * Native EasyEDA Pro Equal-Length Net Group manager (eda.pcb_Drc.createEqualLengthNetGroup /
+   * getAllEqualLengthNetGroups / deleteEqualLengthNetGroup).
+   */
+  manageEqualLengthGroup(
+    action: 'list' | 'create' | 'delete',
+    params?: { name?: string; nets?: string[]; color?: { r: number; g: number; b: number; alpha: number } }
+  ): string {
+    const pJson = JSON.stringify({ action, ...(params ?? {}) });
+    return script(`
+const req = ${pJson};
+if (!eda.pcb_Drc) return { ok: false, error: 'pcb_Drc API unavailable — open a PCB tab first.' };
+if (req.action === 'list') {
+  if (typeof eda.pcb_Drc.getAllEqualLengthNetGroups !== 'function') return { ok: false, error: 'getAllEqualLengthNetGroups unsupported in this EDA version' };
+  const rows = __arr(await __safe(() => eda.pcb_Drc.getAllEqualLengthNetGroups(), []));
+  return { ok: true, action: 'list', count: rows.length, groups: rows };
+}
+if (req.action === 'create') {
+  if (!req.name || !Array.isArray(req.nets) || req.nets.length < 2) return { ok: false, error: 'name and >=2 nets are required' };
+  if (typeof eda.pcb_Drc.createEqualLengthNetGroup !== 'function') return { ok: false, error: 'createEqualLengthNetGroup unsupported in this EDA version' };
+  const color = req.color || { r: 255, g: 128, b: 0, alpha: 1 };
+  const created = await __safe(() => eda.pcb_Drc.createEqualLengthNetGroup(String(req.name), req.nets.map(String), color), false);
+  return { ok: Boolean(created), action: 'create', name: req.name, nets: req.nets };
+}
+if (req.action === 'delete') {
+  if (!req.name) return { ok: false, error: 'name is required' };
+  if (typeof eda.pcb_Drc.deleteEqualLengthNetGroup !== 'function') return { ok: false, error: 'deleteEqualLengthNetGroup unsupported in this EDA version' };
+  const deleted = await __safe(() => eda.pcb_Drc.deleteEqualLengthNetGroup(String(req.name)), false);
+  return { ok: Boolean(deleted), action: 'delete', name: req.name };
+}
+return { ok: false, error: 'Unsupported action: ' + String(req.action) };
+`);
+  },
+
+  /**
+   * Auto-arranges colliding Top/Bottom silkscreen strings off SMD pads & vias inside one undoable
+   * command group while preserving upright boolean mirror=false readability.
+   */
+  autoArrangeSilkscreen(opts?: { clearanceMil?: number; maxMoves?: number }): string {
+    const clearanceMil = Math.max(8, Number(opts?.clearanceMil ?? 18));
+    const maxMoves = Math.max(1, Math.min(200, Number(opts?.maxMoves ?? 80)));
+    return script(`
+if (!eda.pcb_PrimitiveString || typeof eda.pcb_PrimitiveString.getAll !== 'function' || typeof eda.pcb_PrimitiveString.modify !== 'function') {
+  return { ok: false, error: 'pcb_PrimitiveString modify unavailable — open a PCB tab first.' };
+}
+const clearance = ${clearanceMil};
+const maxMoves = ${maxMoves};
+const strings = __arr(await __safe(() => eda.pcb_PrimitiveString.getAll(), [])).filter((s) => [3, 4].includes(__num(__pick(s, 'getState_Layer', 'layer', 0))));
+const pads = __arr(await __safe(() => eda.pcb_PrimitivePad.getAll(), [])).map((p) => ({
+  x: __num(__pick(p, 'getState_X', 'x', NaN)),
+  y: __num(__pick(p, 'getState_Y', 'y', NaN)),
+  r: Math.max(20, __num(__pick(p, 'getState_Width', 'width', 35), 35) / 2),
+  layer: __num(__pick(p, 'getState_Layer', 'layer', 12), 12),
+})).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+const vias = __arr(await __safe(() => eda.pcb_PrimitiveVia.getAll(), [])).map((v) => ({
+  x: __num(__pick(v, 'getState_X', 'x', NaN)),
+  y: __num(__pick(v, 'getState_Y', 'y', NaN)),
+  r: Math.max(12, __num(__pick(v, 'getState_Diameter', 'diameter', 20), 20) / 2),
+})).filter((v) => Number.isFinite(v.x) && Number.isFinite(v.y));
+
+const hitsObstacle = (x, y, silkLayer) => {
+  for (const p of pads) {
+    const sameSide = p.layer === 12 || (silkLayer === 3 && p.layer === 1) || (silkLayer === 4 && p.layer === 2);
+    if (sameSide && Math.hypot(x - p.x, y - p.y) < p.r + clearance) return true;
+  }
+  for (const v of vias) {
+    if (Math.hypot(x - v.x, y - v.y) < v.r + clearance * 0.7) return true;
+  }
+  return false;
+};
+
+const offsets = [
+  [0, 35], [0, -35], [35, 0], [-35, 0],
+  [30, 30], [-30, 30], [30, -30], [-30, -30],
+  [0, 55], [0, -55], [55, 0], [-55, 0],
+];
+const grp = eda.pcb_Document && eda.pcb_Document.beginCommandGroup ? await __safe(() => eda.pcb_Document.beginCommandGroup('Auto-Arrange Silkscreen Off Pads'), null) : null;
+if (!grp?.groupId) throw Error('未取得命令组');
+const moved = [];
+try {
+  for (const s of strings) {
+    if (moved.length >= maxMoves) break;
+    const pid = __pick(s, 'getState_PrimitiveId', 'primitiveId', null);
+    const layer = __num(__pick(s, 'getState_Layer', 'layer', 3), 3);
+    const sx = __num(__pick(s, 'getState_X', 'x', NaN));
+    const sy = __num(__pick(s, 'getState_Y', 'y', NaN));
+    const text = String(__pick(s, 'getState_Text', 'text', ''));
+    if (!pid || !Number.isFinite(sx) || !Number.isFinite(sy)) continue;
+    if (!hitsObstacle(sx, sy, layer)) continue;
+    for (const [dx, dy] of offsets) {
+      const nx = Number((sx + dx).toFixed(2)), ny = Number((sy + dy).toFixed(2));
+      if (!hitsObstacle(nx, ny, layer)) {
+        const ok = await __safe(() => eda.pcb_PrimitiveString.modify(pid, { x: nx, y: ny, mirror: false }), null);
+        if (!ok) throw Error("丝印修改失败");
+        moved.push({ text, layer, from: [sx, sy], to: [nx, ny] });
+        break;
+      }
+    }
+  }
+  if (await eda.pcb_Document.commitCommandGroup(grp.groupId) !== true) throw Error('提交未确认');
+} catch (e) {
+  if (await eda.pcb_Document.rollbackCommandGroup(grp.groupId) !== true) throw Error('回滚未确认');
+  throw e;
+}
+return { ok: true, scanned: strings.length, movedCount: moved.length, moved: moved.slice(0, 25) };
 `);
   },
 };
@@ -2148,7 +3413,8 @@ export const LEDA_SCRIPT_HINTS: Record<keyof typeof LcedaScripts, ScriptResultHi
   updateViasByNet: { returns: '{ ok, net, matched, updated, drillMm, outerMm }', mutates: true },
   importChangesAndRunDrc: { returns: '{ ok, imported, drcPassed, ercViolationCount }', mutates: true },
   createComponentsBatch: { returns: '{ ok, createdCount, created[] }', mutates: true },
-  drawSchematicComplete: { returns: '{ ok, placedCount, wiredPins, netFlags, netLabels, placed[] }', mutates: true },
+  drawSchematicComplete: { returns: '{ ok, placedCount, bentoBoxesDrawn, subcircuitsWired, mpnsCleaned, wiredPins, netFlags, netLabels, placed[] }', mutates: true },
+  exportSchematicPreview: { returns: '{ ok, pageName, widthPx, byteLength, componentCount, wireCount, boxCount, ercPassed, ercIssueCount, pngBase64 }', mutates: false },
   drawPcbComplete: { returns: '{ ok, importedFromSch, outlineDrawn, footprintsPlaced, trackSegsDrawn, viasDrawn }', mutates: true },
   syncFullDesignToNewBoard: { returns: '{ ok, boardName, schPlaced, wiredPins, outlineDrawn, footprintsPlaced, trackSegsDrawn, viasDrawn }', mutates: true },
   addNetFlags: { returns: '{ ok, flags[] }', mutates: true },
@@ -2158,4 +3424,9 @@ export const LEDA_SCRIPT_HINTS: Record<keyof typeof LcedaScripts, ScriptResultHi
   exportArtifacts: { returns: '{ ok, dir, saved[] }', mutates: false },
   readNetlist: { returns: '{ ok, format, bytes, text }', mutates: false },
   addGndPour: { returns: '{ ok, result }', mutates: true },
+  addFourLayerInnerPlanes: { returns: '{ ok, created[], bounds }', mutates: true },
+  addTeardrops: { returns: '{ ok, mode, result }', mutates: true },
+  manageDifferentialPair: { returns: '{ ok, action, pairs? }', mutates: true },
+  manageEqualLengthGroup: { returns: '{ ok, action, groups? }', mutates: true },
+  autoArrangeSilkscreen: { returns: '{ ok, scanned, movedCount, moved[] }', mutates: true },
 };

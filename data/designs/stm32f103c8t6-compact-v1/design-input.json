@@ -1,0 +1,1531 @@
+{
+  "components": [
+    {
+      "id": "stm32-v1-u1",
+      "designator": "U1",
+      "name": "STM32F103C8T6 ARM Cortex-M3",
+      "value": "STM32F103C8T6",
+      "lcscPart": "C8734",
+      "footprint": "LQFP-48",
+      "category": "MCU",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "VBAT",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "PC13",
+          "type": "IO",
+          "net": "PC13"
+        },
+        {
+          "number": "3",
+          "name": "PC14",
+          "type": "IO",
+          "net": "PC14"
+        },
+        {
+          "number": "4",
+          "name": "PC15",
+          "type": "IO",
+          "net": "PC15"
+        },
+        {
+          "number": "5",
+          "name": "PD0-OSC_IN",
+          "type": "IO",
+          "net": "XTAL_IN"
+        },
+        {
+          "number": "6",
+          "name": "PD1-OSC_OUT",
+          "type": "IO",
+          "net": "XTAL_OUT"
+        },
+        {
+          "number": "7",
+          "name": "NRST",
+          "type": "IO",
+          "net": "NRST"
+        },
+        {
+          "number": "8",
+          "name": "VSSA",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "9",
+          "name": "VDDA",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "10",
+          "name": "PA0",
+          "type": "IO",
+          "net": "PA0"
+        },
+        {
+          "number": "11",
+          "name": "PA1",
+          "type": "IO",
+          "net": "PA1"
+        },
+        {
+          "number": "12",
+          "name": "PA2",
+          "type": "IO",
+          "net": "PA2"
+        },
+        {
+          "number": "13",
+          "name": "PA3",
+          "type": "IO",
+          "net": "PA3"
+        },
+        {
+          "number": "14",
+          "name": "PA4",
+          "type": "IO",
+          "net": "PA4"
+        },
+        {
+          "number": "15",
+          "name": "PA5",
+          "type": "IO",
+          "net": "PA5"
+        },
+        {
+          "number": "16",
+          "name": "PA6",
+          "type": "IO",
+          "net": "PA6"
+        },
+        {
+          "number": "17",
+          "name": "PA7",
+          "type": "IO",
+          "net": "PA7"
+        },
+        {
+          "number": "18",
+          "name": "PB0",
+          "type": "IO",
+          "net": "PB0"
+        },
+        {
+          "number": "19",
+          "name": "PB1",
+          "type": "IO",
+          "net": "PB1"
+        },
+        {
+          "number": "20",
+          "name": "PB2-BOOT1",
+          "type": "IO",
+          "net": "PB2"
+        },
+        {
+          "number": "21",
+          "name": "PB10",
+          "type": "IO",
+          "net": "PB10"
+        },
+        {
+          "number": "22",
+          "name": "PB11",
+          "type": "IO",
+          "net": "PB11"
+        },
+        {
+          "number": "23",
+          "name": "VSS",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "24",
+          "name": "VDD",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "25",
+          "name": "PB12",
+          "type": "IO",
+          "net": "PB12"
+        },
+        {
+          "number": "26",
+          "name": "PB13",
+          "type": "IO",
+          "net": "PB13"
+        },
+        {
+          "number": "27",
+          "name": "PB14",
+          "type": "IO",
+          "net": "PB14"
+        },
+        {
+          "number": "28",
+          "name": "PB15",
+          "type": "IO",
+          "net": "PB15"
+        },
+        {
+          "number": "29",
+          "name": "PA8",
+          "type": "IO",
+          "net": "PA8"
+        },
+        {
+          "number": "30",
+          "name": "PA9-USART1_TX",
+          "type": "IO",
+          "net": "USART1_TX"
+        },
+        {
+          "number": "31",
+          "name": "PA10-USART1_RX",
+          "type": "IO",
+          "net": "USART1_RX"
+        },
+        {
+          "number": "32",
+          "name": "PA11",
+          "type": "IO",
+          "net": "PA11"
+        },
+        {
+          "number": "33",
+          "name": "PA12",
+          "type": "IO",
+          "net": "PA12"
+        },
+        {
+          "number": "34",
+          "name": "PA13-SWDIO",
+          "type": "IO",
+          "net": "SWDIO"
+        },
+        {
+          "number": "35",
+          "name": "VSS",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "36",
+          "name": "VDD",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "37",
+          "name": "PA14-SWCLK",
+          "type": "IO",
+          "net": "SWCLK"
+        },
+        {
+          "number": "38",
+          "name": "PA15",
+          "type": "IO",
+          "net": "PA15"
+        },
+        {
+          "number": "39",
+          "name": "PB3",
+          "type": "IO",
+          "net": "PB3"
+        },
+        {
+          "number": "40",
+          "name": "PB4",
+          "type": "IO",
+          "net": "PB4"
+        },
+        {
+          "number": "41",
+          "name": "PB5",
+          "type": "IO",
+          "net": "PB5"
+        },
+        {
+          "number": "42",
+          "name": "PB6",
+          "type": "IO",
+          "net": "PB6"
+        },
+        {
+          "number": "43",
+          "name": "PB7",
+          "type": "IO",
+          "net": "PB7"
+        },
+        {
+          "number": "44",
+          "name": "BOOT0",
+          "type": "IO",
+          "net": "BOOT0"
+        },
+        {
+          "number": "45",
+          "name": "PB8",
+          "type": "IO",
+          "net": "PB8"
+        },
+        {
+          "number": "46",
+          "name": "PB9",
+          "type": "IO",
+          "net": "PB9"
+        },
+        {
+          "number": "47",
+          "name": "VSS",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "48",
+          "name": "VDD",
+          "type": "POWER_IN",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-u2",
+      "designator": "U2",
+      "name": "CH340C USB UART bridge",
+      "value": "CH340C",
+      "lcscPart": "C84681",
+      "footprint": "SOP-16",
+      "category": "INTERFACE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "TXD",
+          "type": "OUTPUT",
+          "net": "USART1_RX"
+        },
+        {
+          "number": "3",
+          "name": "RXD",
+          "type": "INPUT",
+          "net": "USART1_TX"
+        },
+        {
+          "number": "4",
+          "name": "V3",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "5",
+          "name": "UD+",
+          "type": "IO",
+          "net": "USB_DP"
+        },
+        {
+          "number": "6",
+          "name": "UD-",
+          "type": "IO",
+          "net": "USB_DM"
+        },
+        {
+          "number": "7",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "8",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "9",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "10",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "11",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "12",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "13",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "14",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "15",
+          "name": "NC",
+          "type": "NC"
+        },
+        {
+          "number": "16",
+          "name": "VCC",
+          "type": "POWER_IN",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-u3",
+      "designator": "U3",
+      "name": "AMS1117-3.3 linear regulator",
+      "value": "AMS1117-3.3",
+      "lcscPart": "C6186",
+      "footprint": "SOT-223",
+      "category": "POWER",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "VOUT",
+          "type": "POWER_OUT",
+          "net": "3V3"
+        },
+        {
+          "number": "3",
+          "name": "VIN",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "4",
+          "name": "TAB",
+          "type": "POWER_OUT",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-u4",
+      "designator": "U4",
+      "name": "USBLC6-2SC6 USB2 ESD protector",
+      "value": "USBLC6-2SC6",
+      "lcscPart": "C2687116",
+      "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+      "category": "INTERFACE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "IO1",
+          "type": "IO",
+          "net": "USB_DP"
+        },
+        {
+          "number": "2",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "name": "IO2",
+          "type": "IO",
+          "net": "USB_DM"
+        },
+        {
+          "number": "4",
+          "name": "IO2",
+          "type": "IO",
+          "net": "USB_DM"
+        },
+        {
+          "number": "5",
+          "name": "VBUS",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "6",
+          "name": "IO1",
+          "type": "IO",
+          "net": "USB_DP"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-j1",
+      "designator": "J1",
+      "name": "USB Type-C receptacle USB 2.0",
+      "value": "USB-C",
+      "lcscPart": "C2765186",
+      "footprint": "USB-TYPE-C-16P",
+      "category": "CONNECTOR",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "A1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "A4",
+          "name": "VBUS",
+          "type": "POWER_OUT",
+          "net": "USB_5V"
+        },
+        {
+          "number": "A5",
+          "name": "CC1",
+          "type": "IO",
+          "net": "USB_CC1"
+        },
+        {
+          "number": "A6",
+          "name": "D+",
+          "type": "IO",
+          "net": "USB_DP"
+        },
+        {
+          "number": "A7",
+          "name": "D-",
+          "type": "IO",
+          "net": "USB_DM"
+        },
+        {
+          "number": "A9",
+          "name": "VBUS",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "A12",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "B1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "B4",
+          "name": "VBUS",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "B5",
+          "name": "CC2",
+          "type": "IO",
+          "net": "USB_CC2"
+        },
+        {
+          "number": "B6",
+          "name": "D+",
+          "type": "IO",
+          "net": "USB_DP"
+        },
+        {
+          "number": "B7",
+          "name": "D-",
+          "type": "IO",
+          "net": "USB_DM"
+        },
+        {
+          "number": "B9",
+          "name": "VBUS",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "B12",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "S1",
+          "name": "SHIELD",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "S2",
+          "name": "SHIELD",
+          "type": "GND",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-y1",
+      "designator": "Y1",
+      "name": "8MHz 20pF crystal 4P",
+      "value": "8MHz",
+      "lcscPart": "C2682774",
+      "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+      "category": "CRYSTAL",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "X1",
+          "type": "IO",
+          "net": "XTAL_IN"
+        },
+        {
+          "number": "2",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "name": "X2",
+          "type": "IO",
+          "net": "XTAL_OUT"
+        },
+        {
+          "number": "4",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c1",
+      "designator": "C1",
+      "name": "Capacitor 10uF VBUS bulk",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "USB_5V"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c2",
+      "designator": "C2",
+      "name": "Capacitor 10uF 3V3 bulk",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c3",
+      "designator": "C3",
+      "name": "Capacitor 100nF VBUS high frequency",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "USB_5V"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c4",
+      "designator": "C4",
+      "name": "Capacitor 100nF 3V3 rail",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c5",
+      "designator": "C5",
+      "name": "Capacitor 100nF VDD_1",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c6",
+      "designator": "C6",
+      "name": "Capacitor 100nF VDD_2",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c7",
+      "designator": "C7",
+      "name": "Capacitor 100nF VDD_3",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c8",
+      "designator": "C8",
+      "name": "Capacitor 100nF VDDA",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c9",
+      "designator": "C9",
+      "name": "Capacitor 100nF VBAT",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c10",
+      "designator": "C10",
+      "name": "Capacitor 100nF CH340 VCC V3",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c11",
+      "designator": "C11",
+      "name": "Capacitor 100nF NRST",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "NRST"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c12",
+      "designator": "C12",
+      "name": "Capacitor 22pF OSC_IN",
+      "value": "22pF",
+      "lcscPart": "C1653",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "XTAL_IN"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-c13",
+      "designator": "C13",
+      "name": "Capacitor 22pF OSC_OUT",
+      "value": "22pF",
+      "lcscPart": "C1653",
+      "footprint": "C0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "XTAL_OUT"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-r1",
+      "designator": "R1",
+      "name": "Resistor 5.1kΩ",
+      "value": "5.1kΩ",
+      "lcscPart": "C23186",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "USB_CC1"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-r2",
+      "designator": "R2",
+      "name": "Resistor 5.1kΩ",
+      "value": "5.1kΩ",
+      "lcscPart": "C23186",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "USB_CC2"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-r3",
+      "designator": "R3",
+      "name": "Resistor 10kΩ",
+      "value": "10kΩ",
+      "lcscPart": "C17414",
+      "footprint": "R0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "NRST"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-r4",
+      "designator": "R4",
+      "name": "Resistor 10kΩ",
+      "value": "10kΩ",
+      "lcscPart": "C17414",
+      "footprint": "R0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "BOOT0"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-r5",
+      "designator": "R5",
+      "name": "Resistor 1kΩ",
+      "value": "1kΩ",
+      "lcscPart": "C17513",
+      "footprint": "R0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "LED_A"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-d1",
+      "designator": "D1",
+      "name": "LED0805-RD user indicator",
+      "value": "LED red",
+      "lcscPart": "C84256",
+      "footprint": "LED0805",
+      "category": "PASSIVE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "K",
+          "type": "IO",
+          "net": "PC13"
+        },
+        {
+          "number": "2",
+          "name": "A",
+          "type": "IO",
+          "net": "LED_A"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-sw1",
+      "designator": "SW1",
+      "name": "Reset push button",
+      "value": "RESET",
+      "lcscPart": "C318884",
+      "footprint": "SW-SMD_4P",
+      "category": "INTERFACE",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "IO",
+          "net": "NRST"
+        },
+        {
+          "number": "2",
+          "name": "2",
+          "type": "IO",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-j2",
+      "designator": "J2",
+      "name": "SWD programming header",
+      "value": "SWD 1x4",
+      "lcscPart": "C5116483",
+      "footprint": "HDR-TH_4P-P2.54-V-M-1",
+      "category": "CONNECTOR",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "3V3",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "2",
+          "name": "SWDIO",
+          "type": "IO",
+          "net": "SWDIO"
+        },
+        {
+          "number": "3",
+          "name": "SWCLK",
+          "type": "IO",
+          "net": "SWCLK"
+        },
+        {
+          "number": "4",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-j3",
+      "designator": "J3",
+      "name": "UART console header",
+      "value": "UART 1x3",
+      "lcscPart": "C5116482",
+      "footprint": "HDR-TH_3P-P2.54-V-M-1",
+      "category": "CONNECTOR",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "TX",
+          "type": "OUTPUT",
+          "net": "USART1_TX"
+        },
+        {
+          "number": "3",
+          "name": "RX",
+          "type": "INPUT",
+          "net": "USART1_RX"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-j4",
+      "designator": "J4",
+      "name": "GPIO header lower edge",
+      "value": "GPIO 1x20",
+      "lcscPart": "C5156618",
+      "footprint": "HDR-TH_20P-P2.54-V-M",
+      "category": "CONNECTOR",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "VBUS",
+          "type": "POWER_IN",
+          "net": "USB_5V"
+        },
+        {
+          "number": "2",
+          "name": "3V3",
+          "type": "POWER_IN",
+          "net": "3V3"
+        },
+        {
+          "number": "3",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "4",
+          "name": "NRST",
+          "type": "IO",
+          "net": "NRST"
+        },
+        {
+          "number": "5",
+          "name": "PA0",
+          "type": "IO",
+          "net": "PA0"
+        },
+        {
+          "number": "6",
+          "name": "PA1",
+          "type": "IO",
+          "net": "PA1"
+        },
+        {
+          "number": "7",
+          "name": "PA2",
+          "type": "IO",
+          "net": "PA2"
+        },
+        {
+          "number": "8",
+          "name": "PA3",
+          "type": "IO",
+          "net": "PA3"
+        },
+        {
+          "number": "9",
+          "name": "PA4",
+          "type": "IO",
+          "net": "PA4"
+        },
+        {
+          "number": "10",
+          "name": "PA5",
+          "type": "IO",
+          "net": "PA5"
+        },
+        {
+          "number": "11",
+          "name": "PA6",
+          "type": "IO",
+          "net": "PA6"
+        },
+        {
+          "number": "12",
+          "name": "PA7",
+          "type": "IO",
+          "net": "PA7"
+        },
+        {
+          "number": "13",
+          "name": "PB0",
+          "type": "IO",
+          "net": "PB0"
+        },
+        {
+          "number": "14",
+          "name": "PB1",
+          "type": "IO",
+          "net": "PB1"
+        },
+        {
+          "number": "15",
+          "name": "PB2-BOOT1",
+          "type": "IO",
+          "net": "PB2"
+        },
+        {
+          "number": "16",
+          "name": "PB10",
+          "type": "IO",
+          "net": "PB10"
+        },
+        {
+          "number": "17",
+          "name": "PB11",
+          "type": "IO",
+          "net": "PB11"
+        },
+        {
+          "number": "18",
+          "name": "PC13",
+          "type": "IO",
+          "net": "PC13"
+        },
+        {
+          "number": "19",
+          "name": "PC14",
+          "type": "IO",
+          "net": "PC14"
+        },
+        {
+          "number": "20",
+          "name": "PC15",
+          "type": "IO",
+          "net": "PC15"
+        }
+      ]
+    },
+    {
+      "id": "stm32-v1-j5",
+      "designator": "J5",
+      "name": "GPIO header upper edge",
+      "value": "GPIO 1x20",
+      "lcscPart": "C5156618",
+      "footprint": "HDR-TH_20P-P2.54-V-M",
+      "category": "CONNECTOR",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 80,
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "type": "GND",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "name": "PA8",
+          "type": "IO",
+          "net": "PA8"
+        },
+        {
+          "number": "3",
+          "name": "PA9-USART1_TX",
+          "type": "IO",
+          "net": "USART1_TX"
+        },
+        {
+          "number": "4",
+          "name": "PA10-USART1_RX",
+          "type": "IO",
+          "net": "USART1_RX"
+        },
+        {
+          "number": "5",
+          "name": "PA11",
+          "type": "IO",
+          "net": "PA11"
+        },
+        {
+          "number": "6",
+          "name": "PA12",
+          "type": "IO",
+          "net": "PA12"
+        },
+        {
+          "number": "7",
+          "name": "PA13-SWDIO",
+          "type": "IO",
+          "net": "SWDIO"
+        },
+        {
+          "number": "8",
+          "name": "PA14-SWCLK",
+          "type": "IO",
+          "net": "SWCLK"
+        },
+        {
+          "number": "9",
+          "name": "PA15",
+          "type": "IO",
+          "net": "PA15"
+        },
+        {
+          "number": "10",
+          "name": "PB3",
+          "type": "IO",
+          "net": "PB3"
+        },
+        {
+          "number": "11",
+          "name": "PB4",
+          "type": "IO",
+          "net": "PB4"
+        },
+        {
+          "number": "12",
+          "name": "PB5",
+          "type": "IO",
+          "net": "PB5"
+        },
+        {
+          "number": "13",
+          "name": "PB6",
+          "type": "IO",
+          "net": "PB6"
+        },
+        {
+          "number": "14",
+          "name": "PB7",
+          "type": "IO",
+          "net": "PB7"
+        },
+        {
+          "number": "15",
+          "name": "PB8",
+          "type": "IO",
+          "net": "PB8"
+        },
+        {
+          "number": "16",
+          "name": "PB9",
+          "type": "IO",
+          "net": "PB9"
+        },
+        {
+          "number": "17",
+          "name": "PB12",
+          "type": "IO",
+          "net": "PB12"
+        },
+        {
+          "number": "18",
+          "name": "PB13",
+          "type": "IO",
+          "net": "PB13"
+        },
+        {
+          "number": "19",
+          "name": "PB14",
+          "type": "IO",
+          "net": "PB14"
+        },
+        {
+          "number": "20",
+          "name": "PB15",
+          "type": "IO",
+          "net": "PB15"
+        }
+      ]
+    }
+  ]
+}

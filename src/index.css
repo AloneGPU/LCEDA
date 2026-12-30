@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  /* Keep all desktop controls when the PC window is narrower than the canvas. */
+  --breakpoint-sm: 0rem;
+  --breakpoint-md: 0rem;
+  --breakpoint-lg: 0rem;
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -40,3 +44,50 @@
     radial-gradient(rgba(100, 116, 139, 0.22) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* Desktop application frame. Narrow windows scroll without replacing the editor. */
+:root {
+  --font-sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+}
+#root { width: 100%; min-height: 100vh; }
+.desktop-shell { min-width: 960px; width: 100%; background: #edf1f6; color: #18263c; }
+.desktop-window { height: 100vh; min-height: 720px; display: flex; flex-direction: column; }
+.desktop-window :is(button,select):enabled { cursor:pointer; }
+.desktop-window :disabled { cursor:not-allowed; }
+.desktop-window :focus-visible { outline: 2px solid #4287f5; outline-offset: 2px; }
+.desk-head,.desk-tools,.desk-status { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0 18px; }
+.desk-head { height:54px; background:#101e34; color:white; gap:clamp(14px,2vw,40px); }
+.desk-logo { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:650; letter-spacing:-.4px; }
+.desk-logo svg { color:#67d7de; }
+.desk-tabs { display:flex; height:100%; margin-right:auto; gap:3px; }
+.desk-tabs button { padding:0 clamp(8px,.85vw,18px); color:#c5d1e0; font-size:13px; }
+.desk-tabs button:hover,.desk-tabs button[aria-current] { color:white; background:#213551; }
+.desk-tabs button[aria-current] { box-shadow:inset 0 -3px #60d5de; }
+.desk-head > div > button { background:#1d304a; border:1px solid #344860; color:#e1eaf4; border-radius:6px; padding:6px 10px; }
+.desk-head > div > button:hover { background:#314965; }
+.desk-tools { background:white; border-bottom:1px solid #d5dfea; min-height:50px; gap:12px; padding-block:7px; }
+.desk-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.desk-actions :is(select,button) { height:32px; border-radius:6px; }
+.desk-actions select { width:clamp(155px,17vw,320px); }
+.desk-tools > div:last-child { flex-shrink:0; }
+.desk-tools input[type=range] { width:78px; accent-color:#326ce5; }
+.desk-main { flex:1; min-height:0; padding:12px; }
+.desk-split { display:grid; gap:12px; height:100%; grid-template-rows:minmax(0,1fr); }
+.desk-split[data-hide-agent=true] .desk-agent { display:none; }
+.desk-agent > div { border-radius:10px; box-shadow:0 2px 4px #14305205; }
+.desk-status { order:3; background:#fcfdff; border-top:1px solid #d5dfea; font-size:12px; color:#51647a; min-height:32px; gap:12px; flex-wrap:wrap; }
+.desk-notice { position:fixed; bottom:44px; left:50%; transform:translateX(-50%); z-index:80; max-width:720px; padding:11px 18px; border-radius:8px; color:white; background:#15283f; font-size:13px; box-shadow:0 4px 16px #0b193425; overflow-wrap:anywhere; }
+.start-board { display:grid; flex:1; place-items:center; overflow:auto; padding:26px; border:1px solid #d5dfea; border-radius:10px; background:radial-gradient(ellipse at center,#f8fbff 20%,transparent 85%), radial-gradient(#cbd7e5 .85px,transparent 1px) 0 0/18px 18px,#f8fafd; }
+.start-content { text-align:center; width:min(100%,680px); }
+.start-emblem { background:#e2edff; box-shadow:inset 0 0 0 1px #c7dbfa; color:#205dd0; width:60px; height:60px; margin:0 auto 18px; display:grid; place-items:center; border-radius:16px; }
+.start-content h1 { font-size:25px; font-weight:650; }
+.start-content p { color:#52657e; margin-top:8px; font-size:14px; }
+.start-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:30px 0 12px; text-align:left; }
+.start-actions button { text-align:left; background:white; padding:20px 17px; border-radius:10px; box-shadow:0 3px 8px #0f234408; }
+.start-actions button:hover { background:#f1f6ff; border-color:#699bed; }
+.start-actions button:nth-child(2) { order:-1; }
+.start-actions svg { color:#1d64dd; width:23px; height:23px; margin-bottom:18px; }
+.start-actions button:first-child svg { color:#088874; }
+.start-actions button:last-child svg { color:#6a55c6; }

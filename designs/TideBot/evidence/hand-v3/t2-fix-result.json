@@ -1,0 +1,70 @@
+{
+  "log": {
+    "deletedLines": 38,
+    "deletedVias": 6,
+    "createdLines": 18,
+    "createdVias": 2
+  },
+  "saved": true,
+  "ratlines": 1,
+  "ratsItems": [
+    {
+      "net": "GND",
+      "x1": 22.81,
+      "y1": 9.58,
+      "x2": 26.4,
+      "y2": 10.65
+    }
+  ],
+  "drcCount": 5,
+  "drc": [
+    {
+      "type": "Other Spacing",
+      "rule": "otherClearance",
+      "x": 27.9,
+      "y": 11.26,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Device",
+      "o2t": "Device"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.4,
+      "y": 8.4,
+      "d": 0,
+      "c": 0.01,
+      "o1t": "Track",
+      "o2t": "Track"
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.1,
+      "y": 7.78,
+      "d": 0.003,
+      "c": 0.015,
+      "o1t": "Track",
+      "o2t": "SMD Pad"
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 22.81,
+      "y": 9.58,
+      "d": 0,
+      "c": 0,
+      "o1t": "Via"
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 26.4,
+      "y": 10.65,
+      "d": 0,
+      "c": 0,
+      "o1t": "SMD Pad"
+    }
+  ]
+}

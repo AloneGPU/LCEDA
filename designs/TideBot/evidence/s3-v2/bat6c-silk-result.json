@@ -1,0 +1,14 @@
+{
+  "report": {
+    "deletedStrings": 61,
+    "createdStrings": 61,
+    "strCollisions": [],
+    "desMoved": 67,
+    "desCollisionsRemaining": 2,
+    "desUnresolved": [],
+    "hiddenSmall": 0
+  },
+  "saved": true,
+  "ratlines": 0,
+  "safeCount": 0
+}

@@ -1,0 +1,203 @@
+{
+  "ok": true,
+  "id": "a92ee231-ce71-48d4-b356-c2520385dde9",
+  "size": [
+    59.6,
+    65.59,
+    23.9
+  ],
+  "solids": 2,
+  "spec": {
+    "presetId": "desktop_instrument",
+    "presetName": "桌面仪表 / 开发板保护壳",
+    "purposeText": "桌面电子宠物 TideBot 外壳（54x60mm），顶盖居中开孔适配 1.54寸 ST7789 IPS 屏幕（显示区 27.72x27.72mm，排针侧高 11.30mm），底部 Type-C 接口与 PH2.0 锂电池座，左侧外接咪头 J5 与 ESP32-S3 天线净空，右侧 CH340N 4P 调试排针 J7、按键 SW1/SW2 与触摸电极 E1，顶部扩展排针 J3/J4",
+    "projectName": "TideBot-S3-v2-Bat-CH340",
+    "board": {
+      "widthMm": 54,
+      "heightMm": 59.99,
+      "thicknessMm": 1.6,
+      "source": "live_project"
+    },
+    "outer": {
+      "lengthXMm": 59.6,
+      "widthYMm": 65.59,
+      "totalHeightZMm": 23.9,
+      "baseHeightZMm": 22.1,
+      "lidHeightZMm": 4.2
+    },
+    "inner": {
+      "cavityXMm": 55.6,
+      "cavityYMm": 61.59,
+      "cavityZMm": 20.1,
+      "bottomHeadroomMm": 4,
+      "topHeadroomMm": 14.5
+    },
+    "params": {
+      "wallMm": 2,
+      "bottomMm": 2,
+      "topMm": 1.8,
+      "clearanceMm": 0.8,
+      "mountingEars": false,
+      "ventSlots": true,
+      "sealLip": true,
+      "channelCount": 0,
+      "channelWidthMm": 7.5,
+      "channelHeightMm": 9,
+      "lidStyle": "screw_lip"
+    },
+    "mountingHoles": [
+      {
+        "xMm": 4.32,
+        "yMm": 4.8,
+        "holeDiaMm": 3,
+        "bossOuterDiaMm": 6,
+        "source": "corner_default"
+      },
+      {
+        "xMm": 49.68,
+        "yMm": 4.8,
+        "holeDiaMm": 3,
+        "bossOuterDiaMm": 6,
+        "source": "corner_default"
+      },
+      {
+        "xMm": 4.32,
+        "yMm": 55.19,
+        "holeDiaMm": 3,
+        "bossOuterDiaMm": 6,
+        "source": "corner_default"
+      },
+      {
+        "xMm": 49.68,
+        "yMm": 55.19,
+        "holeDiaMm": 3,
+        "bossOuterDiaMm": 6,
+        "source": "corner_default"
+      }
+    ],
+    "cutouts": [
+      {
+        "id": "cut-D1",
+        "label": "D1 (USB)",
+        "side": "front",
+        "offsetMm": 24.41,
+        "widthMm": 11,
+        "heightMm": 5.2,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J3",
+        "label": "J3",
+        "side": "back",
+        "offsetMm": 35.99,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J4",
+        "label": "J4",
+        "side": "back",
+        "offsetMm": 18.01,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-SW1",
+        "label": "SW1",
+        "side": "right",
+        "offsetMm": 31.8,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J2",
+        "label": "J2",
+        "side": "back",
+        "offsetMm": 27,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J5",
+        "label": "J5",
+        "side": "left",
+        "offsetMm": 14,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J6",
+        "label": "J6",
+        "side": "front",
+        "offsetMm": 12.6,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      },
+      {
+        "id": "cut-J7",
+        "label": "J7",
+        "side": "right",
+        "offsetMm": 13.21,
+        "widthMm": 7,
+        "heightMm": 7.5,
+        "zBottomMm": 5.2,
+        "source": "auto_pcb"
+      }
+    ],
+    "bomFasteners": [
+      {
+        "item": "M3 × 6mm 自攻螺丝或热熔铜螺母",
+        "qty": 4,
+        "note": "用于固定 PCB 到内部支撑柱"
+      },
+      {
+        "item": "M3 × 10mm 沉头螺丝",
+        "qty": 4,
+        "note": "用于锁紧上盖与四角螺柱"
+      }
+    ],
+    "printEstimate": {
+      "recommendedMaterial": "PLA+ / PETG",
+      "estimatedVolumeCm3": 24.6,
+      "estimatedWeightGrams": 20.9,
+      "estimatedPrintMinutes": 79,
+      "supportsNeeded": false,
+      "orientationTip": "底壳底面贴热床直接打印；上盖翻转 180°（顶面朝下）平放打印，无需大面积支撑。"
+    },
+    "engineeringNotes": [
+      "用户显式选择用途预设：桌面仪表",
+      "已自动识别 8 个板边接插件并生成对应外壳开口（D1 (USB)、J3、J4、SW1、J2、J5、J6、J7）。",
+      "PCB 未显式标注安装孔，已在四角默认布置 4 根 M3 内支撑定位柱。",
+      "外包络尺寸：59.6 × 65.59 × 23.9 mm（含盖板厚度 1.8 mm）。",
+      "内部净空：55.6 × 61.59 × 20.1 mm（板底预留 4 mm + PCB 1.6 mm + 板顶 14.5 mm）。",
+      "上盖带 2.4 mm 内嵌止口（0.25 mm 装配间隙），装配对位稳固且可加装硅胶条。",
+      "所有开口均按实测 PCB 板边器件自动推算，3D 打印前建议核对实际接插件伸出长度与公差。"
+    ]
+  },
+  "triangleCounts": {
+    "base": 2824,
+    "lid": 60,
+    "preview": 2884
+  },
+  "urls": {
+    "preview.stl": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/preview.stl",
+    "base.stl": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/base.stl",
+    "lid.stl": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/lid.stl",
+    "enclosure.scad": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/enclosure.scad",
+    "enclosure_build123d.py": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/enclosure_build123d.py",
+    "spec.json": "/api/cad/a92ee231-ce71-48d4-b356-c2520385dde9/spec.json"
+  }
+}

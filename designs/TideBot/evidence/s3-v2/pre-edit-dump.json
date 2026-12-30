@@ -1,0 +1,3211 @@
+{
+  "project": {
+    "name": "AloneZ/robot",
+    "uuid": "e62d3a55a0bd40afa99c1502b3ee01c5"
+  },
+  "pages": [
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "a7436190ab6ceadb",
+      "pageName": "01 USB与稳压电源"
+    },
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "7c9aa9e8017da5ee",
+      "pageName": "02 ESP32与下载扩展"
+    },
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "69aa70f87fdf9157",
+      "pageName": "03 显示触摸与运动"
+    }
+  ],
+  "libInfo": [
+    {
+      "lcsc": "C78988",
+      "name": "SY8089AAAC",
+      "uuid": "8cfd65b3cdf844cdadfefd57318dcba1",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    },
+    {
+      "lcsc": "C2687116",
+      "name": "USBLC6-2SC6",
+      "uuid": "1e5e214711544da8ba71fb2137ae703f",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    },
+    {
+      "lcsc": "C19274408",
+      "name": "SC7A20HTR",
+      "uuid": "4f0fa9fd5627444bbc2ec53e02f4b9fc",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    },
+    {
+      "lcsc": "C25803",
+      "name": "0603WAF1003T5E",
+      "uuid": "40ff282b3d594c33b798d1707d8406cb",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    },
+    {
+      "lcsc": "C31850",
+      "name": "0603WAF2202T5E",
+      "uuid": "dae1a5d4e3554561babbb6745e7d62d9",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    },
+    {
+      "lcsc": "C305171",
+      "name": "SWPA4020S2R2NT",
+      "uuid": "9323e47d05fd4e18b363f349a15f74da",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pkg": "",
+      "manufacturerId": ""
+    }
+  ],
+  "pageDumps": [
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "a7436190ab6ceadb",
+      "pageName": "01 USB与稳压电源",
+      "compCount": 11,
+      "wireCount": 36,
+      "comps": [
+        {
+          "pid": "2c34fb3854b4742d",
+          "name": "",
+          "subType": "sheet",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "net": "",
+          "pins": []
+        },
+        {
+          "pid": "bd640ca687e245db",
+          "des": "J1",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 210,
+          "y": 530,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "A1B12",
+              "name": "GND",
+              "x": 175,
+              "y": 585,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "A4B9",
+              "name": "VBUS",
+              "x": 175,
+              "y": 575,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "B8",
+              "name": "SBU2",
+              "x": 175,
+              "y": 565,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "A5",
+              "name": "CC1",
+              "x": 175,
+              "y": 555,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "B7",
+              "name": "DN2",
+              "x": 175,
+              "y": 545,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "A6",
+              "name": "DP1",
+              "x": 175,
+              "y": 535,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "A7",
+              "name": "DN1",
+              "x": 175,
+              "y": 525,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "B6",
+              "name": "DP2",
+              "x": 175,
+              "y": 515,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "A8",
+              "name": "SBU1",
+              "x": 175,
+              "y": 505,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "B5",
+              "name": "CC2",
+              "x": 175,
+              "y": 495,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "B4A9",
+              "name": "VBUS",
+              "x": 175,
+              "y": 485,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "B1A12",
+              "name": "GND",
+              "x": 175,
+              "y": 475,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "EH",
+              "x": 245,
+              "y": 505,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "EH",
+              "x": 245,
+              "y": 495,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "EH",
+              "x": 245,
+              "y": 485,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "EH",
+              "x": 245,
+              "y": 475,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "923aed57b9459774",
+          "des": "F1",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 400,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 420,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 380,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "3a8ca781d6350dcb",
+          "des": "R1",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 180,
+          "y": 340,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 200,
+              "y": 340,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 160,
+              "y": 340,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a958d2bb27da2436",
+          "des": "R2",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 400,
+          "y": 340,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 420,
+              "y": 340,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 380,
+              "y": 340,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "2653aca8ff248ec7",
+          "des": "U2",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 720,
+          "y": 540,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "FB",
+              "x": 685,
+              "y": 550,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "EN",
+              "x": 685,
+              "y": 540,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "VIN",
+              "x": 685,
+              "y": 530,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "GND",
+              "x": 755,
+              "y": 530,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "5",
+              "name": "SW",
+              "x": 755,
+              "y": 540,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "6",
+              "name": "BST",
+              "x": 755,
+              "y": 550,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "6569f32ff5377855",
+          "des": "C1",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 970,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 950,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 990,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "f7fe05610df2a5f1",
+          "des": "L1",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 970,
+          "y": 490,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 990,
+              "y": 490,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 950,
+              "y": 490,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "745c2674bf4881f6",
+          "des": "C2",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 660,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 660,
+              "y": 350,
+              "rot": 90,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 660,
+              "y": 310,
+              "rot": 270,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "0b5e2d202c813b50",
+          "des": "C3",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 830,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 850,
+              "y": 330,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 810,
+              "y": 330,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a6a47d44bba8b722",
+          "des": "C4",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 1000,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 1020,
+              "y": 330,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 980,
+              "y": 330,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        }
+      ],
+      "wires": [
+        {
+          "pid": "ffdb48dedfc21239",
+          "net": "GND",
+          "line": [
+            115,
+            585,
+            175,
+            585
+          ]
+        },
+        {
+          "pid": "34a792ea27c3f42a",
+          "net": "VBUS",
+          "line": [
+            115,
+            575,
+            175,
+            575
+          ]
+        },
+        {
+          "pid": "ab906169b4f1c67d",
+          "net": "CC1",
+          "line": [
+            115,
+            555,
+            175,
+            555
+          ]
+        },
+        {
+          "pid": "4f2499f5ede3ebbf",
+          "net": "D-",
+          "line": [
+            115,
+            545,
+            175,
+            545
+          ]
+        },
+        {
+          "pid": "b47706b9ffb35ef8",
+          "net": "D+",
+          "line": [
+            115,
+            535,
+            175,
+            535
+          ]
+        },
+        {
+          "pid": "4076619f48ceb0d3",
+          "net": "D-",
+          "line": [
+            115,
+            525,
+            175,
+            525
+          ]
+        },
+        {
+          "pid": "9b0e675e70a85d56",
+          "net": "D+",
+          "line": [
+            115,
+            515,
+            175,
+            515
+          ]
+        },
+        {
+          "pid": "edd1eac94d937c42",
+          "net": "CC2",
+          "line": [
+            115,
+            495,
+            175,
+            495
+          ]
+        },
+        {
+          "pid": "4a01458cd4d24b5d",
+          "net": "VBUS",
+          "line": [
+            115,
+            485,
+            175,
+            485
+          ]
+        },
+        {
+          "pid": "ddb0ee853be7db58",
+          "net": "GND",
+          "line": [
+            115,
+            475,
+            175,
+            475
+          ]
+        },
+        {
+          "pid": "b429da10d025da0f",
+          "net": "GND",
+          "line": [
+            305,
+            505,
+            245,
+            505
+          ]
+        },
+        {
+          "pid": "23cf99080b64568e",
+          "net": "GND",
+          "line": [
+            305,
+            495,
+            245,
+            495
+          ]
+        },
+        {
+          "pid": "2f3d32dafc2c05e6",
+          "net": "GND",
+          "line": [
+            305,
+            485,
+            245,
+            485
+          ]
+        },
+        {
+          "pid": "f955bf128905e2a1",
+          "net": "GND",
+          "line": [
+            305,
+            475,
+            245,
+            475
+          ]
+        },
+        {
+          "pid": "5a0c7e20737884c2",
+          "net": "VIN5",
+          "line": [
+            470,
+            630,
+            420,
+            630
+          ]
+        },
+        {
+          "pid": "6d4c8fd848119aff",
+          "net": "VBUS",
+          "line": [
+            330,
+            630,
+            380,
+            630
+          ]
+        },
+        {
+          "pid": "60133b80bf205945",
+          "net": "GND",
+          "line": [
+            250,
+            340,
+            200,
+            340
+          ]
+        },
+        {
+          "pid": "3b3ac0c6569b7cf8",
+          "net": "CC1",
+          "line": [
+            110,
+            340,
+            160,
+            340
+          ]
+        },
+        {
+          "pid": "bfdf8c96d28c4d7f",
+          "net": "GND",
+          "line": [
+            470,
+            340,
+            420,
+            340
+          ]
+        },
+        {
+          "pid": "b033063b462b17c0",
+          "net": "CC2",
+          "line": [
+            330,
+            340,
+            380,
+            340
+          ]
+        },
+        {
+          "pid": "9d3a1525f98c4d61",
+          "net": "3V3",
+          "line": [
+            635,
+            550,
+            685,
+            550
+          ]
+        },
+        {
+          "pid": "c62d1ccfd6b402c1",
+          "net": "VIN5",
+          "line": [
+            635,
+            540,
+            685,
+            540
+          ]
+        },
+        {
+          "pid": "9cdfd3bb41f48d7f",
+          "net": "VIN5",
+          "line": [
+            635,
+            530,
+            685,
+            530
+          ]
+        },
+        {
+          "pid": "817c47f22d6f9271",
+          "net": "GND",
+          "line": [
+            805,
+            530,
+            755,
+            530
+          ]
+        },
+        {
+          "pid": "f31c8d7dd07e908c",
+          "net": "SW",
+          "line": [
+            805,
+            540,
+            755,
+            540
+          ]
+        },
+        {
+          "pid": "b2b1921c8e5d4c73",
+          "net": "BST",
+          "line": [
+            805,
+            550,
+            755,
+            550
+          ]
+        },
+        {
+          "pid": "550ea7049bbe89c5",
+          "net": "BST",
+          "line": [
+            905,
+            630,
+            950,
+            630
+          ]
+        },
+        {
+          "pid": "721250b7e731a545",
+          "net": "SW",
+          "line": [
+            1035,
+            630,
+            990,
+            630
+          ]
+        },
+        {
+          "pid": "92aa2d769b70997e",
+          "net": "3V3",
+          "line": [
+            1035,
+            490,
+            990,
+            490
+          ]
+        },
+        {
+          "pid": "b57a642364170367",
+          "net": "SW",
+          "line": [
+            905,
+            490,
+            950,
+            490
+          ]
+        },
+        {
+          "pid": "68ac1452247d1bbc",
+          "net": "GND",
+          "line": [
+            660,
+            380,
+            660,
+            350,
+            615,
+            380,
+            660,
+            380
+          ]
+        },
+        {
+          "pid": "170ba7a31f0798fd",
+          "net": "VIN5",
+          "line": [
+            660,
+            280,
+            660,
+            310,
+            615,
+            280,
+            660,
+            280
+          ]
+        },
+        {
+          "pid": "3c692d133e0a5790",
+          "net": "GND",
+          "line": [
+            895,
+            330,
+            850,
+            330
+          ]
+        },
+        {
+          "pid": "a9fdbeaaa34f4261",
+          "net": "3V3",
+          "line": [
+            765,
+            330,
+            810,
+            330
+          ]
+        },
+        {
+          "pid": "0606b2b7cde52a1a",
+          "net": "GND",
+          "line": [
+            1065,
+            330,
+            1020,
+            330
+          ]
+        },
+        {
+          "pid": "1b5a423edc042806",
+          "net": "3V3",
+          "line": [
+            935,
+            330,
+            980,
+            330
+          ]
+        }
+      ]
+    },
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "7c9aa9e8017da5ee",
+      "pageName": "02 ESP32与下载扩展",
+      "compCount": 14,
+      "wireCount": 50,
+      "comps": [
+        {
+          "pid": "07f5538bf0b16acb",
+          "name": "",
+          "subType": "sheet",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "net": "",
+          "pins": []
+        },
+        {
+          "pid": "5e181cc40ea684a3",
+          "des": "R8",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 180,
+          "y": 350,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 200,
+              "y": 350,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 160,
+              "y": 350,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "3432943b9772c978",
+          "des": "R9",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 440,
+          "y": 350,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 460,
+              "y": 350,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 420,
+              "y": 350,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "7cfbfa0ddb152952",
+          "des": "C5",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 680,
+          "y": 550,
+          "rot": 270,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 700,
+              "y": 550,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 660,
+              "y": 550,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "e22ac51011721abe",
+          "des": "C6",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 680,
+          "y": 470,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 660,
+              "y": 470,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 700,
+              "y": 470,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "92ca21378a7accba",
+          "des": "R3",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 680,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 700,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 660,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "e6eb6f204c5fc9ad",
+          "des": "C7",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 840,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 860,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 820,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a6ffd7e15a4f1eca",
+          "des": "SW1",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 1010,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "B",
+              "x": 1030,
+              "y": 640,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "A",
+              "x": 990,
+              "y": 640,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "D",
+              "x": 1030,
+              "y": 610,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "C",
+              "x": 990,
+              "y": 610,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "527d4c9f5cb3713b",
+          "des": "R5",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 840,
+          "y": 550,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 860,
+              "y": 550,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 820,
+              "y": 550,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "80a020a3dd819ca6",
+          "des": "SW2",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 1010,
+          "y": 550,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "B",
+              "x": 1030,
+              "y": 560,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "A",
+              "x": 990,
+              "y": 560,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "D",
+              "x": 1030,
+              "y": 530,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "C",
+              "x": 990,
+              "y": 530,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "70dc507e17150997",
+          "des": "R7",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 840,
+          "y": 470,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 860,
+              "y": 470,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 820,
+              "y": 470,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "3a9398fd6c7fa7a1",
+          "des": "J3",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 730,
+          "y": 300,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 710,
+              "y": 315,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 710,
+              "y": 305,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "3",
+              "x": 710,
+              "y": 295,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "4",
+              "x": 710,
+              "y": 285,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "8363bb3ef003fe9b",
+          "des": "J4",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 960,
+          "y": 300,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 940,
+              "y": 315,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 940,
+              "y": 305,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "3",
+              "x": 940,
+              "y": 295,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "4",
+              "x": 940,
+              "y": 285,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "220d9f56e53affe0",
+          "des": "U1",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 310,
+          "y": 550,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "GND",
+              "x": 225,
+              "y": 595,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "3V3",
+              "x": 225,
+              "y": 585,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "EN",
+              "x": 225,
+              "y": 575,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "IO4",
+              "x": 225,
+              "y": 565,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "5",
+              "name": "IO5",
+              "x": 225,
+              "y": 555,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "6",
+              "name": "IO6",
+              "x": 225,
+              "y": 545,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "7",
+              "name": "IO7",
+              "x": 225,
+              "y": 535,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "8",
+              "name": "IO15",
+              "x": 225,
+              "y": 525,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "9",
+              "name": "IO16",
+              "x": 225,
+              "y": 515,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "10",
+              "name": "IO17",
+              "x": 225,
+              "y": 505,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "11",
+              "name": "IO18",
+              "x": 225,
+              "y": 495,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "12",
+              "name": "IO8",
+              "x": 225,
+              "y": 485,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "13",
+              "name": "IO19",
+              "x": 225,
+              "y": 475,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "14",
+              "name": "IO20",
+              "x": 225,
+              "y": 465,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "15",
+              "name": "IO3",
+              "x": 260,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "16",
+              "name": "IO46",
+              "x": 270,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "17",
+              "name": "IO9",
+              "x": 280,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "18",
+              "name": "IO10",
+              "x": 290,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "19",
+              "name": "IO11",
+              "x": 300,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "20",
+              "name": "IO12",
+              "x": 310,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "21",
+              "name": "IO13",
+              "x": 320,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "22",
+              "name": "IO14",
+              "x": 330,
+              "y": 410,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "23",
+              "name": "IO21",
+              "x": 340,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "24",
+              "name": "IO47",
+              "x": 350,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "25",
+              "name": "IO48",
+              "x": 360,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "26",
+              "name": "IO45",
+              "x": 370,
+              "y": 410,
+              "rot": 270,
+              "noConnect": true
+            },
+            {
+              "num": "27",
+              "name": "IO0",
+              "x": 395,
+              "y": 465,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "28",
+              "name": "IO35",
+              "x": 395,
+              "y": 475,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "29",
+              "name": "IO36",
+              "x": 395,
+              "y": 485,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "30",
+              "name": "IO37",
+              "x": 395,
+              "y": 495,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "31",
+              "name": "IO38",
+              "x": 395,
+              "y": 505,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "32",
+              "name": "IO39",
+              "x": 395,
+              "y": 515,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "33",
+              "name": "IO40",
+              "x": 395,
+              "y": 525,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "34",
+              "name": "IO41",
+              "x": 395,
+              "y": 535,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "35",
+              "name": "IO42",
+              "x": 395,
+              "y": 545,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "36",
+              "name": "RXD0",
+              "x": 395,
+              "y": 555,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "37",
+              "name": "TXD0",
+              "x": 395,
+              "y": 565,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "38",
+              "name": "IO2",
+              "x": 395,
+              "y": 575,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "39",
+              "name": "IO1",
+              "x": 395,
+              "y": 585,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "40",
+              "name": "GND",
+              "x": 395,
+              "y": 595,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "41",
+              "name": "GND",
+              "x": 395,
+              "y": 610,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        }
+      ],
+      "wires": [
+        {
+          "pid": "398401e83bbc4e2c",
+          "net": "USB_DM",
+          "line": [
+            250,
+            350,
+            200,
+            350
+          ]
+        },
+        {
+          "pid": "8abef16ad70074ae",
+          "net": "D-",
+          "line": [
+            110,
+            350,
+            160,
+            350
+          ]
+        },
+        {
+          "pid": "1162cff083c8b71f",
+          "net": "USB_DP",
+          "line": [
+            510,
+            350,
+            460,
+            350
+          ]
+        },
+        {
+          "pid": "ef0339b7b55d3072",
+          "net": "D+",
+          "line": [
+            370,
+            350,
+            420,
+            350
+          ]
+        },
+        {
+          "pid": "d7cbafd2ab51880f",
+          "net": "EN",
+          "line": [
+            745,
+            630,
+            700,
+            630
+          ]
+        },
+        {
+          "pid": "c4394be9dd4e912a",
+          "net": "3V3",
+          "line": [
+            615,
+            630,
+            660,
+            630
+          ]
+        },
+        {
+          "pid": "b8fc9b9fa21fbaad",
+          "net": "GND",
+          "line": [
+            905,
+            630,
+            860,
+            630
+          ]
+        },
+        {
+          "pid": "192d759f04246a44",
+          "net": "EN",
+          "line": [
+            775,
+            630,
+            820,
+            630
+          ]
+        },
+        {
+          "pid": "5c10327392942e54",
+          "net": "EN",
+          "line": [
+            1075,
+            640,
+            1030,
+            640
+          ]
+        },
+        {
+          "pid": "0a4f2be983d0fbed",
+          "net": "EN",
+          "line": [
+            945,
+            640,
+            990,
+            640
+          ]
+        },
+        {
+          "pid": "a020a25d18704c94",
+          "net": "GND",
+          "line": [
+            1075,
+            610,
+            1030,
+            610
+          ]
+        },
+        {
+          "pid": "4203214670ffad3c",
+          "net": "GND",
+          "line": [
+            945,
+            610,
+            990,
+            610
+          ]
+        },
+        {
+          "pid": "eef34da8f9ee25ed",
+          "net": "BOOT",
+          "line": [
+            905,
+            550,
+            860,
+            550
+          ]
+        },
+        {
+          "pid": "e02d18934e467628",
+          "net": "3V3",
+          "line": [
+            775,
+            550,
+            820,
+            550
+          ]
+        },
+        {
+          "pid": "a2d83aaea0148e6b",
+          "net": "BOOT",
+          "line": [
+            1075,
+            560,
+            1030,
+            560
+          ]
+        },
+        {
+          "pid": "2a94d5393c94ee3d",
+          "net": "BOOT",
+          "line": [
+            945,
+            560,
+            990,
+            560
+          ]
+        },
+        {
+          "pid": "2bc5d603d07f19b1",
+          "net": "GND",
+          "line": [
+            1075,
+            530,
+            1030,
+            530
+          ]
+        },
+        {
+          "pid": "5653e5af153b11e3",
+          "net": "GND",
+          "line": [
+            945,
+            530,
+            990,
+            530
+          ]
+        },
+        {
+          "pid": "ad54405edaecc118",
+          "net": "LCD_CS",
+          "line": [
+            905,
+            470,
+            860,
+            470
+          ]
+        },
+        {
+          "pid": "9947653eea79a265",
+          "net": "3V3",
+          "line": [
+            775,
+            470,
+            820,
+            470
+          ]
+        },
+        {
+          "pid": "8220c498913457da",
+          "net": "3V3",
+          "line": [
+            640,
+            315,
+            710,
+            315
+          ]
+        },
+        {
+          "pid": "478f1bfcf8f594dc",
+          "net": "GND",
+          "line": [
+            640,
+            305,
+            710,
+            305
+          ]
+        },
+        {
+          "pid": "b2e26491c4ff3a97",
+          "net": "I2C_SDA",
+          "line": [
+            640,
+            295,
+            710,
+            295
+          ]
+        },
+        {
+          "pid": "5c868091f0602925",
+          "net": "I2C_SCL",
+          "line": [
+            640,
+            285,
+            710,
+            285
+          ]
+        },
+        {
+          "pid": "fc5c0233c697a254",
+          "net": "GND",
+          "line": [
+            870,
+            315,
+            940,
+            315
+          ]
+        },
+        {
+          "pid": "0a9625c4a3b5fbe4",
+          "net": "UART_TX",
+          "line": [
+            870,
+            305,
+            940,
+            305
+          ]
+        },
+        {
+          "pid": "1809ef84bbb2ba73",
+          "net": "UART_RX",
+          "line": [
+            870,
+            295,
+            940,
+            295
+          ]
+        },
+        {
+          "pid": "cba04a450f314c3f",
+          "net": "3V3",
+          "line": [
+            870,
+            285,
+            940,
+            285
+          ]
+        },
+        {
+          "pid": "83c7f4c6fe705388",
+          "net": "GND",
+          "line": [
+            145,
+            595,
+            225,
+            595
+          ]
+        },
+        {
+          "pid": "b061820f1019c5ba",
+          "net": "3V3",
+          "line": [
+            145,
+            585,
+            225,
+            585
+          ]
+        },
+        {
+          "pid": "bd5b971606226202",
+          "net": "EN",
+          "line": [
+            145,
+            575,
+            225,
+            575
+          ]
+        },
+        {
+          "pid": "bc7f3fe14524bb4f",
+          "net": "I2C_SDA",
+          "line": [
+            145,
+            565,
+            225,
+            565
+          ]
+        },
+        {
+          "pid": "23f51097d894711e",
+          "net": "I2C_SCL",
+          "line": [
+            145,
+            555,
+            225,
+            555
+          ]
+        },
+        {
+          "pid": "388334795c3bd7f7",
+          "net": "USB_DM",
+          "line": [
+            145,
+            475,
+            225,
+            475
+          ]
+        },
+        {
+          "pid": "5a5f5f2c45e1292b",
+          "net": "USB_DP",
+          "line": [
+            145,
+            465,
+            225,
+            465
+          ]
+        },
+        {
+          "pid": "f729952977d3a033",
+          "net": "LCD_DC",
+          "line": [
+            280,
+            325,
+            280,
+            410
+          ]
+        },
+        {
+          "pid": "d7d6a5c4e3c7ea04",
+          "net": "LCD_CS",
+          "line": [
+            290,
+            325,
+            290,
+            410
+          ]
+        },
+        {
+          "pid": "8730caa706b34664",
+          "net": "SPI_MOSI",
+          "line": [
+            300,
+            325,
+            300,
+            410
+          ]
+        },
+        {
+          "pid": "fa765ab122bccba7",
+          "net": "SPI_SCK",
+          "line": [
+            310,
+            325,
+            310,
+            410
+          ]
+        },
+        {
+          "pid": "920799f835ede710",
+          "net": "LCD_RST",
+          "line": [
+            320,
+            325,
+            320,
+            410
+          ]
+        },
+        {
+          "pid": "03eac80be5e3a353",
+          "net": "TOUCH",
+          "line": [
+            330,
+            325,
+            330,
+            410
+          ]
+        },
+        {
+          "pid": "483bf4eb5883a7e7",
+          "net": "BOOT",
+          "line": [
+            475,
+            465,
+            395,
+            465
+          ]
+        },
+        {
+          "pid": "9842e83ebc7b1b21",
+          "net": "UART_RX",
+          "line": [
+            475,
+            555,
+            395,
+            555
+          ]
+        },
+        {
+          "pid": "774ebf22ce766d0d",
+          "net": "UART_TX",
+          "line": [
+            475,
+            565,
+            395,
+            565
+          ]
+        },
+        {
+          "pid": "6ebd87769e864777",
+          "net": "GND",
+          "line": [
+            475,
+            595,
+            395,
+            595
+          ]
+        },
+        {
+          "pid": "bc4a2e3d9062c049",
+          "net": "GND",
+          "line": [
+            475,
+            610,
+            395,
+            610
+          ]
+        },
+        {
+          "pid": "367f8976d5dc43ce",
+          "net": "GND",
+          "line": [
+            745,
+            550,
+            700,
+            550
+          ]
+        },
+        {
+          "pid": "39f0a33a60130638",
+          "net": "3V3",
+          "line": [
+            615,
+            550,
+            660,
+            550
+          ]
+        },
+        {
+          "pid": "41b1704bf3650c64",
+          "net": "3V3",
+          "line": [
+            615,
+            470,
+            660,
+            470
+          ]
+        },
+        {
+          "pid": "7dcd0e3cd3002996",
+          "net": "GND",
+          "line": [
+            745,
+            470,
+            700,
+            470
+          ]
+        }
+      ]
+    },
+    {
+      "schUuid": "852fb5435902597a",
+      "schName": "Schematic1",
+      "pageUuid": "69aa70f87fdf9157",
+      "pageName": "03 显示触摸与运动",
+      "compCount": 14,
+      "wireCount": 45,
+      "comps": [
+        {
+          "pid": "4f327600c4867a44",
+          "name": "",
+          "subType": "sheet",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "net": "",
+          "pins": []
+        },
+        {
+          "pid": "3999172d44da2560",
+          "des": "U3",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 310,
+          "y": 500,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "VDD_IO",
+              "x": 240,
+              "y": 535,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "NC",
+              "x": 240,
+              "y": 525,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "3",
+              "name": "NC",
+              "x": 240,
+              "y": 515,
+              "rot": 180,
+              "noConnect": true
+            },
+            {
+              "num": "4",
+              "name": "SCL/SPC",
+              "x": 240,
+              "y": 505,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "5",
+              "name": "GND",
+              "x": 240,
+              "y": 495,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "6",
+              "name": "SDA/SDI/SDO",
+              "x": 240,
+              "y": 485,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "7",
+              "name": "SDO/SA0",
+              "x": 240,
+              "y": 475,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "8",
+              "name": "CS",
+              "x": 240,
+              "y": 465,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "9",
+              "name": "INT2",
+              "x": 380,
+              "y": 465,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "10",
+              "name": "RES",
+              "x": 380,
+              "y": 475,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "11",
+              "name": "INT1",
+              "x": 380,
+              "y": 485,
+              "rot": 0,
+              "noConnect": true
+            },
+            {
+              "num": "12",
+              "name": "GND",
+              "x": 380,
+              "y": 495,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "13",
+              "name": "ADC3",
+              "x": 380,
+              "y": 505,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "14",
+              "name": "VDD",
+              "x": 380,
+              "y": 515,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "15",
+              "name": "ADC2",
+              "x": 380,
+              "y": 525,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "16",
+              "name": "ADC1",
+              "x": 380,
+              "y": 535,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "820e9d4a00452b65",
+          "des": "R10",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 180,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 200,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 160,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "e05886143a7b8bc8",
+          "des": "R11",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 440,
+          "y": 630,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 460,
+              "y": 630,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 420,
+              "y": 630,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a96d4795ef7c2c4c",
+          "des": "C8",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 150,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 130,
+              "y": 330,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 170,
+              "y": 330,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "72c34c165d58cf65",
+          "des": "C9",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 310,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 310,
+              "y": 350,
+              "rot": 90,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 310,
+              "y": 310,
+              "rot": 270,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "53021c527ede1d3f",
+          "des": "C10",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 470,
+          "y": 330,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 450,
+              "y": 330,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 490,
+              "y": 330,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "29cf9452e4f86382",
+          "des": "C13",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 990,
+          "y": 650,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "2",
+              "x": 990,
+              "y": 670,
+              "rot": 90,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "1",
+              "x": 990,
+              "y": 630,
+              "rot": 270,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a5f65a2188dc7763",
+          "des": "C14",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 990,
+          "y": 550,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 970,
+              "y": 550,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 1010,
+              "y": 550,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a46c0c59a4ca7ff8",
+          "des": "U4",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 740,
+          "y": 340,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "2",
+              "name": "VS",
+              "x": 680,
+              "y": 340,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "I",
+              "x": 680,
+              "y": 330,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "1",
+              "name": "Q",
+              "x": 680,
+              "y": 350,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "AHLB",
+              "x": 800,
+              "y": 330,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "5",
+              "name": "VDD",
+              "x": 800,
+              "y": 340,
+              "rot": 0,
+              "noConnect": false
+            },
+            {
+              "num": "6",
+              "name": "TOB",
+              "x": 800,
+              "y": 350,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "347e27918f258d2f",
+          "des": "C11",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 980,
+          "y": 350,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 980,
+              "y": 330,
+              "rot": 270,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 980,
+              "y": 370,
+              "rot": 90,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "9e6e29504c2ba2a2",
+          "des": "C12",
+          "name": "={Value}",
+          "subType": "part",
+          "x": 740,
+          "y": 260,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 720,
+              "y": 260,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 760,
+              "y": 260,
+              "rot": 0,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a360fdb8796e4dcc",
+          "des": "J2",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 760,
+          "y": 600,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 740,
+              "y": 635,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "2",
+              "name": "2",
+              "x": 740,
+              "y": 625,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "3",
+              "name": "3",
+              "x": 740,
+              "y": 615,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "4",
+              "name": "4",
+              "x": 740,
+              "y": 605,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "5",
+              "name": "5",
+              "x": 740,
+              "y": 595,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "6",
+              "name": "6",
+              "x": 740,
+              "y": 585,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "7",
+              "name": "7",
+              "x": 740,
+              "y": 575,
+              "rot": 180,
+              "noConnect": false
+            },
+            {
+              "num": "8",
+              "name": "8",
+              "x": 740,
+              "y": 565,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        },
+        {
+          "pid": "a4b5cfc8c0ea9a67",
+          "des": "E1",
+          "name": "={Manufacturer Part}",
+          "subType": "part",
+          "x": 975,
+          "y": 260,
+          "rot": 0,
+          "net": "",
+          "pins": [
+            {
+              "num": "1",
+              "name": "1",
+              "x": 960,
+              "y": 260,
+              "rot": 180,
+              "noConnect": false
+            }
+          ]
+        }
+      ],
+      "wires": [
+        {
+          "pid": "f1c0ba899042d066",
+          "net": "3V3",
+          "line": [
+            170,
+            535,
+            240,
+            535
+          ]
+        },
+        {
+          "pid": "d5b99ac821cd586a",
+          "net": "I2C_SCL",
+          "line": [
+            170,
+            505,
+            240,
+            505
+          ]
+        },
+        {
+          "pid": "0dbfdf6ef1f98f62",
+          "net": "GND",
+          "line": [
+            170,
+            495,
+            240,
+            495
+          ]
+        },
+        {
+          "pid": "c12e1ba2d5aee2cf",
+          "net": "I2C_SDA",
+          "line": [
+            170,
+            485,
+            240,
+            485
+          ]
+        },
+        {
+          "pid": "ac6faa5186421008",
+          "net": "GND",
+          "line": [
+            170,
+            475,
+            240,
+            475
+          ]
+        },
+        {
+          "pid": "052a78a31b33f78b",
+          "net": "3V3",
+          "line": [
+            170,
+            465,
+            240,
+            465
+          ]
+        },
+        {
+          "pid": "4f8d777249434d17",
+          "net": "GND",
+          "line": [
+            450,
+            475,
+            380,
+            475
+          ]
+        },
+        {
+          "pid": "18cbb11374ab50bd",
+          "net": "GND",
+          "line": [
+            450,
+            495,
+            380,
+            495
+          ]
+        },
+        {
+          "pid": "55b62f4a757f0d71",
+          "net": "GND",
+          "line": [
+            450,
+            505,
+            380,
+            505
+          ]
+        },
+        {
+          "pid": "a60fc468606e0112",
+          "net": "3V3",
+          "line": [
+            450,
+            515,
+            380,
+            515
+          ]
+        },
+        {
+          "pid": "11ac0f7892a9be63",
+          "net": "GND",
+          "line": [
+            450,
+            525,
+            380,
+            525
+          ]
+        },
+        {
+          "pid": "924157a9903e356e",
+          "net": "GND",
+          "line": [
+            450,
+            535,
+            380,
+            535
+          ]
+        },
+        {
+          "pid": "b393bfeb9223bdd5",
+          "net": "I2C_SDA",
+          "line": [
+            250,
+            630,
+            200,
+            630
+          ]
+        },
+        {
+          "pid": "b1ee7bae19a5d3ec",
+          "net": "3V3",
+          "line": [
+            110,
+            630,
+            160,
+            630
+          ]
+        },
+        {
+          "pid": "b932c64ef0814888",
+          "net": "I2C_SCL",
+          "line": [
+            510,
+            630,
+            460,
+            630
+          ]
+        },
+        {
+          "pid": "e27646fd393c9a06",
+          "net": "3V3",
+          "line": [
+            370,
+            630,
+            420,
+            630
+          ]
+        },
+        {
+          "pid": "64bbfb3f2600031b",
+          "net": "3V3",
+          "line": [
+            85,
+            330,
+            130,
+            330
+          ]
+        },
+        {
+          "pid": "ef591051d8b39aab",
+          "net": "GND",
+          "line": [
+            215,
+            330,
+            170,
+            330
+          ]
+        },
+        {
+          "pid": "0aa5d618b0230c12",
+          "net": "GND",
+          "line": [
+            310,
+            380,
+            310,
+            350,
+            265,
+            380,
+            310,
+            380
+          ]
+        },
+        {
+          "pid": "9c9355e14670e61b",
+          "net": "3V3",
+          "line": [
+            310,
+            280,
+            310,
+            310,
+            265,
+            280,
+            310,
+            280
+          ]
+        },
+        {
+          "pid": "b35f90234f307080",
+          "net": "3V3",
+          "line": [
+            405,
+            330,
+            450,
+            330
+          ]
+        },
+        {
+          "pid": "3238e11a0e91be44",
+          "net": "GND",
+          "line": [
+            535,
+            330,
+            490,
+            330
+          ]
+        },
+        {
+          "pid": "143c6dbf2efcf225",
+          "net": "3V3",
+          "line": [
+            670,
+            635,
+            740,
+            635
+          ]
+        },
+        {
+          "pid": "1f964f2a9440fbb9",
+          "net": "GND",
+          "line": [
+            670,
+            625,
+            740,
+            625
+          ]
+        },
+        {
+          "pid": "3a2b4d53ba20a4c8",
+          "net": "SPI_MOSI",
+          "line": [
+            670,
+            615,
+            740,
+            615
+          ]
+        },
+        {
+          "pid": "84ff576bb21d5da2",
+          "net": "SPI_SCK",
+          "line": [
+            670,
+            605,
+            740,
+            605
+          ]
+        },
+        {
+          "pid": "37f4815e284a3908",
+          "net": "LCD_CS",
+          "line": [
+            670,
+            595,
+            740,
+            595
+          ]
+        },
+        {
+          "pid": "2833c7e163f6eb8c",
+          "net": "LCD_DC",
+          "line": [
+            670,
+            585,
+            740,
+            585
+          ]
+        },
+        {
+          "pid": "8b8bc8e94eed6cfb",
+          "net": "LCD_RST",
+          "line": [
+            670,
+            575,
+            740,
+            575
+          ]
+        },
+        {
+          "pid": "9c4cb542b9ff5399",
+          "net": "3V3",
+          "line": [
+            670,
+            565,
+            740,
+            565
+          ]
+        },
+        {
+          "pid": "2cfdc55e36c94a65",
+          "net": "GND",
+          "line": [
+            990,
+            700,
+            990,
+            670,
+            945,
+            700,
+            990,
+            700
+          ]
+        },
+        {
+          "pid": "9d01b3cd3eb7c68a",
+          "net": "3V3",
+          "line": [
+            990,
+            600,
+            990,
+            630,
+            945,
+            600,
+            990,
+            600
+          ]
+        },
+        {
+          "pid": "48f244f155c5686d",
+          "net": "3V3",
+          "line": [
+            925,
+            550,
+            970,
+            550
+          ]
+        },
+        {
+          "pid": "3ff56df9bb642753",
+          "net": "GND",
+          "line": [
+            1055,
+            550,
+            1010,
+            550
+          ]
+        },
+        {
+          "pid": "846a68368551d080",
+          "net": "GND",
+          "line": [
+            635,
+            340,
+            680,
+            340
+          ]
+        },
+        {
+          "pid": "2203c9ee368d37ad",
+          "net": "SENSE",
+          "line": [
+            635,
+            330,
+            680,
+            330
+          ]
+        },
+        {
+          "pid": "df3d81a2ebc3971e",
+          "net": "TOUCH",
+          "line": [
+            635,
+            350,
+            680,
+            350
+          ]
+        },
+        {
+          "pid": "4abbd4be52317438",
+          "net": "GND",
+          "line": [
+            845,
+            330,
+            800,
+            330
+          ]
+        },
+        {
+          "pid": "5e746ac54a954c8c",
+          "net": "3V3",
+          "line": [
+            845,
+            340,
+            800,
+            340
+          ]
+        },
+        {
+          "pid": "34c7d0bb17237fda",
+          "net": "GND",
+          "line": [
+            845,
+            350,
+            800,
+            350
+          ]
+        },
+        {
+          "pid": "290f649b1a2e4ae0",
+          "net": "SENSE",
+          "line": [
+            980,
+            300,
+            980,
+            330,
+            935,
+            300,
+            980,
+            300
+          ]
+        },
+        {
+          "pid": "74ecb006b7a4fc0a",
+          "net": "GND",
+          "line": [
+            980,
+            400,
+            980,
+            370,
+            935,
+            400,
+            980,
+            400
+          ]
+        },
+        {
+          "pid": "6d9655653915b520",
+          "net": "3V3",
+          "line": [
+            670,
+            260,
+            720,
+            260
+          ]
+        },
+        {
+          "pid": "e745b85c0045e69e",
+          "net": "GND",
+          "line": [
+            810,
+            260,
+            760,
+            260
+          ]
+        },
+        {
+          "pid": "79fb19db19603929",
+          "net": "SENSE",
+          "line": [
+            910,
+            260,
+            960,
+            260
+          ]
+        }
+      ]
+    }
+  ],
+  "txCapable": false,
+  "schApiMethods": [],
+  "wireApiMethods": [],
+  "netFlagMethods": [
+    "netFlagComponentUuid_Power",
+    "netFlagComponentUuid_Ground",
+    "netFlagComponentUuid_AnalogGround",
+    "netFlagComponentUuid_ProtectGround",
+    "netPortComponentUuid_IN",
+    "netPortComponentUuid_OUT",
+    "netPortComponentUuid_BI",
+    "shortCircuitFlagComponentUuid"
+  ]
+}

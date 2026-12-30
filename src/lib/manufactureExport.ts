@@ -8,9 +8,23 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import JSZip from 'jszip';
+import type { EdaProject } from '../types/eda.ts';
 import { discoverSession, invokeScript } from './lcedaExecutor.ts';
 
 export type ManufactureArtifactKind = 'bom' | 'gerber' | 'pnp';
+
+export interface ManufactureGateResult {
+  ok: boolean;
+  ruleCode: 'MFG-GATE-01';
+  bomDesignators: string[];
+  pnpDesignators: string[];
+  missingInPnp: string[];
+  extraInPnp: string[];
+  missingInBom: string[];
+  missingGerberLayers: string[];
+  issues: string[];
+  summary: string;
+}
 
 export interface GerberLayerCheckResult {
   ok: boolean;
@@ -32,7 +46,7 @@ export interface VerifiedManufactureExportResult {
   ok: boolean;
   editorVersion: string | null;
   projectName: string;
-  copperLayers: number;
+  copperLayers: number | null;
   outputDir: string;
   artifacts: Array<{
     kind: ManufactureArtifactKind;
@@ -45,6 +59,7 @@ export interface VerifiedManufactureExportResult {
   gerberCheck?: GerberLayerCheckResult;
   bomCheck?: BomContentCheckResult;
   pnpCheck?: BomContentCheckResult;
+  mfgGate?: ManufactureGateResult;
 }
 
 export function buildManufactureExportScript(opts: {
@@ -113,7 +128,7 @@ if (!schPageUuid && schInfos[0] && schInfos[0].uuid) schPageUuid = String(schInf
 
 const files = {};
 const errors = {};
-let copperLayers = 2;
+let copperLayers = null;
 
 if (req.types.includes('bom')) {
   if (schPageUuid) await actDoc(schPageUuid);
@@ -187,15 +202,19 @@ export async function verifyGerberZipBuffer(
     { label: 'bottomMask', required: true, pattern: /(\.gbs$|bottomsoldermask|b_mask)/i },
     { label: 'topSilk', required: true, pattern: /(\.gto$|topsilk|f_silks)/i },
     { label: 'outline', required: true, pattern: /(\.(gko|gml|gm1)$|boardoutline|edge_cuts|outline)/i },
-    { label: 'drill', required: true, pattern: /(\.(drl|xln|txt)$|drill|ncdrill|pth|npth)/i },
-    { label: 'innerCopper', required: expectedCopperLayers >= 4, pattern: /(\.g[1-4]$|innerlayer|in[1-4]_cu)/i },
+    { label: 'drill', required: true, pattern: /\.(drl|xln|txt|exc|nc)$/i },
   ];
 
   const presentLayers: string[] = [];
   const missingLayers: string[] = [];
 
   for (const m of matchers) {
-    const hit = files.some((f) => m.pattern.test(f));
+    let hit = false;
+    for (const file of files.filter(f => m.pattern.test(path.basename(f)))) {
+      const text = (await zip.file(file)!.async('string')).trim();
+      if (m.label === 'drill' ? /^(M48|%)/im.test(text) && /^T\d+.*C[\d.]+/im.test(text) && /^([XY][-+.\d]+)/im.test(text)
+        : /G04|%FS|%MO|D0[123]\*/i.test(text)) { hit = true; break; }
+    }
     if (hit) {
       presentLayers.push(m.label);
     } else if (m.required) {
@@ -203,6 +222,15 @@ export async function verifyGerberZipBuffer(
     }
   }
 
+  if (!Number.isSafeInteger(expectedCopperLayers) || expectedCopperLayers < 2) missingLayers.push('未读取铜层数');
+  const inner = new Set<number>();
+  for (const file of files) {
+    const match = path.basename(file).match(/\.g(\d+)$|innerlayer[_-]?(\d+)|in(\d+)_cu/i);
+    if (match && /G04|%FS|%MO|D0[123]\*/i.test(await zip.file(file)!.async('string')))
+      inner.add(Number(match[1] || match[2] || match[3]));
+  }
+  if (expectedCopperLayers >= 2 && inner.size !== expectedCopperLayers - 2) missingLayers.push('innerCopper');
+  else if (inner.size) presentLayers.push('innerCopper');
   return {
     ok: files.length > 0 && missingLayers.length === 0,
     fileCount: files.length,
@@ -244,6 +272,122 @@ export function verifyBomContent(rawText: string): BomContentCheckResult {
   };
 }
 
+function splitCsvRow(line: string, delimiter: string): string[] {
+  const cols: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      cols.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+export function extractDesignatorsFromCsv(rawText: string): string[] {
+  const clean = rawText.replace(/^\uFEFF/, '');
+  const lines = clean
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 2) return [];
+  const headerLine = lines[0];
+  const delimiter = headerLine.includes('\t') ? '\t' : headerLine.includes(';') && !headerLine.includes(',') ? ';' : ',';
+  const headers = splitCsvRow(headerLine, delimiter).map((h) => h.replace(/^"|"$/g, '').trim().toLowerCase());
+  const desIdx = headers.findIndex((h) => /(designator|refdes|reference|位号|元件位号)/i.test(h));
+  const colIdx = desIdx >= 0 ? desIdx : 0;
+  const out = new Set<string>();
+  for (let i = 1; i < lines.length; i += 1) {
+    const cols = splitCsvRow(lines[i], delimiter);
+    const cell = (cols[colIdx] ?? '').replace(/^"|"$/g, '').trim();
+    if (!cell) continue;
+    for (const token of cell.split(/[\s,;/]+/)) {
+      const norm = token.trim().toUpperCase();
+      if (/^[A-Z]{1,4}\d+[A-Z]?$/.test(norm)) out.add(norm);
+    }
+  }
+  return [...out].sort();
+}
+
+export function evaluateManufactureDeliverablesGate(input: {
+  project?: EdaProject | null;
+  gerberCheck?: GerberLayerCheckResult;
+  bomText?: string;
+  pnpText?: string;
+}): ManufactureGateResult {
+  const issues: string[] = [];
+  if (!input.gerberCheck && !input.bomText && !input.pnpText) issues.push('未提供制造文件');
+  const missingGerberLayers = input.gerberCheck ? [...input.gerberCheck.missingLayers] : [];
+  if (input.gerberCheck && !input.gerberCheck.ok) {
+    issues.push(
+      missingGerberLayers.length
+        ? `Gerber 缺失必需层：${missingGerberLayers.join(', ')}`
+        : 'Gerber 压缩包为空或结构异常'
+    );
+  }
+
+  const bomDesignators = input.bomText ? extractDesignatorsFromCsv(input.bomText) : [];
+  const pnpDesignators = input.pnpText ? extractDesignatorsFromCsv(input.pnpText) : [];
+  const bomSet = new Set(bomDesignators);
+  const pnpSet = new Set(pnpDesignators);
+
+  if (input.bomText !== undefined && bomDesignators.length === 0) {
+    issues.push('BOM CSV 未解析出任何有效位号');
+  }
+  if (input.pnpText !== undefined && pnpDesignators.length === 0) {
+    issues.push('坐标文件 (PnP) CSV 未解析出任何有效位号');
+  }
+
+  const missingInPnp = bomDesignators.length && pnpDesignators.length ? bomDesignators.filter((d) => !pnpSet.has(d)) : [];
+  const extraInPnp = bomDesignators.length && pnpDesignators.length ? pnpDesignators.filter((d) => !bomSet.has(d)) : [];
+  if (missingInPnp.length > 0) {
+    issues.push(`BOM 中有 ${missingInPnp.length} 个位号缺失于 PnP 坐标文件（${missingInPnp.slice(0, 8).join(', ')}）`);
+  }
+  if (extraInPnp.length > 0) {
+    issues.push(`PnP 坐标文件多出 ${extraInPnp.length} 个未在 BOM 登记的位号（${extraInPnp.slice(0, 8).join(', ')}）`);
+  }
+
+  const missingInBom: string[] = [];
+  if (input.project && bomDesignators.length > 0) {
+    for (const c of input.project.schematic.components) {
+      const d = c.designator.trim().toUpperCase();
+      if (!d || /^(TP|FID|MH|H)\d*$/i.test(d)) continue;
+      if (!bomSet.has(d)) missingInBom.push(d);
+    }
+    if (missingInBom.length > 0) {
+      issues.push(`原理图有 ${missingInBom.length} 个位号缺失于导出 BOM（${missingInBom.slice(0, 8).join(', ')}）`);
+    }
+  }
+
+  const ok = issues.length === 0;
+  return {
+    ok,
+    ruleCode: 'MFG-GATE-01',
+    bomDesignators,
+    pnpDesignators,
+    missingInPnp,
+    extraInPnp,
+    missingInBom,
+    missingGerberLayers,
+    issues,
+    summary: ok
+      ? [input.bomText && 'BOM '+bomDesignators.length+' 位号',input.pnpText && 'PnP '+pnpDesignators.length+' 位号',input.gerberCheck ? 'Gerber 层结构已检查':'未检查 Gerber'].filter(Boolean).join(' · ')
+      : `MFG-GATE-01 FAIL（${issues.length} 项：${issues.join('；')}）`,
+  };
+}
+
 export async function runVerifiedManufactureExport(opts: {
   types?: ManufactureArtifactKind[];
   sessionId?: string;
@@ -273,7 +417,9 @@ export async function runVerifiedManufactureExport(opts: {
   let gerberCheck: GerberLayerCheckResult | undefined;
   let bomCheck: BomContentCheckResult | undefined;
   let pnpCheck: BomContentCheckResult | undefined;
-  const copperLayers = Number(val.copperLayers) >= 4 ? Number(val.copperLayers) : 2;
+  let bomRawText: string | undefined;
+  let pnpRawText: string | undefined;
+  const copperLayers = Number.isSafeInteger(val.copperLayers) && val.copperLayers! >= 2 ? val.copperLayers! : null;
 
   for (const kind of types) {
     const fileEntry = val.files?.[kind];
@@ -293,14 +439,16 @@ export async function runVerifiedManufactureExport(opts: {
 
     let kindOk = buf.length > 0;
     if (kind === 'gerber') {
-      gerberCheck = await verifyGerberZipBuffer(buf, copperLayers);
+      gerberCheck = await verifyGerberZipBuffer(buf, copperLayers ?? 0);
       kindOk = gerberCheck.ok;
     } else if (kind === 'bom') {
       const text = decodeExportTextBuffer(buf);
+      bomRawText = text;
       bomCheck = verifyBomContent(text);
       kindOk = bomCheck.ok;
     } else if (kind === 'pnp') {
       const text = decodeExportTextBuffer(buf);
+      pnpRawText = text;
       pnpCheck = verifyBomContent(text);
       kindOk = pnpCheck.ok;
     }
@@ -314,8 +462,14 @@ export async function runVerifiedManufactureExport(opts: {
     });
   }
 
+  const mfgGate = evaluateManufactureDeliverablesGate({
+    gerberCheck,
+    bomText: bomRawText,
+    pnpText: pnpRawText,
+  });
+
   return {
-    ok: artifacts.length > 0 && artifacts.every((a) => a.ok),
+    ok: artifacts.length > 0 && artifacts.every((a) => a.ok) && mfgGate.ok,
     editorVersion: val.editorVersion ?? null,
     projectName: val.projectName || 'LiveProject',
     copperLayers,
@@ -324,5 +478,6 @@ export async function runVerifiedManufactureExport(opts: {
     gerberCheck,
     bomCheck,
     pnpCheck,
+    mfgGate,
   };
 }

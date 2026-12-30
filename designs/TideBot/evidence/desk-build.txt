@@ -1,0 +1,24 @@
+Codex 2026-12-29 / prototype only / no hardware upload
+pio run -j 6
+Flash: [          ]   4.6% (used 304717 bytes from 6553600 bytes)
+Building .pio\build\tide_s3\firmware.bin with action:
+  "$PYTHONEXE" "$OBJCOPY" --chip esp32s3 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_image(__env__)} --flash_size 16MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio\build\tide_s3\firmware.bin
+esptool.py v4.5.1
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+========================= [SUCCESS] Took 21.86 seconds =========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+cores3         SUCCESS   00:00:56.144
+tide_c3        SUCCESS   00:00:19.988
+tide_s3        SUCCESS   00:00:21.856
+========================= 3 succeeded in 00:01:37.988 =========================
+WebAssembly / Zig 0.13.0 / PowerShell
+& .pio/wasmtools/ziglang/zig.exe c++ -target wasm32-freestanding -std=c++11 -Oz -fno-exceptions -fno-rtti -nostdlib '-Wl,--no-entry' '-Wl,--export=desk_sync' '-Wl,--export=desk_frame' '-Wl,--export=desk_total' '-Wl,--export=desk_restore' '-Wl,--export=desk_action' '-Wl,--export=desk_status' '-Wl,--export=mood' render.cpp -o pet.wasm; if($LASTEXITCODE -eq 0){node -e "const w=new WebAssembly.Module(require('fs').readFileSync('pet.wasm'));console.log(WebAssembly.Module.imports(w),WebAssembly.Module.exports(w))"}
+6F0C1153204785028DB045D37DF35E95DD41F5E910146D39853B0CC027141ECF  desk.h
+E41460CC140F445DBC50D9281F96CB7F0614026A40077A1E4169C3E625B29CC3  robot.cpp
+AF918D014DCA3F5215F7A5618712C10A5A060C303D24C2D6A40D972137D321FC  pet.wasm
+55D5650BC3C585BD4D8A625A7B452657763B420148D0CCB655B52F92C57DCB57  robot.net

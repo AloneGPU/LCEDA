@@ -1,0 +1,204 @@
+{
+  "id": "mcu-stm32f103-min",
+  "name": "STM32F103C8T6 Minimum System",
+  "designRules": [
+    "3 组 VDD/VSS 每组配 1 颗 100nF 就近去耦电容（距离对应引脚 <= 2.5mm），总电源入口加 4.7uF",
+    "VDDA 经 10Ω/磁珠隔离并配 100nF + 1uF，不可悬空",
+    "BOOT0 通过 10kΩ 电阻下拉至 GND；NRST 对地接 100nF 电容",
+    "8MHz 晶振紧贴 PD0/PD1，下方铺完整 GND 铜皮，禁止走任何其他信号线"
+  ],
+  "components": [
+    {
+      "ref": "U_MCU1",
+      "part": "STM32F103C8T6",
+      "lcsc": "C8734",
+      "package": "LQFP-48_L7.0-W7.0-P0.50",
+      "libraryTier": "extended",
+      "nets": {
+        "VBAT": "3V3",
+        "VDD_1": "3V3",
+        "VDD_2": "3V3",
+        "VDD_3": "3V3",
+        "VDDA": "3V3_VDDA",
+        "VSS_1": "GND",
+        "VSS_2": "GND",
+        "VSS_3": "GND",
+        "VSSA": "GND",
+        "NRST": "MCU_NRST",
+        "BOOT0": "MCU_BOOT0",
+        "PD0-OSC_IN": "OSC_IN",
+        "PD1-OSC_OUT": "OSC_OUT",
+        "PA13": "SWDIO",
+        "PA14": "SWCLK"
+      }
+    },
+    {
+      "ref": "C_DEC1",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_DEC2",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_DEC3",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_BULK1",
+      "part": "4.7uF 10V X5R 0603",
+      "lcsc": "C19666",
+      "package": "C0603",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "FB_VDDA",
+      "part": "600Ω@100MHz Ferrite Bead 0603",
+      "lcsc": "C1015",
+      "package": "L0603",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "3V3_VDDA"
+      }
+    },
+    {
+      "ref": "C_VDDA1",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3_VDDA",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "Y_HSE1",
+      "part": "8MHz 20pF SMD-3225",
+      "lcsc": "C115962",
+      "package": "OSC-SMD_4P-L3.2-W2.5",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "OSC_IN",
+        "2": "GND",
+        "3": "OSC_OUT",
+        "4": "GND"
+      }
+    },
+    {
+      "ref": "C_OSC1",
+      "part": "22pF 50V C0G 0402",
+      "lcsc": "C1555",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "OSC_IN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_OSC2",
+      "part": "22pF 50V C0G 0402",
+      "lcsc": "C1555",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "OSC_OUT",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_BOOT0",
+      "part": "10kΩ 1% 0402",
+      "lcsc": "C25744",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "MCU_BOOT0",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_NRST",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "MCU_NRST",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J_SWD1",
+      "part": "1x4P 2.54mm Pin Header",
+      "lcsc": "C2337",
+      "package": "HDR-TH_4P-P2.54-V-M",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "SWDIO",
+        "3": "SWCLK",
+        "4": "GND"
+      }
+    }
+  ],
+  "placementConstraints": [
+    {
+      "ref": "C_DEC1",
+      "near": "U_MCU1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "C_DEC2",
+      "near": "U_MCU1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "C_DEC3",
+      "near": "U_MCU1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "Y_HSE1",
+      "near": "U_MCU1",
+      "maxDistMm": 5
+    },
+    {
+      "ref": "C_OSC1",
+      "near": "Y_HSE1",
+      "maxDistMm": 2.5
+    },
+    {
+      "ref": "C_OSC2",
+      "near": "Y_HSE1",
+      "maxDistMm": 2.5
+    }
+  ]
+}

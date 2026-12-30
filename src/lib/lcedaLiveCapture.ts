@@ -1,3 +1,5 @@
+import {traceSchematic} from './schematicEvidence';
+import { LIVE_PAD_GEOMETRY_JS } from './livePadGeometry';
 /**
  * Live project capture: real EasyEDA Pro editor → our `EdaProject` model.
  *
@@ -12,9 +14,11 @@
  */
 import type {
   EdaProject,
+  PcbArc,
   PcbCustomPad,
   PcbFootprint,
   PcbPad,
+  PcbRegion,
   PcbTrack,
   PcbVia,
   PcbZone,
@@ -29,18 +33,32 @@ import type {
 const MIL_TO_MM = 0.0254;
 
 export interface RawLiveComponent {
+  id?: string;
+  schematicUuid?: string;
+  pageId?: string;
+  pageName?: string;
   designator: string;
   value?: string;
   name?: string;
   lcscPart?: string;
+  manufacturer?: string;
+  mpn?: string;
+  addIntoBom?: boolean;
+  addIntoPcb?: boolean;
   footprint?: string;
   x?: number;
   y?: number;
   rotation?: number;
-  pins?: Array<{ number?: string; name?: string; type?: string; net?: string }>;
+  mirror?: boolean;
+  pinBounds?: { minX: number; maxX: number; minY: number; maxY: number };
+  visibleLabels?: string[];
+  pins?: Array<{ number?: string; name?: string; type?: string; net?: string; x?: number; y?: number; rotation?: number }>;
 }
 
 export interface RawPad {
+  throughHole?: boolean;
+  spanX?: number;
+  spanY?: number;
   number?: string;
   net?: string;
   x?: number;
@@ -55,15 +73,24 @@ export interface RawPad {
 }
 
 export interface RawLiveCapture {
+  schematicCheck?: import('../types/eda').CaptureArtifacts['schematicCheck'];
+  officialRatlines?: number;
   ok: boolean;
   editorVersion?: string | null;
+  projectUuid?: string;
   projectName?: string;
   projectPath?: string;
+  timingsMs?: Record<string, number>;
   netlistFormat?: string;
   netlist?: string | null;
   schematic?: {
     components?: RawLiveComponent[];
-    wires?: Array<{ net?: string; points?: Array<{ x: number; y: number }> }>;
+    wires?: Array<{ id?: string; pageId?: string; pageName?: string; net?: string; points?: Array<{ x: number; y: number }> }>;
+    boxes?: Array<{ id?: string; pageId?: string; pageName?: string; x: number; yTop: number; width: number; height: number; fill?: string }>;
+    netFlags?: Array<{ id?: string; pageId?: string; pageName?: string; flagType?: 'netflag' | 'netport' | 'netlabel' | 'sheet'; kind: 'Ground' | 'Power' | 'Other'; net: string; x: number; y: number; rotation: number }>;
+    texts?: Array<{ id?: string; pageId?: string; pageName?: string; text: string; x: number; y: number }>;
+    pages?: import('../types/eda').SchematicPageSummary[];
+    captureCoverage?: import('../types/eda').SchematicCaptureCoverage;
     pageName?: string;
   };
   pcb?: {
@@ -76,6 +103,7 @@ export interface RawLiveCapture {
      */
     sameDocumentConfirmed?: boolean;
     components?: Array<{
+      id?: string;
       designator: string;
       package?: string;
       x?: number;
@@ -86,8 +114,19 @@ export interface RawLiveCapture {
       height?: number;
       pads?: Array<{ number?: string; net?: string; x?: number; y?: number; width?: number; height?: number; shape?: string }>;
     }>;
-    lines?: Array<{ net?: string; layer?: string; width?: number; points?: Array<{ x: number; y: number }> }>;
-    vias?: Array<{ net?: string; x?: number; y?: number; drill?: number; outer?: number }>;
+    lines?: Array<{ id?: string; net?: string; layer?: string; width?: number; points?: Array<{ x: number; y: number }> }>;
+    arcs?: Array<{
+      id?: string;
+      net?: string;
+      layer?: string;
+      width?: number;
+      startX: number;
+      startY: number;
+      endX: number;
+      endY: number;
+      angle: number;
+    }>;
+    vias?: Array<{ id?: string; net?: string; x?: number; y?: number; drill?: number; outer?: number; viaType?: number }>;
     pads?: RawPad[];
     pours?: Array<{
       net?: string;
@@ -101,9 +140,29 @@ export interface RawLiveCapture {
       y?: number;
       width?: number;
       height?: number;
+      polygon?: Array<{ x: number; y: number }>;
+      fillCount?: number;
     }>;
     pourSummary?: { borders: number; filled: number };
-    silkTexts?: Array<{ text?: string; x?: number; y?: number; height?: number; layer?: string }>;
+    regions?: Array<{
+      primitiveId?: string;
+      name?: string;
+      layer?: string;
+      layerId?: number;
+      ruleType?: number[];
+      shapeType?: 'circle' | 'rect' | 'polygon' | 'unsupported';
+      centerX?: number;
+      centerY?: number;
+      radius?: number;
+      rawShapeTag?: string;
+      hasGeometry?: boolean;
+      x?: number;
+      y?: number;
+      width?: number;
+      height?: number;
+      polygon?: Array<{ x: number; y: number }>;
+    }>;
+    silkTexts?: Array<{ text?: string; x?: number; y?: number; height?: number; rotation?: number; layer?: string }>;
     board?: {
       widthMil?: number;
       heightMil?: number;
@@ -146,7 +205,19 @@ export interface RawLiveCapture {
  * Capture script (runs inside the editor via `invoke`)
  * ------------------------------------------------------------------------- */
 
-export const LCEDA_CAPTURE_SCRIPT = String.raw`
+export function buildLiveCaptureScript(expectedDocument?: string): string {
+  const expectedLiteral = JSON.stringify(expectedDocument || '');
+  return String.raw`
+${LIVE_PAD_GEOMETRY_JS}
+const EXPECTED_PCB_UUID = ${expectedLiteral};
+const tStart = Date.now();
+const timingsMs = {};
+const mark = async (label, fn) => {
+  const s = Date.now();
+  const res = await fn();
+  timingsMs[label] = (timingsMs[label] || 0) + (Date.now() - s);
+  return res;
+};
 const warnings = [];
 const errors = [];
 const num = (v, fb = NaN) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
@@ -155,8 +226,6 @@ const pick = (o, fn, prop, fb) => {
   return o && o[prop] !== undefined && o[prop] !== null ? o[prop] : fb;
 };
 const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-// LCEDA returns C#-side proxy objects. String(proxy) yields "[object Object]",
-// so unwrap the human-readable field instead of trusting String().
 const str = (v, fb = '') => {
   if (v === undefined || v === null) return fb;
   if (typeof v === 'string') return v;
@@ -173,54 +242,107 @@ const str = (v, fb = '') => {
 };
 const safe = async (fn, fb) => { try { return await fn(); } catch (e) { warnings.push(String(e && e.message ? e.message : e)); return fb; } };
 
-const info = await safe(() => eda.dmt_Project.getCurrentProjectInfo(), null);
+// Parse EasyEDA Pro ComplexPolygon.polygon into native shape (CIRCLE / R / polygon) + bbox
+const parseComplexPoly = (shape) => {
+  const poly = shape && Array.isArray(shape.polygon) ? shape.polygon : (Array.isArray(shape) ? shape : null);
+  if (!poly || !poly.length) return null;
+  const tag = typeof poly[0] === 'string' ? poly[0].toUpperCase() : '';
+  if (tag === 'CIRCLE' && poly.length >= 4) {
+    // EasyEDA Pro native format: ['CIRCLE', centerX_mil, centerY_mil, radius_mil]
+    const cx = num(poly[1], NaN), cy = num(poly[2], NaN), r = num(poly[3], NaN);
+    if (![cx, cy, r].every(Number.isFinite) || !(r > 0)) return { shapeType: 'unsupported', rawShapeTag: 'CIRCLE' };
+    return {
+      shapeType: 'circle',
+      centerX: cx,
+      centerY: cy,
+      radius: r,
+      x: cx - r,
+      y: cy - r,
+      width: 2 * r,
+      height: 2 * r,
+      rawShapeTag: 'CIRCLE',
+    };
+  }
+  if (tag === 'R' && poly.length >= 5) {
+    const rx = num(poly[1], NaN), ry = num(poly[2], NaN), rw = num(poly[3], NaN), rh = num(poly[4], NaN);
+    if (![rx, ry, rw, rh].every(Number.isFinite) || !(rw > 0) || !(rh > 0)) return { shapeType: 'unsupported', rawShapeTag: 'R' };
+    // EasyEDA Pro 'R' stores top-left (rx, ry) with bottom edge at ry - rh
+    const yMin = ry - rh;
+    const pts = [
+      { x: rx, y: yMin },
+      { x: rx + rw, y: yMin },
+      { x: rx + rw, y: ry },
+      { x: rx, y: ry },
+    ];
+    return { shapeType: 'rect', x: rx, y: yMin, width: rw, height: rh, polygon: pts, rawShapeTag: 'R' };
+  }
+  const pts = [];
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const pushPt = (px, py) => {
+    if (!Number.isFinite(px) || !Number.isFinite(py)) return;
+    pts.push({ x: px, y: py });
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+  };
+  let i = 0;
+  while (i < poly.length) {
+    const tok = poly[i];
+    if (typeof tok === 'string') {
+      const up = tok.toUpperCase();
+      if (up === 'ARC' && i + 3 < poly.length) {
+        // ['ARC', angle, endX, endY]
+        pushPt(num(poly[i + 2], NaN), num(poly[i + 3], NaN));
+        i += 4;
+      } else {
+        i += 1;
+      }
+      continue;
+    }
+    if (i + 1 < poly.length && typeof poly[i + 1] !== 'string') {
+      pushPt(num(tok, NaN), num(poly[i + 1], NaN));
+      i += 2;
+    } else {
+      i += 1;
+    }
+  }
+  if (pts.length >= 3 && maxX > minX && maxY > minY) {
+    return { shapeType: 'polygon', x: minX, y: minY, width: maxX - minX, height: maxY - minY, polygon: pts, rawShapeTag: tag || 'POLYGON' };
+  }
+  return { shapeType: 'unsupported', rawShapeTag: tag || 'UNKNOWN' };
+};
+
+const info = await mark('projectInfo', () => safe(() => eda.dmt_Project.getCurrentProjectInfo(), null));
 const board = arr(info && info.data ? info.data : info)[0] || null;
+const projectUuid = info && info.uuid ? String(info.uuid) : undefined;
 const projectName = (info && (info.friendlyName || info.name)) || (board && (board.name || board.title)) || 'LCEDA Live Project';
 
-// ---------- Document discovery ----------
-// dmt_* and *_Primitive APIs are scoped to the ACTIVE document, and most of
-// them return Promises. Enumerate the project documents, activate each one and
-// await readiness before reading primitives; a fresh session that is sitting on
-// a PCB tab would otherwise report "0 schematic components".
-const actDoc = async (uuid) => {
+const actDoc = async (uuid, waitMs = 8000) => {
   if (!uuid) return null;
   try {
     const tabId = await eda.dmt_EditorControl.openDocument(uuid);
-    try { await eda.dmt_EditorControl.waitForDocumentReady(tabId || uuid, 20000); } catch (e) {}
+    try { await eda.dmt_EditorControl.waitForDocumentReady(tabId || uuid, waitMs); } catch (e) {}
     return tabId || uuid;
   } catch (e) {
     warnings.push('openDocument failed: ' + uuid + ' ' + (e && e.message ? e.message : e));
     return null;
   }
 };
-// Switching tabs can race with the editor's document loader: the first read
-// after activation occasionally returns an empty primitive list, which used to
-// surface as a blank schematic pane. Give the document a second chance.
 const readWithRetry = async (fn) => {
   let list = arr(await safe(fn, []));
   if (list.length) return list;
-  await new Promise((r) => setTimeout(r, 350));
-  list = arr(await safe(fn, []));
-  return list;
+  await new Promise((r) => setTimeout(r, 200));
+  return arr(await safe(fn, []));
 };
 
-// Remember the user's tab so the view can be restored after collection.
+// Remember active tab to restore after read-only capture
 let restoreUuid = null;
-try {
-  const curPcb = await eda.dmt_Pcb.getCurrentPcbInfo();
-  if (curPcb && curPcb.uuid && arr(await safe(() => eda.pcb_PrimitiveComponent.getAll(), [])).length) {
-    restoreUuid = String(curPcb.uuid);
-  }
-} catch (e) {}
-if (!restoreUuid) {
-  try {
-    const curPage = await eda.dmt_Schematic.getCurrentSchematicPageInfo();
-    if (curPage && curPage.uuid) restoreUuid = String(curPage.uuid);
-  } catch (e) {}
-}
+const curDocInfo = await safe(() => eda.dmt_SelectControl.getCurrentDocumentInfo(), null);
+if (curDocInfo && curDocInfo.uuid) restoreUuid = String(curDocInfo.uuid);
 
-const schInfos = arr(await safe(() => eda.dmt_Schematic.getAllSchematicsInfo(), []));
-const pcbInfos = arr(await safe(() => eda.dmt_Pcb.getAllPcbsInfo(), []));
+const schInfos = await mark('allSchematics', () => safe(() => eda.dmt_Schematic.getAllSchematicsInfo(), [])).then(arr);
+const pcbInfos = await mark('allPcbs', () => safe(() => eda.dmt_Pcb.getAllPcbsInfo(), [])).then(arr);
 const schPageList = [];
 for (const si of schInfos) {
   for (const pg of arr(si && si.page)) {
@@ -231,124 +353,36 @@ if (!schPageList.length && schInfos[0] && schInfos[0].uuid) {
   schPageList.push({ schematic: str(schInfos[0].name), page: 'P1', uuid: String(schInfos[0].uuid) });
 }
 
-// ---------- Schematic components (every page) ----------
-const schComponents = [];
-const schWires = [];
-const seenDesignators = {};
-let pinlessCount = 0;
-const pageRefs = schPageList.length ? schPageList : [{ schematic: '', page: '', uuid: null }];
-for (const pageRef of pageRefs) {
-  if (pageRef.uuid) {
-    const opened = await actDoc(pageRef.uuid);
-    if (!opened) continue;
-  }
-  const schRaw = await readWithRetry(() => eda.sch_PrimitiveComponent.getAll());
-  for (const c of schRaw) {
-    const designator = str(pick(c, 'getState_Designator', 'designator', ''));
-    if (!designator || seenDesignators[designator]) continue;
-    seenDesignators[designator] = true;
-    const lcsc = pick(c, 'getState_SupplierId', 'supplierId', null) || pick(c, 'getState_LcscPart', 'lcscPart', null);
-    const comp = {
-      designator,
-      value: str(pick(c, 'getState_Value', 'value', '')),
-      name: str(pick(c, 'getState_Name', 'name', designator), designator),
-      lcscPart: lcsc ? str(lcsc) : undefined,
-      footprint: str(pick(c, 'getState_Footprint', 'footprint', '')) || undefined,
-      page: pageRef.page || undefined,
-      x: num(pick(c, 'getState_X', 'x', NaN)),
-      y: num(pick(c, 'getState_Y', 'y', NaN)),
-      rotation: num(pick(c, 'getState_Rotation', 'rotation', 0), 0),
-      pins: []
-    };
-
-    const pid = pick(c, 'getState_PrimitiveId', 'primitiveId', null) || pick(c, 'getState_Uuid', 'uuid', null);
-    let pins = null;
-    if (pid && eda.sch_PrimitivePin && typeof eda.sch_PrimitivePin.getAll === 'function') {
-      pins = await safe(() => eda.sch_PrimitivePin.getAll(pid), null);
-    }
-    if (!pins && typeof c.getState_Pins === 'function') pins = await safe(() => c.getState_Pins(), null);
-    if (!pins && Array.isArray(c.pins)) pins = c.pins;
-
-    for (const p of arr(pins)) {
-      comp.pins.push({
-        number: str(pick(p, 'getState_Number', 'number', '')),
-        name: str(pick(p, 'getState_Name', 'name', '')),
-        type: str(pick(p, 'getState_Type', 'type', '')),
-        net: str(pick(p, 'getState_Net', 'net', '')) || undefined
-      });
-    }
-    if (!comp.pins.length) pinlessCount += 1;
-    schComponents.push(comp);
-  }
-
-  const schWireRaw = await readWithRetry(() => eda.sch_PrimitiveWire.getAll());
-  for (const w of schWireRaw) {
-    const line = pick(w, 'getState_Line', 'line', null);
-    const pts = [];
-    if (Array.isArray(line)) {
-      for (let k = 0; k + 1 < line.length; k += 2) {
-        const x = num(line[k]), y = num(line[k + 1]);
-        if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
-      }
-    } else {
-      const sx = num(pick(w, 'getState_StartX', 'startX', NaN)), sy = num(pick(w, 'getState_StartY', 'startY', NaN));
-      const ex = num(pick(w, 'getState_EndX', 'endX', NaN)), ey = num(pick(w, 'getState_EndY', 'endY', NaN));
-      if ([sx, sy, ex, ey].every(Number.isFinite)) pts.push({ x: sx, y: sy }, { x: ex, y: ey });
-    }
-    if (pts.length >= 2) {
-      schWires.push({ net: str(pick(w, 'getState_Net', 'net', '')), points: pts });
-    }
-  }
-}
-if (!schComponents.length) {
-  warnings.push('Schematic read returned 0 components: project has ' + schInfos.length + ' schematic(s) / ' + schPageList.length + ' page(s)');
-}
-if (pinlessCount) {
-  warnings.push(pinlessCount + ' symbols expose no pin primitives; pin/net mapping comes from the Protel2 netlist instead');
-}
-
-// ---------- Netlist (authoritative pin <-> net map) ----------
-let netlist = null;
-netlist = await safe(async () => {
-  const f = await eda.sch_ManufactureData.getNetlistFile('NET', 'Protel2');
-  return f ? await f.text() : null;
-}, null);
-if (!netlist) warnings.push('Netlist unavailable: open a schematic page and retry for pin-level connectivity');
-
-// ---------- PCB ----------
-// After the schematic sweep the ACTIVE document is a schematic page, and every
-// pcb_* primitive read against it either throws or returns nothing. Always
-// re-activate one explicit PCB tab: the one the user was on when the capture
-// started, falling back to the first PCB document in the project.
+// ---------- PHASE 1: PCB CAPTURE FIRST (single activation, ~5s on 343-comp 4-layer board) ----------
 const pcbUuidOf = (p) => String((p && p.uuid) || '');
 const preferredPcb =
+  (EXPECTED_PCB_UUID ? pcbInfos.find((p) => pcbUuidOf(p) === EXPECTED_PCB_UUID) : null) ||
   pcbInfos.find((p) => pcbUuidOf(p) && pcbUuidOf(p) === String(restoreUuid || '')) ||
   pcbInfos[0] ||
   null;
+
 let pcbRaw = [];
 let pcbDocumentName = '';
 let pcbTabId = null;
-/**
- * The PCB document every primitive in this capture came from. Downstream reads
- * (pads / vias / pours) must be proven to happen on THIS document — an earlier
- * capture reported 69 footprints (PCB2) together with 2 GND pours that only
- * exist on PCB1, and a repeat run of the same request reported 0 pours.
- * Mixing two boards silently is worse than reporting nothing.
- */
 let auditedPcbUuid = '';
+
 if (preferredPcb && pcbUuidOf(preferredPcb)) {
-  const opened = await actDoc(pcbUuidOf(preferredPcb));
-  if (opened) {
-    pcbTabId = opened;
+  const targetUuid = pcbUuidOf(preferredPcb);
+  if (curDocInfo && String(curDocInfo.uuid) === targetUuid) {
+    pcbTabId = targetUuid;
+  } else {
+    pcbTabId = await mark('openPcb', () => actDoc(targetUuid, 10000));
+  }
+  if (pcbTabId) {
     pcbDocumentName = str(preferredPcb.name) || '';
-    auditedPcbUuid = pcbUuidOf(preferredPcb);
-    pcbRaw = await readWithRetry(() => eda.pcb_PrimitiveComponent.getAll());
+    auditedPcbUuid = targetUuid;
+    pcbRaw = await mark('pcb_Comp.getAll', () => readWithRetry(() => eda.pcb_PrimitiveComponent.getAll()));
   }
 }
-if (!pcbRaw.length && pcbInfos.length) {
+if (!pcbRaw.length && !EXPECTED_PCB_UUID && pcbInfos.length) {
   for (const target of pcbInfos) {
     if (!pcbUuidOf(target) || target === preferredPcb) continue;
-    const opened = await actDoc(pcbUuidOf(target));
+    const opened = await actDoc(pcbUuidOf(target), 10000);
     if (!opened) continue;
     pcbRaw = await readWithRetry(() => eda.pcb_PrimitiveComponent.getAll());
     if (pcbRaw.length) { pcbDocumentName = str(target.name) || pcbDocumentName; pcbTabId = opened; auditedPcbUuid = pcbUuidOf(target); break; }
@@ -359,34 +393,14 @@ if (pcbInfos.length > 1) {
 }
 if (!pcbRaw.length) warnings.push('PCB read returned 0 footprints: no PCB document could be activated');
 
-// ---------- Same-document assertion before any further PCB reads ----------
-// Lines / pads / vias / pours are all read AFTER the components. Between those
-// reads the active tab can drift (another tab focused, an auto-restore, a race
-// with the GUI) and the next read silently returns the NEIGHBOURING board's
-// geometry: one real capture reported 69 footprints of PCB2 together with the 2
-// GND pours that only exist on PCB1, and a repeat of the same request reported
-// 0 pours. Mixing two boards is worse than reporting nothing.
-// Proof of identity is cheap: re-activate the audited document and compare the
-// component count against what this capture already recorded.
-let sameDocConfirmed = false;
-if (auditedPcbUuid) {
-  try {
-    const reopened = await actDoc(auditedPcbUuid);
-    if (reopened) {
-      const recheck = arr(await safe(() => eda.pcb_PrimitiveComponent.getAll(), []));
-      sameDocConfirmed = recheck.length === pcbRaw.length && recheck.length > 0;
-    }
-  } catch (e) {}
-}
+const activeAfterPcb = await safe(() => eda.dmt_SelectControl.getCurrentDocumentInfo(), null);
+const sameDocConfirmed = Boolean(auditedPcbUuid && pcbRaw.length > 0 && activeAfterPcb && String(activeAfterPcb.uuid) === auditedPcbUuid);
 if (pcbRaw.length && !sameDocConfirmed) {
-  warnings.push(
-    'PCB 几何未全部纳入本次采集：无法确认当前文档仍是已审计的 PCB「' +
-      (pcbDocumentName || auditedPcbUuid || '未知') +
-      '」（重读器件数对不上），走线/焊盘/过孔/铺铜一律不取，避免邻板数据挂到本板'
-  );
+  warnings.push('PCB 几何未全部纳入本次采集：无法确认当前文档仍是已审计的 PCB「' + (pcbDocumentName || auditedPcbUuid) + '」');
 }
 
 const pcbComponents = pcbRaw.map((c) => ({
+  id: str(pick(c, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
   designator: str(pick(c, 'getState_Designator', 'designator', '')),
   package: str(pick(c, 'getState_Footprint', 'footprint', '')) || undefined,
   x: num(pick(c, 'getState_X', 'x', NaN)),
@@ -413,9 +427,9 @@ const lineClass = (() => {
   return null;
 })();
 const pcbLines = [];
-if (lineClass) {
-  const raw = sameDocConfirmed ? arr(await safe(() => lineClass.getAll(), [])) : [];
-  for (const t of raw) {
+if (lineClass && sameDocConfirmed) {
+  const rawLines = await mark('pcb_Line.getAll', () => safe(() => lineClass.getAll(), [])).then(arr);
+  for (const t of rawLines) {
     const sx = num(pick(t, 'getState_StartX', 'startX', NaN)), sy = num(pick(t, 'getState_StartY', 'startY', NaN));
     const ex = num(pick(t, 'getState_EndX', 'endX', NaN)), ey = num(pick(t, 'getState_EndY', 'endY', NaN));
     const line = pick(t, 'getState_Line', 'line', null);
@@ -428,8 +442,9 @@ if (lineClass) {
     } else if ([sx, sy, ex, ey].every(Number.isFinite)) {
       pts.push({ x: sx, y: sy }, { x: ex, y: ey });
     }
-    if (pts.length >= 2) {
+    if (pts.length >= 2 && [1,2,15,16].includes(Number(pick(t,'getState_Layer','layer',NaN)))) {
       pcbLines.push({
+        id: str(pick(t, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
         net: str(pick(t, 'getState_Net', 'net', '')),
         layer: str(pick(t, 'getState_Layer', 'layer', 1)),
         width: num(pick(t, 'getState_LineWidth', 'lineWidth', pick(t, 'getState_Width', 'width', 0)), 0),
@@ -437,110 +452,199 @@ if (lineClass) {
       });
     }
   }
-} else {
-  warnings.push('No PCB track primitive class found');
 }
 
-// Pads live in their own primitive class (PCB_PrimitivePad) and are NOT part of
-// the component state, so component.getState_Pads() always came back empty.
-// getState_Pad() returns ['RECT', width, height, rotation] in mil.
-const padRaw = sameDocConfirmed ? await readWithRetry(() => eda.pcb_PrimitivePad.getAll()) : [];
-const pcbPinOwners = [];
-if (sameDocConfirmed) {
-  for (const c of pcbRaw) {
-    const ref = str(pick(c, 'getState_Designator', 'designator', ''));
-    if (!ref) continue;
-    let pid = null;
-    try { pid = c.globalIndex || (c.getState_PrimitiveId && c.getState_PrimitiveId()); } catch (e) {}
-    if (!pid || !eda.pcb_PrimitiveComponent || typeof eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId !== 'function') continue;
-    const pins = arr(await safe(() => eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(pid), []));
-    for (const pin of pins) {
-      pcbPinOwners.push({
-        ref,
-        number: str(pick(pin, 'getState_PadNumber', 'padNumber', '')),
-        x: num(pick(pin, 'getState_X', 'x', NaN)),
-        y: num(pick(pin, 'getState_Y', 'y', NaN)),
-      });
-    }
+// Native PCB arcs (A02)
+const pcbArcs = [];
+if (sameDocConfirmed && eda.pcb_PrimitiveArc && typeof eda.pcb_PrimitiveArc.getAll === 'function') {
+  const rawArcs = await mark('pcb_Arc.getAll', () => safe(() => eda.pcb_PrimitiveArc.getAll(), [])).then(arr);
+  for (const a of rawArcs) {
+    const layNum = Number(pick(a, 'getState_Layer', 'layer', NaN));
+    if (![1, 2, 15, 16].includes(layNum)) continue;
+    const sx = num(pick(a, 'getState_StartX', 'startX', NaN));
+    const sy = num(pick(a, 'getState_StartY', 'startY', NaN));
+    const ex = num(pick(a, 'getState_EndX', 'endX', NaN));
+    const ey = num(pick(a, 'getState_EndY', 'endY', NaN));
+    const ang = num(pick(a, 'getState_ArcAngle', 'arcAngle', 0), 0);
+    if (![sx, sy, ex, ey].every(Number.isFinite)) continue;
+    pcbArcs.push({
+      id: str(pick(a, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+      net: str(pick(a, 'getState_Net', 'net', '')),
+      layer: String(layNum),
+      width: num(pick(a, 'getState_LineWidth', 'lineWidth', 0), 0),
+      startX: sx,
+      startY: sy,
+      endX: ex,
+      endY: ey,
+      angle: ang,
+    });
   }
+}
+
+// Pads + bounded parallel pin ownership (32 concurrent chunks -> ~40ms instead of 343 sequential IPC)
+const padRaw = sameDocConfirmed ? await mark('pcb_Pad.getAll', () => readWithRetry(() => eda.pcb_PrimitivePad.getAll())) : [];
+const pcbPinOwners = [];
+if (sameDocConfirmed && eda.pcb_PrimitiveComponent && typeof eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId === 'function') {
+  await mark('pcb_PinOwners_batched', async () => {
+    const BATCH = 32;
+    for (let b = 0; b < pcbRaw.length; b += BATCH) {
+      const slice = pcbRaw.slice(b, b + BATCH);
+      const batchRes = await Promise.all(slice.map(async (c) => {
+        const ref = str(pick(c, 'getState_Designator', 'designator', ''));
+        if (!ref) return [];
+        let pid = null;
+        try { pid = c.globalIndex || (c.getState_PrimitiveId && c.getState_PrimitiveId()); } catch (e) {}
+        if (!pid) return [];
+        const pins = arr(await safe(() => eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(pid), []));
+        return pins.map((pin) => ({
+          ref,
+          number: str(pick(pin, 'getState_PadNumber', 'padNumber', '')),
+          x: num(pick(pin, 'getState_X', 'x', NaN)),
+          y: num(pick(pin, 'getState_Y', 'y', NaN)),
+        }));
+      }));
+      for (const rows of batchRes) for (const r of rows) pcbPinOwners.push(r);
+    }
+  });
 }
 const pcbPads = padRaw.map((p) => {
   const shape = pick(p, 'getState_Pad', 'pad', null);
   const arrShape = Array.isArray(shape) ? shape : null;
+  const layer = num(pick(p, 'getState_Layer', 'layer', 1), 1);
+  const size = padGeometry(arrShape, pick(p, 'getState_Hole', 'hole', null), layer, num(pick(p, 'getState_Rotation', 'rotation', 0), 0),
+    num(pick(p,'getState_X','x',NaN)), num(pick(p,'getState_Y','y',NaN)));
   return {
     number: str(pick(p, 'getState_PadNumber', 'padNumber', '')),
     net: str(pick(p, 'getState_Net', 'net', '')) || undefined,
     x: num(pick(p, 'getState_X', 'x', NaN)),
     y: num(pick(p, 'getState_Y', 'y', NaN)),
-    width: arrShape ? num(arrShape[1], NaN) : NaN,
-    height: arrShape ? num(arrShape[2], NaN) : NaN,
-    rotation: arrShape ? num(arrShape[3], 0) : 0,
+    ...size,
     shape: arrShape ? String(arrShape[0] || 'RECT') : 'RECT',
-    layer: num(pick(p, 'getState_Layer', 'layer', 1), 1)
+    layer
   };
 }).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
-// Bind each pad to its component pin by pad number + nearest coordinate. Header
-// footprints (e.g. 1x5 2.54mm) are often much taller than their estimated
-// courtyard, and the old geometry-only binding dropped their outermost pads.
+// Fast spatial owner lookup by padNumber
+const ownersByNum = new Map();
+for (const ow of pcbPinOwners) {
+  if (!Number.isFinite(ow.x) || !Number.isFinite(ow.y)) continue;
+  let bucket = ownersByNum.get(ow.number);
+  if (!bucket) { bucket = []; ownersByNum.set(ow.number, bucket); }
+  bucket.push(ow);
+}
 for (const pad of pcbPads) {
+  const bucket = ownersByNum.get(pad.number);
+  if (!bucket) continue;
   let bestRef = '';
-  let bestDist = 5; // mil
-  for (const owner of pcbPinOwners) {
-    if (owner.number !== pad.number) continue;
-    if (!Number.isFinite(owner.x) || !Number.isFinite(owner.y)) continue;
+  let bestDist = 5;
+  for (const owner of bucket) {
     const d = Math.hypot(owner.x - pad.x, owner.y - pad.y);
     if (d < bestDist) { bestDist = d; bestRef = owner.ref; }
   }
   if (bestRef) pad.ref = bestRef;
 }
-if (padRaw.length && !pcbPads.length) warnings.push('Pads present but coordinates were not readable');
 
-const pcbVias = (sameDocConfirmed ? arr(await safe(() => eda.pcb_PrimitiveVia.getAll(), [])) : []).map((v) => ({
+const pcbVias = (sameDocConfirmed ? await mark('pcb_Via.getAll', () => safe(() => eda.pcb_PrimitiveVia.getAll(), [])).then(arr) : []).map((v) => ({
+  id: str(pick(v, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
   net: str(pick(v, 'getState_Net', 'net', '')),
   x: num(pick(v, 'getState_X', 'x', NaN)),
   y: num(pick(v, 'getState_Y', 'y', NaN)),
   drill: num(pick(v, 'getState_HoleDiameter', 'holeDiameter', NaN)),
-  outer: num(pick(v, 'getState_Diameter', 'diameter', NaN))
+  outer: num(pick(v, 'getState_Diameter', 'diameter', NaN)),
+  viaType: num(pick(v, 'getState_ViaType', 'viaType', NaN)),
 })).filter((v) => Number.isFinite(v.x) && Number.isFinite(v.y));
 
-// sameDocConfirmed was decided once, before the lines/pads/vias reads.
+// Pours + filled counts with REAL ComplexPolygon geometry (A03)
+const pourRaw = sameDocConfirmed ? await mark('pcb_Pour.getAll', () => safe(() => eda.pcb_PrimitivePour.getAll(), [])).then(arr) : [];
+const pouredRaw = sameDocConfirmed ? await mark('pcb_Poured.getAll', () => safe(() => eda.pcb_PrimitivePoured.getAll(), [])).then(arr) : [];
+const fillCountByPourId = new Map();
+for (const pf of pouredRaw) {
+  const pid = str(pick(pf, 'getState_PourPrimitiveId', 'pourPrimitiveId', ''));
+  if (!pid) continue;
+  const fills = arr(pick(pf, 'getState_PourFills', 'pourFills', []));
+  fillCountByPourId.set(pid, (fillCountByPourId.get(pid) || 0) + Math.max(1, fills.length));
+}
 const pcbPours = [];
-// Copper pours are real even when getState_Polygon() / getState_BoundingBox()
-// come back unreadable: that only means the geometry proxy cannot be
-// serialised. Losing the whole pour because of it made the audit report
-// "no GND pour" on a board that has a top and a bottom GND pour.
-const pourRaw = sameDocConfirmed ? arr(await safe(() => eda.pcb_PrimitivePour.getAll(), [])) : [];
 for (const p of pourRaw) {
-  const box = pick(p, 'getState_BoundingBox', 'boundingBox', null);
-  let x = NaN, y = NaN, w = NaN, h = NaN;
-  if (box && typeof box === 'object') {
-    x = num(box.x !== undefined ? box.x : box.minX, NaN);
-    y = num(box.y !== undefined ? box.y : box.minY, NaN);
-    w = num(box.width !== undefined ? box.width : (box.maxX - box.minX), NaN);
-    h = num(box.height !== undefined ? box.height : (box.maxY - box.minY), NaN);
+  const shape = pick(p, 'getState_ComplexPolygon', 'complexPolygon', null);
+  const parsedPoly = parseComplexPoly(shape);
+  let x = parsedPoly ? parsedPoly.x : NaN;
+  let y = parsedPoly ? parsedPoly.y : NaN;
+  let w = parsedPoly ? parsedPoly.width : NaN;
+  let h = parsedPoly ? parsedPoly.height : NaN;
+  if (!(w > 0 && h > 0 && Number.isFinite(x) && Number.isFinite(y))) {
+    const box = pick(p, 'getState_BoundingBox', 'boundingBox', null);
+    if (box && typeof box === 'object') {
+      x = num(box.x !== undefined ? box.x : box.minX, NaN);
+      y = num(box.y !== undefined ? box.y : box.minY, NaN);
+      w = num(box.width !== undefined ? box.width : (box.maxX - box.minX), NaN);
+      h = num(box.height !== undefined ? box.height : (box.maxY - box.minY), NaN);
+    }
   }
-  const net = str(pick(p, 'getState_Net', 'net', '')) || '';
-  const layer = str(pick(p, 'getState_Layer', 'layer', '')) || '';
+  const pid = str(pick(p, 'getState_PrimitiveId', 'primitiveId', '')) || undefined;
   pcbPours.push({
-    net,
-    layer,
+    net: str(pick(p, 'getState_Net', 'net', '')) || '',
+    layer: str(pick(p, 'getState_Layer', 'layer', '')) || '',
     name: str(pick(p, 'getState_PourName', 'pourName', '')) || undefined,
     priority: num(pick(p, 'getState_PourPriority', 'pourPriority', NaN), NaN),
     fillMethod: str(pick(p, 'getState_PourFillMethod', 'pourFillMethod', '')) || undefined,
-    primitiveId: str(pick(p, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+    primitiveId: pid,
     hasGeometry: Number.isFinite(x) && Number.isFinite(y) && w > 0 && h > 0,
     x: Number.isFinite(x) ? x : undefined,
     y: Number.isFinite(y) ? y : undefined,
     width: w > 0 ? w : undefined,
     height: h > 0 ? h : undefined,
+    polygon: parsedPoly ? parsedPoly.polygon : undefined,
+    fillCount: pid ? (fillCountByPourId.get(pid) || 0) : undefined,
   });
 }
-const pouredRaw = arr(await safe(() => eda.pcb_PrimitivePoured.getAll(), []));
 const poursWithoutGeometry = pcbPours.filter((p) => !p.hasGeometry).length;
-if (poursWithoutGeometry) {
-  warnings.push(poursWithoutGeometry + ' 个铺铜边框的几何无法序列化（不影响网络判定）');
-}
+if (poursWithoutGeometry) warnings.push(poursWithoutGeometry + ' 个铺铜边框的几何无法序列化（已标 geometryEstimated）');
 const pourSummary = { borders: pcbPours.length, filled: pouredRaw.length };
+
+// Prohibited / keepout regions with REAL ComplexPolygon & CIRCLE geometry (A03 / B04)
+const pcbRegions = [];
+const regionRaw = sameDocConfirmed && eda.pcb_PrimitiveRegion && typeof eda.pcb_PrimitiveRegion.getAll === 'function'
+  ? await mark('pcb_Region.getAll', () => safe(() => eda.pcb_PrimitiveRegion.getAll(), [])).then(arr)
+  : [];
+for (const r of regionRaw) {
+  const shape = pick(r, 'getState_ComplexPolygon', 'complexPolygon', null);
+  const parsedPoly = parseComplexPoly(shape);
+  const isCircle = parsedPoly && parsedPoly.shapeType === 'circle';
+  let x = parsedPoly && Number.isFinite(parsedPoly.x) ? parsedPoly.x : NaN;
+  let y = parsedPoly && Number.isFinite(parsedPoly.y) ? parsedPoly.y : NaN;
+  let w = parsedPoly && Number.isFinite(parsedPoly.width) ? parsedPoly.width : NaN;
+  let h = parsedPoly && Number.isFinite(parsedPoly.height) ? parsedPoly.height : NaN;
+  if (!(w > 0 && h > 0 && Number.isFinite(x) && Number.isFinite(y))) {
+    const box = pick(r, 'getState_BoundingBox', 'boundingBox', null);
+    if (box && typeof box === 'object') {
+      x = num(box.x !== undefined ? box.x : box.minX, NaN);
+      y = num(box.y !== undefined ? box.y : box.minY, NaN);
+      w = num(box.width !== undefined ? box.width : (box.maxX - box.minX), NaN);
+      h = num(box.height !== undefined ? box.height : (box.maxY - box.minY), NaN);
+    }
+  }
+  const rt = pick(r, 'getState_RuleType', 'ruleType', []);
+  const rawLayerVal = pick(r, 'getState_Layer', 'layer', '');
+  const layerNum = num(rawLayerVal, NaN);
+  pcbRegions.push({
+    primitiveId: str(pick(r, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+    name: str(pick(r, 'getState_RegionName', 'regionName', '')) || undefined,
+    layer: str(rawLayerVal) || '',
+    layerId: Number.isFinite(layerNum) ? layerNum : undefined,
+    ruleType: Array.isArray(rt) ? rt.map((v) => Number(v)).filter(Number.isFinite) : [],
+    shapeType: parsedPoly ? parsedPoly.shapeType : 'unsupported',
+    centerX: isCircle ? parsedPoly.centerX : undefined,
+    centerY: isCircle ? parsedPoly.centerY : undefined,
+    radius: isCircle ? parsedPoly.radius : undefined,
+    rawShapeTag: parsedPoly ? parsedPoly.rawShapeTag : undefined,
+    hasGeometry: Number.isFinite(x) && Number.isFinite(y) && w > 0 && h > 0,
+    x: Number.isFinite(x) ? x : undefined,
+    y: Number.isFinite(y) ? y : undefined,
+    width: w > 0 ? w : undefined,
+    height: h > 0 ? h : undefined,
+    polygon: parsedPoly && parsedPoly.polygon ? parsedPoly.polygon : undefined,
+  });
+}
 
 // ---------- Official design rules (the ones the DRC engine actually enforces) ----------
 // Every heuristic threshold in the audit used to be invented (0.35 mm power
@@ -551,8 +655,16 @@ try {
   const cfgFull = await eda.pcb_Drc.getCurrentRuleConfiguration();
   const cfg = cfgFull && cfgFull.config ? cfgFull.config : cfgFull;
   ruleProfile.configName = str(cfgFull && cfgFull.name) || '';
+  const ruleMm = (node, value) => {
+    const unit = String(node?.unit || '').trim().toLowerCase();
+    if (unit !== 'mm' && unit !== 'mil') throw Error('规则缺少可识别的长度单位');
+    const n = num(value, NaN);
+    return unit === 'mil' ? Number((n * 0.0254).toFixed(8)) : n;
+  };
   const oneOz = (node) => {
     if (!node) return null;
+    const selected = Object.values(node).find(item => item?.isSetDefault === true);
+    if (selected) return selected;
     if (node.copperThickness1oz) return node.copperThickness1oz;
     const k = Object.keys(node)[0];
     return k ? node[k] : null;
@@ -561,11 +673,11 @@ try {
   const trackNode = oneOz(cfg && cfg.Physics ? cfg.Physics.Track : null);
   const trackForm = trackNode && trackNode.form && trackNode.form.data ? trackNode.form.data['1'] : null;
   if (trackForm) {
-    ruleProfile.minTrackWidthMm = num(trackForm.minValue, NaN);
-    ruleProfile.defaultTrackWidthMm = num(trackForm.defaultValue, NaN);
-    ruleProfile.maxTrackWidthMm = num(trackForm.maxValue, NaN);
+    ruleProfile.minTrackWidthMm = ruleMm(trackNode, trackForm.minValue);
+    ruleProfile.defaultTrackWidthMm = ruleMm(trackNode, trackForm.defaultValue);
+    ruleProfile.maxTrackWidthMm = ruleMm(trackNode, trackForm.maxValue);
   }
-  // Clearance matrix: rows/columns are primitive kinds, cells are millimetres.
+  // Clearance matrix: rows/columns are primitive kinds, convert using the spacing group unit.
   const spacingNode = oneOz(cfg && cfg.Spacing ? cfg.Spacing['Safe Spacing'] : null);
   const table = spacingNode && spacingNode.tables ? spacingNode.tables['1'] : null;
   if (table && Array.isArray(table.content) && Array.isArray(spacingNode.row)) {
@@ -574,7 +686,7 @@ try {
     const flat = [];
     for (let i = 0; i < table.content.length; i++) {
       for (let j = 0; j < (table.content[i] || []).length; j++) {
-        const v = num(table.content[i][j], NaN);
+        const v = ruleMm(spacingNode, table.content[i][j]);
         if (!Number.isFinite(v) || v <= 0) continue;
         // The matrix is stored lower-triangular: row i only carries columns
         // 0..i. Mirror each cell so "Track vs everything else" is complete.
@@ -600,17 +712,20 @@ try {
   const viaNode = oneOz(cfg && cfg.Physics ? cfg.Physics['Via Size'] : null);
   const viaForm = viaNode && viaNode.form ? viaNode.form : null;
   if (viaForm) {
-    ruleProfile.viaOuterMinMm = num(viaForm.viaOuterdiameterMin, NaN);
-    ruleProfile.viaOuterDefaultMm = num(viaForm.viaOuterdiameterDefault, NaN);
-    ruleProfile.viaInnerMinMm = num(viaForm.viaInnerdiameterMin, NaN);
-    ruleProfile.viaInnerDefaultMm = num(viaForm.viaInnerdiameterDefault, NaN);
+    ruleProfile.viaOuterMinMm = ruleMm(viaNode, viaForm.viaOuterdiameterMin);
+    ruleProfile.viaOuterDefaultMm = ruleMm(viaNode, viaForm.viaOuterdiameterDefault);
+    ruleProfile.viaInnerMinMm = ruleMm(viaNode, viaForm.viaInnerdiameterMin);
+    ruleProfile.viaInnerDefaultMm = ruleMm(viaNode, viaForm.viaInnerdiameterDefault);
   }
+  ruleProfile.normalizedUnit = 'mm';
   ruleProfile.source = 'official';
 } catch (e) {
+  for (const key of Object.keys(ruleProfile)) if (key !== 'source') delete ruleProfile[key];
   warnings.push('官方设计规则读取失败，审查将回退到保守默认值: ' + (e && e.message ? e.message : e));
 }
 
 // Stackup (layer count, copper thickness, dielectric) — used by impedance hints.
+const activeCopperLayers = await safe(() => eda.pcb_Layer.getTheNumberOfCopperLayers(), null);
 try {
   const st = await eda.pcb_Layer.getStackup();
   const layers = st && Array.isArray(st.layers) ? st.layers : [];
@@ -634,6 +749,9 @@ try {
       if (Number.isFinite(th) && th > 0) total += th;
     }
     ruleProfile.stackup.totalThicknessMm = Number((total * 0.0254).toFixed(3));
+    if (activeCopperLayers && ruleProfile.stackup.copperLayers !== activeCopperLayers) {
+      warnings.push('编辑器铜层数 ' + activeCopperLayers + ' 与物理叠层铜层数 ' + ruleProfile.stackup.copperLayers + ' 不一致，阻抗和投板前需核实物理叠层');
+    }
   }
 } catch (e) {}
 
@@ -650,7 +768,8 @@ const silkTexts = arr(await safe(() => (silkClass ? silkClass.getAll() : []), []
   x: num(pick(t, 'getState_X', 'x', NaN)),
   y: num(pick(t, 'getState_Y', 'y', NaN)),
   height: num(pick(t, 'getState_Height', 'height', pick(t, 'getState_FontSize', 'fontSize', 0)), 0),
-  layer: String(pick(t, 'getState_Layer', 'layer', 1))
+  rotation: num(pick(t, 'getState_Rotation', 'rotation', NaN), NaN),
+  layer: String(pick(t, 'getState_Layer', 'layer', ''))
 })).filter((t) => t.text && Number.isFinite(t.x) && Number.isFinite(t.y));
 
 // ---------- Board outline (layer 11) ----------
@@ -688,6 +807,7 @@ for (const p of outlineRaw) {
       const rw = num(inner[3], NaN), rh = num(inner[4], NaN);
       const rot = num(inner[5], 0);
       if (Math.abs(rot) > 0.01) warnings.push('Board outline is rotated; bounding box may be conservative');
+      try { outlinePoints = rectOutline(inner); } catch { warnings.push('矩形板框轮廓未确认，仅提供尺寸'); }
       addOutlinePoint(rx, ry);
       addOutlinePoint(rx + rw, ry - rh);
     } else {
@@ -775,10 +895,14 @@ if (!pcbImage) warnings.push('PCB canvas snapshot unavailable (getCurrentRendere
 // --- Official DRC: the editor's own rule engine, same result the user sees in
 // the DRC panel. Reported verbatim so we never invent violations.
 let drc = null;
+let officialRatlines;
+let schematicCheck;
 try {
   const detail = await eda.pcb_Drc.checkDetailed();
-  if (detail) {
-    const rawViolations = Array.isArray(detail.violations) ? detail.violations : arr(detail.violations);
+  const rawViolations = Array.isArray(detail) ? detail : detail?.violations ?? detail?.items;
+  const activePcb = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+  if (sameDocConfirmed && auditedPcbUuid && activePcb?.uuid === auditedPcbUuid && Array.isArray(rawViolations) &&
+      (detail.totalCount == null || (Number.isSafeInteger(detail.totalCount) && detail.totalCount >= 0))) {
     const normalized = [];
     for (const v of rawViolations) {
       const pos = v && v.position ? v.position : null;
@@ -793,8 +917,8 @@ try {
     }
     drc = {
       document: pcbDocumentName || '',
-      state: str(detail.state) || (normalized.length ? 'failed' : 'passed'),
-      total: num(detail.totalCount, normalized.length),
+      state: str(detail.state) || 'measured',
+      total: Math.max(detail.totalCount ?? 0, normalized.length),
       violations: normalized
     };
   } else {
@@ -804,50 +928,314 @@ try {
   warnings.push('官方 DRC 不可用：' + (e && e.message ? e.message : e));
 }
 
-// --- Schematic: official SVG export of the page the user actually works on.
-// Multi-page projects export a zip, in which case the SVG falls back to a PNG
-// snapshot of the schematic canvas.
+if (sameDocConfirmed && auditedPcbUuid) {
+  const rats = await safe(() => eda.pcb_Document.getRatlines(), null);
+  const active = await safe(() => eda.dmt_SelectControl.getCurrentDocumentInfo(), null);
+  if (active?.uuid === auditedPcbUuid && Number.isSafeInteger(rats?.total) && rats.total >= 0) officialRatlines = rats.total;
+  else warnings.push('客户端未返回匹配的飞线结果');
+}
+
+// --- PHASE 2: Schematic Netlist + ERC + Fast Multi-Page Component Sweep ---
+const schComponents = [];
+const schWires = [];
+const schBoxes = [];
+const schFlags = [];
+const schCaptureMeta = { texts: [], pages: [], captureCoverage: undefined };
+const seenDesignators = {};
+let netlist = null;
 let schSvg = null;
 let schImage = null;
 let schViewBox = null;
 let schPageName = '';
+
 const schPreferred =
   schPageList.find((p) => String(p.uuid) === String(restoreUuid || '')) ||
-  (schComponents.length ? schPageList.find((p) => p.page && schComponents.some((c) => c.page === p.page)) : null) ||
   schPageList[0] ||
   null;
+
 if (schPreferred && schPreferred.uuid) {
-  const openedSch = await actDoc(String(schPreferred.uuid));
+  const openedSch = await mark('openSchPreferred', () => actDoc(String(schPreferred.uuid), 8000));
   if (openedSch) {
     schPageName = schPreferred.page || schPreferred.schematic || '';
-    const svgFile = await safe(() => eda.sch_ManufactureData.getSvgFile('capture'), null);
-    if (svgFile && String(svgFile.type || '').indexOf('svg') >= 0 && typeof svgFile.text === 'function') {
-      const text = await safe(() => svgFile.text(), null);
-      if (text && text.length > 200 && text.indexOf('<svg') >= 0) {
-        schSvg = text;
-        const m = /viewBox="([^"]+)"/.exec(text);
-        if (m) schViewBox = m[1];
+    // Netlist gives ALL components + ALL pins across ALL 21 pages in ~100ms!
+    netlist = await mark('getNetlistFile', () => safe(async () => {
+      const f = await eda.sch_ManufactureData.getNetlistFile('NET', 'Protel2');
+      return f ? await f.text() : null;
+    }, null));
+    if (!netlist) warnings.push('Netlist unavailable: open a schematic page and retry for pin-level connectivity');
+
+    // Full-schematic ERC (~700ms across all pages)
+    const pairs = await safe(() => eda.dmt_Board.getAllBoardsInfo(), []);
+    const pair = arr(pairs).find(b => sameDocConfirmed && b?.uuid && auditedPcbUuid && b.pcb?.uuid === auditedPcbUuid &&
+      arr(b.schematic?.page || b.schematic?.pages).some(page => page.uuid === schPreferred.uuid));
+    if (pair) {
+      const list = await mark('sch_Drc.check', () => safe(() => eda.sch_Drc.check(true, false, true), null));
+      const active = await safe(() => eda.dmt_SelectControl.getCurrentDocumentInfo(), null);
+      if (active?.uuid === schPreferred.uuid && Array.isArray(list) &&
+          list.every(v => ['fatalError','error','warn'].includes(v?.type) && typeof v.rule === 'string')) {
+        schematicCheck = {
+          pageId: schPreferred.uuid, boardId: pair.uuid, pcbId: auditedPcbUuid, ranAt: new Date().toISOString(),
+          errors: list.filter(v => v.type !== 'warn').length, warnings: list.filter(v => v.type === 'warn').length,
+          violations: list.map(v => ({ level: v.type, rule: v.rule, net: str(v.net) || undefined,
+            primitives: arr(v.primitives).map(p => str(p?.name)).filter(Boolean) })),
+        };
+      } else warnings.push('原理图检查结果未确认');
+    } else warnings.push('无法确认原理图与 PCB 属于同一板卡');
+
+    // Preview image: use fast canvas snapshot for multi-page projects (avoids multi-page getSvgFile/getPngFile hang)
+    if (schPageList.length <= 1) {
+      const svgFile = await mark('sch_getSvg', () => safe(() => eda.sch_ManufactureData.getSvgFile('capture'), null));
+      if (svgFile && String(svgFile.type || '').indexOf('svg') >= 0 && typeof svgFile.text === 'function') {
+        const text = await safe(() => svgFile.text(), null);
+        if (text && text.length > 200 && text.indexOf('<svg') >= 0) {
+          schSvg = text;
+          const m = /viewBox="([^"]+)"/.exec(text);
+          if (m) schViewBox = m[1];
+        }
       }
     }
     if (!schSvg) {
-      // Zip exports (multi-page) or an API that is not available: snapshot.
-      const pngFile = await safe(() => eda.sch_ManufactureData.getPngFile('capture', { width: 1800 }), null);
-      if (pngFile && String(pngFile.type || '').indexOf('png') >= 0) {
-        schImage = await blobToDataUrl(pngFile);
-      }
+      schImage = await mark('sch_RenderedImg', () => safe(async () => {
+        const blob = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(openedSch || undefined);
+        return await blobToDataUrl(blob);
+      }, null));
     }
     if (!schSvg && !schImage) warnings.push('原理图官方导出不可用，还原视图将回退到拓扑重绘');
+
+    // B01: Complete multi-page schematic capture (ALL pages: wires, components, boxes, netFlags, texts, buses)
+    // Separate single-page preview (above) from complete per-page audit data (below).
+    const sweepStart = Date.now();
+    const schTexts = [];
+    const schPagesSummary = [];
+    const failedPages = [];
+    const missingCategories = [];
+    const schUuidMain = (board && board.schematic && board.schematic.uuid) ? String(board.schematic.uuid) : (schInfos[0] && schInfos[0].uuid ? String(schInfos[0].uuid) : undefined);
+
+    if (!eda.sch_PrimitiveJunction || typeof eda.sch_PrimitiveJunction.getAll !== 'function') {
+      missingCategories.push({ category: 'junctions', reason: 'EasyEDA Pro API does not expose sch_PrimitiveJunction.getAll() in this version' });
+    }
+    if (!eda.sch_PrimitiveNoConnect || typeof eda.sch_PrimitiveNoConnect.getAll !== 'function') {
+      missingCategories.push({ category: 'noConnects', reason: 'EasyEDA Pro API does not expose sch_PrimitiveNoConnect.getAll() in this version' });
+    }
+    if (!eda.sch_PrimitiveRectangle || typeof eda.sch_PrimitiveRectangle.getAll !== 'function') {
+      missingCategories.push({ category: 'boxes', reason: 'sch_PrimitiveRectangle.getAll() unavailable' });
+    }
+    if (!eda.sch_PrimitiveBus || typeof eda.sch_PrimitiveBus.getAll !== 'function') {
+      missingCategories.push({ category: 'buses', reason: 'sch_PrimitiveBus.getAll() unavailable' });
+    }
+
+    const pageOrder = [schPreferred, ...schPageList.filter((p) => p.uuid !== schPreferred.uuid)];
+    for (let pi = 0; pi < pageOrder.length; pi++) {
+      const pageRef = pageOrder[pi];
+      const pgStart = Date.now();
+      if (pi > 0 && pageRef.uuid) {
+        const op = await actDoc(pageRef.uuid, 8000);
+        if (!op) {
+          failedPages.push({ uuid: String(pageRef.uuid), name: pageRef.page || '', reason: 'openDocument failed' });
+          schPagesSummary.push({
+            index: pi + 1, uuid: String(pageRef.uuid), name: pageRef.page || '', schematicName: pageRef.schematic || '',
+            captured: false, verifiedUuid: false, error: 'openDocument failed', durationMs: Date.now() - pgStart,
+            wireCount: 0, componentCount: 0, boxCount: 0, netFlagCount: 0, textCount: 0, busCount: 0,
+          });
+          continue;
+        }
+      }
+      const curPg = await safe(() => eda.dmt_SelectControl.getCurrentDocumentInfo(), null);
+      const verifiedUuid = Boolean(curPg && String(curPg.uuid) === String(pageRef.uuid));
+      if (!verifiedUuid) {
+        const reason = 'active page UUID mismatch: expected ' + pageRef.uuid + ', got ' + (curPg && curPg.uuid);
+        failedPages.push({ uuid: String(pageRef.uuid), name: pageRef.page || '', reason });
+        warnings.push('原理图页 ' + (pageRef.page || pageRef.uuid) + ' 校验失败: ' + reason);
+        schPagesSummary.push({
+          index: pi + 1, uuid: String(pageRef.uuid), name: pageRef.page || '', schematicName: pageRef.schematic || '',
+          captured: false, verifiedUuid: false, error: reason, durationMs: Date.now() - pgStart,
+          wireCount: 0, componentCount: 0, boxCount: 0, netFlagCount: 0, textCount: 0, busCount: 0,
+        });
+        continue;
+      }
+
+      const pgUuid = String(pageRef.uuid);
+      const pgName = pageRef.page || '';
+      let pgComps = 0, pgFlags = 0, pgWires = 0, pgBoxes = 0, pgTexts = 0, pgBuses = 0;
+
+      const schRaw = await readWithRetry(() => eda.sch_PrimitiveComponent.getAll());
+      for (const c of schRaw) {
+        const ctype = str(pick(c, 'getState_ComponentType', 'componentType', '')).toLowerCase();
+        const designator = str(pick(c, 'getState_Designator', 'designator', ''));
+        const pid = str(pick(c, 'getState_PrimitiveId', 'primitiveId', '')) || undefined;
+        if (ctype === 'netflag' || ctype === 'netport' || ctype === 'sheet' || !designator || designator.startsWith('#')) {
+          const net = str(pick(c, 'getState_Net', 'net', pick(c, 'getState_Name', 'name', ''))).trim();
+          const fx = num(pick(c, 'getState_X', 'x', NaN));
+          const fy = num(pick(c, 'getState_Y', 'y', NaN));
+          const frot = ((num(pick(c, 'getState_Rotation', 'rotation', 0), 0) % 360) + 360) % 360;
+          if (Number.isFinite(fx) && Number.isFinite(fy) && net) {
+            const kind = /^(GND|AGND|DGND|PGND|VSS)$/i.test(net)
+              ? 'Ground'
+              : /^(\+?3V3|3\.3V|\+?5V|\+?12V|\+?24V|VCC|VDD|VBUS|VIN|VOUT)/i.test(net)
+              ? 'Power'
+              : 'Other';
+            schFlags.push({
+              id: pid,
+              pageId: pgUuid,
+              pageName: pgName,
+              flagType: ctype === 'netport' ? 'netport' : ctype === 'sheet' ? 'sheet' : 'netflag',
+              kind, net, x: fx, y: fy, rotation: frot,
+            });
+            pgFlags++;
+          }
+          continue;
+        }
+        // Keep multi-unit symbols distinct by primitiveId while tracking unique designator
+        const compKey = pid || (pgUuid + ':' + designator);
+        if (seenDesignators[compKey]) continue;
+        seenDesignators[compKey] = true;
+        const lcsc = pick(c, 'getState_SupplierId', 'supplierId', null) || pick(c, 'getState_LcscPart', 'lcscPart', null);
+        const addBom = pick(c, 'getState_AddIntoBom', 'addIntoBom', undefined);
+        const addPcb = pick(c, 'getState_AddIntoPcb', 'addIntoPcb', undefined);
+        const mir = pick(c, 'getState_Mirror', 'mirror', undefined);
+        schComponents.push({
+          id: pid,
+          schematicUuid: schUuidMain,
+          pageId: pgUuid,
+          pageName: pgName,
+          designator,
+          value: str(pick(c, 'getState_Value', 'value', '')),
+          name: str(pick(c, 'getState_Name', 'name', designator), designator),
+          lcscPart: lcsc ? str(lcsc) : undefined,
+          manufacturer: str(pick(c, 'getState_Manufacturer', 'manufacturer', '')) || undefined,
+          mpn: str(pick(c, 'getState_ManufacturerId', 'manufacturerId', '')) || undefined,
+          addIntoBom: typeof addBom === 'boolean' ? addBom : undefined,
+          addIntoPcb: typeof addPcb === 'boolean' ? addPcb : undefined,
+          footprint: str(pick(c, 'getState_FootprintName', 'footprintName', pick(c, 'getState_Footprint', 'footprint', ''))) || undefined,
+          x: num(pick(c, 'getState_X', 'x', NaN)),
+          y: num(pick(c, 'getState_Y', 'y', NaN)),
+          rotation: ((num(pick(c, 'getState_Rotation', 'rotation', 0), 0) % 360) + 360) % 360,
+          mirror: typeof mir === 'boolean' ? mir : undefined,
+          pins: []
+        });
+        pgComps++;
+      }
+
+      // Capture ALL wires on EVERY page (B01: never drop pages > 1!)
+      const schWireRaw = arr(await safe(() => eda.sch_PrimitiveWire.getAll(), []));
+      for (const w of schWireRaw) {
+        const line = pick(w, 'getState_Line', 'line', null);
+        const pts = [];
+        if (Array.isArray(line)) {
+          for (let k = 0; k + 1 < line.length; k += 2) {
+            const x = num(line[k]), y = num(line[k + 1]);
+            if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+          }
+        } else {
+          const sx = num(pick(w, 'getState_StartX', 'startX', NaN)), sy = num(pick(w, 'getState_StartY', 'startY', NaN));
+          const ex = num(pick(w, 'getState_EndX', 'endX', NaN)), ey = num(pick(w, 'getState_EndY', 'endY', NaN));
+          if ([sx, sy, ex, ey].every(Number.isFinite)) pts.push({ x: sx, y: sy }, { x: ex, y: ey });
+        }
+        if (pts.length >= 2) {
+          schWires.push({
+            id: str(pick(w, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+            pageId: pgUuid,
+            pageName: pgName,
+            net: str(pick(w, 'getState_Net', 'net', '')),
+            points: pts,
+          });
+          pgWires++;
+        }
+      }
+
+      // Capture module boxes / rectangles on EVERY page
+      if (eda.sch_PrimitiveRectangle && typeof eda.sch_PrimitiveRectangle.getAll === 'function') {
+        const rectRaw = arr(await safe(() => eda.sch_PrimitiveRectangle.getAll(), []));
+        for (const r of rectRaw) {
+          const rx = num(pick(r, 'getState_TopLeftX', 'topLeftX', pick(r, 'getState_X', 'x', NaN)));
+          const ry = num(pick(r, 'getState_TopLeftY', 'topLeftY', pick(r, 'getState_Y', 'y', NaN)));
+          const rw = num(pick(r, 'getState_Width', 'width', NaN));
+          const rh = num(pick(r, 'getState_Height', 'height', NaN));
+          if ([rx, ry, rw, rh].every(Number.isFinite) && rw > 0 && rh > 0) {
+            schBoxes.push({
+              id: str(pick(r, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+              pageId: pgUuid,
+              pageName: pgName,
+              x: rx,
+              yTop: ry,
+              width: rw,
+              height: rh,
+            });
+            pgBoxes++;
+          }
+        }
+      }
+
+      // Capture texts & buses on EVERY page
+      if (eda.sch_PrimitiveText && typeof eda.sch_PrimitiveText.getAll === 'function') {
+        const txtRaw = arr(await safe(() => eda.sch_PrimitiveText.getAll(), []));
+        for (const t of txtRaw) {
+          const content = str(pick(t, 'getState_Content', 'content', pick(t, 'getState_Text', 'text', ''))).trim();
+          const tx = num(pick(t, 'getState_X', 'x', NaN));
+          const ty = num(pick(t, 'getState_Y', 'y', NaN));
+          if (content && Number.isFinite(tx) && Number.isFinite(ty)) {
+            schTexts.push({
+              id: str(pick(t, 'getState_PrimitiveId', 'primitiveId', '')) || undefined,
+              pageId: pgUuid,
+              pageName: pgName,
+              text: content,
+              x: tx,
+              y: ty,
+            });
+            pgTexts++;
+          }
+        }
+      }
+      if (eda.sch_PrimitiveBus && typeof eda.sch_PrimitiveBus.getAll === 'function') {
+        const busRaw = arr(await safe(() => eda.sch_PrimitiveBus.getAll(), []));
+        pgBuses = busRaw.length;
+      }
+
+      schPagesSummary.push({
+        index: pi + 1,
+        uuid: pgUuid,
+        name: pgName,
+        schematicName: pageRef.schematic || '',
+        captured: true,
+        verifiedUuid: true,
+        durationMs: Date.now() - pgStart,
+        wireCount: pgWires,
+        componentCount: pgComps,
+        boxCount: pgBoxes,
+        netFlagCount: pgFlags,
+        textCount: pgTexts,
+        busCount: pgBuses,
+      });
+    }
+    timingsMs.schSweepAllPages = Date.now() - sweepStart;
+    if (failedPages.length) {
+      warnings.push('部分原理图页采集失败 (' + failedPages.length + '/' + pageOrder.length + '): ' + failedPages.map(p => p.name || p.uuid).join(', '));
+    }
+    schCaptureMeta.texts = schTexts;
+    schCaptureMeta.pages = schPagesSummary;
+    schCaptureMeta.captureCoverage = {
+      schematicUuid: schUuidMain,
+      totalPages: pageOrder.length,
+      capturedPages: schPagesSummary.filter(p => p.captured).length,
+      failedPages,
+      partialCapture: failedPages.length > 0,
+      rawUnits: '10mil',
+      missingCategories,
+    };
   }
 }
 
 // Put the editor back on the tab the user was working on.
-if (restoreUuid) { try { await actDoc(restoreUuid); } catch (e) {} }
+if (restoreUuid) { try { await mark('restoreTab', () => actDoc(restoreUuid, 6000)); } catch (e) {} }
+timingsMs.totalScriptMs = Date.now() - tStart;
 
 return {
   ok: true,
   editorVersion: await safe(() => eda.sys_Environment.getEditorCurrentVersion(), null),
+  projectUuid,
   projectName,
   pcbDocumentName: pcbDocumentName || undefined,
+  timingsMs,
   netlistFormat: 'Protel2',
   netlist,
   schSvg,
@@ -856,23 +1244,36 @@ return {
   schPageName: schPageName || undefined,
   pcbImage,
   drc,
-  schematic: { components: schComponents, wires: schWires, pageName: board && board.schematic && arr(board.schematic.page)[0] ? arr(board.schematic.page)[0].name : undefined },
+  officialRatlines,
+  schematicCheck,
+  schematic: {
+    components: schComponents,
+    wires: schWires,
+    boxes: schBoxes,
+    netFlags: schFlags,
+    texts: schCaptureMeta.texts,
+    pages: schCaptureMeta.pages,
+    captureCoverage: schCaptureMeta.captureCoverage,
+    pageName: board && board.schematic && arr(board.schematic.page)[0] ? arr(board.schematic.page)[0].name : undefined,
+  },
   pcb: {
     documentUuid: auditedPcbUuid || undefined,
     sameDocumentConfirmed: sameDocConfirmed,
     components: pcbComponents,
     lines: pcbLines,
+    arcs: pcbArcs,
     vias: pcbVias,
     pads: pcbPads,
     pours: pcbPours,
     pourSummary,
+    regions: pcbRegions,
     silkTexts,
     board: {
       widthMil,
       heightMil,
       originXMil,
       originYMil,
-      layers: 2,
+      layers: activeCopperLayers ?? undefined,
       outlinePoints: outlinePoints.length >= 3 ? outlinePoints : undefined,
     }
   },
@@ -882,12 +1283,21 @@ return {
   capturedAt: new Date().toISOString()
 };
 `;
+}
+
+export const LCEDA_CAPTURE_SCRIPT = buildLiveCaptureScript();
 
 /* ------------------------------------------------------------------------- *
  * Protel2 netlist parser
  * ------------------------------------------------------------------------- */
 
+function partCode(input?:string) {
+  const v=input?.trim();
+  return v && /^C\d+$/i.test(v)?v.toUpperCase():undefined;
+}
+
 export interface NetlistComponentMeta {
+  supplierConflict?: string;
   designator: string;
   footprint?: string;
   value?: string;
@@ -965,9 +1375,20 @@ export function parseProtelNetlist(text: string): ParsedNetlist {
       return;
     }
     const footprint = fieldOf(block, ['FOOTPRINT', 'PACKAGE']);
-    const lcsc = fieldOf(block, ['SUPPLIER PART', 'LCSC PART', 'LCSC PART NAME']);
-    const value = fieldOf(block, ['PARTTYPE', 'PART TYPE', 'VALUE', 'COMMENT', 'DEVICE']);
-    components.push({ designator, footprint, value, lcscPart: lcsc });
+    // A blank Supplier Part is a missing value. Never consume the next field as a code.
+    const exact = (key:string) => {
+      const i=block.findIndex(v=>v.toUpperCase()===key);
+      return i<0?undefined:cleanField(block[i+1]);
+    };
+    const lcsc = ['SUPPLIER PART','LCSC PART','LCSC PART NAME'].map(key=>partCode(exact(key))).find(Boolean);
+    const designValue=exact('VALUE');
+    const value = (/^[CRL]\d/i.test(designator) && designValue) || fieldOf(block, ['PARTTYPE', 'PART TYPE', 'VALUE', 'COMMENT', 'DEVICE']);
+    const supplier=exact('SUPPLIER FOOTPRINT');
+    const pkg=footprint?.match(/^[CRL](\d{4})$/i)?.[1];
+    const supplierConflict=pkg && supplier && /^\d{4}$/.test(supplier) && pkg!==supplier
+      ? [designator,'设计',designValue,footprint,'与供应商信息',exact('LCSC PART NAME'),supplier,'封装不一致，请核对'].filter(Boolean).join(' ')
+      : undefined;
+    components.push({ designator, footprint, value, lcscPart: lcsc, supplierConflict });
   };
 
   const flushNet = () => {
@@ -1050,7 +1471,7 @@ export function parseProtelNetlist(text: string): ParsedNetlist {
 
 const POWER_PIN_RE = /^(VDD|VCC|VBUS|VIN|VBAT|VSYS|3V3|5V|1V8|AVDD|DVDD|V\+|VCCIO|VDDA|VDDIO)/i;
 const GROUND_PIN_RE = /^(GND|VSS|AGND|DGND|PGND|EP|EPAD|THERMAL)/i;
-const OUTPUT_PIN_RE = /^(OUT|TX|TXD|TXD0|MISO|MOSI|SCK|SCL|SDA|SW|LX|BST|DOUT)/i;
+const OUTPUT_PIN_RE = /^(OUT|TX|TXD|TXD0|MISO|MOSI|SCK|SW|LX|BST|DOUT)/i;
 const INPUT_PIN_RE = /^(IN|RX|RXD|RXD0|EN|NRST|RESET|BOOT|CS|NSS|INT|ALERT|FB|ADJ|VREF)/i;
 
 function inferPinType(name: string, explicit?: string, categoryHint?: string): PinElectricalType {
@@ -1068,6 +1489,9 @@ function inferPinType(name: string, explicit?: string, categoryHint?: string): P
   if (declared === 'NC' || declared === 'NOTCONNECTED') return 'NC';
 
   const n = name.toUpperCase();
+  // A bus name does not specify driver direction or imply push-pull.
+  if (/^(?:SCL|SDA)\d*$/.test(n)) return 'IO';
+  if (/^VIN[+-]$/.test(n)) return 'ANALOG';
   if (GROUND_PIN_RE.test(n)) return 'GND';
   if (POWER_PIN_RE.test(n)) return 'POWER_IN';
   if (OUTPUT_PIN_RE.test(n)) return 'OUTPUT';
@@ -1120,7 +1544,14 @@ function estimateFootprintSize(packageName: string, padCount: number): { width: 
   if (/LQFP-48|TQFP-48/.test(p)) return { width: 9.0, height: 9.0 };
   if (/LQFP-64/.test(p)) return { width: 12.0, height: 12.0 };
   if (/QFN-32/.test(p)) return { width: 5.0, height: 5.0 };
-  if (/ESP32-S3-WROOM/.test(p)) return { width: 18.0, height: 25.5 };
+  if (/ESP32-?S3-?WROOM|ESP32-?WROOM|WROOM-?1|WROVER/.test(p)) return { width: 18.0, height: 25.5 };
+  if (/TF110|TF-?01|MICROSD|SIM-SMD/.test(p)) return { width: 15.0, height: 15.5 };
+  if (/KF2EDG|3\.81|P3\.81|5\.08|P5\.08|TERMINAL/.test(p)) {
+    const pitch = /5\.08/.test(p) ? 5.08 : 3.81;
+    const cols = Math.max(2, padCount || 2);
+    return { width: Number((cols * pitch + 2.4).toFixed(1)), height: 8.5 };
+  }
+  if (/SMA[_-]|SMB[_-]|SMC[_-]/.test(p)) return { width: 5.2, height: 3.0 };
   if (/USB-?C|TYPE-?C/.test(p)) return { width: 9.0, height: 7.5 };
   if (padCount >= 40) return { width: 14.0, height: 14.0 };
   if (padCount >= 16) return { width: 8.0, height: 8.0 };
@@ -1131,7 +1562,7 @@ function layerFromId(layer: unknown): PcbTrack['layer'] {
   const v = String(layer ?? '').toUpperCase();
   if (v === '1' || v === 'TOP' || v === 'TOP_LAYER') return 'TOP';
   if (v === '2' || v === 'BOTTOM' || v === 'BOT_LAYER' || v === 'BOTTOM_LAYER') return 'BOTTOM';
-  if (v === '3' || v === 'INNER1') return 'INNER1';
+  if (v === '15' || v === 'INNER1') return 'INNER1';
   return 'INNER2';
 }
 
@@ -1150,7 +1581,11 @@ export interface LiveCaptureResult {
     nets: number;
     footprints: number;
     tracks: number;
+    arcs: number;
     pads: number;
+    zones: number;
+    regions: number;
+    timingsMs?: Record<string, number>;
     warnings: string[];
     coverage: {
       componentsWithNetlist: number;
@@ -1202,6 +1637,9 @@ export function buildProjectFromCapture(
         name,
         type: inferPinType(name, prim?.type, category),
         net: netFromNetlist ?? prim?.net ?? undefined,
+        ...(Number.isFinite(prim?.x as number) ? { x: prim?.x } : {}),
+        ...(Number.isFinite(prim?.y as number) ? { y: prim?.y } : {}),
+        ...(Number.isFinite(prim?.rotation as number) ? { rotation: prim?.rotation } : {}),
       };
     });
 
@@ -1218,17 +1656,31 @@ export function buildProjectFromCapture(
     }
 
     return {
-      id: `live-sch-${rc.designator || idx}`,
+      id: rc.id || `live-sch-${rc.designator || idx}`,
+      ...(rc.id ? { sourceId: rc.id } : {}),
+      ...(rc.schematicUuid ? { schematicUuid: rc.schematicUuid } : {}),
+      ...(rc.pageId ? { pageId: rc.pageId } : {}),
+      ...(rc.pageName ? { pageName: rc.pageName } : {}),
       designator: rc.designator,
       name: cleanField(rc.name) || value,
       value,
-      lcscPart: rc.lcscPart || meta?.lcscPart,
+      lcscPart: partCode(rc.lcscPart) || meta?.lcscPart,
+      ...(rc.manufacturer ? { manufacturer: rc.manufacturer } : {}),
+      ...(rc.mpn ? { mpn: rc.mpn } : {}),
+      ...(typeof rc.addIntoBom === 'boolean' ? { addIntoBom: rc.addIntoBom } : {}),
+      ...(typeof rc.addIntoPcb === 'boolean' ? { addIntoPcb: rc.addIntoPcb } : {}),
+      supplierConflict: meta?.supplierConflict,
       footprint: footprint || 'UNKNOWN',
       category,
       x: Number.isFinite(rc.x as number) ? (rc.x as number) : 60 + (idx % 4) * 165,
       y: Number.isFinite(rc.y as number) ? (rc.y as number) : 60 + Math.floor(idx / 4) * 130,
-      width: 120,
-      height: 100,
+      width: rc.pinBounds ? Math.max(40, rc.pinBounds.maxX - rc.pinBounds.minX) : 120,
+      height: rc.pinBounds ? Math.max(40, rc.pinBounds.maxY - rc.pinBounds.minY) : 100,
+      ...(Number.isFinite(rc.rotation as number) ? { rotation: rc.rotation } : {}),
+      ...(typeof rc.mirror === 'boolean' ? { mirror: rc.mirror } : {}),
+      rawUnits: '10mil',
+      ...(rc.pinBounds ? { pinBounds: rc.pinBounds } : {}),
+      visibleLabels: rc.visibleLabels?.filter(label=>!!cleanField(label)),
       pins,
     };
   });
@@ -1243,6 +1695,7 @@ export function buildProjectFromCapture(
       name: cleanField(meta.value) || meta.designator,
       value: cleanField(meta.value) || meta.designator,
       lcscPart: meta.lcscPart,
+      supplierConflict: meta.supplierConflict,
       footprint: meta.footprint || 'UNKNOWN',
       category: inferComponentCategory(`${meta.value ?? ''} ${meta.footprint ?? ''}`),
       x: 60,
@@ -1262,10 +1715,19 @@ export function buildProjectFromCapture(
   const schematicWires: SchematicWire[] = (raw.schematic?.wires ?? [])
     .filter((w) => (w.points?.length ?? 0) >= 2)
     .map((w, i) => ({
-      id: `live-wire-${i}`,
-      net: w.net || `NET_W${i}`,
+      id: w.id || `live-wire-${i}`,
+      ...(w.id ? { sourceId: w.id } : {}),
+      ...(w.pageId ? { pageId: w.pageId } : {}),
+      ...(w.pageName ? { pageName: w.pageName } : {}),
+      rawUnits: '10mil',
+      net: w.net || '',
       points: w.points as Array<{ x: number; y: number }>,
     }));
+
+  const evidence=traceSchematic(schematicWires,schematicComponents);
+  for(const wire of schematicWires){
+    if(!wire.net)wire.net=evidence.trace(wire.points[0], wire.pageId).net;
+  }
 
   const widthMm = raw.pcb?.board?.widthMil ? raw.pcb.board.widthMil * MIL_TO_MM : 80;
   const heightMm = raw.pcb?.board?.heightMil ? raw.pcb.board.heightMil * MIL_TO_MM : 60;
@@ -1284,7 +1746,8 @@ export function buildProjectFromCapture(
     .map((l, i) => {
       if (l.net) tracksWithNet += 1;
       return {
-        id: `live-trk-${i}`,
+        id: l.id || `live-trk-${i}`,
+        ...(l.id ? { sourceId: l.id } : {}),
         net: l.net || `UNKNOWN_${i}`,
         layer: layerFromId(l.layer),
         widthMm: l.width ? l.width * MIL_TO_MM : 0.2,
@@ -1292,6 +1755,53 @@ export function buildProjectFromCapture(
           x: posX(p.x),
           y: posY(p.y),
         })),
+      };
+    });
+
+  // Native PCB arcs (A02): preserve exact geometry without chord discretization
+  const arcs: PcbArc[] = (raw.pcb?.arcs ?? [])
+    .filter((a) => [a.startX, a.startY, a.endX, a.endY].every(Number.isFinite))
+    .map((a, i) => {
+      const startX = posX(a.startX);
+      const startY = posY(a.startY);
+      const endX = posX(a.endX);
+      const endY = posY(a.endY);
+      const sweepAngleDeg = Number.isFinite(a.angle) ? a.angle : 0;
+      const chord = Math.hypot(endX - startX, endY - startY);
+      const rad = (Math.abs(sweepAngleDeg) * Math.PI) / 180;
+      let radiusMm: number | undefined;
+      let arcLengthMm = chord;
+      let centerX: number | undefined;
+      let centerY: number | undefined;
+      if (rad > 1e-6 && chord > 1e-6) {
+        const s = Math.sin(rad / 2);
+        if (s > 1e-9) {
+          radiusMm = chord / (2 * s);
+          arcLengthMm = radiusMm * rad;
+          const h = radiusMm * Math.cos(rad / 2);
+          const mx = (startX + endX) / 2;
+          const my = (startY + endY) / 2;
+          const ux = (endX - startX) / chord;
+          const uy = (endY - startY) / chord;
+          const sign = sweepAngleDeg >= 0 ? 1 : -1;
+          centerX = Number((mx - sign * uy * h).toFixed(4));
+          centerY = Number((my + sign * ux * h).toFixed(4));
+        }
+      }
+      return {
+        id: a.id || `live-arc-${i}`,
+        ...(a.id ? { sourceId: a.id } : {}),
+        net: a.net || `UNKNOWN_ARC_${i}`,
+        layer: layerFromId(a.layer),
+        widthMm: a.width ? a.width * MIL_TO_MM : 0.2,
+        startX: Number(startX.toFixed(4)),
+        startY: Number(startY.toFixed(4)),
+        endX: Number(endX.toFixed(4)),
+        endY: Number(endY.toFixed(4)),
+        sweepAngleDeg: Number(sweepAngleDeg.toFixed(4)),
+        ...(centerX !== undefined ? { centerX, centerY } : {}),
+        ...(radiusMm !== undefined ? { radiusMm: Number(radiusMm.toFixed(4)) } : {}),
+        arcLengthMm: Number(arcLengthMm.toFixed(4)),
       };
     });
 
@@ -1314,7 +1824,8 @@ export function buildProjectFromCapture(
     const h = Number.isFinite(c.height as number) && (c.height as number) > 0 ? (c.height as number) * MIL_TO_MM : estimated.height;
 
     return {
-      id: `live-fp-${c.designator || i}`,
+      id: c.id || `live-fp-${c.designator || i}`,
+      ...(c.id ? { sourceId: c.id } : {}),
       designator: c.designator,
       name: schComp?.value || c.package || c.designator,
       package: c.package || schComp?.footprint || 'UNKNOWN',
@@ -1358,7 +1869,7 @@ export function buildProjectFromCapture(
       layer: layerFromId(rp.layer) === 'BOTTOM' ? 'BOTTOM' : 'TOP',
     });
   };
-  const assignments: Array<{ fp: PcbFootprint; score: number; pad: PcbPad }> = [];
+  const assignments: Array<{ fp: PcbFootprint; owned: boolean; score: number; pad: PcbPad }> = [];
   for (const rp of rawPads) {
     if (!Number.isFinite(rp.x as number) || !Number.isFinite(rp.y as number)) continue;
     const px = posX(rp.x as number);
@@ -1402,28 +1913,28 @@ export function buildProjectFromCapture(
     }
     assignments.push({
       fp: best,
+      owned: rp.ref === best.designator,
       score: bestScore,
       pad: {
         number: rp.number || '',
         net: rp.net,
         x: Number((px - best.x).toFixed(4)),
         y: Number((py - best.y).toFixed(4)),
-        width: (rp.width || 0) * MIL_TO_MM,
-        height: (rp.height || 0) * MIL_TO_MM,
-        shape: String(rp.shape || 'RECT').toUpperCase().startsWith('CIRC')
-          ? 'circle'
-          : String(rp.shape || '').toUpperCase().startsWith('OVAL')
-          ? 'oval'
-          : 'rect',
+        width: (rp.spanX ?? rp.width ?? 0) * MIL_TO_MM,
+        height: (rp.spanY ?? rp.height ?? 0) * MIL_TO_MM,
+        throughHole: rp.throughHole,
+        layer: rp.layer === 1 ? 'TOP' : rp.layer === 2 ? 'BOTTOM' : undefined,
+        shape: /^(CIRC|ELLIPSE)/i.test(rp.shape || '') ? 'circle'
+          : /^OVAL/i.test(rp.shape || '') ? 'oval' : 'rect',
       },
     });
   }
 
-  // Nearest-first, and one pad per pad number: without this a neighbouring
-  // component's pad could hijack e.g. U1-14 and fabricate a net mismatch.
-  assignments.sort((a, b) => a.score - b.score);
-  for (const { fp, pad } of assignments) {
-    if (pad.number && fp.pads.some((p) => p.number === pad.number)) continue;
+  // Physical shield tabs may share a pin number. Only accept repeats with confirmed ownership.
+  assignments.sort((a, b) => Number(b.owned) - Number(a.owned) || a.score - b.score);
+  for (const { fp, pad, owned } of assignments) {
+    if (pad.number && fp.pads.some(p => p.number === pad.number &&
+        (!owned || Math.hypot(p.x - pad.x, p.y - pad.y) < 0.001))) continue;
     if (!pad.number) pad.number = String(fp.pads.length + 1);
     fp.pads.push(pad);
   }
@@ -1436,31 +1947,136 @@ export function buildProjectFromCapture(
   // bogus PCB-COLLIDE findings. Pads are rendered from their own coordinates,
   // so they stay visible even when they poke outside the guessed box.
 
+  // B05: Preserve original EasyEDA Pro primitiveId on every via (never overwrite with array index!)
   const vias: PcbVia[] = (raw.pcb?.vias ?? [])
     .filter((v) => Number.isFinite(v.x as number) && Number.isFinite(v.y as number))
     .map((v, i) => ({
-      id: `live-via-${i}`,
+      id: v.id || `live-via-${i}`,
+      ...(v.id ? { sourceId: v.id } : {}),
       net: v.net || 'UNKNOWN',
       x: posX(v.x as number),
       y: posY(v.y as number),
       drillMm: v.drill ? v.drill * MIL_TO_MM : 0.3,
       outerMm: v.outer ? v.outer * MIL_TO_MM : 0.6,
+      ...(Number.isFinite(v.viaType as number) ? { viaType: v.viaType } : {}),
     }));
 
   const zones: PcbZone[] = (raw.pcb?.pours ?? []).map((z, i) => {
+    const polyMm = Array.isArray(z.polygon) && z.polygon.length >= 3
+      ? z.polygon.map((pt) => ({ x: Number(posX(pt.x).toFixed(4)), y: Number(posY(pt.y).toFixed(4)) }))
+      : undefined;
     const hasGeo =
-      Number.isFinite(z.x as number) && Number.isFinite(z.y as number) && Number.isFinite(z.width as number) && (z.width as number) > 0;
+      Boolean(polyMm) ||
+      (Number.isFinite(z.x as number) && Number.isFinite(z.y as number) && Number.isFinite(z.width as number) && (z.width as number) > 0 && Number.isFinite(z.height) && (z.height as number) > 0);
+    let zx = hasGeo && Number.isFinite(z.x as number) ? posX(z.x as number) : 0;
+    let zy = hasGeo && Number.isFinite(z.y as number) ? posY(z.y as number) : 0;
+    let zw = hasGeo && Number.isFinite(z.width as number) ? (z.width as number) * MIL_TO_MM : widthMm;
+    let zh = hasGeo && Number.isFinite(z.height as number) ? (z.height as number) * MIL_TO_MM : heightMm;
+    if (polyMm) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const pt of polyMm) {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      if (maxX > minX && maxY > minY) {
+        zx = minX; zy = minY; zw = maxX - minX; zh = maxY - minY;
+      }
+    }
     return {
       id: z.primitiveId || `live-zone-${i}`,
-      net: z.net || 'GND',
-      layer: layerFromId(z.layer) === 'BOTTOM' ? 'BOTTOM' : 'TOP',
-      // A pour whose outline cannot be serialised still exists; fall back to the
-      // whole board so presence/net checks stay truthful, and mark it so the
-      // geometry rules skip it instead of inventing overlaps.
-      x: hasGeo ? posX(z.x as number) : 0,
-      y: hasGeo ? posY(z.y as number) : 0,
-      width: hasGeo ? (z.width as number) * MIL_TO_MM : widthMm,
-      height: hasGeo ? (z.height as number) * MIL_TO_MM : heightMm,
+      ...(z.primitiveId ? { sourceId: z.primitiveId } : {}),
+      net: z.net || 'UNKNOWN',
+      layer: layerFromId(z.layer),
+      ...(z.name ? { name: z.name } : {}),
+      ...(Number.isFinite(z.priority as number) ? { priority: z.priority } : {}),
+      x: Number(zx.toFixed(4)),
+      y: Number(zy.toFixed(4)),
+      width: Number(zw.toFixed(4)),
+      height: Number(zh.toFixed(4)),
+      ...(polyMm ? { polygon: polyMm } : {}),
+      ...(z.fillCount !== undefined ? { fillCount: z.fillCount } : {}),
+      geometryEstimated: !hasGeo,
+    };
+  });
+
+  // B04: Preserve native CIRCLE, rect, and polygon keepout regions without zero-size fallback
+  const regions: PcbRegion[] = (raw.pcb?.regions ?? []).map((r, i) => {
+    const isCircle =
+      r.shapeType === 'circle' &&
+      Number.isFinite(r.centerX as number) &&
+      Number.isFinite(r.centerY as number) &&
+      Number.isFinite(r.radius as number) &&
+      (r.radius as number) > 0;
+    const polyMm = Array.isArray(r.polygon) && r.polygon.length >= 3
+      ? r.polygon.map((pt) => ({ x: Number(posX(pt.x).toFixed(4)), y: Number(posY(pt.y).toFixed(4)) }))
+      : undefined;
+    const hasGeo =
+      isCircle ||
+      Boolean(polyMm) ||
+      (Number.isFinite(r.x as number) && Number.isFinite(r.y as number) && Number.isFinite(r.width as number) && (r.width as number) > 0 && Number.isFinite(r.height) && (r.height as number) > 0);
+    let rx = hasGeo && Number.isFinite(r.x as number) ? posX(r.x as number) : 0;
+    let ry = hasGeo && Number.isFinite(r.y as number) ? posY(r.y as number) : 0;
+    let rw = hasGeo && Number.isFinite(r.width as number) ? (r.width as number) * MIL_TO_MM : 0;
+    let rh = hasGeo && Number.isFinite(r.height as number) ? (r.height as number) * MIL_TO_MM : 0;
+    let centerX: number | undefined;
+    let centerY: number | undefined;
+    let radiusMm: number | undefined;
+    let areaMm2: number | undefined;
+
+    if (isCircle) {
+      centerX = Number(posX(r.centerX as number).toFixed(4));
+      centerY = Number(posY(r.centerY as number).toFixed(4));
+      radiusMm = Number(((r.radius as number) * MIL_TO_MM).toFixed(4));
+      rx = Number((centerX - radiusMm).toFixed(4));
+      ry = Number((centerY - radiusMm).toFixed(4));
+      rw = Number((2 * radiusMm).toFixed(4));
+      rh = Number((2 * radiusMm).toFixed(4));
+      areaMm2 = Number((Math.PI * radiusMm * radiusMm).toFixed(4));
+    } else if (polyMm) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      let area2 = 0;
+      for (let pi = 0; pi < polyMm.length; pi++) {
+        const pt = polyMm[pi];
+        const nxt = polyMm[(pi + 1) % polyMm.length];
+        area2 += pt.x * nxt.y - nxt.x * pt.y;
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      if (maxX > minX && maxY > minY) {
+        rx = minX; ry = minY; rw = maxX - minX; rh = maxY - minY;
+      }
+      areaMm2 = Number((Math.abs(area2) * 0.5).toFixed(4));
+    }
+    const rawLay = String(r.layer ?? '').trim().toUpperCase();
+    const lay: PcbRegion['layer'] = rawLay === '12' || rawLay === 'ALL' || rawLay === 'MULTI' ? 'ALL' : layerFromId(r.layer);
+    const layerIds = Number.isFinite(r.layerId as number) ? [r.layerId as number] : (rawLay === '12' ? [12] : undefined);
+    const shapeType: PcbRegion['shapeType'] = isCircle
+      ? 'circle'
+      : r.shapeType === 'rect' || r.shapeType === 'polygon'
+      ? r.shapeType
+      : polyMm
+      ? 'polygon'
+      : 'unsupported';
+    return {
+      id: r.primitiveId || `live-region-${i}`,
+      ...(r.primitiveId ? { sourceId: r.primitiveId } : {}),
+      ...(r.name ? { name: r.name } : {}),
+      layer: lay,
+      ...(layerIds ? { layerIds } : {}),
+      ruleTypes: Array.isArray(r.ruleType) ? r.ruleType : [],
+      shapeType,
+      ...(centerX !== undefined ? { centerX, centerY, radiusMm } : {}),
+      ...(areaMm2 !== undefined ? { areaMm2 } : {}),
+      ...(r.rawShapeTag ? { rawShapeTag: r.rawShapeTag } : {}),
+      x: Number(rx.toFixed(4)),
+      y: Number(ry.toFixed(4)),
+      width: Number(rw.toFixed(4)),
+      height: Number(rh.toFixed(4)),
+      ...(polyMm ? { polygon: polyMm } : {}),
       geometryEstimated: !hasGeo,
     };
   });
@@ -1468,18 +2084,22 @@ export function buildProjectFromCapture(
   // Silkscreen text boxes are approximate: the capture only exposes position and
   // font height, so width is estimated from character count (flagged as estimated).
   const silkTexts = (raw.pcb?.silkTexts ?? [])
-    .filter((s) => s.text && Number.isFinite(s.x as number) && Number.isFinite(s.y as number))
+    .filter((s) => ['3','4','TOP','BOTTOM'].includes(String(s.layer).toUpperCase()) && s.text && s.height && s.height > 0 && Number.isFinite(s.x as number) && Number.isFinite(s.y as number))
     .map((s, i) => {
-      const h = s.height && s.height > 0 ? (s.height as number) * MIL_TO_MM : 1.0;
+      const h = s.height! * MIL_TO_MM;
+      const rotation = Number.isFinite(s.rotation) ? ((s.rotation! % 360) + 360) % 360 : undefined;
+      const rad = (rotation ?? 0) * Math.PI / 180;
+      const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
       const w = Math.max(h * 0.6, (s.text as string).length * h * 0.62);
       return {
         id: `live-silk-${i}`,
         text: (s.text as string).trim(),
         x: posX(s.x as number),
         y: posY(s.y as number),
-        width: w,
-        height: h,
-        layer: (layerFromId(s.layer) === 'BOTTOM' ? 'BOTTOM' : 'TOP') as 'TOP' | 'BOTTOM',
+        width: w*cos + h*sin,
+        height: h*cos + w*sin,
+        rotation,
+        layer: (['4','BOTTOM'].includes(String(s.layer).toUpperCase()) ? 'BOTTOM' : 'TOP') as 'TOP' | 'BOTTOM',
         estimated: true,
       };
     });
@@ -1519,31 +2139,48 @@ export function buildProjectFromCapture(
     board: {
       widthMm: Math.max(20, Number(widthMm.toFixed(2))),
       heightMm: Math.max(20, Number(heightMm.toFixed(2))),
-      layers: (opts.rules?.layers ?? (raw.rules?.stackup?.copperLayers === 4 ? 4 : raw.pcb?.board?.layers === 4 ? 4 : 2)) as 2 | 4,
+      layers: ((raw.pcb?.board?.layers === 4 || raw.rules?.stackup?.copperLayers === 4) ? 4 : (raw.pcb?.board?.layers === 2 || raw.rules?.stackup?.copperLayers === 2) ? 2 : opts.rules?.layers ?? 2) as 2 | 4,
       // Explicit overrides win, then the numbers the editor's DRC enforces.
       minTraceMm: opts.rules?.minTraceMm ?? raw.rules?.minTraceMm ?? raw.rules?.minTrackWidthMm ?? 0.127,
       minSpaceMm: opts.rules?.minSpaceMm ?? raw.rules?.minSpaceMm ?? raw.rules?.minClearanceMm ?? 0.127,
       minDrillMm: opts.rules?.minDrillMm ?? raw.rules?.minDrillMm ?? raw.rules?.viaInnerMinMm ?? 0.3,
       ...(capturedOutline && capturedOutline.length >= 3 ? { outline: capturedOutline } : {}),
     },
-    schematic: { components: schematicComponents, wires: schematicWires },
+    schematic: {
+      components: schematicComponents,
+      wires: schematicWires,
+      ...(raw.schematic?.boxes?.length ? { boxes: raw.schematic.boxes.map((b, i) => ({ ...b, id: b.id || `live-box-${i}`, ...(b.id ? { sourceId: b.id } : {}) })) } : {}),
+      ...(raw.schematic?.netFlags?.length ? { netFlags: raw.schematic.netFlags.map((f, i) => ({ ...f, id: f.id || `live-flag-${i}`, ...(f.id ? { sourceId: f.id } : {}) })) } : {}),
+      ...(raw.schematic?.texts?.length ? { texts: raw.schematic.texts.map((t, i) => ({ ...t, id: t.id || `live-txt-${i}`, ...(t.id ? { sourceId: t.id } : {}) })) } : {}),
+      ...(raw.schematic?.pages?.length ? { pages: raw.schematic.pages } : {}),
+      ...(raw.schematic?.captureCoverage ? { captureCoverage: raw.schematic.captureCoverage } : {}),
+    },
     pcb: {
       footprints,
       tracks,
+      ...(arcs.length ? { arcs } : {}),
       vias,
       zones,
+      ...(regions.length ? { regions } : {}),
       ...(customPads.length ? { customPads } : {}),
       silkTexts,
     },
     datasheets: [],
     capture: {
+      projectUuid: raw.projectUuid,
+      timingsMs: raw.timingsMs,
       schSvg: raw.schSvg ?? null,
       schImage: raw.schImage ?? null,
       schViewBox: raw.schViewBox ?? null,
       pcbImage: raw.pcbImage ?? null,
       schPageName: raw.schPageName,
       pcbDocumentName: raw.pcbDocumentName,
-      officialDrc: raw.drc
+      pcbDocumentId: raw.pcb?.sameDocumentConfirmed ? raw.pcb.documentUuid : undefined,
+      officialRatlines: raw.pcb?.sameDocumentConfirmed && Number.isSafeInteger(raw.officialRatlines) && raw.officialRatlines! >= 0
+        ? raw.officialRatlines : undefined,
+      schematicCheck: raw.pcb?.sameDocumentConfirmed && raw.schematicCheck?.pcbId === raw.pcb.documentUuid
+        ? raw.schematicCheck : undefined,
+      officialDrc: raw.pcb?.sameDocumentConfirmed && raw.drc && Number.isSafeInteger(raw.drc.total) && raw.drc.total >= 0
         ? {
             document: raw.drc.document,
             state: raw.drc.state,
@@ -1573,7 +2210,11 @@ export function buildProjectFromCapture(
       nets: parsed?.nets.length ?? 0,
       footprints: footprints.length,
       tracks: tracks.length,
+      arcs: arcs.length,
       pads: footprints.reduce((n, f) => n + f.pads.length, 0),
+      zones: zones.length,
+      regions: regions.length,
+      timingsMs: raw.timingsMs,
       warnings: Array.from(new Set(warnings)),
       coverage: {
         componentsWithNetlist,

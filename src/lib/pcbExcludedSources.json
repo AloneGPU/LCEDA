@@ -1,0 +1,20 @@
+{
+  "boardIds": [
+    "epro_b0ce0b0526ab",
+    "snap_be7008e4be98",
+    "snap_cd05e084734a"
+  ],
+  "names": [
+    "智慧交通",
+    "51单片机最小系统",
+    "51最小系统",
+    "51-verified",
+    "51-current",
+    "51-audit",
+    "51-correction"
+  ],
+  "familyPrefixes": [
+    "fam_50d80d54_",
+    "fam_815b1f35_"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "state": "passed",
+  "count": 0,
+  "air": 0,
+  "parts": 71,
+  "tracks": 827,
+  "vias": 212,
+  "pours": 2,
+  "regions": 10,
+  "violations": [],
+  "ratlines": []
+}

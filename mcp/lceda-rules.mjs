@@ -57,6 +57,18 @@ export const RULE_CATALOG = [
   { code: 'DFM-CROSS-01', domain: 'DFM', severity: 'warning', title: '走线穿过两脚器件两焊盘中心（器件内部走线）', basis: 'geometry + pads', autoFix: false },
   { code: 'DFM-REDUNDANT-01', domain: 'DFM', severity: 'warning', title: '同层同网存在冗余并行重复走线', basis: 'geometry', autoFix: false },
   { code: 'SI-GUARD-01', domain: 'PCB_SI', severity: 'warning', title: '晶振区域缺少 GND 包地过孔阵列', basis: 'geometry + netlist', autoFix: false },
+  { code: 'SI-DIFF-SKEW-01', domain: 'PCB_SI', severity: 'warning', title: '差分对等长偏差超限或跨层不一致（USB/CAN/ETH/MIPI）', basis: 'geometry + netlist', autoFix: false },
+  { code: 'SI-4L-STACK-01', domain: 'PCB_SI', severity: 'warning', title: '四层板内电层参考平面缺失或高速线跨分割风险', basis: 'layers + zones + geometry', autoFix: false },
+  { code: 'MFG-GATE-01', domain: 'DFM', severity: 'warning', title: '生产交付门禁（Gerber/BOM/PnP 位号与 LCSC 料号一致性）', basis: 'bom + footprints + manufacture deliverables', autoFix: false },
+  { code: 'PCB-VIA-LIMIT-01', domain: 'DFM', severity: 'warning', title: '同一信号网络过孔数量超限（> 2 个/网，嘉立创认证规范）', basis: 'geometry + vias', autoFix: false },
+  { code: 'SI-NO-VIA-01', domain: 'PCB_SI', severity: 'error', title: '关键高速/通信/时钟网络（USB/UART/晶振）违规换层或打孔', basis: 'geometry + vias + tracks', autoFix: false },
+  { code: 'DFM-TRK-PAD-01', domain: 'DFM', severity: 'warning', title: '导线宽度大于所连焊盘宽度（嘉立创工艺扣分项）', basis: 'geometry + pads', autoFix: false },
+  { code: 'DFM-SILK-SPEC-01', domain: 'DFM', severity: 'warning', title: '丝印工艺违背（字高 < 45mil / 顶层朝向 > 2 种 / 丝印重叠）', basis: 'silk', requiresData: 'pcb.silkTexts', autoFix: false },
+  {"code":"SCH-LAYOUT-OVERFLOW-01","domain":"ERC","severity":"warning","title":"原理图器件越出 Bento 分区蓝框或符号互相重叠","basis":"schematic geometry","requiresData":"schematic.components[].pinBounds","autoFix":false},
+  {"code":"SCH-MPN-CLUTTER-01","domain":"ERC","severity":"warning","title":"原理图阻容/接插件暴露冗长 12+ 位厂家料号（未清洗工程值）","basis":"schematic attributes","requiresData":"schematic.components[].visibleLabels","autoFix":false},
+  {"code":"SCH-GND-ORIENT-01","domain":"ERC","severity":"warning","title":"原理图 GND 符号侧向/倒立或过近堆叠碰撞","basis":"schematic flags","requiresData":"schematic.netFlags","autoFix":false},
+  {"code":"SCH-PIN-WIRE-SHORT-01","domain":"ERC","severity":"error","title":"原理图正交导线直穿异网引脚端点（管脚列隐性短接）","basis":"schematic geometry + netlist","requiresData":"schematic.components[].pins[].x","autoFix":false},
+  {"code":"SCH-TOPOLOGY-STUB-01","domain":"ERC","severity":"warning","title":"原理图纯水平陈列+短桩堆砌（缺少 Bento 分区与竖直阻容拓扑）","basis":"schematic geometry","requiresData":"schematic.components[].rotation","autoFix":false},
 ];
 
 export const RULE_CODES = RULE_CATALOG.map((r) => r.code);

@@ -1,0 +1,235 @@
+{
+  "presetId": "desktop_instrument",
+  "presetName": "桌面仪表 / 开发板保护壳",
+  "purposeText": "TideBot PCB1 翻转安装，屏幕在 PCB 底面，USB 朝前，GH1.25 在右。",
+  "projectName": "TideBot-S3-v2-Bat-CH340-RA",
+  "board": {
+    "widthMm": 54,
+    "heightMm": 59.99,
+    "thicknessMm": 1.6,
+    "source": "live_project"
+  },
+  "outer": {
+    "lengthXMm": 59.6,
+    "widthYMm": 65.59,
+    "totalHeightZMm": 27.4,
+    "baseHeightZMm": 22.1,
+    "lidHeightZMm": 7.7
+  },
+  "inner": {
+    "cavityXMm": 55.6,
+    "cavityYMm": 61.59,
+    "cavityZMm": 20.1,
+    "bottomHeadroomMm": 10.5,
+    "topHeadroomMm": 8.0
+  },
+  "params": {
+    "wallMm": 2,
+    "bottomMm": 2,
+    "topMm": 1.8,
+    "clearanceMm": 0.8,
+    "mountingEars": false,
+    "ventSlots": false,
+    "sealLip": true,
+    "channelCount": 0,
+    "channelWidthMm": 7.5,
+    "channelHeightMm": 9,
+    "lidStyle": "slip_lip"
+  },
+  "mountingHoles": [
+    {
+      "xMm": 4,
+      "yMm": 4,
+      "holeDiaMm": 3.2,
+      "bossOuterDiaMm": 6.4,
+      "source": "pcb_m3_corners"
+    },
+    {
+      "xMm": 50,
+      "yMm": 4,
+      "holeDiaMm": 3.2,
+      "bossOuterDiaMm": 6.4,
+      "source": "pcb_m3_corners"
+    },
+    {
+      "xMm": 4,
+      "yMm": 56,
+      "holeDiaMm": 3.2,
+      "bossOuterDiaMm": 6.4,
+      "source": "pcb_m3_corners"
+    },
+    {
+      "xMm": 50,
+      "yMm": 56,
+      "holeDiaMm": 3.2,
+      "bossOuterDiaMm": 6.4,
+      "source": "pcb_m3_corners"
+    }
+  ],
+  "cutouts": [
+    {
+      "id": "cut-J1",
+      "label": "J1 (Type-C)",
+      "side": "front",
+      "offsetMm": 27,
+      "widthMm": 11,
+      "heightMm": 6.1,
+      "zBottomMm": -5.75
+    },
+    {
+      "id": "cut-J6",
+      "label": "J6 (GH1.25 BAT R/A)",
+      "side": "front",
+      "offsetMm": 41.4,
+      "widthMm": 8.2,
+      "heightMm": 6.2,
+      "zBottomMm": -5.85
+    },
+    {
+      "id": "cut-J4",
+      "label": "J4 (UART 4P R/A)",
+      "side": "back",
+      "offsetMm": 36,
+      "widthMm": 11.5,
+      "heightMm": 5.5,
+      "zBottomMm": -5.15
+    },
+    {
+      "id": "cut-J3",
+      "label": "J3 (I2C 4P R/A)",
+      "side": "back",
+      "offsetMm": 18,
+      "widthMm": 11.5,
+      "heightMm": 5.5,
+      "zBottomMm": -5.15
+    },
+    {
+      "id": "cut-J5",
+      "label": "J5 (MIC 2P R/A)",
+      "side": "right",
+      "offsetMm": 14,
+      "widthMm": 6.8,
+      "heightMm": 5.5,
+      "zBottomMm": -5.15
+    },
+    {
+      "id": "cut-J7",
+      "label": "J7 (CH340N 4P R/A)",
+      "side": "left",
+      "offsetMm": 13.5,
+      "widthMm": 11.5,
+      "heightMm": 5.5,
+      "zBottomMm": -5.15
+    },
+    {
+      "id": "cut-SW2",
+      "label": "SW2 (BOOT)",
+      "side": "left",
+      "offsetMm": 23.4,
+      "widthMm": 7,
+      "heightMm": 6.2,
+      "zBottomMm": -5.85
+    },
+    {
+      "id": "cut-SW1",
+      "label": "SW1 (RST)",
+      "side": "left",
+      "offsetMm": 31.8,
+      "widthMm": 7,
+      "heightMm": 6.2,
+      "zBottomMm": -5.85
+    }
+  ],
+  "bomFasteners": [
+    {
+      "item": "M3 × 6mm 自攻螺丝或热熔铜螺母",
+      "qty": 4,
+      "note": "规格待试装，按实物柱孔确认"
+    }
+  ],
+  "engineeringNotes": [
+    "装配草案。主板沿 Y 轴翻面，元件朝下，PCB 底面朝向开窗。",
+    "排针边距按 2 mm 暂估，未获孔中心距，禁止据此钻屏幕孔。试装复核开窗、排针余长、背面元件、天线和触控。",
+    "J2 塑座在两板之间，另用等厚绝缘支撑固定下沿。检查焊点和屏幕背面凸起。",
+    "上盖嵌合。主板四角支柱净高 10.5 mm。"
+  ],
+  "lcdWindow": {
+    "pcbX0Mm": 12.9,
+    "pcbY0Mm": 17.04,
+    "pcbX1Mm": 41.1,
+    "pcbY1Mm": 45.24,
+    "shellX0Mm": 15.7,
+    "shellY0Mm": 19.84,
+    "shellX1Mm": 43.9,
+    "shellY1Mm": 48.04,
+    "widthMm": 28.2,
+    "heightMm": 28.2,
+    "aaMm": [
+      27.72,
+      27.72
+    ],
+    "clearancePerSideMm": 0.24,
+    "watertightLidStl": true,
+    "lidTriangles": 192
+  },
+  "prismHolder": {
+    "prismMm": [
+      30,
+      30,
+      30
+    ],
+    "innerMm": [
+      30.5,
+      30.5
+    ],
+    "outerMm": [
+      34.5,
+      34.5
+    ],
+    "wallMm": 2,
+    "heightMm": 3.5,
+    "restingLedgePerSideMm": 1.15,
+    "shellInnerBounds": [
+      14.55,
+      18.69,
+      45.05,
+      49.19
+    ],
+    "shellOuterBounds": [
+      12.55,
+      16.69,
+      47.05,
+      51.19
+    ],
+    "zRangeMm": [
+      4.2,
+      7.7
+    ],
+    "watertight": true,
+    "unmatchedEdges": 0
+  },
+  "rearDisplay": {
+    "pcbMm": [
+      32,
+      43.72
+    ],
+    "panelMm": [
+      32,
+      33.72
+    ],
+    "glassMm": [
+      31.52,
+      38.72
+    ],
+    "activeMm": [
+      27.72,
+      27.72
+    ],
+    "holeDiameterMm": 3.5,
+    "holes": 4,
+    "headerSideHeightMm": 11.3,
+    "pinRowFromEdgeMm": null,
+    "nominalRowOffsetMm": 2,
+    "standOffMm": 2.5
+  }
+}

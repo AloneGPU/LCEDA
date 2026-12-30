@@ -1,0 +1,357 @@
+{
+  "tracks": [
+    {
+      "id": "local-escape-0",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.127,
+      "points": [
+        {
+          "x": 9.7739,
+          "y": 28.7503
+        },
+        {
+          "x": 10.8,
+          "y": 28.8
+        }
+      ]
+    },
+    {
+      "id": "local-escape-1",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.127,
+      "points": [
+        {
+          "x": 9.7739,
+          "y": 28.2499
+        },
+        {
+          "x": 10.8,
+          "y": 28.2
+        }
+      ]
+    },
+    {
+      "id": "local-escape-2",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.127,
+      "points": [
+        {
+          "x": 9.7739,
+          "y": 27.7495
+        },
+        {
+          "x": 10.8,
+          "y": 27.7
+        }
+      ]
+    },
+    {
+      "id": "local-escape-3",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.127,
+      "points": [
+        {
+          "x": 9.7739,
+          "y": 27.2491
+        },
+        {
+          "x": 10.8,
+          "y": 27.2
+        }
+      ]
+    },
+    {
+      "id": "local-usb-tie-4",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 9.7739,
+          "y": 28.2499
+        },
+        {
+          "x": 8.874,
+          "y": 28.2499
+        },
+        {
+          "x": 8.874,
+          "y": 27.2491
+        },
+        {
+          "x": 9.7739,
+          "y": 27.2491
+        }
+      ]
+    },
+    {
+      "id": "local-usb-link-5",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 14.6494,
+          "y": 28.9496
+        },
+        {
+          "x": 16.9481,
+          "y": 28.9496
+        }
+      ]
+    },
+    {
+      "id": "local-usb-link-6",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 14.6494,
+          "y": 27.0497
+        },
+        {
+          "x": 16.9481,
+          "y": 27.0497
+        }
+      ]
+    },
+    {
+      "id": "local-track-7",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 10.8,
+          "y": 27.2
+        },
+        {
+          "x": 10.8,
+          "y": 26.8
+        },
+        {
+          "x": 11.3,
+          "y": 26.3
+        },
+        {
+          "x": 16.2,
+          "y": 26.3
+        },
+        {
+          "x": 16.8,
+          "y": 26.9
+        },
+        {
+          "x": 16.9481,
+          "y": 27.0497
+        }
+      ]
+    },
+    {
+      "id": "local-track-8",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 16.9481,
+          "y": 27.0497
+        },
+        {
+          "x": 16.8,
+          "y": 27
+        },
+        {
+          "x": 14.8,
+          "y": 27
+        },
+        {
+          "x": 14.6494,
+          "y": 27.0497
+        }
+      ]
+    },
+    {
+      "id": "local-track-9",
+      "net": "USB_DP",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 16.9481,
+          "y": 27.0497
+        },
+        {
+          "x": 17.1,
+          "y": 26.9
+        },
+        {
+          "x": 22.2,
+          "y": 26.9
+        },
+        {
+          "x": 23.5,
+          "y": 25.6
+        },
+        {
+          "x": 23.5,
+          "y": 25.3
+        },
+        {
+          "x": 23.6347,
+          "y": 25.1282
+        }
+      ]
+    },
+    {
+      "id": "local-track-10",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 10.8,
+          "y": 28.8
+        },
+        {
+          "x": 10.9,
+          "y": 28.8
+        },
+        {
+          "x": 11.2,
+          "y": 28.5
+        },
+        {
+          "x": 11.2,
+          "y": 27.9
+        },
+        {
+          "x": 11,
+          "y": 27.7
+        },
+        {
+          "x": 10.8,
+          "y": 27.7
+        }
+      ]
+    },
+    {
+      "id": "local-track-11",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 10.9,
+          "y": 28.8
+        },
+        {
+          "x": 11.1,
+          "y": 28.7
+        },
+        {
+          "x": 11.2,
+          "y": 28.7
+        },
+        {
+          "x": 11.3,
+          "y": 28.6
+        },
+        {
+          "x": 16.6,
+          "y": 28.6
+        },
+        {
+          "x": 16.8,
+          "y": 28.8
+        },
+        {
+          "x": 16.9481,
+          "y": 28.9496
+        }
+      ]
+    },
+    {
+      "id": "local-track-12",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 16.9481,
+          "y": 28.9496
+        },
+        {
+          "x": 16.8,
+          "y": 28.9
+        },
+        {
+          "x": 14.8,
+          "y": 28.9
+        },
+        {
+          "x": 14.6494,
+          "y": 28.9496
+        }
+      ]
+    },
+    {
+      "id": "local-track-13",
+      "net": "USB_DM",
+      "layer": "TOP",
+      "widthMm": 0.25,
+      "points": [
+        {
+          "x": 16.9481,
+          "y": 28.9496
+        },
+        {
+          "x": 17.1,
+          "y": 28.8
+        },
+        {
+          "x": 21.6,
+          "y": 28.8
+        },
+        {
+          "x": 24.8,
+          "y": 25.6
+        },
+        {
+          "x": 24.8,
+          "y": 25.3
+        },
+        {
+          "x": 24.9047,
+          "y": 25.1282
+        }
+      ]
+    }
+  ],
+  "vias": [],
+  "failures": [],
+  "fixedRouteCollisions": [
+    "local-usb-fixed-dm-in ↔ U4.",
+    "local-usb-fixed-dm-in ↔ U4.",
+    "local-usb-fixed-dp-out ↔ U4.",
+    "local-usb-fixed-dp-out ↔ U4.",
+    "local-usb-fixed-dp-out ↔ U4.",
+    "local-usb-fixed-dp-out ↔ U2.",
+    "local-usb-fixed-dp-out ↔ local-usb-fixed-dm-out",
+    "local-usb-fixed-dm-out ↔ U2.",
+    "local-usb-fixed-dm-out ↔ U2.",
+    "local-usb-fixed-dm-out ↔ local-usb-fixed-dp-out"
+  ],
+  "connectivity": {
+    "requiredConnections": 8,
+    "openConnections": 0,
+    "gaps": []
+  },
+  "x0": 1000,
+  "y0": 1000
+}

@@ -1,7 +1,7 @@
 /**
  * Rule registry (V4.0 §11).
  *
- * All deterministic rules live in `edaAnalyzer.RULE_CATALOG` (currently 50). This file does not
+ * All deterministic rules live in `edaAnalyzer.RULE_CATALOG` (currently 51). This file does not
  * rewrite them — it gives them the metadata an autonomous agent needs before it
  * is allowed to act on a finding:
  *
@@ -70,13 +70,6 @@ const PLANNED: Array<Pick<EngineeringRule, 'id' | 'category' | 'title' | 'descri
     title: '电源完整性去耦网络阻抗',
     description: '目标阻抗与去耦网络频域评估（未实现）。',
     validationMethod: 'AC 仿真 + 实测',
-  },
-  {
-    id: 'MFG-GATE-01',
-    category: 'MANUFACTURING',
-    title: '生产交付门禁（Gerber/BOM/PnP 一致性）',
-    description: '文件完整性与工程版本绑定检查（规则未实现；导出能力已 supported，此门禁规则仍缺）。',
-    validationMethod: '文件清单 + 位号交叉核对',
   },
 ];
 

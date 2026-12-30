@@ -95,7 +95,15 @@ try {
           const rx = num(inner[1], NaN), ryTop = num(inner[2], NaN), rw = num(inner[3], NaN), rh = num(inner[4], NaN);
           add(rx, ryTop); add(rx + rw, ryTop - rh);
         } else {
-          for (let i = 0; i + 1 < inner.length; i += 1) if (typeof inner[i] === 'number') add(inner[i], inner[i + 1]);
+          // Walk coordinate pairs strictly by +2 so (y, nextX) is NEVER fed into add(x, y)!
+          for (let i = 0; i + 1 < inner.length; ) {
+            if (typeof inner[i] === 'number' && typeof inner[i + 1] === 'number') {
+              add(inner[i], inner[i + 1]);
+              i += 2;
+            } else {
+              i += 1;
+            }
+          }
         }
       }
     }
@@ -143,7 +151,7 @@ try {
       return `
 // ---- setTrackWidth net=${op.net} -> ${op.toWidthMm}mm ----
 try {
-  const targetMil = ${numLit(op.toWidthMm * MIL, 10)};
+  const targetMil = ${numLit(op.toWidthMm / MIL, 10)};
   const fromMm = ${op.fromWidthMm === undefined ? 'null' : numLit(op.fromWidthMm, 0)};
   const lines = arr(await eda.pcb_PrimitiveLine.getAll());
   let changed = 0;
@@ -270,13 +278,13 @@ export interface ApplyOutcome {
 
 export async function applyLiveEdits(
   ops: LiveEditOp[],
-  opts: { bridgeUrl?: string; sessionId?: string; recap?: boolean } = {}
+  opts: { bridgeUrl?: string; sessionId?: string; expectedDocument?: string; approved?:boolean; recap?: boolean } = {}
 ): Promise<ApplyOutcome> {
   const base = (opts.bridgeUrl || '').replace(/\/$/, '');
   const res = await fetch(`${base}/api/live/apply`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ops, sessionId: opts.sessionId, recap: opts.recap !== false }),
+    body: JSON.stringify({ ops, sessionId: opts.sessionId, expectedDocument:opts.expectedDocument, approved:opts.approved===true, recap: opts.recap !== false }),
   });
   const json = (await res.json()) as {
     ok?: boolean;

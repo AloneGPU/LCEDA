@@ -1,0 +1,87 @@
+{
+  "skillName": "lceda-distilled-layout",
+  "integrationMode": "alonegpu-mcp",
+  "targetRepo": "AloneGPU/LCEDA",
+  "minClientVersion": "4.1.126",
+  "layerStack": "4-layer",
+  "boardFocus": "stm32-esp32",
+  "subcircuits": [
+    {
+      "id": "power-typec-5v",
+      "title": "Type-C 5V 供电与 USB ESD 保护",
+      "description": "16P Type-C 接口，独立双 5.1kΩ CC 下拉电阻 + USBLC6 ESD 防护，全部采用立创基础库器件",
+      "keywords": [
+        "typec",
+        "usb",
+        "5v",
+        "power",
+        "esd",
+        "cc",
+        "供电"
+      ],
+      "path": "subcircuits/power-typec-5v.json"
+    },
+    {
+      "id": "power-buck-3v3",
+      "title": "12V/24V 转 3.3V/2A 同步降压 Buck 模块",
+      "description": "适用于工业 12V/24V 控制板与 ESP32 峰值供电，内置功率环路紧凑布局约束",
+      "keywords": [
+        "buck",
+        "dcdc",
+        "3v3",
+        "12v",
+        "24v",
+        "power",
+        "降压",
+        "电源"
+      ],
+      "path": "subcircuits/power-buck-3v3.json"
+    },
+    {
+      "id": "mcu-stm32f103-min",
+      "title": "STM32F103C8T6 最小系统（含去耦/晶振/SWD）",
+      "description": "LQFP-48 经典主控最小系统，完整配置 VDD 去耦阵列、VDDA 滤波、8MHz HSE、BOOT0 下拉与 SWD 接口",
+      "keywords": [
+        "stm32",
+        "stm32f103",
+        "mcu",
+        "swd",
+        "hse",
+        "最小系统",
+        "控制板"
+      ],
+      "path": "subcircuits/mcu-stm32f103-min.json"
+    },
+    {
+      "id": "mcu-esp32s3-min",
+      "title": "ESP32-S3-WROOM-1 最小系统（含天线净空约束）",
+      "description": "集成 Wi-Fi/BLE 模组，内置 EN RC 延迟复位、BOOT 按键、原生 USB 串口与 15mm 全层射频净空区",
+      "keywords": [
+        "esp32",
+        "esp32s3",
+        "wifi",
+        "ble",
+        "iot",
+        "antenna",
+        "无线",
+        "控制板"
+      ],
+      "path": "subcircuits/mcu-esp32s3-min.json"
+    },
+    {
+      "id": "comm-rs485-iso",
+      "title": "RS485 工业总线收发与 TVS 防护模块",
+      "description": "适用于 STM32/ESP32 工业控制板，包含 120Ω 终端电阻、偏置电阻与 SMBJ6.5CA 浪涌保护",
+      "keywords": [
+        "rs485",
+        "modbus",
+        "uart",
+        "industrial",
+        "tvs",
+        "通信",
+        "工业"
+      ],
+      "path": "subcircuits/comm-rs485-iso.json"
+    }
+  ]
+}

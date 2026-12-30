@@ -18,10 +18,13 @@ interface SchematicPcbCanvasProps {
   onSyncToEda?: (mode: 'new_board' | 'current_sch' | 'current_pcb') => void;
   syncBusy?: boolean;
   bridgeConnected?: boolean;
+  transactions?: { schematic: boolean; pcb: boolean; newBoard: boolean } | null;
+  writeStatus?: string;
+  onRecheck?: () => void;
   autoSyncEnabled?: boolean;
+  schematicOnly?: boolean;
   onToggleAutoSync?: () => void;
   isSyncedToEda?: boolean;
-  compactMobile?: boolean;
 }
 
 const safeNum = (val: unknown, fallback: number, min?: number): number => {
@@ -34,7 +37,7 @@ const safeNum = (val: unknown, fallback: number, min?: number): number => {
 const roundMm = (v: unknown): string => {
   const n = Number(v);
   if (!Number.isFinite(n)) return '—';
-  return String(Math.round(n * 1000) / 1000);
+  return String(Math.round(n * 10000) / 10000);
 };
 
 interface Bounds {
@@ -274,10 +277,11 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
   onSyncToEda,
   syncBusy = false,
   bridgeConnected = false,
-  autoSyncEnabled = true,
+  transactions, writeStatus, onRecheck,
+  autoSyncEnabled = false,
+  schematicOnly = false,
   onToggleAutoSync,
   isSyncedToEda = false,
-  compactMobile = false,
 }) => {
   const [viewMode, setViewMode] = useState<'split' | 'schematic' | 'pcb'>('split');
   const [showTopZone, setShowTopZone] = useState(true);
@@ -437,7 +441,7 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {compactMobile ? '双视图' : '原理图 + PCB 双视图'}
+              双视图
             </button>
             <button
               type="button"
@@ -635,20 +639,25 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
                 'AI 协同设计'
               )}
             </span>
-            <span className="text-slate-700 truncate">
+            <span className="text-slate-700 break-words" role="status">
               {syncBusy
-                ? '正在自动向嘉立创 EDA 写入原理图与 PCB（无需手动导入）...'
+                ? '正在提交到客户端…'
+                : bridgeConnected && writeStatus ? writeStatus
                 : isSyncedToEda
-                ? '已自动同步至嘉立创 EDA 桌面端，继续提修改需求会自动跟进绘制。'
+                ? '上次提交已复读。修改后请重新核对。'
                 : bridgeConnected
                 ? autoSyncEnabled
-                  ? '已开启自动同步：新生成的电路将自动实时写入嘉立创 EDA，无需手动导入。'
-                  : '自动同步已关闭（仅本地预览），可随时开启或手动点击同步。'
-                : '请先打开嘉立创 EDA 专业版并连接客户端 CLI，连接后 AI 绘板将自动实时同步。'}
+                  ? '生成整板后提示确认，每次提交均新建板卡。'
+                  : '工作台预览，写入前需要确认。'
+                : '未连接客户端，仅显示工作台草稿。'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {onToggleAutoSync && (
+            {bridgeConnected && writeStatus && onRecheck && (
+              <button type="button" disabled={syncBusy || writeStatus.includes('正在检测')} onClick={onRecheck}
+                className="text-xs font-medium text-blue-700 disabled:opacity-50">重新检测</button>
+            )}
+            {!schematicOnly && transactions?.newBoard && onToggleAutoSync && (
               <button
                 type="button"
                 onClick={onToggleAutoSync}
@@ -657,24 +666,24 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
                     ? 'border-emerald-300 bg-emerald-100/80 text-emerald-900 hover:bg-emerald-200/70'
                     : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                 }`}
-                title="开启后，AI 每次画板会自动同步写入嘉立创 EDA 原理图与 PCB，无需手动点击导入"
+                title="生成后询问是否提交，不会自动写入"
               >
-                自动同步 EDA：{autoSyncEnabled ? '开' : '关'}
+                提交提醒 · {autoSyncEnabled ? '开' : '关'}
               </button>
             )}
             <button
               type="button"
-              disabled={!bridgeConnected || syncBusy}
+              disabled={schematicOnly || !bridgeConnected || syncBusy || !transactions?.newBoard}
               onClick={() => onSyncToEda('new_board')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-xs disabled:opacity-50 transition-colors"
               title="立即把当前原理图与 PCB 同步写入嘉立创 EDA"
             >
               {syncBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-              <span>{syncBusy ? '同步中...' : isSyncedToEda ? '重新同步 EDA' : '立即同步 EDA'}</span>
+              <span>{syncBusy ? '同步中...' : '新建板卡'}</span>
             </button>
             <button
               type="button"
-              disabled={!bridgeConnected || syncBusy}
+              disabled={!bridgeConnected || syncBusy || !transactions?.schematic}
               onClick={() => onSyncToEda('current_sch')}
               className="px-2 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px] disabled:opacity-50"
             >
@@ -682,7 +691,7 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
             </button>
             <button
               type="button"
-              disabled={!bridgeConnected || syncBusy}
+              disabled={schematicOnly || !bridgeConnected || syncBusy || !transactions?.pcb}
               onClick={() => onSyncToEda('current_pcb')}
               className="px-2 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px] disabled:opacity-50"
             >
@@ -696,9 +705,7 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
       <div
         className={`flex-1 min-h-0 grid ${
           viewMode === 'split'
-            ? compactMobile
-              ? 'grid-cols-1 divide-y divide-slate-200'
-              : 'grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200'
+            ? 'grid-cols-2 divide-x divide-slate-200'
             : 'grid-cols-1'
         }`}
       >
@@ -1103,7 +1110,7 @@ export const SchematicPcbCanvas: React.FC<SchematicPcbCanvasProps> = ({
                 ) : null}
               </span>
               <span className="text-slate-500 font-mono tabular-nums shrink-0" title="取自嘉立创EDA 当前 DRC 规则配置">
-                {ruleProfile?.configName
+                {project.capture && ruleProfile?.normalizedUnit !== 'mm' ? '规则单位待核实，请重新采集' : ruleProfile?.configName
                   ? `${ruleProfile.configName.replace(/\s*\(.*\)$/, '')} · 线宽≥${roundMm(ruleProfile.minTrackWidthMm ?? minTraceMm)}mm · 间距≥${roundMm(ruleProfile.minClearanceMm ?? minSpaceMm)}mm`
                   : `${minTraceMm}mm · 孔 ${minDrillMm}mm`}
               </span>

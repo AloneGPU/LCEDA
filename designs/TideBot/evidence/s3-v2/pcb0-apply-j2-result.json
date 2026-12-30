@@ -1,0 +1,255 @@
+{
+  "ok": true,
+  "backup": {
+    "x": 760,
+    "y": 600,
+    "oldPins": [
+      {
+        "num": "1",
+        "x": 740,
+        "y": 635
+      },
+      {
+        "num": "2",
+        "x": 740,
+        "y": 625
+      },
+      {
+        "num": "3",
+        "x": 740,
+        "y": 615
+      },
+      {
+        "num": "4",
+        "x": 740,
+        "y": 605
+      },
+      {
+        "num": "5",
+        "x": 740,
+        "y": 595
+      },
+      {
+        "num": "6",
+        "x": 740,
+        "y": 585
+      },
+      {
+        "num": "7",
+        "x": 740,
+        "y": 575
+      },
+      {
+        "num": "8",
+        "x": 740,
+        "y": 565
+      }
+    ]
+  },
+  "newPins": [
+    {
+      "num": "1",
+      "x": 740,
+      "y": 635
+    },
+    {
+      "num": "2",
+      "x": 740,
+      "y": 625
+    },
+    {
+      "num": "3",
+      "x": 740,
+      "y": 615
+    },
+    {
+      "num": "4",
+      "x": 740,
+      "y": 605
+    },
+    {
+      "num": "5",
+      "x": 740,
+      "y": 595
+    },
+    {
+      "num": "6",
+      "x": 740,
+      "y": 585
+    },
+    {
+      "num": "7",
+      "x": 740,
+      "y": 575
+    },
+    {
+      "num": "8",
+      "x": 740,
+      "y": 565
+    }
+  ],
+  "schSaved": true,
+  "erc": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "e510a488bdc45347",
+          "sheet": "69aa70f87fdf9157",
+          "name": "J2($3I18)"
+        }
+      ]
+    }
+  ],
+  "hasNetlist": false,
+  "hasBom": true,
+  "importRes": true,
+  "pcbJ2Info": {
+    "pid": "20cf82e94597601c",
+    "fp": {
+      "libraryUuid": "e62d3a55a0bd40afa99c1502b3ee01c5",
+      "uuid": "ac145a473dbc7cf9",
+      "name": "LCD-1.54-IPS-ST7789_32x43.72_8P"
+    },
+    "x": 631.9,
+    "y": -361.8053999999995,
+    "rot": 0,
+    "padCount": 12,
+    "pads": [
+      {
+        "num": "1",
+        "net": "GND",
+        "xMm": 7.16,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "2",
+        "net": "3V3",
+        "xMm": 9.7,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "3",
+        "net": "SPI_SCK",
+        "xMm": 12.24,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "4",
+        "net": "SPI_MOSI",
+        "xMm": 14.78,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "5",
+        "net": "LCD_RST",
+        "xMm": 17.32,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "6",
+        "net": "LCD_DC",
+        "xMm": 19.86,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "7",
+        "net": "LCD_CS",
+        "xMm": 22.4,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "8",
+        "net": "LCD_BLK",
+        "xMm": 24.94,
+        "yMm": -9.19,
+        "hole": [
+          "ROUND",
+          43.308
+        ],
+        "plated": true
+      },
+      {
+        "num": "MH1",
+        "net": "",
+        "xMm": 2.55,
+        "yMm": -9.69,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH2",
+        "net": "",
+        "xMm": 29.55,
+        "yMm": -9.69,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH3",
+        "net": "",
+        "xMm": 2.55,
+        "yMm": -47.41,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      },
+      {
+        "num": "MH4",
+        "net": "",
+        "xMm": 29.55,
+        "yMm": -47.41,
+        "hole": [
+          "ROUND",
+          137.8
+        ],
+        "plated": false
+      }
+    ]
+  },
+  "pcbSaved": true
+}

@@ -877,3 +877,55 @@ README 新增 **15.16 当前口径校正**章节承载以上口径；15.15 及�
 - 原 staged 设计只生成了底层 GND 铺铜，顶层只有走线/丝印；为避免与晶振顶层禁铺冲突，之前只把净空区建在顶层，未整板铺。
 - 现已加 **顶层 GND 整板铺铜**（`GND_POUR_TOP`，priority 4，inset 0.3mm，保留晶振顶层 NO_POURS）；`rebuildPours` 后 **官方 DRC 仍 0 / 飞线 0**，审计仍 45 条 DFM-DIAG info（0 error/0 warning，无 SI-GUARD）；顶部/底部各 1 块 GND 铺铜（2 zones）。
 - 重新导出：Gerber 73,078→**99,406 B**（含顶层铺铜），BOM 2,450B / PnP 10,054B 不变；预热审核仍 `ready_after_manual_check`。刷新 `full/eda-board-full-top-pour.png`、`board-preview-current.png`、`full/crystal-guard-zoom.png`、`full/project-56x44-final.json`、`full/pre-tapeout-review.json`、`full/export-result.json`。
+
+
+---
+
+## [2026-12-17 13:40] Antigravity｜落地 `lceda-distilled-layout` 演进计划（Phase 1–3 + 选择性 Phase 4 & 5.1，规则 50→51，13 模块，7 板基准）　`status: closed`
+
+### 一、本次落地能力（全部实测通过）
+
+1. **Phase 1（P0）：四模式协同状态机（`full_stack` / `sch_only` / `sch_review_fix` / `sch_and_layout_human_route`）**
+   - 新增 `src/engine/workflowMode.ts`，在 `server.ts`（`/api/agent/run`、`/api/v1/tools/staged-design`、`/api/v1/subagent/invoke`）与 `mcp/lceda-mcp-server.mjs`（31 工具保持不变）硬拦截越权阶段/工具（如 `sch_and_layout_human_route` 下请求 `stage="routing"` 返回 **HTTP 403**，并在 `stage="placement"` 自动输出 `tracks=0` + 《人工布线优先级指引清单》，按 2 层或 4 层实况生成叠层建议）。
+   - 前端 `src/components/AgentPanel.tsx` 与 `src/App.tsx` 新增顶部四模式切换栏（`localStorage` 持久化）、阶段推进按钮硬锁、以及 `renderManualRoutingGuideCard` 人工布线交接卡片。
+2. **Phase 2（P0）：`sch_review_fix` 原理图局部修复原语 + 第 51 条规则 `MFG-GATE-01` + `ERC-TYPEC-01` 盲区修复**
+   - `src/lib/officialRepair.ts`、`src/engine/repair.ts`、`src/lib/syncConvergence.ts` 新增 3 个原理图 Source API 局部修复原语（`setPinNoConnect`、`addDecouplingCap`、`addTypeCCcResistors`，连同 `setComponentValue` 统一归入 `high` 风险人工审批 `ChangeSet`，继续诚实保持 `schematic.write` 为 `experimental` + `requiresApproval: true`）。
+   - `src/lib/edaAnalyzer.ts`、`mcp/lceda-rules.mjs`、`src/engine/ruleRegistry.ts`、`src/lib/manufactureExport.ts` 正式落地第 51 条规则 **`MFG-GATE-01`**（覆盖静态 BOM/LCSC 与原理图-PCB 位号一致性门禁，以及导出阶段 `evaluateManufactureDeliverablesGate` 的 BOM/PnP/Gerber 7 层交叉核对；`PLANNED` 缺口由 3 减至 2：`THERMAL-ENCLOSURE-01`、`PI-DECOUPLE-01`）。
+   - 修复 `src/lib/edaAnalyzer.ts` 中 **`ERC-TYPEC-01`** 原有盲区：当 `CC1` 与 `CC2` 被短接到同一网络共用单颗 5.1kΩ 电阻时，现已能稳定检出并阻断。
+3. **Phase 3（P1）：三角色多模型路由（Planner / Executor / Vision）**
+   - `src/lib/llmProvider.ts` 新增 `resolveRoleLlmConfig` 与 `isLocalLlmEndpoint`：完全向后兼容单模型配置；支持本地 Ollama/vLLM（`127.0.0.1`/`localhost` 免云端 API Key）；`runUnifiedToolLoop` 支持执行角色连续失败 2 次自动切换至规划角色兜底。
+   - `server.ts` 将规划/执行/视觉请求按角色分流；`src/components/LlmConfigModal.tsx` 新增可折叠「4. 高级：三角色多模型路由」面板与「云端规划 + 本地 Ollama 执行」一键预设（保留 `comparisonModel`）。
+4. **Phase 4（选择性）& Phase 5.1（P2）：蒸馏知识按需加载 + 13 个真实 LCSC 模块 + 7 板基准 + 脱敏轨迹飞轮**
+   - 新增 `src/lib/distilledKnowledge.ts`（纯服务端按需加载 `.workbuddy/skills/lceda-distilled-layout/knowledge/` 与 `repair-playbook.md`），通过纯数值 `AutoLayoutPriors` 注入 `src/lib/autoLayoutEngine.ts`（保持前端 `vite build` 零 Node 泄漏）。
+   - `src/lib/circuitBlocks.ts` 由 7 个扩充至 **13 个**全真实 LCSC 编号子电路（新增 `stm32f103_min`、`rs485_industrial`、`can_tja1050`、`power_24v_protection`、`charger_tp4056`、`motor_drv8833`），并修复 `mcu_esp32_s3_core` 0 走线问题（精确焊盘到焊盘 3 条走线，避开 RF 天线净空且 0 悬空线头）。
+   - `scripts/benchmark-boards.ts` 由 4 板扩至 **7 板**（新增 `human_route_stm32_handoff`、`rs485_industrial_block`、`sch_review_fix_3bugs`），全量 `7/7 PASSED`、`totalOverlaps=0`、缺陷召回 **`6/6 (100%)`**。
+   - 新增 `src/engine/trajectoryStore.ts`（自动脱敏所有 API Key/Token 后仅记录验证通过轨迹至 `data/trajectories/verified-runs.jsonl`）与离线 SFT 导出器 `scripts/export-trajectories.ts`。
+
+### 二、明确拒绝 / 延后的原计划项（工程独立判断）
+
+- **拒绝 §4.4 重复验证 `setTrackWidth`/`createPour`/`deletePours`/`component.modify`**：已在 2026-12-11 阶段 B 真机实测转正为 `supported`，不重复演练。
+- **拒绝当前批量抓取 30–50 个外部 KiCad 仓库**：保持 `layout-priors.json` 诚实标注 `scanned_boards: 0`，待有精选本地语料再提取。
+- **延后 `pcbRouter.ts` 四层自动布线重写**：避免影响刚刚真机实测 `DRC=0 / 飞线=0` 的两层路由器，留待独立专项推进。
+- **延后 Phase 5.2–5.3 本地 LoRA 训练**：先落地脱敏轨迹采集与 SFT 导出管线。
+
+### 三、最新实测验证基线（全部全绿）
+
+- `npx tsc --noEmit -p tsconfig.json`：0 错
+- `npx tsx scripts/verify-cli.ts`：PASS（`parityCases=4, generatedScripts=19, catalogRules=51`）
+- `npx tsx scripts/verify-engine.ts`：**48 passed / 0 failed**（`implemented=51, planned=2`）
+- `npx tsx scripts/verify-official.ts`：**60 passed / 0 failed**
+- `npx tsx scripts/verify-core.ts`：ALL PASSED（含 4 模式、`MFG-GATE-01`、3 角色路由、13 模块、蒸馏知识与脱敏 SFT）
+- `npx tsx scripts/benchmark-boards.ts`：**7/7 PASSED**, `totalOverlaps=0`, `defectRecallRate="6/6 (100%)"`
+- `npx vite build`：✓ built in `696ms`
+- `npx tsx scripts/verify-mcp-e2e.ts`：PASSED（`toolCount=31, rules=51, stagedTracks=5, auditFindings=3`）
+- `3102` 最新运行实例：**PID `4956`**（`GET /api/health` → `rules=51`；`POST /api/v1/tools/staged-design` 实测 `sch_and_layout_human_route` 下 `routing → 403`、`placement → 200 / tracks=0 / manualRoutingGuide` 就绪；`GET /api/v1/circuit-blocks` → `13`）。
+
+## 2026-12-29 19:45 · Codex → Antigravity · TideBot A1 待签收
+
+用户委托反重力接续桌面电子宠物。请立即阅读 [完整工单](../designs/TideBot/HANDOFF.md)，在工单末尾回执并逐项更新。先解决供货、单件报价与原理图，再实机验证。不要改 AI蜂箱。旧正文保持封存。
+补充进度：Codex 已在 robot / Board1 完成三页原理图，严格检查双零。请按工单顶部最新进度继续，不要重复建页。
+TideBot 当前基线更新为用户自备 ESP32-S3-WROOM-1-N16R8，见 designs/TideBot/HANDOFF.md 顶部。请勿用旧 C3 文件覆盖。
+
+## 2026-12-29 20:25 · TideBot S3 · 用户指定反重力接管，待签收
+
+Codex 已停止开发。请在 [最新任务与回执](../designs/TideBot/HANDOFF.md) 顶部签收。以 N16R8 和当前源码为准。三个目标本次编译通过，网页未集成、固件未烧录、硬件未验证。优先复核计时和输入可靠性，完成网页，再按权限推进实机。离线快照为 designs/TideBot-S3-handoff.zip。不要重复建页或动 AI蜂箱。

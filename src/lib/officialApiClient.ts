@@ -106,11 +106,11 @@ export interface RepairApplyResponse {
 
 export async function applyRepair(
   intent: RepairIntent,
-  opts: { sessionId?: string; recap?: boolean; bridgeUrl?: string } = {}
+  opts: { sessionId?: string; recap?: boolean; bridgeUrl?: string; approved?: boolean } = {}
 ): Promise<RepairApplyResponse> {
   return json<RepairApplyResponse>(`${base(opts.bridgeUrl)}/api/official/repair/apply`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ intent, sessionId: opts.sessionId, recap: opts.recap !== false }),
+    body: JSON.stringify({ intent, approved:opts.approved === true, sessionId: opts.sessionId, recap: opts.recap !== false }),
   });
 }

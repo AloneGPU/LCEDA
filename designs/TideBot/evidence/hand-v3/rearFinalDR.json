@@ -1,0 +1,60 @@
+{
+  "state": "failed",
+  "count": 2,
+  "air": 1,
+  "parts": 71,
+  "tracks": 830,
+  "vias": 215,
+  "pours": 2,
+  "regions": 10,
+  "violations": [
+    {
+      "ruleName": "Common",
+      "errorType": "No Connection",
+      "layerIds": [
+        12
+      ],
+      "position": {
+        "x": 1279.5276,
+        "y": 1082.6772
+      },
+      "obj1": "143c23cf12cb62bc",
+      "obj1Type": "Via",
+      "explanation": "Common",
+      "globalIndex": "err16"
+    },
+    {
+      "ruleName": "Common",
+      "errorType": "No Connection",
+      "layerIds": [
+        12
+      ],
+      "position": {
+        "x": 1205,
+        "y": 1190
+      },
+      "obj1": "d35112fdea116e8e",
+      "obj1Type": "Via",
+      "explanation": "Common",
+      "globalIndex": "err17"
+    }
+  ],
+  "ratlines": [
+    {
+      "primitiveId": "rat143c23cf12cb62bcd35112fdea116e8e",
+      "net": "GND",
+      "startId": "143c23cf12cb62bc",
+      "endId": "d35112fdea116e8e",
+      "start": {
+        "x": 1279.5276,
+        "y": 1082.6772
+      },
+      "end": {
+        "x": 1205,
+        "y": 1190
+      },
+      "length": 130.66195529533434,
+      "locked": false
+    }
+  ]
+}

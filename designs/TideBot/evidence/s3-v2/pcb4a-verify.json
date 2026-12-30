@@ -1,0 +1,553 @@
+{
+  "ratlines": 10,
+  "ratsItems": [
+    {
+      "primitiveId": "rat7d90cd47723cba16e14c73e695f1bbfe726e8",
+      "net": "GND",
+      "startId": "7d90cd47723cba16e14",
+      "endId": "c73e695f1bbfe726e8",
+      "start": {
+        "x": 1720.5600000000002,
+        "y": 1394
+      },
+      "end": {
+        "x": 1780,
+        "y": 1470.76
+      },
+      "length": 97.08352692398421,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat9c1a1740f159d1bf4639a7e99a562fe6",
+      "net": "3V3",
+      "startId": "9c1a1740f159d1bf",
+      "endId": "4639a7e99a562fe6",
+      "start": {
+        "x": 1299.2125984251968,
+        "y": 1751.9685039370079
+      },
+      "end": {
+        "x": 1309.0551181102362,
+        "y": 1771.6535433070867
+      },
+      "length": 22.00854308562793,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat133e3b0bdeb3f1fd809f7b3fde791e1f",
+      "net": "3V3",
+      "startId": "133e3b0bdeb3f1fd",
+      "endId": "809f7b3fde791e1f",
+      "start": {
+        "x": 1330.7086614173227,
+        "y": 1677.1653543307089
+      },
+      "end": {
+        "x": 1368.1102362204724,
+        "y": 1604.3307086614175
+      },
+      "length": 81.87651316175356,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat83afc99cc9f2a593e3183afc99cc9f2a593e29",
+      "net": "D-",
+      "startId": "83afc99cc9f2a593e31",
+      "endId": "83afc99cc9f2a593e29",
+      "start": {
+        "x": 993.8400000000001,
+        "y": 247.40499999999997
+      },
+      "end": {
+        "x": 954.47,
+        "y": 247.40499999999997
+      },
+      "length": 39.37000000000012,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1641f760ba6bf11ce97c043cd60bf7590d",
+      "net": "D-",
+      "startId": "1641f760ba6bf11ce9",
+      "endId": "7c043cd60bf7590d",
+      "start": {
+        "x": 872.4000000000001,
+        "y": 332.76
+      },
+      "end": {
+        "x": 952.7559055118111,
+        "y": 299.21259842519686
+      },
+      "length": 87.07754993707736,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1641f760ba6bf11ce91641f760ba6bf11ce10",
+      "net": "D-",
+      "startId": "1641f760ba6bf11ce9",
+      "endId": "1641f760ba6bf11ce10",
+      "start": {
+        "x": 872.4000000000001,
+        "y": 332.76
+      },
+      "end": {
+        "x": 872.4000000000001,
+        "y": 423.24
+      },
+      "length": 90.48000000000002,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1641f760ba6bf11ce10b27301f574cf1537e8",
+      "net": "D-",
+      "startId": "1641f760ba6bf11ce10",
+      "endId": "b27301f574cf1537e8",
+      "start": {
+        "x": 872.4000000000001,
+        "y": 423.24
+      },
+      "end": {
+        "x": 797.3399999999999,
+        "y": 527.9999999999998
+      },
+      "length": 128.874594858723,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1641f760ba6bf11ce119e83a3ffd6c06cf0",
+      "net": "VBUS",
+      "startId": "1641f760ba6bf11ce11",
+      "endId": "9e83a3ffd6c06cf0",
+      "start": {
+        "x": 835,
+        "y": 423.24
+      },
+      "end": {
+        "x": 889.7637795275591,
+        "y": 291.3385826771654
+      },
+      "length": 142.81826017675633,
+      "locked": false
+    },
+    {
+      "primitiveId": "rat1cd65d6ab44c65dde74a363de8c9353389e57",
+      "net": "I2C_SDA",
+      "startId": "1cd65d6ab44c65dde7",
+      "endId": "4a363de8c9353389e57",
+      "start": {
+        "x": 1194.66,
+        "y": 1354
+      },
+      "end": {
+        "x": 453.8050000000004,
+        "y": 797.51
+      },
+      "length": 926.5782487869006,
+      "locked": false
+    },
+    {
+      "primitiveId": "ratc73e695f1bbfe726e74a363de8c9353389e75",
+      "net": "TOUCH",
+      "startId": "c73e695f1bbfe726e7",
+      "endId": "4a363de8c9353389e75",
+      "start": {
+        "x": 1742.6,
+        "y": 1470.76
+      },
+      "end": {
+        "x": 1004.1950000000002,
+        "y": 1217
+      },
+      "length": 780.7919579663968,
+      "locked": false
+    }
+  ],
+  "drcCount": 61,
+  "byRule": {
+    "Other Spacing|otherClearance": 28,
+    "Safe Spacing|copperThickness1oz": 14,
+    "No Connection|Common": 19
+  },
+  "sample": [
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1092.693,
+        "y": 363.425
+      },
+      "obj1": "b17050482fd623ae",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1137"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1368.6930000000002,
+        "y": 796.425
+      },
+      "obj1": "b65634ef6e88bbf5",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1138"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 608.693,
+        "y": 1544.4250000000002
+      },
+      "obj1": "7083358140a998f0",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1139"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 806.2789998359989,
+        "y": 1550.046
+      },
+      "obj1": "57c154d07a5cce5c",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1140"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1023.2789998359989,
+        "y": 1680.046
+      },
+      "obj1": "56deef0247eef24e",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1141"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1520.9540000000002,
+        "y": 1058.278999835999
+      },
+      "obj1": "a166f4a315897d7c",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1142"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 628.693,
+        "y": 1670.4250000000002
+      },
+      "obj1": "e0a5dde14b22ac0a",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1143"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 826.2789998359989,
+        "y": 1676.046
+      },
+      "obj1": "53bff0bb52b1dbb5",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1144"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 789.998,
+        "y": 264.1999999999999
+      },
+      "obj1": "83afc99cc9f2a593",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1145"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 789.998,
+        "y": -55.55500000000002
+      },
+      "obj1": "83afc99cc9f2a593",
+      "obj1Type": "Device",
+      "obj2": "11137246fd2fb2c7",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1146"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1321.8315000000002,
+        "y": 530.464
+      },
+      "obj1": "3c63530a83dbf284",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1147"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1025.469,
+        "y": 1564.992
+      },
+      "obj1": "e079ab6a0fd77a45",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1148"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1222.469,
+        "y": 1564.992
+      },
+      "obj1": "d84e121ebe903875",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1149"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 769.469,
+        "y": 498.992
+      },
+      "obj1": "b27301f574cf1537",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1150"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 907.4689999999999,
+        "y": 498.992
+      },
+      "obj1": "621c73d8655b3e4c",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1151"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1107.469,
+        "y": 1088.992
+      },
+      "obj1": "a187b349f235db1d",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1152"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1100.008,
+        "y": 643.4689999999999
+      },
+      "obj1": "de4069ded0355855",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1153"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1100.008,
+        "y": 501.46900000000005
+      },
+      "obj1": "3098e73eda5f2cc9",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1154"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1033.7225,
+        "y": 767.9825
+      },
+      "obj1": "4a363de8c9353389",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1155"
+    },
+    {
+      "ruleName": "otherClearance",
+      "errorType": "Other Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1140.1615,
+        "y": 535.0055
+      },
+      "obj1": "2c0601e4b9c7acc1",
+      "obj1Type": "Device",
+      "obj2": "20cf82e94597601c",
+      "obj2Type": "Device",
+      "explanation": "otherClearance",
+      "minDistance": 0,
+      "clearance": 0.3937,
+      "globalIndex": "err1156"
+    }
+  ]
+}

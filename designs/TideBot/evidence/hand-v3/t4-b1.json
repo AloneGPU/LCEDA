@@ -1,0 +1,135 @@
+{
+  "report": {
+    "t2Fix": [
+      "deleted_dup_vin5_via_2cdc0fa50f7a41b2",
+      "added_d1_gnd_via_26.40_11.45"
+    ],
+    "nets": [
+      {
+        "net": "FB_3V3",
+        "ok": false,
+        "failedPad": "1",
+        "oldVias": 4,
+        "explored": 1224
+      },
+      {
+        "net": "MIC_INV",
+        "ok": false,
+        "failedPad": "3",
+        "oldVias": 5,
+        "explored": 573
+      },
+      {
+        "net": "MIC_ADC",
+        "ok": false,
+        "failedPad": "2",
+        "oldVias": 3,
+        "explored": 664
+      },
+      {
+        "net": "SPI_MOSI",
+        "ok": true,
+        "oldVias": 3,
+        "newVias": 1,
+        "segs": 17
+      },
+      {
+        "net": "TOUCH",
+        "ok": false,
+        "failedPad": "1",
+        "oldVias": 4,
+        "explored": 15882
+      },
+      {
+        "net": "LCD_CS",
+        "ok": true,
+        "oldVias": 4,
+        "newVias": 1,
+        "segs": 29
+      }
+    ]
+  },
+  "saved": true,
+  "ratlines": 1,
+  "drcCount": 8,
+  "drc": [
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 21.35,
+      "y": 38.9
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.07,
+      "y": 11.45
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 26.12,
+      "y": 11.45
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 21.05,
+      "y": 38.96
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 21.52,
+      "y": 38.99
+    },
+    {
+      "type": "Safe Spacing",
+      "rule": "copperThickness1oz",
+      "x": 21.36,
+      "y": 38.97
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 22.81,
+      "y": 9.58
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 26.4,
+      "y": 10.65
+    }
+  ],
+  "remainingOver2": [
+    [
+      "FB_3V3",
+      4
+    ],
+    [
+      "MIC_INV",
+      5
+    ],
+    [
+      "MIC_ADC",
+      3
+    ],
+    [
+      "EN",
+      10
+    ],
+    [
+      "I2C_SCL",
+      4
+    ],
+    [
+      "BOOT",
+      8
+    ],
+    [
+      "TOUCH",
+      4
+    ]
+  ]
+}

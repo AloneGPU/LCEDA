@@ -1,0 +1,368 @@
+{
+  "summary": {
+    "d1Placement": {
+      "x": 26.40000054,
+      "y": 9.499998779999999,
+      "rotation": 180
+    },
+    "r8Placement": {
+      "x": 25.48999982,
+      "y": 13.08999922,
+      "rotation": 90
+    },
+    "r9Placement": {
+      "x": 27.15999902,
+      "y": 13.08999922,
+      "rotation": 90
+    },
+    "normal_A6_A7": {
+      "dpMm": 16.823,
+      "dmMm": 20.096,
+      "skewMm": -3.273,
+      "dpVias": 0,
+      "dmVias": 0
+    },
+    "flipped_B6_B7": {
+      "dpMm": 16.659,
+      "dmMm": 16.929,
+      "skewMm": -0.27,
+      "dpVias": 0,
+      "dmVias": 0
+    },
+    "bridgeStubsMm": {
+      "A6_to_B6": 3.557,
+      "A7_to_B7": 3.166
+    },
+    "allUsbTopZeroVia": true,
+    "l2GroundReference": {
+      "D+": {
+        "totalSamples": 50,
+        "solidRefSamples": 29,
+        "solidRefPct": 58,
+        "l2Crossings": [
+          {
+            "x": 26.75,
+            "y": 7.06,
+            "oppNet": "VBUS"
+          },
+          {
+            "x": 27.75,
+            "y": 7.06,
+            "oppNet": "VBUS"
+          },
+          {
+            "x": 27.35,
+            "y": 7.8,
+            "oppNet": "VBUS"
+          },
+          {
+            "x": 27.35,
+            "y": 10.08,
+            "oppNet": "VBAT"
+          }
+        ]
+      },
+      "D-": {
+        "totalSamples": 61,
+        "solidRefSamples": 47,
+        "solidRefPct": 77,
+        "l2Crossings": [
+          {
+            "x": 25.45,
+            "y": 10.65,
+            "oppNet": "VBAT"
+          },
+          {
+            "x": 26.25,
+            "y": 7,
+            "oppNet": "VBUS"
+          },
+          {
+            "x": 25.79,
+            "y": 7.69,
+            "oppNet": "VBUS"
+          }
+        ]
+      },
+      "USB_DP": {
+        "totalSamples": 73,
+        "solidRefSamples": 66,
+        "solidRefPct": 90.4,
+        "l2Crossings": [
+          {
+            "x": 25.62,
+            "y": 21.97,
+            "oppNet": "I2C_SCL"
+          },
+          {
+            "x": 27.42,
+            "y": 18.31,
+            "oppNet": "3V3"
+          }
+        ]
+      },
+      "USB_DM": {
+        "totalSamples": 64,
+        "solidRefSamples": 51,
+        "solidRefPct": 79.7,
+        "l2Crossings": [
+          {
+            "x": 25.63,
+            "y": 14.14,
+            "oppNet": "VBAT"
+          },
+          {
+            "x": 26.31,
+            "y": 14.82,
+            "oppNet": "VBAT"
+          },
+          {
+            "x": 27,
+            "y": 18.24,
+            "oppNet": "3V3"
+          },
+          {
+            "x": 24.35,
+            "y": 21.88,
+            "oppNet": "I2C_SCL"
+          }
+        ]
+      }
+    },
+    "stackupNote": "JLCPCB 2-layer 1.6mm FR-4 (er≈4.4): tight 90Ω differential impedance is physically impractical at normal trace width/spacing (~1.5mm+ wide traces needed). Design relies on short total path (~15-17mm), zero layer transitions, symmetrical R8/R9 placement, and solid L2 GND reference under signal pair. Adequate for USB 2.0 Full-Speed (12 Mbps, ESP32-S3 native USB-Serial/JTAG). Validate normal/flipped enumeration & continuous flashing on physical sample.",
+    "uart_contention": {
+      "uart_tx": "U1-37 (TX output) -> J4-2 & R25(1k)->U7-7(RXD input). Single driver, no conflict.",
+      "uart_rx": "U1-36 (RX input) <- J4-3 & R24(1k)<-U7-6(CH340 TXD output). R24 limits short current <=3.3mA if external TTL drives J4-3 while CH340N is powered; do NOT transmit simultaneously from J4 and J7."
+    }
+  },
+  "segments": {
+    "dp_A6_to_D1_6": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 2.412,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_B6_to_D1_6": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 2.248,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_D1_6_to_D1_1": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 2.299,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_D1_1_to_R9_1": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 1.697,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_A6_to_R9_1": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 6.408,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_B6_to_R9_1": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 6.244,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_A6_to_B6_bridge": {
+      "net": "D+",
+      "allTop": true,
+      "totalSegSumMm": 8.104,
+      "endToEndPathMm": 3.557,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dp_USB_DP": {
+      "net": "USB_DP",
+      "allTop": true,
+      "totalSegSumMm": 10.415,
+      "endToEndPathMm": 10.415,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dm_A7_to_D1_4": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 5.463,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0.007
+      ]
+    },
+    "dm_B7_to_D1_4": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 2.296,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0.007
+      ]
+    },
+    "dm_D1_4_to_D1_3": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 2.292,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0.007,
+        0
+      ]
+    },
+    "dm_D1_3_to_R8_1": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 1.687,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dm_A7_to_R8_1": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 9.442,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dm_B7_to_R8_1": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 6.275,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dm_A7_to_B7_bridge": {
+      "net": "D-",
+      "allTop": true,
+      "totalSegSumMm": 9.449,
+      "endToEndPathMm": 3.166,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "dm_USB_DM": {
+      "net": "USB_DM",
+      "allTop": true,
+      "totalSegSumMm": 10.654,
+      "endToEndPathMm": 10.654,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0.001,
+        0
+      ]
+    },
+    "uart_tx_to_j4": {
+      "net": "UART_TX",
+      "allTop": true,
+      "totalSegSumMm": 110.179,
+      "endToEndPathMm": 21.268,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "uart_tx_to_r25": {
+      "net": "UART_TX",
+      "allTop": true,
+      "totalSegSumMm": 110.179,
+      "endToEndPathMm": 106.706,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    },
+    "uart_rx_to_j4": {
+      "net": "UART_RX",
+      "allTop": true,
+      "totalSegSumMm": 64.768,
+      "endToEndPathMm": 24.303,
+      "pathVias": 0,
+      "totalNetVias": 0,
+      "snapErrMm": [
+        0,
+        0
+      ]
+    }
+  }
+}

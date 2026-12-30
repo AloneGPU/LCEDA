@@ -1,0 +1,99 @@
+{
+  "id": "power-typec-5v",
+  "name": "USB Type-C 5V Power & Data Entry",
+  "designRules": [
+    "CC1 与 CC2 必须各自独立串联 5.1kΩ 电阻到 GND，禁止共用同一颗电阻",
+    "USBLC6-2SC6 必须紧贴 Type-C 座子 D+/D- 引脚放置，距离 <= 4mm",
+    "Type-C 金属外壳接地通过 1MΩ 并联 4.7nF 或直接低阻接板边 GND"
+  ],
+  "components": [
+    {
+      "ref": "J_USB1",
+      "part": "TYPE-C-31-M-12 (16P)",
+      "lcsc": "C165948",
+      "package": "USB-C-SMD_TYPE-C-31-M-12",
+      "libraryTier": "basic",
+      "nets": {
+        "VBUS": "VBUS_5V",
+        "GND": "GND",
+        "CC1": "USB_CC1",
+        "CC2": "USB_CC2",
+        "DP1": "USB_DP",
+        "DP2": "USB_DP",
+        "DN1": "USB_DN",
+        "DN2": "USB_DN",
+        "SHELL": "GND"
+      }
+    },
+    {
+      "ref": "R_CC1",
+      "part": "5.1kΩ 1% 0402",
+      "lcsc": "C25905",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "USB_CC1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_CC2",
+      "part": "5.1kΩ 1% 0402",
+      "lcsc": "C25905",
+      "package": "R0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "USB_CC2",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "U_ESD1",
+      "part": "USBLC6-2SC6",
+      "lcsc": "C7519",
+      "package": "SOT-23-6",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "USB_DP",
+        "2": "GND",
+        "3": "USB_DN",
+        "4": "USB_DN",
+        "5": "VBUS_5V",
+        "6": "USB_DP"
+      }
+    },
+    {
+      "ref": "C_VBUS1",
+      "part": "10uF 16V X5R 0603",
+      "lcsc": "C19702",
+      "package": "C0603",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "VBUS_5V",
+        "2": "GND"
+      }
+    }
+  ],
+  "placementConstraints": [
+    {
+      "ref": "J_USB1",
+      "edge": "WEST",
+      "overhangMm": 0.5
+    },
+    {
+      "ref": "U_ESD1",
+      "near": "J_USB1",
+      "maxDistMm": 4
+    },
+    {
+      "ref": "R_CC1",
+      "near": "J_USB1",
+      "maxDistMm": 6
+    },
+    {
+      "ref": "R_CC2",
+      "near": "J_USB1",
+      "maxDistMm": 6
+    }
+  ]
+}

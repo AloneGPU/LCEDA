@@ -13,7 +13,7 @@
  * only place that talks to the editor, so dry-run / verification / lock behaviour
  * stays consistent across the HTTP API, the sub-agent, and the MCP server.
  */
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -456,12 +456,87 @@ export async function runCliArgv(
   }
   const timeout = Math.min(Math.max(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS, 1000), MAX_TIMEOUT_MS);
   const resolved = resolveCliBinary();
-  const attempt = async (bin: string) =>
-    execFileAsync(bin, argv, {
-      timeout,
-      maxBuffer: 32 * 1024 * 1024,
-      windowsHide: true,
-      encoding: 'utf8',
+  const attempt = async (bin: string): Promise<{ stdout: string; stderr: string }> =>
+    new Promise((resolve, reject) => {
+      const child = spawn(bin, argv, {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+      let stdout = '';
+      let stderr = '';
+      let settled = false;
+      let graceTimer: NodeJS.Timeout | null = null;
+      const MAX_BYTES = 48 * 1024 * 1024;
+
+      const finish = (err?: Error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(hardTimer);
+        if (graceTimer) clearTimeout(graceTimer);
+        try { child.stdout?.destroy(); } catch {}
+        try { child.stderr?.destroy(); } catch {}
+        if (err) {
+          (err as NodeJS.ErrnoException & { stdout?: string; stderr?: string }).stdout = stdout;
+          (err as NodeJS.ErrnoException & { stdout?: string; stderr?: string }).stderr = stderr;
+          reject(err);
+        } else {
+          resolve({ stdout, stderr });
+        }
+      };
+
+      const hardTimer = setTimeout(() => {
+        try { child.kill(); } catch {}
+        if (parseEnvelope(stdout)) {
+          finish();
+          return;
+        }
+        const e = Object.assign(new Error(`Command timed out after ${timeout}ms`), {
+          killed: true,
+          signal: 'SIGTERM',
+        });
+        finish(e);
+      }, timeout);
+
+      child.stdout?.on('data', (chunk: Buffer | string) => {
+        stdout += typeof chunk === 'string' ? chunk : chunk.toString('utf8');
+        if (stdout.length > MAX_BYTES) {
+          try { child.kill(); } catch {}
+          finish(new Error('CLI stdout exceeded 48MB maxBuffer'));
+          return;
+        }
+        // Official EasyEDA Pro CLI (v4.1.140 on Windows) frequently keeps its
+        // Electron/IPC handle open after printing the complete JSON envelope to
+        // stdout, causing execFile/spawn close to stall until the full timeout.
+        // As soon as a complete, valid JSON envelope is received, wait 80ms for
+        // natural exit and then resolve cleanly.
+        const trimmed = stdout.trimEnd();
+        if (!graceTimer && trimmed.endsWith('}') && parseEnvelope(trimmed)) {
+          graceTimer = setTimeout(() => {
+            try { child.kill(); } catch {}
+            finish();
+          }, 80);
+        }
+      });
+
+      child.stderr?.on('data', (chunk: Buffer | string) => {
+        stderr += typeof chunk === 'string' ? chunk : chunk.toString('utf8');
+      });
+
+      child.on('error', (err) => finish(err));
+
+      child.on('close', (code, signal) => {
+        if (settled) return;
+        if (code === 0 || parseEnvelope(stdout) !== null) {
+          finish();
+        } else {
+          const e = Object.assign(new Error(`CLI exited with code ${code ?? 'null'}`), {
+            code: code ?? undefined,
+            killed: Boolean(signal),
+            signal: signal ?? undefined,
+          });
+          finish(e);
+        }
+      });
     });
 
   const display = opts.display ?? `${resolved.bin} ${argv.join(' ')}`;
@@ -513,6 +588,16 @@ export async function runCliArgv(
     const stderrText = e.stderr ? String(e.stderr) : '';
     const envelope = parseEnvelope(stdoutText);
     if (envelope) {
+      if (envelope.ok === true) {
+        return {
+          ...envelope,
+          ok: true,
+          stdout: stdoutText.trim(),
+          stderr: stderrText,
+          argv,
+          display,
+        };
+      }
       const envCode = envelope.error?.code ?? code;
       return {
         ...envelope,
@@ -619,6 +704,10 @@ export async function openProject(opts: { path?: string; headless?: boolean } = 
 
 /* ------------------------------ invoke ----------------------------------- */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+const previewScope = new AsyncLocalStorage<boolean>();
+export const inEditorPreview = <T>(run: () => T) => previewScope.run(true, run);
+
 let mutationChain: Promise<unknown> = Promise.resolve();
 
 function withMutationLock<T>(fn: () => Promise<T>): Promise<T> {
@@ -635,6 +724,9 @@ function withMutationLock<T>(fn: () => Promise<T>): Promise<T> {
  * - Returns the parsed envelope; callers must inspect `value` for business success.
  */
 export async function invokeScript(scriptBody: string, opts: InvokeOptions = {}): Promise<RunResult> {
+  if (previewScope.getStore() && opts.mutating !== false) {
+    return { ok: false, argv: [], display: 'preview', error: { code: 'PREVIEW_ONLY', message: '预演不允许修改编辑器' } };
+  }
   if (/startAutoRouting/i.test(scriptBody) || /startAutoRouting/i.test(opts.fn ?? '')) {
     return { ok: false, argv: [], display: 'blocked', error: { code: 'ROUTING_DISABLED', message: '禁止调用原生自动布线' } };
   }
@@ -684,7 +776,7 @@ export async function invokeScript(scriptBody: string, opts: InvokeOptions = {})
         /session|render is gone|closed|not found|no such|create a new session/i.test(
           `${res.error?.code ?? ''} ${res.error?.message ?? ''}`
         );
-      if (staleSession) {
+      if (staleSession && opts.mutating === false && !opts.sessionId) {
         if (sessionId && sessionId === cachedSessionId) cachedSessionId = '';
         const fresh = await discoverSession(true);
         if (fresh && fresh !== sessionId) {

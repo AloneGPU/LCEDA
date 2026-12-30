@@ -1,5 +1,7 @@
 # AGENT-BRIEF — 工程交接简报
 
+备料用独立的 `lceda_plan_restock` 或 `POST /api/v1/tools/plan-restock`。遇到未定料号先补齐映射。商城授权与离线核算分开，见[备料与询价指南](LCSC-PROCUREMENT.md)。
+
 > 目的：让新接手的 agent 用 ~2k token 获得"读代码看不出来"的知识。**代码本身不要我描述，你自己 grep。**
 > 维护规则：只写「现象 ↔ 真相 ↔ 对策」和「为什么这样做」，不抄实现。
 >

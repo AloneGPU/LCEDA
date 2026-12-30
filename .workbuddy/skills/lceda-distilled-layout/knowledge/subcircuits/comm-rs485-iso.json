@@ -1,0 +1,96 @@
+{
+  "id": "comm-rs485-iso",
+  "name": "RS485 Industrial Transceiver with Surge Protection",
+  "designRules": [
+    "TVS 防护器件必须放在最靠近接线端子的总线入口处，保护路径先过 TVS 再进收发芯片",
+    "A/B 差分总线保持等长紧耦合并行走线，尽量减少过孔",
+    "120Ω 终端电阻靠近总线端口，建议串联跳线帽或 0Ω 电阻方便现场选配"
+  ],
+  "components": [
+    {
+      "ref": "U_485",
+      "part": "SIT3485EESA (3.3V RS485)",
+      "lcsc": "C2899194",
+      "package": "SOIC-8",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "RS485_RX",
+        "2": "RS485_DE",
+        "3": "RS485_DE",
+        "4": "RS485_TX",
+        "5": "GND",
+        "6": "RS485_A",
+        "7": "RS485_B",
+        "8": "3V3"
+      }
+    },
+    {
+      "ref": "C_485_DEC",
+      "part": "100nF 50V X7R 0402",
+      "lcsc": "C1525",
+      "package": "C0402",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_TERM",
+      "part": "120Ω 1% 0603",
+      "lcsc": "C22787",
+      "package": "R0603",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "RS485_A",
+        "2": "RS485_B"
+      }
+    },
+    {
+      "ref": "D_TVS_485",
+      "part": "SM712-02HTG (RS485 Dual TVS)",
+      "lcsc": "C113367",
+      "package": "SOT-23-3",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "RS485_A",
+        "2": "RS485_B",
+        "3": "GND"
+      }
+    },
+    {
+      "ref": "J_485",
+      "part": "KF128 3P 5.08mm Terminal Block",
+      "lcsc": "C8465",
+      "package": "CONN-TH_3P-P5.08",
+      "libraryTier": "basic",
+      "nets": {
+        "1": "RS485_A",
+        "2": "RS485_B",
+        "3": "GND"
+      }
+    }
+  ],
+  "placementConstraints": [
+    {
+      "ref": "J_485",
+      "edge": "EAST",
+      "overhangMm": 0
+    },
+    {
+      "ref": "D_TVS_485",
+      "near": "J_485",
+      "maxDistMm": 4
+    },
+    {
+      "ref": "R_TERM",
+      "near": "D_TVS_485",
+      "maxDistMm": 4
+    },
+    {
+      "ref": "U_485",
+      "near": "D_TVS_485",
+      "maxDistMm": 8
+    }
+  ]
+}

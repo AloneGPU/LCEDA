@@ -67,7 +67,7 @@ function makeTwoPinPassive(
   designator: string,
   name: string,
   value: string,
-  lcscPart: string,
+  lcscPart: string | undefined,
   footprint: string,
   net1: string,
   net2: string,
@@ -311,16 +311,15 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
       id: 'buck_tps54302_5v',
       name: 'TPS54302 12V→5V 3A 同步降压电源模块',
       category: 'POWER',
-      description: 'TI TPS54302 (Vref=0.596V) + 10uH 功率电感 + 100k/13.5k 精确 5.0V 分压 + 100nF 自举电容 + 22uF 输入/输出电容。',
+      description: 'TPS54302 降压草稿。EN 悬空使能，输入输出各 22µF。需确认电感饱和电流、电容有效容量与耐压、反馈精度和散热。',
       requiredRails: ['12V'],
       providedRails: ['5V'],
       keyParts: [
-        { role: '同步 Buck IC', part: 'TPS54302DDCR', lcscPart: 'C328561', footprint: 'SOT-23-6' },
-        { role: '功率电感', part: '10uH 4A', lcscPart: 'C167220', footprint: 'IND-SMD_6.6x6.6' },
-        { role: '上/下反馈电阻', part: '100k / 13.5k', lcscPart: 'C25803', footprint: 'R0603' },
+        { role: '同步 Buck IC', part: 'TPS54302DDCR', lcscPart: 'C311983', footprint: 'SOT-23-6' },
+        { role: '反馈上臂电阻', part: '100k', lcscPart: 'C25803', footprint: 'R0603' },
       ],
       designNotes: [
-        'Vout = 0.596 × (1 + 100k / 13.5k) = 5.011V，精准落在 5V ± 0.3% 内',
+        '反馈标称输出约 5.01V，需计入基准电压和分压电阻公差。EN 绝对最大值 7V，严禁直连 12V。依据 TI TPS54302 数据手册表 4-1、5.1 节。',
         '电感 L 紧靠 SW 引脚放置（< 5mm），SW 节点铜皮 >= 0.8mm，降低热环路 EMI',
       ],
     },
@@ -331,6 +330,7 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
       const rTop = allocDes('R');
       const rBot = allocDes('R');
       const cBst = allocDes('C');
+      const cInput = allocDes('C');
       const cOut = allocDes('C');
 
       const pins: SchematicComponent['pins'] = [
@@ -338,7 +338,8 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
         { number: '2', name: 'SW', type: 'OUTPUT', net: 'BUCK_SW' },
         { number: '3', name: 'VIN', type: 'POWER_IN', net: vin },
         { number: '4', name: 'FB', type: 'INPUT', net: 'BUCK_FB' },
-        { number: '5', name: 'EN', type: 'INPUT', net: vin },
+        // TI SLVSDG6C Table 4-1: float EN to enable. Never tie it to VIN.
+        { number: '5', name: 'EN', type: 'INPUT' },
         { number: '6', name: 'BOOT', type: 'IO', net: 'BUCK_BST' },
       ];
       const uComp: SchematicComponent = {
@@ -346,7 +347,7 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
         designator: uDes,
         name: 'TPS54302DDCR',
         value: 'TPS54302',
-        lcscPart: 'C328561',
+        lcscPart: 'C311983',
         footprint: 'SOT-23-6',
         category: 'POWER',
         x: schX + 50,
@@ -378,7 +379,6 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
         designator: lDes,
         name: 'IND_10uH',
         value: '10uH',
-        lcscPart: 'C167220',
         footprint: 'IND-SMD_6.6x6.6',
         category: 'PASSIVE',
         x: schX + 210,
@@ -402,17 +402,18 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
       };
 
       const rt = makeTwoPinPassive(rTop, 'RES_0603', '100k', 'C25803', 'R0603', '5V', 'BUCK_FB', schX + 210, schY + 60, pcbX + 2.0, pcbY + 5.0);
-      const rb = makeTwoPinPassive(rBot, 'RES_0603', '13.5k', 'C22792', 'R0603', 'BUCK_FB', 'GND', schX + 210, schY + 100, pcbX + 5.0, pcbY + 5.0);
+      const rb = makeTwoPinPassive(rBot, 'RES_0603', '13.5k', undefined, 'R0603', 'BUCK_FB', 'GND', schX + 210, schY + 100, pcbX + 5.0, pcbY + 5.0);
       const bst = makeTwoPinPassive(cBst, 'CAP_0603', '100nF', 'C14663', 'C0603', 'BUCK_BST', 'BUCK_SW', schX + 50, schY - 45, pcbX - 3.5, pcbY - 2.5);
-      const cout = makeTwoPinPassive(cOut, 'CAP_0805', '22uF', 'C45783', 'C0805', '5V', 'GND', schX + 300, schY + 10, pcbX + 10.5, pcbY, 'POWER_IN');
+      const cin = makeTwoPinPassive(cInput, 'CAP_1210', '22uF 35V', undefined, 'C1210', vin, 'GND', schX - 40, schY, pcbX - 5.5, pcbY + 1.5);
+      const cout = makeTwoPinPassive(cOut, 'CAP_0805', '22uF', undefined, 'C0805', '5V', 'GND', schX + 300, schY + 10, pcbX + 10.5, pcbY, 'POWER_IN');
 
       return {
-        components: [uComp, lComp, rt.comp, rb.comp, bst.comp, cout.comp],
+        components: [uComp, lComp, rt.comp, rb.comp, bst.comp, cin.comp, cout.comp],
         wires: [
           { id: `w-sw-${Date.now()}`, net: 'BUCK_SW', points: [{ x: schX + 180, y: schY + 25 }, { x: schX + 210, y: schY + 25 }] },
           { id: `w-fb-${Date.now()}`, net: 'BUCK_FB', points: [{ x: schX + 180, y: schY + 75 }, { x: schX + 210, y: schY + 75 }] },
         ],
-        footprints: [uFp, lFp, rt.fp, rb.fp, bst.fp, cout.fp],
+        footprints: [uFp, lFp, rt.fp, rb.fp, bst.fp, cin.fp, cout.fp],
         tracks: [
           { id: `trk-sw-${Date.now()}`, net: 'BUCK_SW', layer: 'TOP', widthMm: 0.9, points: [{ x: pcbX + 1.2, y: pcbY }, { x: pcbX + 3.0, y: pcbY }] },
           { id: `trk-5v-${Date.now()}`, net: '5V', layer: 'TOP', widthMm: 0.8, points: [{ x: pcbX + 7.5, y: pcbY }, { x: pcbX + 10.5, y: pcbY }] },
@@ -652,13 +653,52 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
       const cb = makeTwoPinPassive(cBulk, 'CAP_0805', '10uF', 'C15850', 'C0805', rail, 'GND', schX + 185, schY + 74, pcbX - 11.5, pcbY + 6.0, 'POWER_IN');
       const chf = makeTwoPinPassive(cHf, 'CAP_0603', '100nF', 'C14663', 'C0603', rail, 'GND', schX + 185, schY + 114, pcbX - 11.5, pcbY + 9.5, 'POWER_IN');
 
+      const padAbs = (fp: PcbFootprint, pinNum: string) => {
+        const p = fp.pads.find((pd) => pd.number === pinNum) ?? fp.pads[0];
+        return { x: Number((fp.x + (p?.x ?? 0)).toFixed(2)), y: Number((fp.y + (p?.y ?? 0)).toFixed(2)) };
+      };
+      const u3v3 = padAbs(uFp, '2');
+      const uEn = padAbs(uFp, '3');
+      const rEnP1 = padAbs(ren.fp, '1');
+      const rEnP2 = padAbs(ren.fp, '2');
+      const cEnP1 = padAbs(cen.fp, '1');
+      const cbP1 = padAbs(cb.fp, '1');
+      const chfP1 = padAbs(chf.fp, '1');
+
       return {
         components: [uComp, ren.comp, cen.comp, cb.comp, chf.comp],
         wires: [],
         footprints: [uFp, ren.fp, cen.fp, cb.fp, chf.fp],
         tracks: [
-          // 原 trk-esp-3v3 两端悬空（起点是退耦电容封装中心、终点未落在模组 3V3 焊盘上），
-          // 会触发 DFM-DEAD-01 并有短路风险；块内不再预置该悬空线，交由自动布线/人工布线连接。
+          // 精确焊盘到焊盘走线，严格避开顶部 RF 天线禁铜区 (relY=-10.5, h=7.5)
+          {
+            id: `trk-esp-3v3-main-${Date.now()}`,
+            net: rail,
+            layer: 'TOP',
+            widthMm: 0.5,
+            points: [
+              chfP1,
+              { x: chfP1.x, y: cbP1.y },
+              cbP1,
+              { x: u3v3.x - 1.8, y: cbP1.y },
+              { x: u3v3.x - 1.8, y: u3v3.y },
+              u3v3,
+            ],
+          },
+          {
+            id: `trk-esp-3v3-enpu-${Date.now()}`,
+            net: rail,
+            layer: 'TOP',
+            widthMm: 0.4,
+            points: [rEnP1, { x: rEnP1.x, y: cbP1.y }, cbP1],
+          },
+          {
+            id: `trk-esp-en-${Date.now()}`,
+            net: 'ESP_EN',
+            layer: 'BOTTOM',
+            widthMm: 0.25,
+            points: [rEnP2, { x: rEnP2.x, y: cEnP1.y }, cEnP1, { x: uEn.x - 1.2, y: cEnP1.y }, { x: uEn.x - 1.2, y: uEn.y }, uEn],
+          },
         ],
       };
     },
@@ -732,6 +772,641 @@ const CIRCUIT_BLOCKS: Record<string, InternalBlockDef> = {
         tracks: [
           { id: `trk-led-din-${Date.now()}`, net: 'LED_DIN_R', layer: 'TOP', widthMm: 0.25, points: [{ x: pcbX - 4.5, y: pcbY }, { x: pcbX - 2.0, y: pcbY }] },
         ],
+      };
+    },
+  },
+
+  stm32f103_min: {
+    summary: {
+      id: 'stm32f103_min',
+      name: 'STM32F103C8T6 最小系统核心（8MHz + SWD + 去耦）',
+      category: 'MCU',
+      description: 'ARM Cortex-M3 STM32F103C8T6 (LQFP-48)，含 8MHz 晶振与 22pF 负载电容、BOOT0 10k 下拉、NRST RC 复位、SWD 1x4P 调试口与多组 100nF/4.7uF 退耦。',
+      requiredRails: ['3V3'],
+      providedRails: [],
+      keyParts: [
+        { role: '主控 MCU', part: 'STM32F103C8T6', lcscPart: 'C8734', footprint: 'LQFP-48' },
+        { role: '8MHz 晶振', part: 'X32258MSB4SI', lcscPart: 'C115962', footprint: 'CRYSTAL-SMD_3225' },
+        { role: 'SWD 调试口', part: '1x4P 2.54mm', lcscPart: 'C5116483', footprint: 'HDR-TH_4P-P2.54-V-M-1' },
+      ],
+      designNotes: [
+        '8MHz 晶振接 PD0/PD1 并紧贴 MCU 摆放，禁止接 PC14/PC15',
+        'BOOT0 接 10k 下拉至 GND，NRST 接 10k 上拉 + 100nF 复位滤波',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY, targetRail }) => {
+      const rail = targetRail || '3V3';
+      const uDes = allocDes('U');
+      const yDes = allocDes('Y');
+      const cOsc1 = allocDes('C');
+      const cOsc2 = allocDes('C');
+      const cDec1 = allocDes('C');
+      const cBulk = allocDes('C');
+      const cNrst = allocDes('C');
+      const rBoot = allocDes('R');
+      const rNrst = allocDes('R');
+      const jSwd = allocDes('J');
+
+      const mcuPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'VBAT', type: 'POWER_IN', net: rail },
+        { number: '5', name: 'PD0-OSC_IN', type: 'INPUT', net: 'OSC_IN' },
+        { number: '6', name: 'PD1-OSC_OUT', type: 'OUTPUT', net: 'OSC_OUT' },
+        { number: '7', name: 'NRST', type: 'INPUT', net: 'MCU_NRST' },
+        { number: '8', name: 'VSSA', type: 'GND', net: 'GND' },
+        { number: '9', name: 'VDDA', type: 'POWER_IN', net: rail },
+        { number: '23', name: 'VSS_1', type: 'GND', net: 'GND' },
+        { number: '24', name: 'VDD_1', type: 'POWER_IN', net: rail },
+        { number: '34', name: 'PA13_SWDIO', type: 'IO', net: 'SWDIO' },
+        { number: '37', name: 'PA14_SWCLK', type: 'IO', net: 'SWCLK' },
+        { number: '44', name: 'BOOT0', type: 'INPUT', net: 'MCU_BOOT0' },
+        { number: '48', name: 'VDD_3', type: 'POWER_IN', net: rail },
+      ];
+      const uComp: SchematicComponent = {
+        id: `blk-sch-${uDes}`,
+        designator: uDes,
+        name: 'STM32F103C8T6',
+        value: 'STM32F103C8T6',
+        lcscPart: 'C8734',
+        footprint: 'LQFP-48',
+        category: 'MCU',
+        x: schX,
+        y: schY,
+        width: 155,
+        height: 170,
+        pins: mcuPins,
+      };
+      const uFp: PcbFootprint = {
+        id: `blk-pcb-${uDes}`,
+        designator: uDes,
+        name: 'STM32F103C8T6',
+        package: 'LQFP-48',
+        x: pcbX,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 9.0,
+        height: 9.0,
+        pads: makeRectPads(mcuPins, 9.0, 9.0),
+      };
+      const xtalPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'X1', type: 'IO', net: 'OSC_IN' },
+        { number: '2', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '3', name: 'X2', type: 'IO', net: 'OSC_OUT' },
+        { number: '4', name: 'GND', type: 'GND', net: 'GND' },
+      ];
+      const yComp: SchematicComponent = {
+        id: `blk-sch-${yDes}`,
+        designator: yDes,
+        name: '8MHz_XTAL',
+        value: '8MHz',
+        lcscPart: 'C115962',
+        footprint: 'CRYSTAL-SMD_3225',
+        category: 'CRYSTAL',
+        x: schX - 110,
+        y: schY + 20,
+        width: 82,
+        height: 60,
+        pins: xtalPins,
+      };
+      const yFp: PcbFootprint = {
+        id: `blk-pcb-${yDes}`,
+        designator: yDes,
+        name: '8MHz',
+        package: 'CRYSTAL-SMD_3225',
+        x: pcbX - 7.5,
+        y: pcbY - 1.5,
+        rotation: 0,
+        layer: 'TOP',
+        width: 3.4,
+        height: 2.7,
+        pads: makeRectPads(xtalPins, 3.4, 2.7),
+      };
+      const swdPins: SchematicComponent['pins'] = [
+        { number: '1', name: '3V3', type: 'POWER_IN', net: rail },
+        { number: '2', name: 'SWDIO', type: 'IO', net: 'SWDIO' },
+        { number: '3', name: 'SWCLK', type: 'IO', net: 'SWCLK' },
+        { number: '4', name: 'GND', type: 'GND', net: 'GND' },
+      ];
+      const jComp: SchematicComponent = {
+        id: `blk-sch-${jSwd}`,
+        designator: jSwd,
+        name: 'SWD_HDR_4P',
+        value: '1x4P',
+        lcscPart: 'C5116483',
+        footprint: 'HDR-TH_4P-P2.54-V-M-1',
+        category: 'CONNECTOR',
+        x: schX + 195,
+        y: schY + 80,
+        width: 96,
+        height: 74,
+        pins: swdPins,
+      };
+      const jFp: PcbFootprint = {
+        id: `blk-pcb-${jSwd}`,
+        designator: jSwd,
+        name: 'SWD_4P',
+        package: 'HDR-TH_4P-P2.54-V-M-1',
+        x: pcbX + 10.5,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 3.0,
+        height: 10.5,
+        pads: makeRectPads(swdPins, 3.0, 10.5),
+      };
+      const co1 = makeTwoPinPassive(cOsc1, 'CAP_0603', '22pF', 'C1653', 'C0603', 'OSC_IN', 'GND', schX - 110, schY + 95, pcbX - 7.5, pcbY + 3.0);
+      const co2 = makeTwoPinPassive(cOsc2, 'CAP_0603', '22pF', 'C1653', 'C0603', 'OSC_OUT', 'GND', schX - 35, schY + 95, pcbX - 7.5, pcbY - 6.0);
+      const cd1 = makeTwoPinPassive(cDec1, 'CAP_0603', '100nF', 'C14663', 'C0603', rail, 'GND', schX + 195, schY - 15, pcbX, pcbY - 7.0, 'POWER_IN');
+      const cbk = makeTwoPinPassive(cBulk, 'CAP_0603', '4.7uF', 'C19666', 'C0603', rail, 'GND', schX + 195, schY + 25, pcbX + 4.5, pcbY - 7.0, 'POWER_IN');
+      const rbt = makeTwoPinPassive(rBoot, 'RES_0603', '10k', 'C25804', 'R0603', 'MCU_BOOT0', 'GND', schX + 195, schY + 150, pcbX, pcbY + 7.2);
+      const rnr = makeTwoPinPassive(rNrst, 'RES_0603', '10k', 'C25804', 'R0603', rail, 'MCU_NRST', schX - 35, schY - 25, pcbX - 4.2, pcbY + 7.2, 'POWER_IN');
+      const cnr = makeTwoPinPassive(cNrst, 'CAP_0603', '100nF', 'C14663', 'C0603', 'MCU_NRST', 'GND', schX - 110, schY - 25, pcbX + 4.2, pcbY + 7.2);
+
+      return {
+        components: [uComp, yComp, jComp, co1.comp, co2.comp, cd1.comp, cbk.comp, rbt.comp, rnr.comp, cnr.comp],
+        wires: [],
+        footprints: [uFp, yFp, jFp, co1.fp, co2.fp, cd1.fp, cbk.fp, rbt.fp, rnr.fp, cnr.fp],
+        tracks: [],
+      };
+    },
+  },
+
+  rs485_industrial: {
+    summary: {
+      id: 'rs485_industrial',
+      name: '工业级 RS485 收发器 + SM712 浪涌 TVS + 120Ω 终端',
+      category: 'INTERFACE',
+      description: '3.3V RS485 收发芯片 SIT3485EESA (C2899194)，前置 SM712-02HTG 专用双路 TVS 浪涌防护、120Ω 差分终端电阻与 KF128 3P 5.08mm 接线端子。',
+      requiredRails: ['3V3'],
+      providedRails: [],
+      keyParts: [
+        { role: 'RS485 收发器', part: 'SIT3485EESA', lcscPart: 'C2899194', footprint: 'SOIC-8' },
+        { role: 'RS485 双路 TVS', part: 'SM712-02HTG', lcscPart: 'C113367', footprint: 'SOT-23-3' },
+        { role: '120Ω 终端电阻', part: '120Ω 1% 0603', lcscPart: 'C22787', footprint: 'R0603' },
+        { role: '3P 接线端子', part: 'KF128 3P 5.08mm', lcscPart: 'C8465', footprint: 'CONN-TH_3P-P5.08' },
+      ],
+      designNotes: [
+        '保护路径严格遵循：端子 → SM712 TVS → 120Ω 终端 → SIT3485EESA',
+        'A/B 差分总线保持等长紧耦合走线，终端电阻靠近总线入口',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY, targetRail, signalNetA, signalNetB }) => {
+      const rail = targetRail || '3V3';
+      const txNet = signalNetA || 'RS485_TX';
+      const rxNet = signalNetB || 'RS485_RX';
+      const uDes = allocDes('U');
+      const dTvs = allocDes('D');
+      const rTerm = allocDes('R');
+      const cDec = allocDes('C');
+      const jTerm = allocDes('J');
+
+      const uPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'RO', type: 'OUTPUT', net: rxNet },
+        { number: '2', name: 'RE#', type: 'INPUT', net: 'RS485_DE' },
+        { number: '3', name: 'DE', type: 'INPUT', net: 'RS485_DE' },
+        { number: '4', name: 'DI', type: 'INPUT', net: txNet },
+        { number: '5', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '6', name: 'A', type: 'IO', net: 'RS485_A' },
+        { number: '7', name: 'B', type: 'IO', net: 'RS485_B' },
+        { number: '8', name: 'VCC', type: 'POWER_IN', net: rail },
+      ];
+      const uComp: SchematicComponent = {
+        id: `blk-sch-${uDes}`,
+        designator: uDes,
+        name: 'SIT3485EESA',
+        value: 'SIT3485EESA',
+        lcscPart: 'C2899194',
+        footprint: 'SOIC-8',
+        category: 'INTERFACE',
+        x: schX,
+        y: schY,
+        width: 125,
+        height: 110,
+        pins: uPins,
+      };
+      const uFp: PcbFootprint = {
+        id: `blk-pcb-${uDes}`,
+        designator: uDes,
+        name: 'SIT3485EESA',
+        package: 'SOIC-8',
+        x: pcbX - 5.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 6.0,
+        height: 5.0,
+        pads: makeRectPads(uPins, 6.0, 5.0),
+      };
+      const tvsPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'A', type: 'IO', net: 'RS485_A' },
+        { number: '2', name: 'B', type: 'IO', net: 'RS485_B' },
+        { number: '3', name: 'GND', type: 'GND', net: 'GND' },
+      ];
+      const dComp: SchematicComponent = {
+        id: `blk-sch-${dTvs}`,
+        designator: dTvs,
+        name: 'SM712-02HTG',
+        value: 'SM712',
+        lcscPart: 'C113367',
+        footprint: 'SOT-23-3',
+        category: 'INTERFACE',
+        x: schX + 160,
+        y: schY + 10,
+        width: 90,
+        height: 68,
+        pins: tvsPins,
+      };
+      const dFp: PcbFootprint = {
+        id: `blk-pcb-${dTvs}`,
+        designator: dTvs,
+        name: 'SM712',
+        package: 'SOT-23-3',
+        x: pcbX + 3.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 3.0,
+        height: 2.6,
+        pads: makeRectPads(tvsPins, 3.0, 2.6),
+      };
+      const jPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'A', type: 'IO', net: 'RS485_A' },
+        { number: '2', name: 'B', type: 'IO', net: 'RS485_B' },
+        { number: '3', name: 'GND', type: 'GND', net: 'GND' },
+      ];
+      const jComp: SchematicComponent = {
+        id: `blk-sch-${jTerm}`,
+        designator: jTerm,
+        name: 'KF128-3P',
+        value: 'RS485_CONN',
+        lcscPart: 'C8465',
+        footprint: 'CONN-TH_3P-P5.08',
+        category: 'CONNECTOR',
+        x: schX + 280,
+        y: schY + 10,
+        width: 95,
+        height: 75,
+        pins: jPins,
+      };
+      const jFp: PcbFootprint = {
+        id: `blk-pcb-${jTerm}`,
+        designator: jTerm,
+        name: 'KF128-3P',
+        package: 'CONN-TH_3P-P5.08',
+        x: pcbX + 12.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 7.5,
+        height: 15.2,
+        pads: makeRectPads(jPins, 7.5, 15.2),
+      };
+      const r120 = makeTwoPinPassive(rTerm, 'RES_0603', '120', 'C22787', 'R0603', 'RS485_A', 'RS485_B', schX + 160, schY + 95, pcbX + 3.0, pcbY + 4.5);
+      const c1 = makeTwoPinPassive(cDec, 'CAP_0603', '100nF', 'C14663', 'C0603', rail, 'GND', schX, schY + 130, pcbX - 5.0, pcbY - 5.0, 'POWER_IN');
+
+      return {
+        components: [uComp, dComp, jComp, r120.comp, c1.comp],
+        wires: [],
+        footprints: [uFp, dFp, jFp, r120.fp, c1.fp],
+        tracks: [],
+      };
+    },
+  },
+
+  can_tja1050: {
+    summary: {
+      id: 'can_tja1050',
+      name: 'CAN 总线收发模块（TJA1050T + 120Ω 终端）',
+      category: 'INTERFACE',
+      description: '高速 CAN 收发器 NXP TJA1050T (C6952, SOP-8)，集成 120Ω 差分终端匹配电阻、100nF 电源退耦与 3P 总线接口端子。',
+      requiredRails: ['5V'],
+      providedRails: [],
+      keyParts: [
+        { role: 'CAN 收发器', part: 'TJA1050T', lcscPart: 'C6952', footprint: 'SOP-8' },
+        { role: '120Ω 终端电阻', part: '120Ω 1% 0603', lcscPart: 'C22787', footprint: 'R0603' },
+        { role: 'VCC 退耦', part: '100nF 0603', lcscPart: 'C14663', footprint: 'C0603' },
+      ],
+      designNotes: [
+        'TJA1050T 需要 5V 供电（VCC=5V），CANH/CANL 差分线宽等距平行且 120Ω 终端靠近总线接口',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY, targetRail, signalNetA, signalNetB }) => {
+      const rail = targetRail || '5V';
+      const txNet = signalNetA || 'CAN_TX';
+      const rxNet = signalNetB || 'CAN_RX';
+      const uDes = allocDes('U');
+      const rTerm = allocDes('R');
+      const cDec = allocDes('C');
+      const jConn = allocDes('J');
+
+      const uPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'TXD', type: 'INPUT', net: txNet },
+        { number: '2', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '3', name: 'VCC', type: 'POWER_IN', net: rail },
+        { number: '4', name: 'RXD', type: 'OUTPUT', net: rxNet },
+        { number: '6', name: 'CANL', type: 'IO', net: 'CANL' },
+        { number: '7', name: 'CANH', type: 'IO', net: 'CANH' },
+        { number: '8', name: 'S', type: 'INPUT', net: 'GND' },
+      ];
+      const uComp: SchematicComponent = {
+        id: `blk-sch-${uDes}`,
+        designator: uDes,
+        name: 'TJA1050T',
+        value: 'TJA1050T',
+        lcscPart: 'C6952',
+        footprint: 'SOP-8',
+        category: 'INTERFACE',
+        x: schX,
+        y: schY,
+        width: 120,
+        height: 105,
+        pins: uPins,
+      };
+      const uFp: PcbFootprint = {
+        id: `blk-pcb-${uDes}`,
+        designator: uDes,
+        name: 'TJA1050T',
+        package: 'SOP-8',
+        x: pcbX - 4.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 6.0,
+        height: 5.0,
+        pads: makeRectPads(uPins, 6.0, 5.0),
+      };
+      const jPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'CANH', type: 'IO', net: 'CANH' },
+        { number: '2', name: 'CANL', type: 'IO', net: 'CANL' },
+        { number: '3', name: 'GND', type: 'GND', net: 'GND' },
+      ];
+      const jComp: SchematicComponent = {
+        id: `blk-sch-${jConn}`,
+        designator: jConn,
+        name: 'KF128-3P',
+        value: 'CAN_BUS',
+        lcscPart: 'C8465',
+        footprint: 'CONN-TH_3P-P5.08',
+        category: 'CONNECTOR',
+        x: schX + 200,
+        y: schY + 10,
+        width: 95,
+        height: 75,
+        pins: jPins,
+      };
+      const jFp: PcbFootprint = {
+        id: `blk-pcb-${jConn}`,
+        designator: jConn,
+        name: 'KF128-3P',
+        package: 'CONN-TH_3P-P5.08',
+        x: pcbX + 9.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 7.5,
+        height: 15.2,
+        pads: makeRectPads(jPins, 7.5, 15.2),
+      };
+      const r120 = makeTwoPinPassive(rTerm, 'RES_0603', '120', 'C22787', 'R0603', 'CANH', 'CANL', schX + 135, schY + 95, pcbX + 2.5, pcbY + 4.0);
+      const c1 = makeTwoPinPassive(cDec, 'CAP_0603', '100nF', 'C14663', 'C0603', rail, 'GND', schX, schY + 125, pcbX - 4.0, pcbY - 4.8, 'POWER_IN');
+
+      return {
+        components: [uComp, jComp, r120.comp, c1.comp],
+        wires: [],
+        footprints: [uFp, jFp, r120.fp, c1.fp],
+        tracks: [],
+      };
+    },
+  },
+
+  power_24v_protection: {
+    summary: {
+      id: 'power_24v_protection',
+      name: '24V 工业电源入口防护（SMBJ24CA TVS + SS34 防反接）',
+      category: 'POWER',
+      description: '工业 24V 直流输入前端保护模块：KF128 接线端子 → SMBJ24CA 双向浪涌 TVS (C221657) → SS34 3A/40V 肖特基防反接二极管 (C8678) → 10uF/100nF 滤波。',
+      requiredRails: ['VIN_24V_RAW'],
+      providedRails: ['VIN_24V'],
+      keyParts: [
+        { role: '24V 双向 TVS', part: 'SMBJ24CA', lcscPart: 'C221657', footprint: 'SMB' },
+        { role: '防反接肖特基', part: 'SS34 3A/40V', lcscPart: 'C8678', footprint: 'SMA' },
+        { role: '电源滤波', part: '10uF 35V + 100nF', lcscPart: 'C15850', footprint: 'C0805' },
+      ],
+      designNotes: [
+        'SMBJ24CA 必须紧贴电源入口端子，先浪涌钳位再经 SS34 防反接后送入下游 Buck',
+        '24V 输入走线宽度建议 >= 0.8mm，与低压信号保持足够间距',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY }) => {
+      const jIn = allocDes('J');
+      const dTvs = allocDes('D');
+      const dRev = allocDes('D');
+      const cBulk = allocDes('C');
+      const cHf = allocDes('C');
+
+      const jPins: SchematicComponent['pins'] = [
+        { number: '1', name: '24V_IN', type: 'POWER_OUT', net: 'VIN_24V_RAW' },
+        { number: '2', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '3', name: 'PE', type: 'GND', net: 'GND' },
+      ];
+      const jComp: SchematicComponent = {
+        id: `blk-sch-${jIn}`,
+        designator: jIn,
+        name: 'KF128-3P',
+        value: '24V_IN',
+        lcscPart: 'C8465',
+        footprint: 'CONN-TH_3P-P5.08',
+        category: 'CONNECTOR',
+        x: schX,
+        y: schY,
+        width: 95,
+        height: 75,
+        pins: jPins,
+      };
+      const jFp: PcbFootprint = {
+        id: `blk-pcb-${jIn}`,
+        designator: jIn,
+        name: 'KF128-3P',
+        package: 'CONN-TH_3P-P5.08',
+        x: pcbX - 9.0,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 7.5,
+        height: 15.2,
+        pads: makeRectPads(jPins, 7.5, 15.2),
+      };
+      const tvs = makeTwoPinPassive(dTvs, 'SMBJ24CA', 'SMBJ24CA', 'C221657', 'SMB', 'VIN_24V_RAW', 'GND', schX + 125, schY + 10, pcbX - 1.5, pcbY - 3.0, 'POWER_IN');
+      const rev = makeTwoPinPassive(dRev, 'SS34', 'SS34', 'C8678', 'SMA', 'VIN_24V_RAW', 'VIN_24V', schX + 215, schY + 10, pcbX + 4.5, pcbY - 3.0, 'POWER_IN');
+      const cb = makeTwoPinPassive(cBulk, 'CAP_0805', '10uF 35V', undefined, 'C0805', 'VIN_24V', 'GND', schX + 295, schY + 10, pcbX + 4.5, pcbY + 3.5, 'POWER_IN');
+      const chf = makeTwoPinPassive(cHf, 'CAP_0603', '100nF', 'C14663', 'C0603', 'VIN_24V', 'GND', schX + 295, schY + 55, pcbX - 1.5, pcbY + 3.5, 'POWER_IN');
+
+      return {
+        components: [jComp, tvs.comp, rev.comp, cb.comp, chf.comp],
+        wires: [],
+        footprints: [jFp, tvs.fp, rev.fp, cb.fp, chf.fp],
+        tracks: [],
+      };
+    },
+  },
+
+  charger_tp4056: {
+    summary: {
+      id: 'charger_tp4056',
+      name: '单节锂电充电管理（TP4056 + 充饱双灯指示）',
+      category: 'POWER',
+      description: '5V 转 4.2V 单节锂电池线性充电芯片 TP4056 (C16581, ESOP-8)，配 1kΩ PROG 电流设定电阻、CHRG 红灯 / STDBY 绿灯与输入输出 10uF 电容。',
+      requiredRails: ['5V'],
+      providedRails: ['VBAT'],
+      keyParts: [
+        { role: '锂电充电 IC', part: 'TP4056', lcscPart: 'C16581', footprint: 'ESOP-8' },
+        { role: 'PROG 限流电阻', part: '1kΩ 0805', lcscPart: 'C17513', footprint: 'R0805' },
+        { role: '充电/充满指示', part: '红/绿 LED 0805', lcscPart: 'C84256', footprint: 'LED0805' },
+      ],
+      designNotes: [
+        'TP4056 ESOP-8 底部散热焊盘须打过孔连至底层 GND 铜皮散热',
+        'PROG 接 1.2kΩ 为 1A 充电、接 2kΩ 为 580mA 充电（默认 1kΩ 请按电芯容量调整）',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY, targetRail }) => {
+      const rail = targetRail || '5V';
+      const uDes = allocDes('U');
+      const rProg = allocDes('R');
+      const rLed1 = allocDes('R');
+      const rLed2 = allocDes('R');
+      const dChrg = allocDes('D');
+      const dStdby = allocDes('D');
+      const cIn = allocDes('C');
+      const cBat = allocDes('C');
+
+      const uPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'TEMP', type: 'INPUT', net: 'GND' },
+        { number: '2', name: 'PROG', type: 'ANALOG', net: 'TP_PROG' },
+        { number: '3', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '4', name: 'VCC', type: 'POWER_IN', net: rail },
+        { number: '5', name: 'BAT', type: 'POWER_OUT', net: 'VBAT' },
+        { number: '6', name: 'STDBY#', type: 'OUTPUT', net: 'TP_STDBY' },
+        { number: '7', name: 'CHRG#', type: 'OUTPUT', net: 'TP_CHRG' },
+        { number: '8', name: 'CE', type: 'INPUT', net: rail },
+      ];
+      const uComp: SchematicComponent = {
+        id: `blk-sch-${uDes}`,
+        designator: uDes,
+        name: 'TP4056',
+        value: 'TP4056',
+        lcscPart: 'C16581',
+        footprint: 'ESOP-8',
+        category: 'POWER',
+        x: schX,
+        y: schY,
+        width: 125,
+        height: 112,
+        pins: uPins,
+      };
+      const uFp: PcbFootprint = {
+        id: `blk-pcb-${uDes}`,
+        designator: uDes,
+        name: 'TP4056',
+        package: 'ESOP-8',
+        x: pcbX,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 6.0,
+        height: 5.0,
+        pads: makeRectPads(uPins, 6.0, 5.0),
+      };
+      const rp = makeTwoPinPassive(rProg, 'RES_0805', '1k', 'C17513', 'R0805', 'TP_PROG', 'GND', schX - 95, schY + 20, pcbX - 5.5, pcbY + 2.5);
+      const cin = makeTwoPinPassive(cIn, 'CAP_0805', '10uF', 'C15850', 'C0805', rail, 'GND', schX - 95, schY - 25, pcbX - 5.5, pcbY - 2.5, 'POWER_IN');
+      const cbt = makeTwoPinPassive(cBat, 'CAP_0805', '10uF', 'C15850', 'C0805', 'VBAT', 'GND', schX + 165, schY - 25, pcbX + 5.5, pcbY - 2.5, 'POWER_IN');
+      const rl1 = makeTwoPinPassive(rLed1, 'RES_0805', '1k', 'C17513', 'R0805', rail, 'LED_CHRG_A', schX + 165, schY + 25, pcbX + 5.5, pcbY + 2.0, 'POWER_IN');
+      const rl2 = makeTwoPinPassive(rLed2, 'RES_0805', '1k', 'C17513', 'R0805', rail, 'LED_STDBY_A', schX + 165, schY + 65, pcbX + 5.5, pcbY + 5.2, 'POWER_IN');
+      const led1 = makeTwoPinPassive(dChrg, 'LED0805-RD', 'RED', 'C84256', 'LED0805', 'LED_CHRG_A', 'TP_CHRG', schX + 245, schY + 25, pcbX + 9.5, pcbY + 2.0);
+      const led2 = makeTwoPinPassive(dStdby, 'LED0805-GR', 'GREEN', 'C72043', 'LED0805', 'LED_STDBY_A', 'TP_STDBY', schX + 245, schY + 65, pcbX + 9.5, pcbY + 5.2);
+
+      return {
+        components: [uComp, rp.comp, cin.comp, cbt.comp, rl1.comp, rl2.comp, led1.comp, led2.comp],
+        wires: [],
+        footprints: [uFp, rp.fp, cin.fp, cbt.fp, rl1.fp, rl2.fp, led1.fp, led2.fp],
+        tracks: [],
+      };
+    },
+  },
+
+  motor_drv8833: {
+    summary: {
+      id: 'motor_drv8833',
+      name: '双路 H 桥电机驱动（DRV8833CPWPR + 储能退耦）',
+      category: 'INTERFACE',
+      description: 'TI DRV8833CPWPR (C191171, HTSSOP-16) 2.7V-10.8V 1.5A 双路直流/步进电机驱动，含 nSLEEP 10k 上拉、10uF 储能与 100nF 退耦电容。',
+      requiredRails: ['5V'],
+      providedRails: [],
+      keyParts: [
+        { role: '双路 H 桥驱动', part: 'DRV8833CPWPR', lcscPart: 'C191171', footprint: 'HTSSOP-16' },
+        { role: 'VM 储能/退耦', part: '10uF + 100nF', lcscPart: 'C15850', footprint: 'C0805' },
+        { role: 'nSLEEP 上拉', part: '10kΩ 0603', lcscPart: 'C25804', footprint: 'R0603' },
+      ],
+      designNotes: [
+        'AOUT1/AOUT2/BOUT1/BOUT2 电机驱动线宽 >= 0.6mm，底部散热焊盘打阵列 GND 过孔',
+        'nSLEEP 默认通过 10kΩ 上拉或交由 MCU 控制，避免悬空进入休眠态',
+      ],
+    },
+    build: ({ allocDes, schX, schY, pcbX, pcbY, targetRail, signalNetA, signalNetB }) => {
+      const rail = targetRail || '5V';
+      const in1 = signalNetA || 'MOT_AIN1';
+      const in2 = signalNetB || 'MOT_AIN2';
+      const uDes = allocDes('U');
+      const rSlp = allocDes('R');
+      const cBulk = allocDes('C');
+      const cHf = allocDes('C');
+
+      const uPins: SchematicComponent['pins'] = [
+        { number: '1', name: 'nSLEEP', type: 'INPUT', net: 'MOT_NSLEEP' },
+        { number: '2', name: 'AOUT1', type: 'OUTPUT', net: 'MOT_A1' },
+        { number: '5', name: 'AOUT2', type: 'OUTPUT', net: 'MOT_A2' },
+        { number: '7', name: 'BOUT2', type: 'OUTPUT', net: 'MOT_B2' },
+        { number: '10', name: 'BOUT1', type: 'OUTPUT', net: 'MOT_B1' },
+        { number: '12', name: 'VM', type: 'POWER_IN', net: rail },
+        { number: '13', name: 'GND', type: 'GND', net: 'GND' },
+        { number: '15', name: 'AIN2', type: 'INPUT', net: in2 },
+        { number: '16', name: 'AIN1', type: 'INPUT', net: in1 },
+      ];
+      const uComp: SchematicComponent = {
+        id: `blk-sch-${uDes}`,
+        designator: uDes,
+        name: 'DRV8833CPWPR',
+        value: 'DRV8833',
+        lcscPart: 'C191171',
+        footprint: 'HTSSOP-16',
+        category: 'INTERFACE',
+        x: schX,
+        y: schY,
+        width: 135,
+        height: 125,
+        pins: uPins,
+      };
+      const uFp: PcbFootprint = {
+        id: `blk-pcb-${uDes}`,
+        designator: uDes,
+        name: 'DRV8833',
+        package: 'HTSSOP-16',
+        x: pcbX,
+        y: pcbY,
+        rotation: 0,
+        layer: 'TOP',
+        width: 6.4,
+        height: 5.2,
+        pads: makeRectPads(uPins, 6.4, 5.2),
+      };
+      const rs = makeTwoPinPassive(rSlp, 'RES_0603', '10k', 'C25804', 'R0603', rail, 'MOT_NSLEEP', schX + 165, schY - 20, pcbX - 5.5, pcbY - 2.0, 'POWER_IN');
+      const cb = makeTwoPinPassive(cBulk, 'CAP_0805', '10uF', 'C15850', 'C0805', rail, 'GND', schX + 165, schY + 25, pcbX + 5.5, pcbY - 2.0, 'POWER_IN');
+      const chf = makeTwoPinPassive(cHf, 'CAP_0603', '100nF', 'C14663', 'C0603', rail, 'GND', schX + 165, schY + 70, pcbX + 5.5, pcbY + 2.5, 'POWER_IN');
+
+      return {
+        components: [uComp, rs.comp, cb.comp, chf.comp],
+        wires: [],
+        footprints: [uFp, rs.fp, cb.fp, chf.fp],
+        tracks: [],
       };
     },
   },
@@ -875,7 +1550,7 @@ export function instantiateCircuitBlock(opts: CircuitBlockInstantiateOptions): {
 
   const drawing: DesignDrawingAction = {
     id: `draw-blk-${opts.blockId}-${Date.now()}`,
-    label: `实例化预验证模块: ${def.summary.name}`,
+    label: `实例化内置模块: ${def.summary.name}`,
     mode,
     projectName: mode === 'new_project' ? def.summary.name : undefined,
     description: `${def.summary.description}（目标供电轨: ${pickedRail}）`,
@@ -883,7 +1558,7 @@ export function instantiateCircuitBlock(opts: CircuitBlockInstantiateOptions): {
       {
         sourceType: 'audit_rule',
         sourceId: `block:${opts.blockId}`,
-        label: `预验证电路模块 ${def.summary.name}`,
+        label: `内置电路模块 ${def.summary.name}`,
       },
       ...(topology
         ? [

@@ -1,3 +1,4 @@
+import { assertStageAllowed } from '../engine/workflowMode';
 import React, { useState } from 'react';
 import { Send, Wrench, Terminal, Check, Copy, Play, Loader2, ChevronDown, ChevronRight, PenTool, ListChecks, Sparkles, CheckCircle2, AlertTriangle, Trash2, ShieldCheck } from 'lucide-react';
 import type {
@@ -8,12 +9,17 @@ import type {
   DesignPlanAction,
   EdaProject,
   LiveOptimizationReport,
+  ManualRoutingGuide,
   PreTapeoutReviewReport,
+  WorkflowMode,
 } from '../types/eda';
 
 interface AgentPanelProps {
+  localAudit?: {errors:number;warnings:number};
   project: EdaProject | null;
   activeSkill?: CustomSkillProfile | null;
+  workflowMode?: WorkflowMode;
+  onChangeWorkflowMode?: (mode: WorkflowMode) => void;
   messages: AgentMessage[];
   isRunning: boolean;
   bridgeConnected: boolean;
@@ -25,13 +31,14 @@ interface AgentPanelProps {
   onClearMessages?: () => void;
   onSendPrompt: (prompt: string) => void;
   onApplyPatch: (patch: DesignPatchAction) => void;
+  onViewTopology: () => void;
   onApplyDrawing: (drawing: DesignDrawingAction) => void;
 }
 
 const REVIEW_PROMPTS = [
   '结合已导入的芯片手册，全面审查当前原理图与 PCB 的协同设计缺陷',
   '核对当前工程电源轨分压精度、去耦电容距离与开关环路安全性',
-  '检查全部 PCB 走线安全间距、过孔孔径及嘉立创 DFM 合规性，生成修复脚本',
+  '检查全部 PCB 走线安全间距、过孔孔径及嘉立创 DFM 合规性，列出待复核项',
 ];
 
 const DRAW_PROMPTS = [
@@ -45,15 +52,35 @@ const QUICK_BLOCKS: Array<{ id: string; label: string }> = [
   { id: 'usb_typec_5v', label: 'Type-C 5V+ESD' },
   { id: 'ldo_ams1117_3v3', label: 'AMS1117-3.3' },
   { id: 'buck_tps54302_5v', label: 'TPS54302 Buck' },
+  { id: 'stm32f103_min', label: 'STM32F103 核心' },
   { id: 'uart_ch340c', label: 'CH340C 串口' },
   { id: 'i2c_sensor_sht30', label: 'SHT30 I2C' },
   { id: 'mcu_esp32_s3_core', label: 'ESP32-S3 核心' },
+  { id: 'rs485_industrial', label: 'RS485 工业防浪涌' },
+  { id: 'can_tja1050', label: 'CAN TJA1050' },
+  { id: 'power_24v_protection', label: '24V 输入防护' },
+  { id: 'charger_tp4056', label: 'TP4056 锂电充' },
+  { id: 'motor_drv8833', label: 'DRV8833 电机' },
   { id: 'ws2812b_led', label: 'WS2812B LED' },
+];
+
+const WORKFLOW_MODE_OPTIONS: Array<{
+  id: WorkflowMode;
+  label: string;
+  shortDesc: string;
+}> = [
+  { id: 'full_stack', label: 'AI 全栈', shortDesc: '原理图 + PCB 预布局 + 2层本地布线' },
+  { id: 'sch_only', label: '仅原理图', shortDesc: '只建/改原理图与 ERC 校验，禁止同步 PCB' },
+  { id: 'sch_review_fix', label: '原理图纠错', shortDesc: '审查原理图并提出局部修复建议，保留原图' },
+  { id: 'sch_and_layout_human_route', label: '布局+人工布线', shortDesc: '生成原理图和布局草稿，禁用自动布线并输出布线指引' },
 ];
 
 export const AgentPanel: React.FC<AgentPanelProps> = ({
   project,
+  localAudit,
   activeSkill = null,
+  workflowMode = 'full_stack',
+  onChangeWorkflowMode,
   messages,
   isRunning,
   bridgeConnected,
@@ -65,13 +92,20 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
   onClearMessages,
   onSendPrompt,
   onApplyPatch,
-  onApplyDrawing,
+  onApplyDrawing, onViewTopology,
 }) => {
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [appliedPatches, setAppliedPatches] = useState<Set<string>>(new Set());
-  const [appliedDrawings, setAppliedDrawings] = useState<Set<string>>(new Set());
+  const schematicReview = workflowMode === 'sch_only' || workflowMode === 'sch_review_fix';
+  const reviewPrompts = schematicReview
+    ? ['检查原理图中未连接的引脚和电源网络，列出需要复核的位号', '按现有手册核对引脚分配和供电范围，给出局部修改建议']
+    : REVIEW_PROMPTS;
+  const designPrompts = workflowMode === 'sch_only' ? ['根据我的需求拟定原理图方案，列出还缺少的参数']
+    : workflowMode === 'sch_and_layout_human_route' ? ['按我的需求规划原理图和 PCB 分区，布局确认后交给我手工布线']
+    : DRAW_PROMPTS.filter(q => project || !q.includes('追加'));
   const [expandedTraces, setExpandedTraces] = useState<Set<string>>(new Set());
+  const [blocksOpen, setBlocksOpen] = useState(false);
   const [localBusy, setLocalBusy] = useState<string | null>(null);
   const [localSummary, setLocalSummary] = useState<string | null>(null);
   const [advancingStageId, setAdvancingStageId] = useState<string | null>(null);
@@ -99,6 +133,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
           includeGndPour: Boolean(draw.pcbZones && draw.pcbZones.length > 0) || nextStage === 'routing',
           customPads: draw.pcbCustomPads,
           customSkill: activeSkill,
+          workflowMode,
         }),
       });
       const data = await resp.json();
@@ -106,13 +141,18 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         setLocalSummary(`阶段推进失败: ${data?.error || '请求异常'}`);
         return;
       }
-      const nextDrawing = data.drawing as DesignDrawingAction;
+      const nextDrawing: DesignDrawingAction = {
+        ...(data.drawing as DesignDrawingAction),
+        ...(data.manualRoutingGuide ? { manualRoutingGuide: data.manualRoutingGuide as ManualRoutingGuide } : {}),
+      };
       setAdvancedDrawings((prev) => ({ ...prev, [rootId]: nextDrawing }));
       onApplyDrawing(nextDrawing);
       setLocalSummary(
-        `已推进至「${nextStage === 'placement' ? 'PCB 预布局' : '本地双层走线预览'}」阶段（${
-          nextDrawing.pcbFootprints?.length ?? 0
-        } 封装 / ${nextDrawing.pcbTracks?.length ?? 0} 走线）。`
+        nextStage === 'placement' && workflowMode === 'sch_and_layout_human_route'
+          ? `布局草稿含 ${nextDrawing.pcbFootprints?.length ?? '未读'} 个封装。${nextDrawing.manualRoutingGuide ? '已生成人工布线指引。' : '未取得人工布线指引。'}`
+          : `已推进至「${nextStage === 'placement' ? 'PCB 预布局' : '本地双层走线预览'}」阶段（${
+              nextDrawing.pcbFootprints?.length ?? 0
+            } 封装 / ${nextDrawing.pcbTracks?.length ?? 0} 走线）。`
       );
     } catch (err) {
       setLocalSummary(`阶段推进异常: ${err instanceof Error ? err.message : '网络错误'}`);
@@ -120,6 +160,62 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
       setAdvancingStageId(null);
     }
   };
+
+  const renderManualRoutingGuideCard = (guide: ManualRoutingGuide) => (
+    <div className="p-3 rounded-lg border border-amber-200 bg-amber-50/50 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-950">
+          <ListChecks className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>人工布线优先级指引清单 · {guide.boardName}</span>
+        </div>
+        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-amber-100 text-amber-900 tabular-nums">
+          {guide.layers} 层板 · {guide.footprintCount} 封装 · {guide.tracksWritten} 自动走线
+        </span>
+      </div>
+      <div className="text-[11px] text-amber-900/90 bg-white/80 border border-amber-100 rounded px-2.5 py-1.5">
+        <span className="font-semibold">叠层与参考平面建议：</span>
+        {guide.stackupAdvice}
+      </div>
+      {guide.priorities.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold text-slate-800">人工布线优先级清单（按 P1 → P4 依次走线）</div>
+          <div className="space-y-1">
+            {guide.priorities.map((p) => (
+              <div
+                key={`${p.order}-${p.group}`}
+                className="text-[11px] bg-white border border-amber-100 rounded px-2.5 py-1.5 space-y-0.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="font-semibold text-slate-900">
+                    P{p.order} · {p.group}
+                  </span>
+                  <span className="font-mono text-[10px] text-amber-800">
+                    线宽 {p.recommendedWidthMm} · 参考层 {p.referenceLayer}
+                  </span>
+                </div>
+                {p.nets.length > 0 && (
+                  <div className="font-mono text-[10px] text-slate-600 break-all">
+                    网络: {p.nets.join(', ')}
+                  </div>
+                )}
+                <div className="text-slate-600">{p.notes}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {guide.keepoutWarnings.length > 0 && (
+        <div className="text-[11px] bg-rose-50/70 border border-rose-200 rounded px-2.5 py-1.5">
+          <div className="font-semibold text-rose-800 mb-0.5">禁布区与隔离提醒</div>
+          <ul className="list-disc pl-4 space-y-0.5 text-rose-700">
+            {guide.keepoutWarnings.map((w, idx) => (
+              <li key={idx}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 
   const renderPlanCard = (plan: DesignPlanAction) => {
     const pinsOpen = expandedPlanPins.has(plan.id);
@@ -284,7 +380,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <button
             type="button"
-            disabled={isRunning}
+            disabled={isRunning || workflowMode === 'sch_review_fix'}
             onClick={() =>
               onSendPrompt(
                 `已确认设计方案「${plan.title}」，请按计划第 1 步执行：立即调用 draw_schematic_and_pcb(stage="schematic") 按已确认 BOM（${bomSummary}）和完整引脚分配生成原理图与网表核验结果，不要直接跳过到 PCB。`
@@ -297,7 +393,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
           </button>
           <button
             type="button"
-            disabled={isRunning}
+            disabled={isRunning || workflowMode !== 'full_stack'}
             onClick={() =>
               onSendPrompt(
                 `已确认设计方案「${plan.title}」，请按已确认的 BOM（${bomSummary}）、板框尺寸 ${plan.boardSpec.widthMm}x${plan.boardSpec.heightMm}mm、板边朝向与完整引脚/排针分配，调用 draw_schematic_and_pcb(stage="full") 一次性生成整板原理图与 PCB 布局布线。`
@@ -356,7 +452,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 }`}
               >
                 {report.perfect
-                  ? '已收敛至完美 (0 DRC / 0 飞线)'
+                  ? '本次复读 DRC 0 · 飞线 0'
                   : `已执行 ${report.rounds.length} 轮 · 待继续收口`}
               </span>
               <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-700 tabular-nums">
@@ -366,7 +462,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             <div className="text-[11px] text-slate-600 mt-1 tabular-nums">
               DRC: <span className="font-semibold text-slate-800">{report.beforeDrcCount} → {report.afterDrcCount}</span>
               {' · '}飞线: <span className="font-semibold text-slate-800">{report.beforeRatlines} → {report.afterRatlines}</span>
-              {' · '}停止原因: {report.stopReason === 'perfect' ? '指标全清零' : report.stopReason === 'stagnated' ? '连续2轮无改善（需AI/人工介入几何或规则）' : '达到本批轮数上限'}
+              {' · '}停止原因: {report.stopReason === 'perfect' ? '指标全清零' : report.stopReason === 'stagnated' ? '指标未改善，已停止' : report.stopReason === 'no_action' ? '无可执行的修复项' : '达到本批轮数上限'}
             </div>
           </div>
         </div>
@@ -431,7 +527,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
               >
                 {optimizingLoop ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-                <span>{optimizingLoop ? '深度优化中...' : '继续深度优化（+3 轮真机自愈）'}</span>
+                <span>{optimizingLoop ? '深度优化中...' : '检查并优化 PCB（最多 3 轮）'}</span>
               </button>
             )}
             {!report.perfect && (
@@ -440,7 +536,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 disabled={isRunning}
                 onClick={() =>
                   onSendPrompt(
-                    `真机板卡${report.boardName || ''}经过 ${report.rounds.length} 轮自动收敛后仍剩 ${report.afterDrcCount} 项 DRC（飞线 ${report.afterRatlines} 条）：${issueSummary}。请调用 inspect_live_eda_board 分析具体报错坐标和原因，并给出修改布局/原理图或再次调用 run_continuous_optimization 优化至 0 错误！`
+                    `真机板卡${report.boardName || ''}经过 ${report.rounds.length} 轮自动收敛后仍剩 ${report.afterDrcCount} 项 DRC（飞线 ${report.afterRatlines} 条）：${issueSummary}。请调用 inspect_live_eda_board 分析具体报错坐标和原因，给出需人工复核的修改建议。`
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium rounded border border-amber-300 bg-white hover:bg-amber-50 text-amber-900 disabled:opacity-50"
@@ -471,10 +567,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     const highRiskCount = report.findings.filter((f) => f.risk === 'P0' || f.risk === 'P1').length;
     const readinessLabel =
       report.readinessLevel === 'ready_after_manual_check'
-        ? '满足自动规则（人工终检通过后可打板）'
+        ? '自动检查完成，待人工签核'
         : report.readinessLevel === 'fix_before_tapeout'
-        ? '存在 P1 提醒（建议复核后打板）'
-        : '存在 P0 阻塞风险（修正后再打板）';
+        ? '检查未完成或存在待复核项'
+        : '存在阻断项，暂缓打板';
     const badgeCls =
       report.readinessLevel === 'ready_after_manual_check'
         ? 'bg-emerald-100 text-emerald-800'
@@ -496,8 +592,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
               ⚠️ {report.disclaimer}
             </div>
             <div className="text-[10px] text-slate-500 mt-1 tabular-nums">
-              确定性审查: {report.ercDrcSummary.deterministicErrors} 错误 / {report.ercDrcSummary.deterministicWarnings} 警告
-              {report.ercDrcSummary.liveDrcCount !== null && (
+              {report.ercDrcSummary.deterministicErrors == null ? '工作台规则未检查' :
+                `工作台规则 ${report.ercDrcSummary.deterministicErrors} 错误 / ${report.ercDrcSummary.deterministicWarnings} 警告`}
+              {report.ercDrcSummary.liveDrcCount == null && ' · 无匹配的客户端结果'}
+              {report.ercDrcSummary.liveDrcCount != null && (
                 <>
                   {' · '}真机 DRC: {report.ercDrcSummary.liveDrcCount}
                   {' · '}飞线: {report.ercDrcSummary.liveRatlinesCount ?? '-'}
@@ -514,7 +612,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             const stCls =
               ang.status === 'pass'
                 ? 'border-emerald-200 bg-emerald-50/60 text-emerald-800'
-                : ang.status === 'warn'
+                : ang.status === 'warn' || ang.status === 'pending'
                 ? 'border-amber-200 bg-amber-50/60 text-amber-900'
                 : 'border-rose-200 bg-rose-50/60 text-rose-900';
             return (
@@ -649,7 +747,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         {/* Interactive 5-8 Human Final Sign-Off Checklist */}
         <div className="bg-white border border-slate-200 rounded overflow-hidden">
           <div className="px-2.5 py-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-800 bg-slate-50 border-b border-slate-200">
-            <span>打板前人工终检勾选清单（5 大必查项）</span>
+            <span>人工终检清单（{totalChecks} 项）</span>
             <span className="font-mono text-[10px] text-emerald-700 tabular-nums">
               已核对 {doneChecks}/{totalChecks}
             </span>
@@ -754,7 +852,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          blockId,
+          blockId, workflowMode,
           project,
           mode: project ? 'append' : 'new_project',
           customSkill: activeSkill,
@@ -764,7 +862,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
       if (!resp.ok || !data.ok) throw new Error(data.error || '模块实例化失败');
       onApplyDrawing(data.drawing as DesignDrawingAction);
       setLocalSummary(
-        `已插入「${label}」· 评分 ${data.readBackAudit?.layoutScore ?? '-'}/100（${data.readBackAudit?.errors ?? 0} 错 / ${data.readBackAudit?.warnings ?? 0} 警）`
+        `已插入「${label}」· 评分 ${data.readBackAudit?.layoutScore ?? '-'}/100（${data.readBackAudit?.errors ?? '未测'} 错 / ${data.readBackAudit?.warnings ?? '未测'} 警）`
       );
     } catch (e) {
       setLocalSummary(e instanceof Error ? e.message : '模块插入异常');
@@ -826,11 +924,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50/70">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900">协同设计 & 绘制 AI 智能体</h2>
+          <h2 className="text-sm font-semibold text-slate-900">设计助手</h2>
           <p className="text-xs text-slate-500 truncate">
             {activeSkill
               ? `专属 Skill: ${activeSkill.name} (${activeSkill.customRules.filter((r) => r.enabled).length} 条规则)`
-              : 'Datasheet 解析 · ERC/DRC · 原理图/PCB 绘制'}
+              : '审查 · 绘制 · 手册解析'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -859,10 +957,69 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         </div>
       </div>
 
+      <section aria-label="检查依据" className="grid grid-cols-2 gap-3 px-4 py-2.5 border-b border-slate-200 bg-slate-50 text-xs">
+        <div className="min-w-0">
+          <div className="text-slate-500 mb-1">工作台规则检查</div>
+          <div className={localAudit?.errors ? 'font-semibold text-rose-700' : 'font-medium text-slate-700'}>
+            {localAudit ? `${localAudit.errors} 错误 · ${localAudit.warnings} 警告` : '等待工程数据'}
+          </div>
+        </div>
+        <div className="border-l border-slate-200 pl-3">
+          <div className="text-slate-500 mb-1">PCB DRC 快照</div>
+          <div className="font-medium text-slate-700">
+            {project?.capture?.pcbDocumentId && project.capture.officialDrc ?
+              `${project.capture.officialDrc.total} 项 · ${new Date(project.capture.officialDrc.ranAt).toLocaleTimeString('zh-CN')}` : '未采集'}
+          </div>
+        </div>
+        {project?.capture?.pcbDocumentId && <div className="col-span-2 max-h-24 overflow-auto text-[11px] leading-5 border-t border-slate-200 pt-1.5">
+          <div className="flex flex-wrap justify-between gap-x-2">
+            <span>同板原理图 {project.capture.schematicCheck ?
+              `${project.capture.schematicCheck.errors} 错误 · ${project.capture.schematicCheck.warnings} 警告` : '未核实'}</span>
+            <span>飞线 {project.capture.officialRatlines ?? '未核实'}</span>
+          </div>
+          {!!project.capture.schematicCheck?.violations.length && <details className="text-amber-800">
+            <summary className="cursor-pointer">查看客户端原理图检查项</summary>
+            {project.capture.schematicCheck.violations.map((v,i) =>
+              <div key={i} className="break-all">{v.level === 'warn' ? '警告' : '错误'} · {v.rule} {v.net} {v.primitives.join('、')}</div>)}
+          </details>}
+        </div>}
+      </section>
+      {/* 4-Mode Collaborative Workflow Switcher */}
+      <div className="px-3.5 py-2 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-[11px] font-semibold text-slate-600 mr-1">协作模式</span>
+          {WORKFLOW_MODE_OPTIONS.map((opt) => {
+            const active = workflowMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                aria-pressed={active}
+                type="button"
+                disabled={isRunning || !!localBusy || !!advancingStageId || !onChangeWorkflowMode}
+                onClick={() => onChangeWorkflowMode?.(opt.id)}
+                title={opt.shortDesc}
+                className={`px-2 py-0.5 text-[11px] font-medium rounded-md border transition-colors ${
+                  active
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                } disabled:opacity-60`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[11px] leading-relaxed text-slate-600">
+          {WORKFLOW_MODE_OPTIONS.find((o) => o.id === workflowMode)?.shortDesc}
+        </span>
+      </div>
+
       {/* Zero-Key Local Verified Circuit Blocks & Topology Bar */}
       <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50/40 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-slate-700">预验证子电路一键插入（零密钥本地即用）</span>
+          {workflowMode === 'full_stack' && <button type="button" aria-expanded={blocksOpen} className="text-xs font-medium text-blue-700" onClick={() => setBlocksOpen(v => !v)}>
+            {blocksOpen ? '收起模块 −' : '电路模块 ＋'}
+          </button>}
           <div className="flex items-center gap-1.5">
             {project && (
               <button
@@ -888,8 +1045,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_BLOCKS.map((blk) => (
+        <div className={blocksOpen && workflowMode === 'full_stack' ? "flex flex-wrap gap-1.5 overflow-y-auto max-h-32" : "hidden"}>
+          {workflowMode === 'full_stack' && blocksOpen && QUICK_BLOCKS.map((blk) => (
             <button
               key={blk.id}
               type="button"
@@ -914,9 +1071,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
           <div className="space-y-4">
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-1.5">
               <div>
-                {project
-                  ? `已加载工程「${project.name}」。你可以下达协同审查指令，或让我继续绘制追加原理图与 PCB 模块。`
-                  : '当前工作区为空。请先导入 .epro / 网表文件、连接本地嘉立创EDA客户端，或直接用下方指令让我从零绘制新工程。'}
+                {project ? `已加载「${project.name}」。请选择检查项目或输入具体需求。`
+                  : workflowMode === 'sch_review_fix' ? '请先导入原理图或采集客户端工程，再检查问题并生成局部修改建议。'
+                  : '可以输入设计需求创建草稿。要审查已有电路，请先导入工程或采集客户端画布。'}
               </div>
               {activeSkill && (
                 <div className="text-[11px] text-blue-700 font-medium">
@@ -925,9 +1082,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 </div>
               )}
             </div>
-            <div className="space-y-1.5">
+            {project && <div className="space-y-1.5">
               <div className="text-xs font-medium text-slate-500">协同审查与计算</div>
-              {REVIEW_PROMPTS.map((q) => (
+              {reviewPrompts.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -938,10 +1095,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                   {q}
                 </button>
               ))}
-            </div>
-            <div className="space-y-1.5">
-              <div className="text-xs font-medium text-slate-500">AI 绘制原理图与 PCB</div>
-              {DRAW_PROMPTS.map((q) => (
+            </div>}
+            {workflowMode !== 'sch_review_fix' && <div className="space-y-1.5">
+              <div className="text-xs font-medium text-slate-500">{workflowMode === 'sch_only' ? '原理图设计' : workflowMode === 'full_stack' ? '原理图与 PCB 草稿' : '布局与人工布线交接'}</div>
+              {designPrompts.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -952,7 +1109,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                   {q}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
         ) : (
           messages.map((msg) => (
@@ -1038,13 +1195,16 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
               {/* Pre-Tapeout 3-Angle Cross-Review & Human Sign-Off Checklist */}
               {msg.preTapeoutReport && renderPreTapeoutCard(msg.id, msg.preTapeoutReport)}
 
+              {/* Manual Routing Handoff Guide (sch_and_layout_human_route) */}
+              {msg.manualRoutingGuide && renderManualRoutingGuideCard(msg.manualRoutingGuide)}
+
               {/* Proposed Schematic + PCB Drawings */}
               {msg.proposedDrawings && msg.proposedDrawings.length > 0 && (
                 <div className="space-y-2">
                   {msg.proposedDrawings.map((rawDraw) => {
                     const rootId = rawDraw.id;
                     const draw = advancedDrawings[rootId] ?? rawDraw;
-                    const isApplied = appliedDrawings.has(rootId);
+                    const allowed = assertStageAllowed(workflowMode, draw.stage).allowed;
                     return (
                       <div
                         key={rootId}
@@ -1066,7 +1226,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                               )}
                               {draw.partVerification && draw.partVerification.length > 0 && (
                                 <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-700">
-                                  LCSC 校验 {draw.partVerification.filter((v) => v.status !== 'unverified').length}/{draw.partVerification.length}
+                                  已填料号 {draw.schematicComponents?.filter(c => c.lcscPart).length}/{draw.schematicComponents?.length} · 待核实
                                 </span>
                               )}
                               <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-emerald-100 text-emerald-800">
@@ -1091,33 +1251,55 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                           </div>
                           <button
                             type="button"
-                            onClick={() => {
-                              onApplyDrawing(draw);
-                              setAppliedDrawings((prev) => new Set(prev).add(rootId));
-                            }}
-                            className="min-h-[36px] sm:min-h-0 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
+                            disabled={!project || !allowed}
+                            onClick={onViewTopology}
+                            className="disabled:opacity-50 min-h-[36px] sm:min-h-0 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
                           >
-                            {isApplied ? '查看拓扑图' : '载入拓扑图'}
+                            {allowed ? '查看当前拓扑图' : '当前模式仅供参考'}
                           </button>
                         </div>
 
                         {/* Real 2-Step EasyEDA Pro Write Action Bar */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          {(draw.stage === 'schematic' || draw.stage === 'placement') && (
-                            <button
-                              type="button"
-                              disabled={advancingStageId === rootId}
-                              onClick={() =>
-                                void handleAdvanceStage(rootId, draw, draw.stage === 'schematic' ? 'placement' : 'routing')
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
-                            >
-                              {advancingStageId === rootId && <Loader2 className="w-3 h-3 animate-spin" />}
-                              <span>
-                                {draw.stage === 'schematic' ? '→ 推进至 PCB 预布局' : '→ 推进至 本地双层走线预览'}
+                          {draw.stage === 'schematic' &&
+                            (workflowMode === 'sch_only' || workflowMode === 'sch_review_fix' ? (
+                              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                当前模式已锁定仅处理原理图（禁止同步 PCB）
                               </span>
-                            </button>
-                          )}
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={advancingStageId === rootId}
+                                onClick={() => void handleAdvanceStage(rootId, draw, 'placement')}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
+                              >
+                                {advancingStageId === rootId && <Loader2 className="w-3 h-3 animate-spin" />}
+                                <span>→ 推进至 PCB 预布局</span>
+                              </button>
+                            ))}
+                          {draw.stage === 'placement' &&
+                            (workflowMode === 'sch_and_layout_human_route' ? (
+                              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded bg-amber-100 text-amber-900 border border-amber-200">
+                                已锁定人工布线交接（禁用自动布线 · 0 走线）
+                              </span>
+                            ) : workflowMode === 'sch_only' || workflowMode === 'sch_review_fix' ? (
+                              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                当前模式已锁定仅处理原理图
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={advancingStageId === rootId}
+                                onClick={() => void handleAdvanceStage(rootId, draw, 'routing')}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
+                              >
+                                {advancingStageId === rootId && <Loader2 className="w-3 h-3 animate-spin" />}
+                                <span>→ 推进至 本地双层走线预览</span>
+                              </button>
+                            ))}
+                        {draw.manualRoutingGuide && !msg.manualRoutingGuide && (
+                          <div className="w-full pt-1.5">{renderManualRoutingGuideCard(draw.manualRoutingGuide)}</div>
+                        )}
                           <button
                             type="button"
                             onClick={() => handleDownloadBomCsv(draw)}
@@ -1135,32 +1317,18 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                         </div>
 
                         <div className="text-[11px] text-slate-600 bg-white/80 border border-emerald-200/80 rounded-md px-2.5 py-1.5 leading-relaxed">
-                          同步时按真实焊盘重新计算走线。客户端复读会显示剩余飞线和 DRC。
+                          {draw.routing && <div className="mb-1">
+                            本地未连通 {draw.routing.openConnections} 处
+                            {draw.routing.netsWithGaps.length > 0 && `（${draw.routing.netsWithGaps.join('、')}）`}
+                            {!!draw.routing.pendingPlaneNets?.length && ` · 铺铜连通待核对 ${draw.routing.pendingPlaneNets.join('、')}`}
+                          </div>}
+                          {draw.schematicComponents?.some(c => !c.lcscPart) && <div className="mb-1 text-amber-800">
+                            缺料号 {draw.schematicComponents.filter(c => !c.lcscPart).map(c => c.designator).join('、')}
+                          </div>}
+                          工作台草稿需复核料号和网络。以客户端复读的飞线和 DRC 为准。
                         </div>
 
-                        <div className="relative rounded-md bg-slate-900 text-slate-100 p-2.5 text-[11px] font-mono overflow-x-auto">
-                          <div className="flex items-center justify-between gap-2 mb-1 text-slate-400">
-                            <span className="inline-flex items-center gap-1">
-                              <Terminal className="w-3 h-3" />
-                              <span>lceda-pro 官方 CLI 脚本</span>
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(draw.id, draw.cliScript)}
-                                className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
-                              >
-                                {copiedId === draw.id ? (
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                ) : (
-                                  <Copy className="w-3 h-3" />
-                                )}
-                                <span>{copiedId === draw.id ? '已复制' : '复制'}</span>
-                              </button>
-                            </div>
-                          </div>
-                          <code className="line-clamp-3">{draw.cliScript}</code>
-                        </div>
+
                       </div>
                     );
                   })}
@@ -1200,33 +1368,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                                 : 'bg-blue-600 hover:bg-blue-700 text-white'
                             }`}
                           >
-                            {isApplied ? '已应用到画布' : '一键应用修复'}
+                            {isApplied ? '已应用到画布' : '应用到草稿'}
                           </button>
                         </div>
 
-                        <div className="relative rounded-md bg-slate-900 text-slate-100 p-2.5 text-[11px] font-mono overflow-x-auto">
-                          <div className="flex items-center justify-between gap-2 mb-1 text-slate-400">
-                            <span className="inline-flex items-center gap-1">
-                              <Terminal className="w-3 h-3" />
-                              <span>easyeda-pro CLI</span>
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(patch.id, patch.cliScript)}
-                                className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
-                              >
-                                {copiedId === patch.id ? (
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                ) : (
-                                  <Copy className="w-3 h-3" />
-                                )}
-                                <span>{copiedId === patch.id ? '已复制' : '复制'}</span>
-                              </button>
-                            </div>
-                          </div>
-                          <code>{patch.cliScript}</code>
-                        </div>
+
                       </div>
                     );
                   })}
@@ -1257,7 +1403,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
               }
             }}
             rows={2}
-            placeholder="输入电路设计需求、器件手册核对或 PCB 审查问题..."
+            placeholder={workflowMode === 'sch_review_fix' ? '描述需要核对的位号、引脚或网络' : '输入电路需求或审查问题'}
             className="flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
           />
           <button

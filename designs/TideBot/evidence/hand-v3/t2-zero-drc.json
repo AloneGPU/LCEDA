@@ -1,0 +1,58 @@
+{
+  "log": {
+    "dmFixed": true,
+    "vin5": {
+      "ok": true,
+      "net": "VIN5",
+      "segs": 8,
+      "vias": 2,
+      "explored": 13266
+    },
+    "d1Gnd": {
+      "ok": false
+    }
+  },
+  "saved": true,
+  "usbViaCount": 0,
+  "ratlines": 1,
+  "ratsItems": [
+    {
+      "net": "GND",
+      "x1": 22.81,
+      "y1": 9.58,
+      "x2": 26.4,
+      "y2": 10.65
+    }
+  ],
+  "drcCount": 3,
+  "drc": [
+    {
+      "type": "Other Spacing",
+      "rule": "otherClearance",
+      "x": 22.75,
+      "y": 8.4,
+      "d": 0,
+      "c": 0.03,
+      "o1t": "Hole",
+      "o2t": "Hole"
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 22.81,
+      "y": 9.58,
+      "d": 0,
+      "c": 0,
+      "o1t": "Via"
+    },
+    {
+      "type": "No Connection",
+      "rule": "Common",
+      "x": 26.4,
+      "y": 10.65,
+      "d": 0,
+      "c": 0,
+      "o1t": "SMD Pad"
+    }
+  ]
+}

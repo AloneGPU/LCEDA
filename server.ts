@@ -1,6 +1,28 @@
 import express from 'express';
+import { createPurposeEnclosureArtifact, registerCad } from './server/cad.ts';
+import { registerLcscAndEnclosureRoutes } from './server/routes/lcscAndEnclosure.ts';
+import { isLoopbackAddress, registerWarehouseRoutes } from './server/routes/warehouse.ts';
+import { getLanUrls } from './server/warehouseStore.ts';
+import {
+  buildSchematicReplacementPlan,
+  compareProjectBomWithLcsc,
+  getLcscAuthStatus,
+  searchLcscMallParts,
+} from './src/lib/lcscMallService.ts';
+import type { EnclosureDesignInput } from './src/lib/enclosureGenerator.ts';
+import {
+  evaluateActiveMlOnCandidates,
+  getActiveMlRuntimeSnapshot,
+  registerPcbMlRoutes,
+  type MlCanvasRankingTrace,
+} from './server/pcbMlRoutes.ts';
+import { reviewCorrection, type CorrectionMode } from './src/lib/correctionReview.ts';
+import { prepareBoardEvalContext, runTaskCandidateExperiment } from './src/lib/pcbCandidateEval.ts';
+import { DATASET_PARSER_VERSION, DATASET_RULE_VERSION, type ExportedBoardGeometry, type LocalRoutingTaskRow } from './src/lib/pcbDataset.ts';
+import type { MlRuntimeMode } from './src/lib/pcbMlInference.ts';
 import { createServer as createViteServer } from 'vite';
 import http from 'node:http';
+import fs from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -21,6 +43,10 @@ import {
   LCEDA_WIKI_GUIDANCE_CARDS,
   retrieveWikiGuidanceForContext,
 } from './src/lib/lcedaWikiSkills.ts';
+import { buildLearnedPatternsPromptBlock } from './src/lib/eproLearner.ts';
+import { registerLearningAndBlockRoutes } from './server/routes/learning.ts';
+import { registerJobsAndExportRoutes } from './server/routes/jobsAndExport.ts';
+import { checkToolCallGuardrail, evaluateTurnMilestones } from './src/engine/subagentStateMachine.ts';
 import {
   autoLayoutAndRouteDesign,
   type BoardShape,
@@ -28,12 +54,31 @@ import {
   type CustomPadSpecInput,
 } from './src/lib/autoLayoutEngine.ts';
 import { formatInvokeCommand, LcedaScripts } from './src/lib/lcedaCli.ts';
+import {
+  calcImpedance,
+  calcIpc2221TraceWidth,
+  calcWidthForImpedance,
+  type ImpedanceGeometry,
+} from './src/lib/advancedPcbFeatures.ts';
 import { routeSyncedPcb } from './src/lib/livePcbRouting.ts';
+import { refineDraftRouting } from './src/lib/previewRouting';
 import { checkPcbConnectivity } from './src/lib/pcbConnectivity.ts';
 import { searchLcscParts, verifyAndEnrichDesignParts } from './src/lib/lcscLookup.ts';
+import { reviewSchematic } from './src/lib/schematicReview.ts';
 import { buildPostSyncConvergencePlan, inspectLiveBoardState, runAutoConvergenceLoop } from './src/lib/syncConvergence.ts';
 import { runPreTapeoutCrossReview } from './src/lib/preTapeoutReview.ts';
+import {
+  assertStageAllowed,
+  assertToolAllowed,
+  buildManualRoutingGuide,
+  formatWorkflowModePromptBlock,
+  normalizeWorkflowMode,
+  WORKFLOW_MODE_META,
+} from './src/engine/workflowMode.ts';
 import { cancelJob, enqueueJob, getJob, listJobs } from './src/engine/taskQueue.ts';
+import { acquire as acquireEngineLock, release as releaseEngineLock } from './src/engine/lock.ts';
+import { createCheckRunRecord, evaluateCheckRunFreshness } from './src/lib/checkStaleness.ts';
+import { VERIFIER_VERSION } from './src/lib/pcbCandidateEval.ts';
 import { runVerifiedManufactureExport, type ManufactureArtifactKind } from './src/lib/manufactureExport.ts';
 import {
   CLI_SUBCOMMAND_ALLOWLIST,
@@ -42,6 +87,7 @@ import {
   discoverSession,
   getCapabilities,
   invokeScript as invokeEditorScript,
+  inEditorPreview,
   listSessions,
   openProject,
   queryDocApi,
@@ -53,6 +99,7 @@ import {
 } from './src/lib/lcedaExecutor.ts';
 import {
   LCEDA_CAPTURE_SCRIPT,
+  buildLiveCaptureScript,
   assessCaptureReadiness,
   buildProjectFromCapture,
   type RawLiveCapture,
@@ -107,9 +154,16 @@ import {
   assertMultimodalCapability,
   generateStructuredJson,
   resolveLlmConfig,
+  resolveRoleLlmConfig,
   runUnifiedToolLoop,
   testLlmConnectivity,
 } from './src/lib/llmProvider.ts';
+import {
+  formatDistilledSubcircuitHint,
+  getDistilledLayoutPriors,
+  lookupRepairPlaybookForCodes,
+} from './src/lib/distilledKnowledge.ts';
+import { gateWrite } from './src/domain/capabilities.ts';
 import type {
   AgentToolTrace,
   AuditFinding,
@@ -127,6 +181,7 @@ import type {
   EvidenceRef,
   LiveOptimizationReport,
   LlmClientConfig,
+  ManualRoutingGuide,
   PcbFootprint,
   PcbTrack,
   PcbVia,
@@ -134,6 +189,7 @@ import type {
   PreTapeoutReviewReport,
   SchematicComponent,
   SchematicWire,
+  WorkflowMode,
 } from './src/types/eda.ts';
 
 dotenv.config();
@@ -241,7 +297,7 @@ const EDA_TOOLS: FunctionDeclaration[] = [
   },
   {
     name: 'list_circuit_blocks',
-    description: 'List pre-verified hardware subcircuit blocks with real LCSC part numbers and layout constraints (Type-C 5.1k CC + ESD, AMS1117-3.3, TPS54302 Buck, CH340C USB-UART, SHT30 I2C, ESP32-S3 Core, WS2812B LED).',
+    description: 'List local catalog hardware subcircuit blocks with real LCSC part numbers and layout constraints (Type-C 5.1k CC + ESD, AMS1117-3.3, TPS54302 Buck, CH340C USB-UART, SHT30 I2C, ESP32-S3 Core, WS2812B LED).',
     parameters: {
       type: Type.OBJECT,
       properties: {},
@@ -249,7 +305,7 @@ const EDA_TOOLS: FunctionDeclaration[] = [
   },
   {
     name: 'apply_circuit_block',
-    description: 'Instantiate a pre-verified subcircuit block onto the active project (or as a new board), auto-allocating non-colliding designators, wiring to existing rails/signals, finding free PCB coordinates, and executing read-back ERC/DRC verification.',
+    description: 'Instantiate a local catalog subcircuit block onto the active project (or as a new board), auto-allocating non-colliding designators, wiring to existing rails/signals, finding free PCB coordinates, and executing read-back ERC/DRC verification.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -630,14 +686,57 @@ const EDA_TOOLS: FunctionDeclaration[] = [
   {
     name: 'search_lcsc_device',
     description:
-      'Search real LCSC / EasyEDA Pro library devices (by keyword like "0805 LED" / "ST25DV04K" or LCSC IDs like ["C84256"]). Queries the running EasyEDA Pro eda.lib_Device library when available and falls back to the verified stock catalog, returning exact lcscPart, package, and pin definitions.',
+      'Search real LCSC / EasyEDA Pro library devices (by keyword like "0805 LED" / "ST25DV04K" or LCSC IDs like ["C84256"]). Queries logged-in LCSC Mall session + running EasyEDA Pro eda.lib_Device library + local catalog, returning exact lcscPart, package, SMT Basic Library tag, and pin definitions.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         query: { type: Type.STRING, description: 'Search keyword or LCSC part code, e.g. "0805 红色 LED" or "C5221719"' },
         lcscIds: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Optional explicit LCSC IDs to verify' },
+        targetFootprint: { type: Type.STRING, description: 'Optional target footprint for compatibility scoring (e.g. 0603, SOT-23)' },
         limit: { type: Type.NUMBER, description: 'Max hits (default 8)' },
       },
+    },
+  },
+  {
+    name: 'design_pcb_enclosure',
+    description:
+      'Design a parametric, 3D-printable PCB enclosure driven by product purpose (e.g. "户外防水蜂箱", "6通道光电计数全包裹壳", "桌面仪表", "手持便携", "工控导轨", "紧凑3D打印"). Automatically reads active PCB dimensions, mounting holes, edge connectors, and tall components, generating instant 3D preview STL, split base/lid STLs, OpenSCAD .scad, and Build123d Python script.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        purpose: { type: Type.STRING, description: 'Product use-case or environment description in Chinese or English' },
+        presetId: {
+          type: Type.STRING,
+          description: 'Optional preset: outdoor_waterproof | optical_counter | desktop_instrument | handheld_portable | din_industrial | compact_3dprint',
+        },
+        boardWidthMm: { type: Type.NUMBER, description: 'Override PCB width X in mm (defaults to active PCB)' },
+        boardHeightMm: { type: Type.NUMBER, description: 'Override PCB height Y in mm (defaults to active PCB)' },
+        wallMm: { type: Type.NUMBER, description: 'Wall thickness mm' },
+        bottomHeadroomMm: { type: Type.NUMBER, description: 'Clearance below PCB in mm (e.g. 4.5 for bent caps)' },
+        topHeadroomMm: { type: Type.NUMBER, description: 'Clearance above PCB in mm' },
+        mountingEars: { type: Type.BOOLEAN, description: 'Include external M4 mounting flanges' },
+        ventSlots: { type: Type.BOOLEAN, description: 'Include side ventilation slots' },
+        channelCount: { type: Type.NUMBER, description: 'Number of aligned front/back through-channels (e.g. 6 for optical counters)' },
+      },
+    },
+  },
+  {
+    name: 'compare_and_replace_lcsc_part',
+    description:
+      'Check LCSC Mall QR-login / EasyEDA Pro library status, compare the current schematic BOM against real LCSC Mall candidates (preferring JLCPCB Basic Library & compatible packages), or build a safe schematic replacement preview + transactional EasyEDA Pro script for a specific designator.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        action: { type: Type.STRING, description: 'auth_status | compare_bom | search | replace_preview' },
+        query: { type: Type.STRING, description: 'Search keyword for action=search' },
+        designators: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Optional designator filter for compare_bom' },
+        designator: { type: Type.STRING, description: 'Target designator for replace_preview (e.g. R1, U2)' },
+        newLcscPart: { type: Type.STRING, description: 'Candidate LCSC part code for replace_preview (e.g. C25804)' },
+        newValue: { type: Type.STRING, description: 'Optional new component value/MPN' },
+        newPackage: { type: Type.STRING, description: 'Optional new package/footprint' },
+        limit: { type: Type.NUMBER, description: 'Max items (default 12)' },
+      },
+      required: ['action'],
     },
   },
 ];
@@ -654,8 +753,22 @@ async function executeLocalEdaTool(
   userPrompt?: string,
   collectedPlan?: { current: DesignPlanAction | null },
   collectedOpt?: { current: LiveOptimizationReport | null },
-  collectedPreTapeout?: { current: PreTapeoutReviewReport | null }
+  collectedPreTapeout?: { current: PreTapeoutReviewReport | null },
+  workflowMode: WorkflowMode = 'full_stack',
+  collectedManualGuide?: { current: ManualRoutingGuide | null }
 ): Promise<Record<string, unknown>> {
+  const modeCheck = assertToolAllowed(workflowMode, name, {
+    stage: typeof args.stage === 'string' ? args.stage : undefined,
+    drawMode: typeof args.mode === 'string' ? args.mode : undefined,
+    patchTarget: typeof args.target === 'string' ? args.target : undefined,
+  });
+  if (!modeCheck.allowed) {
+    return {
+      ok: false,
+      blockedByWorkflowMode: workflowMode,
+      error: modeCheck.reason,
+    };
+  }
   if (
     !project &&
     [
@@ -728,10 +841,12 @@ async function executeLocalEdaTool(
 
     case 'run_erc_drc_dfm_audit': {
       const findings = runCoDesignAudit(project!, customSkill);
+      const playbookHints = lookupRepairPlaybookForCodes(findings.map((f) => f.code));
       return {
         totalFindings: findings.length,
         errors: findings.filter((f) => f.severity === 'error').length,
         warnings: findings.filter((f) => f.severity === 'warning').length,
+        ...(playbookHints.length ? { repairPlaybookHints: playbookHints } : {}),
         findings: findings.map((f) => ({
           code: f.code,
           domain: f.domain,
@@ -790,7 +905,7 @@ async function executeLocalEdaTool(
           },
         };
       } catch (err) {
-        return { ok: false, error: err instanceof Error ? err.message : '实例化预验证电路模块失败' };
+        return { ok: false, error: err instanceof Error ? err.message : '实例化内置电路模块失败' };
       }
     }
 
@@ -830,6 +945,43 @@ async function executeLocalEdaTool(
         const strayPf = Number(args.strayPf ?? 4);
         const cExt = 2 * (clPf - strayPf);
         return { mode, clPf, strayPf, recommendedC1C2Pf: Number(cExt.toFixed(1)) };
+      }
+      if (mode === 'impedance') {
+        return {
+          mode,
+          ...calcImpedance({
+            type: (String(args.impedanceType || 'diff_microstrip') as ImpedanceGeometry),
+            widthMil: Number(args.widthMil ?? 8),
+            heightMil: Number(args.heightMil ?? 4.5),
+            thicknessMil: args.thicknessMil !== undefined ? Number(args.thicknessMil) : 1.4,
+            er: args.er !== undefined ? Number(args.er) : 4.3,
+            spacingMil: args.spacingMil !== undefined ? Number(args.spacingMil) : 8,
+          }),
+        };
+      }
+      if (mode === 'solve_width_for_impedance') {
+        return {
+          mode,
+          ...calcWidthForImpedance({
+            type: (String(args.impedanceType || 'diff_microstrip') as ImpedanceGeometry),
+            targetOhm: Number(args.targetOhm ?? 90),
+            heightMil: Number(args.heightMil ?? 4.5),
+            thicknessMil: args.thicknessMil !== undefined ? Number(args.thicknessMil) : 1.4,
+            er: args.er !== undefined ? Number(args.er) : 4.3,
+            spacingMil: args.spacingMil !== undefined ? Number(args.spacingMil) : 8,
+          }),
+        };
+      }
+      if (mode === 'ipc2221_trace_width') {
+        return {
+          mode,
+          ...calcIpc2221TraceWidth({
+            currentA: Number(args.currentA ?? 1.5),
+            tempRiseC: args.tempRiseC !== undefined ? Number(args.tempRiseC) : 10,
+            copperOz: args.copperOz !== undefined ? Number(args.copperOz) : 1,
+            layer: args.layer === 'internal' ? 'internal' : 'external',
+          }),
+        };
       }
       return { error: `Unsupported mode: ${mode}` };
     }
@@ -913,11 +1065,10 @@ async function executeLocalEdaTool(
         guidance: plan.guidance,
         prerequisites: plan.prerequisites,
         limitations: plan.limitations,
-        script: plan.script,
+        previewOnly: true,
         requiresEditor: true,
-        dryRun: args.dryRun !== false,
-        howToExecute:
-          '确认后在「审查报告」点「EDA 修复」，或把 intent 交给 POST /api/official/repair/apply（脚本会在官方命令组内执行，可一键撤销）。',
+        dryRun: true,
+        howToExecute: '仅提供修复建议。请在审查报告中核对目标与范围，经人工确认后由工作台检查事务支持。',
       };
     }
 
@@ -985,7 +1136,7 @@ async function executeLocalEdaTool(
         return min !== undefined ? Math.max(min, v) : v;
       };
       const mode = args.mode === 'append' && project ? 'append' : 'new_project';
-      const rawStage = String(args.stage || 'full');
+      const rawStage = String(args.stage || (workflowMode === 'sch_only' ? 'schematic' : 'full'));
       const stage: 'schematic' | 'placement' | 'routing' | 'full' =
         rawStage === 'schematic' || rawStage === 'placement' || rawStage === 'routing' ? rawStage : 'full';
       const rawBoardW = finiteNum(args.boardWidthMm, project?.board.widthMm ?? 54, 15);
@@ -993,6 +1144,9 @@ async function executeLocalEdaTool(
       const layers: 2 | 4 = args.layers === 4 ? 4 : 2;
       const rawComps = Array.isArray(args.components) ? (args.components as Array<Record<string, unknown>>) : [];
 
+      if (!rawComps.length || rawComps.some(c => !c.designator || !c.name || !c.footprint || !Array.isArray(c.pins) || !c.pins.length)) {
+        return {ok:false,error:'缺少真实位号、名称、封装或引脚，请补齐器件资料后再生成。'};
+      }
       const seedComponents: SchematicComponent[] = rawComps.map((c, idx) => {
         const pinsRaw = Array.isArray(c.pins) ? (c.pins as Array<Record<string, unknown>>) : [];
         return {
@@ -1067,6 +1221,7 @@ async function executeLocalEdaTool(
         trackCount: built.drawing.pcbTracks?.length ?? 0,
         viaCount: built.drawing.pcbVias?.length ?? 0,
         partVerification: built.partVerification,
+        schematicReview: built.schematicReview,
         readBackAudit: built.readBackAudit,
       };
     }
@@ -1165,32 +1320,8 @@ async function executeLocalEdaTool(
     }
 
     case 'run_continuous_optimization': {
-      const sid = typeof args.sessionId === 'string' && args.sessionId.trim() ? args.sessionId.trim() : undefined;
-      const maxRounds = Math.max(1, Math.min(6, Number(args.maxRounds ?? 4) || 4));
-      const conv = await runAutoConvergenceLoop({
-        project,
-        syncValue: {},
-        sessionId: sid,
-        customSkill,
-        maxRounds,
-      });
-      if (collectedOpt) {
-        collectedOpt.current = conv.report;
-      }
-      return {
-        ok: conv.ok,
-        converged: conv.converged,
-        perfect: conv.perfect,
-        beforeDrcCount: conv.beforeDrcCount,
-        afterDrcCount: conv.afterDrcCount,
-        beforeRatlines: conv.beforeRatlines,
-        afterRatlines: conv.afterRatlines,
-        qualityScore: conv.qualityScore,
-        stopReason: conv.stopReason,
-        rounds: conv.rounds,
-        drcByType: conv.drcByType,
-        remainingViolations: conv.report.remainingViolations.slice(0, 15),
-      };
+      const plan = project ? buildPostSyncConvergencePlan(project, {}, customSkill) : null;
+      return { ok: !!plan, previewOnly: true, plan, message: '仅生成优化建议，未写入客户端。' };
     }
 
     case 'run_pre_tapeout_cross_review': {
@@ -1227,11 +1358,74 @@ async function executeLocalEdaTool(
     }
 
     case 'search_lcsc_device': {
-      return await searchLcscParts({
+      const mallRes = await searchLcscMallParts({
         query: typeof args.query === 'string' ? args.query : undefined,
         lcscIds: Array.isArray(args.lcscIds) ? args.lcscIds.map(String) : undefined,
+        targetFootprint: typeof args.targetFootprint === 'string' ? args.targetFootprint : undefined,
         limit: typeof args.limit === 'number' ? args.limit : 8,
       });
+      return mallRes;
+    }
+
+    case 'design_pcb_enclosure': {
+      const artifact = await createPurposeEnclosureArtifact(project, args as EnclosureDesignInput);
+      return {
+        ok: true,
+        id: artifact.id,
+        sizeMm: artifact.size,
+        preset: artifact.spec?.presetName,
+        spec: artifact.spec,
+        urls: artifact.urls,
+        message: `已按用途「${artifact.spec?.purposeText}」生成 3D 外壳（外尺寸 ${artifact.size.join(' × ')} mm），已自动实时同步至顶部「外壳建模」3D 装配视图，可直接查看爆炸图/X-Ray 装配效果或下载 STL / OpenSCAD / Build123d 文件。`,
+      };
+    }
+
+    case 'compare_and_replace_lcsc_part': {
+      const action = String(args.action || 'compare_bom');
+      if (action === 'auth_status') {
+        const status = await getLcscAuthStatus();
+        return { ok: true, status };
+      }
+      if (action === 'search') {
+        return await searchLcscMallParts({
+          query: typeof args.query === 'string' ? args.query : undefined,
+          limit: typeof args.limit === 'number' ? args.limit : 8,
+        });
+      }
+      if (!project) {
+        return { ok: false, error: '当前无活动工程，请先采集或导入工程后再进行 BOM 比对与替换。' };
+      }
+      if (action === 'compare_bom') {
+        const report = await compareProjectBomWithLcsc(project, {
+          designators: Array.isArray(args.designators) ? args.designators.map(String) : undefined,
+          limit: typeof args.limit === 'number' ? args.limit : 12,
+        });
+        return { ok: true, report };
+      }
+      if (action === 'replace_preview') {
+        const des = String(args.designator || '').trim();
+        const newLcsc = String(args.newLcscPart || '').trim();
+        if (!des || !newLcsc) {
+          return { ok: false, error: 'replace_preview 需要指定 designator 和 newLcscPart。' };
+        }
+        const comp = project.schematic.components.find(
+          (c) => c.designator.toUpperCase() === des.toUpperCase()
+        );
+        if (!comp) return { ok: false, error: `工程原理图中未找到位号 ${des}` };
+        const lookup = await searchLcscMallParts({ lcscIds: [newLcsc], targetFootprint: comp.footprint, limit: 1 });
+        const hit = lookup.candidates[0];
+        const plan = buildSchematicReplacementPlan(comp, {
+          lcscPart: newLcsc,
+          name: hit?.name || (typeof args.newValue === 'string' ? args.newValue : undefined),
+          value: typeof args.newValue === 'string' ? args.newValue : hit?.mpn,
+          mpn: hit?.mpn || (typeof args.newValue === 'string' ? args.newValue : undefined),
+          manufacturer: hit?.manufacturer,
+          package: typeof args.newPackage === 'string' ? args.newPackage : hit?.package,
+          pinCount: hit?.pinCount,
+        });
+        return { ok: true, plan };
+      }
+      return { ok: false, error: `不支持的 action: ${action}` };
     }
 
     default:
@@ -1261,8 +1455,18 @@ function buildStagedDrawingBundle(opts: {
   preserveFootprints?: EdaProject['pcb']['footprints'];
   baseSnapshotId?: string;
   customSkill?: CustomSkillProfile | null;
+  runId?: string;
+  entryPoint?: string;
+  targetNets?: string[];
+  mlOverrideMode?: MlRuntimeMode;
 }) {
+  const effectiveRunId = opts.runId || `run_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const { components: verifiedComponents, report: partVerification } = verifyAndEnrichDesignParts(opts.components);
+  const schematicReview = reviewSchematic(verifiedComponents);
+  if (opts.stage !== 'schematic' && schematicReview.blockers.length) {
+    const details = schematicReview.blockers.map(b => b.ref + (b.pin ? '.' + b.pin : '') + ' ' + b.reason);
+    throw Object.assign(new Error('原理图预检未通过，已停止 PCB 阶段。' + details.join('；')), {statusCode:422, schematicReview});
+  }
   const auto = autoLayoutAndRouteDesign({
     label: opts.label,
     description: opts.description ?? '',
@@ -1278,6 +1482,7 @@ function buildStagedDrawingBundle(opts: {
     components: verifiedComponents,
     stage: opts.stage,
     preserveFootprints: opts.preserveFootprints,
+    layoutPriors: getDistilledLayoutPriors(),
   });
 
   const schSnippet = LcedaScripts.drawSchematicComplete({
@@ -1293,44 +1498,6 @@ function buildStagedDrawingBundle(opts: {
     })),
   });
   const cliScript = formatInvokeCommand(schSnippet);
-
-  let pcbCliScript: string | undefined;
-  if (opts.stage !== 'schematic') {
-    const lcscByDes = new Map(auto.schematicComponents.map((c) => [c.designator.toUpperCase(), c.lcscPart]));
-    const pcbSnippet = LcedaScripts.drawPcbComplete({
-      boardWidthMm: auto.boardWidthMm,
-      boardHeightMm: auto.boardHeightMm,
-      outline: auto.boardOutline,
-      footprints: auto.pcbFootprints.map((fp) => ({
-        designator: fp.designator,
-        name: fp.name,
-        package: fp.package,
-        lcscPart: lcscByDes.get(fp.designator.toUpperCase()),
-        x: fp.x,
-        y: fp.y,
-        rotation: fp.rotation,
-      })),
-      tracks: auto.pcbTracks.map((t) => ({
-        id: t.id,
-        net: t.net,
-        layer: t.layer,
-        widthMm: t.widthMm,
-        points: t.points,
-      })),
-      vias: auto.pcbVias.map((v) => ({
-        id: v.id,
-        net: v.net,
-        x: v.x,
-        y: v.y,
-        drillMm: v.drillMm,
-        outerMm: v.outerMm,
-      })),
-      customPads: auto.pcbCustomPads,
-      zones: auto.pcbZones,
-      syncFromSch: true,
-    });
-    pcbCliScript = formatInvokeCommand(pcbSnippet);
-  }
 
   const drawing: DesignDrawingAction = {
     id: `draw-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1363,11 +1530,53 @@ function buildStagedDrawingBundle(opts: {
     pcbZones: auto.pcbZones,
     pcbCustomPads: auto.pcbCustomPads,
     cliScript,
-    pcbCliScript,
   };
 
-  const { project: updatedProject } = applyDesignDrawing(opts.project, drawing);
+  let { project: updatedProject } = applyDesignDrawing(opts.project, drawing);
+  if (opts.mode === 'new_project' && (opts.stage === 'full' || opts.stage === 'routing')) {
+    updatedProject = refineDraftRouting(updatedProject, opts.customSkill);
+    drawing.pcbTracks = updatedProject.pcb.tracks;
+    drawing.pcbVias = updatedProject.pcb.vias;
+  }
+  if (opts.stage !== 'schematic') {
+    const lcscByDes = new Map(auto.schematicComponents.map((c) => [c.designator.toUpperCase(), c.lcscPart]));
+    const pcbSnippet = LcedaScripts.drawPcbComplete({
+      boardWidthMm: auto.boardWidthMm,
+      boardHeightMm: auto.boardHeightMm,
+      outline: auto.boardOutline,
+      footprints: auto.pcbFootprints.map((fp) => ({
+        designator: fp.designator,
+        name: fp.name,
+        package: fp.package,
+        lcscPart: lcscByDes.get(fp.designator.toUpperCase()),
+        x: fp.x,
+        y: fp.y,
+        rotation: fp.rotation,
+      })),
+      tracks: drawing.pcbTracks!.map((t) => ({
+        id: t.id,
+        net: t.net,
+        layer: t.layer,
+        widthMm: t.widthMm,
+        points: t.points,
+      })),
+      vias: drawing.pcbVias!.map((v) => ({
+        id: v.id,
+        net: v.net,
+        x: v.x,
+        y: v.y,
+        drillMm: v.drillMm,
+        outerMm: v.outerMm,
+      })),
+      customPads: auto.pcbCustomPads,
+      zones: auto.pcbZones,
+      syncFromSch: true,
+    });
+    drawing.pcbCliScript = formatInvokeCommand(pcbSnippet);
+  }
+
   const verificationFindings = runCoDesignAudit(updatedProject, opts.customSkill);
+  let mlRoutingTrace: MlCanvasRankingTrace | null = null;
   if (opts.stage === 'full' || opts.stage === 'routing') {
     const connectivity = checkPcbConnectivity(updatedProject.pcb);
     const gaps = connectivity.gaps.filter(gap => !updatedProject.pcb.zones.some(zone => zone.net === gap.net));
@@ -1375,14 +1584,120 @@ function buildStagedDrawingBundle(opts: {
       requiredConnections: connectivity.requiredConnections,
       openConnections: gaps.reduce((count, gap) => count + gap.islands.length - 1, 0),
       netsWithGaps: gaps.map(gap => gap.net),
+      pendingPlaneNets: connectivity.gaps.filter(gap => !gaps.includes(gap)).map(gap => gap.net),
     };
+
+    // Real end-to-end candidate ranking trace (off = zero intervention; shadow = real score without reorder; assist blocked if R06 unpassed)
+    const padCountByNet = new Map<string, number>();
+    const coordsByNet = new Map<string, Array<{ x: number; y: number }>>();
+    for (const fp of updatedProject.pcb.footprints) {
+      const rad = ((fp.rotation || 0) * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      for (const p of fp.pads) {
+        if (!p.net) continue;
+        padCountByNet.set(p.net, (padCountByNet.get(p.net) ?? 0) + 1);
+        const arr = coordsByNet.get(p.net) ?? [];
+        arr.push({ x: fp.x + p.x * cos - p.y * sin, y: fp.y + p.x * sin + p.y * cos });
+        coordsByNet.set(p.net, arr);
+      }
+    }
+    const candidateNets = (
+      opts.targetNets && opts.targetNets.length > 0
+        ? opts.targetNets
+        : [...padCountByNet.entries()]
+            .filter(([n, cnt]) => cnt >= 2 && !/^(GND|AGND|DGND|PGND|VSS|VCC|VDD|3V3|3\.3V|5V|\+5V|VBUS)$/i.test(n))
+            .map(([n]) => n)
+    ).slice(0, 4);
+
+    if (candidateNets.length > 0) {
+      const pts = candidateNets.flatMap((n) => coordsByNet.get(n) ?? []);
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      const minX = pts.length ? Math.min(...xs) : 0;
+      const minY = pts.length ? Math.min(...ys) : 0;
+      const maxX = pts.length ? Math.max(...xs) : updatedProject.board.widthMm;
+      const maxY = pts.length ? Math.max(...ys) : updatedProject.board.heightMm;
+      const targetBboxMm = { minX, minY, maxX, maxY, spanMm: Number(Math.hypot(maxX - minX, maxY - minY).toFixed(3)) };
+      const boardId = `live_${effectiveRunId}`;
+      const familyId = `live_family_${boardId}`;
+      const geom: ExportedBoardGeometry = {
+        boardId,
+        projectName: updatedProject.name,
+        sourceKind: 'live_snapshot',
+        sourceHash: effectiveRunId,
+        parserVersion: DATASET_PARSER_VERSION,
+        provenance: {
+          layers: { value: updatedProject.board.layers, provenance: 'explicit' },
+          outline: { value: Boolean(updatedProject.board.outline?.length), provenance: 'explicit' },
+          minTraceMm: { value: updatedProject.board.minTraceMm, provenance: 'explicit' },
+          minSpaceMm: { value: updatedProject.board.minSpaceMm, provenance: 'explicit' },
+          minDrillMm: { value: updatedProject.board.minDrillMm, provenance: 'explicit' },
+        },
+        missingFields: [],
+        project: updatedProject,
+        netlistSignature: candidateNets,
+      };
+      const targetTrackCount = updatedProject.pcb.tracks.filter((t) => candidateNets.includes(t.net)).length;
+      const targetViaCount = updatedProject.pcb.vias.filter((v) => candidateNets.includes(v.net)).length;
+      const taskRow: LocalRoutingTaskRow = {
+        taskId: `${boardId}_staged_${opts.stage}`,
+        boardId,
+        familyId,
+        split: 'dev_regression',
+        taskKind: 'local_signal_cluster',
+        targetNets: candidateNets,
+        targetRoleSummary: Object.fromEntries(candidateNets.map((n) => [n, 'signal'])),
+        targetPadCount: candidateNets.reduce((s, n) => s + (padCountByNet.get(n) ?? 0), 0),
+        targetOriginalTrackCount: targetTrackCount,
+        targetOriginalViaCount: targetViaCount,
+        targetBboxMm,
+        fixedGeometrySummary: {
+          fixedTrackCount: updatedProject.pcb.tracks.length - targetTrackCount,
+          fixedViaCount: updatedProject.pcb.vias.length - targetViaCount,
+          totalFootprintCount: updatedProject.pcb.footprints.length,
+          boardLayers: updatedProject.board.layers,
+          minSpaceMm: updatedProject.board.minSpaceMm,
+          minTraceMm: updatedProject.board.minTraceMm,
+          minDrillMm: updatedProject.board.minDrillMm,
+        },
+        startStateSummary: {
+          removedTargetTrackCount: targetTrackCount,
+          removedTargetViaCount: targetViaCount,
+          preservedSharedConnections: true,
+        },
+        ruleVersion: DATASET_RULE_VERSION,
+        usableFeatureScope: ['pre_decision_27d'],
+      };
+      const ctx = prepareBoardEvalContext(geom);
+      const exp = runTaskCandidateExperiment(effectiveRunId, taskRow, ctx, 42);
+      const bcCands = exp.candidates.filter((c) => c.poolGroup === 'policy_bc');
+      const mlEval = evaluateActiveMlOnCandidates({
+        runId: effectiveRunId,
+        entryPoint: opts.entryPoint ?? `staged_${opts.stage}`,
+        candidates: bcCands,
+        boardLayers: updatedProject.board.layers,
+        ruleVersion: DATASET_RULE_VERSION,
+        snapshotHash: opts.baseSnapshotId ?? updatedProject.capture?.pcbDocumentId ?? null,
+        overrideMode: opts.mlOverrideMode,
+      });
+      if (!mlEval.ok) {
+        const err = new Error(mlEval.error) as Error & { statusCode?: number };
+        err.statusCode = mlEval.status;
+        throw err;
+      }
+      mlRoutingTrace = mlEval.trace;
+    }
   }
   return {
+    runId: effectiveRunId,
     drawing,
     updatedProject,
     boardShape: auto.boardShape,
     hasNfcCoil: auto.hasNfcCoil,
     partVerification,
+    schematicReview,
+    mlRoutingTrace,
     readBackAudit: {
       errors: verificationFindings.filter((f) => f.severity === 'error').length,
       warnings: verificationFindings.filter((f) => f.severity === 'warning').length,
@@ -1491,6 +1806,59 @@ async function ensureSignature(cls: string, method: string): Promise<{ doc: ApiM
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '25mb' }));
+  app.use('/api', (req, res, next) => {
+    const b = req.body;
+    let mode: WorkflowMode;
+    try { mode = normalizeWorkflowMode(b?.workflowMode); }
+    catch { return res.status(400).json({ ok: false, error: '工作模式无效' }); }
+    if (['/cli/sync-project','/jobs/sync-project','/cli/optimize-loop'].includes(req.path)) {
+      const schematic = req.path !== '/cli/optimize-loop' && b?.mode === 'current_sch';
+      if (mode !== 'full_stack' && !(schematic && mode === 'sch_only'))
+        return res.status(403).json({ ok: false, error: '当前工作模式不允许此写入' });
+      const caps = req.path === '/cli/optimize-loop' || b?.mode === 'current_pcb'
+        ? ['pcb.write.transactional_group'] : ['schematic.write', 'pcb.write.transactional_group'];
+      if (caps.some(cap => !gateWrite('lceda', cap).allowed) || b?.approved !== true || b.dry_run || b.dryRun)
+        return res.status(403).json({ ok: false, error: '写入需要明确确认，预演不能提交。' });
+      if (b.target || (b.mode && !['new_board','current_sch','current_pcb'].includes(b.mode)))
+        return res.status(409).json({ ok: false, error: '不允许复用历史目标或未知同步方式，请重新选择。' });
+    }
+    if (mode !== 'full_stack' && ['/live/apply','/official/repair/apply','/engine/execute','/engine/repair/run','/v1/tools/pcb-constraints'].includes(req.path) && b?.dryRun !== true)
+      return res.status(403).json({ok:false,error:'当前模式禁止直接执行编辑器变更'});
+    if (req.path === '/official/repair/apply' && b?.approved !== true)
+      return res.status(403).json({ok:false,error:'修复需先确认'});
+    if (b?.dry_run === true || b?.dryRun === true) return inEditorPreview(next);
+    next();
+  });
+
+  // Pin the editor before dispatch (including queued jobs). Never inherit a cached target.
+  app.use('/api', async (req,res,next)=>{
+    if(req.method!=='POST'||!['/cli/sync-project','/jobs/sync-project','/cli/optimize-loop','/live/apply'].includes(req.path))return next();
+    const b=req.body;
+    if(!b || b.approved!==true || b.dryRun || b.dry_run)return res.status(403).json({ok:false,error:'请明确确认本次写入'});
+    try {
+      const listing=await listSessions();
+      const live=listing.sessions.filter(s=>s.status==='alive');
+      const capture=b.project?.capture;
+      const sid=b.sessionId || capture?.sessionId || (live.length===1?live[0].sessionId:undefined);
+      if(!listing.ok || !sid || !live.some(s=>s.sessionId===sid) || (capture?.sessionId && capture.sessionId!==sid))
+        return res.status(409).json({ok:false,error:'请明确选择在线且与快照一致的会话'});
+      b.sessionId=sid;
+      if(req.path==='/live/apply'||req.path==='/cli/optimize-loop'||b.mode==='current_pcb'){
+        const expected=req.path==='/live/apply'?b.expectedDocument:capture?.pcbDocumentId;
+        if(!expected && (req.path==='/cli/optimize-loop'||req.path==='/live/apply'||b.mode!=='current_pcb'))return res.status(409).json({ok:false,error:'请先采集目标 PCB'});
+        const probe=await invokeEditorScript(`
+          const doc=await eda.dmt_SelectControl.getCurrentDocumentInfo();
+          return {id: doc?.documentType===3 ? doc.uuid : null};
+        `,{sessionId:sid,mutating:false,timeoutMs:45000});
+        const id=(probe.value as {id?:string}|undefined)?.id;
+        if(!probe.ok || typeof id!=='string'|| !id || (expected && expected!==id))
+          return res.status(409).json({ok:false,error:'当前 PCB 与目标图页不一致，请重新采集'});
+        if(b.mode==='current_pcb')b.target={pcbUuid:id};
+      }
+      next();
+    }catch{return res.status(503).json({ok:false,error:'无法核实客户端目标，未提交'})}
+  });
+  const pcbGuard=(id:string)=>'if ((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid !== '+JSON.stringify(id)+') throw Error("目标 PCB 已切换");\n';
 
   const TRACE_FILE = path.resolve(process.cwd(), 'data', 'logs', 'session-trace.jsonl');
   const clip = (s: unknown, n = 220): string | undefined => {
@@ -1588,6 +1956,17 @@ async function startServer() {
     }
     return Object.keys(out).length > 0 ? out : undefined;
   };
+
+  // LAN least-privilege guard: external devices (phone) may only load static UI and /api/warehouse/*.
+  app.use((req, res, next) => {
+    const reqPath = req.path || req.originalUrl || '';
+    if (!reqPath.startsWith('/api/')) return next();
+    if (isLoopbackAddress(req.socket.remoteAddress)) return next();
+    if (reqPath.startsWith('/api/warehouse/')) return next();
+    return res.status(403).json({
+      error: '该接口仅限本机访问，手机端请使用物料仓库联动入口。',
+    });
+  });
 
   app.use((req, res, next) => {
     const reqPath = req.path || req.originalUrl || '';
@@ -1938,6 +2317,21 @@ async function startServer() {
     }
   });
 
+  app.get('/api/cli/write-readiness', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const result = await invokeEditorScript(`
+        const supported = doc => !!doc && ['beginCommandGroup','commitCommandGroup','rollbackCommandGroup']
+          .every(name => typeof doc[name] === 'function');
+        return { schematic: supported(eda.sch_Document), pcb: supported(eda.pcb_Document), project: supported(eda.dmt_Project) };
+      `, { sessionId: typeof req.query.sessionId==='string'?req.query.sessionId:undefined, mutating: false, timeoutMs: 45000 });
+      const caps = result.value as { schematic?: boolean; pcb?: boolean; project?: boolean } | undefined;
+      if (result.ok && typeof caps?.schematic === 'boolean' && typeof caps.pcb === 'boolean')
+        return res.json({ ok: true, schematic: caps.schematic, pcb: caps.pcb, project: caps.project === true, newBoard: caps.project === true && caps.schematic && caps.pcb });
+    } catch { /* capability unknown */ }
+    res.status(503).json({ ok: false, error: '无法确认文档事务能力' });
+  });
+
   app.get('/api/cli/detect', async (req, res) => {
     try {
       const doctor = req.query.doctor === '1' || req.query.doctor === 'true';
@@ -2021,7 +2415,13 @@ async function startServer() {
     onProgress?: (pct: number, step: string, detail?: string) => void;
   }) {
     const { proj, mode, target, autoConverge = false, customSkill = null, onProgress } = opts;
-    const sessionId = opts.sessionId || await discoverSession();
+    const missingCodes = proj.schematic.components.filter(c => !/^C[1-9]\d*$/i.test(c.lcscPart?.trim() || ''));
+    if (missingCodes.length) return { ok: false, error: { message: '尚未指定有效立创料号，请先核实 ' + missingCodes.map(c => c.designator).join('、') } };
+    const review = reviewSchematic(proj.schematic.components);
+    if (review.blockers.length) return {ok:false,error:{message:'原理图预检未通过，已停止同步。' + review.blockers.map(b=>b.ref+(b.pin?'.'+b.pin:'')+' '+b.reason).join('；')}};
+    const voltageRisk = runCoDesignAudit(proj, customSkill).find(f => f.code === 'DS-ABS-02' && f.severity === 'error');
+    if (voltageRisk) return { ok: false, error: { message: '电压风险未解除，已停止同步。' + voltageRisk.title } };
+    const sessionId = opts.sessionId;
     if (!sessionId) return { ok: false, error: { message: '没有可用的客户端会话' } };
     onProgress?.(15, 'building_script', `构建 ${mode} 写入脚本`);
     const lcscByDes = new Map(
@@ -2132,10 +2532,15 @@ async function startServer() {
       });
     }
 
+    if(mode==='current_pcb'){
+      if(!target?.pcbUuid)return {ok:false,error:{message:'未确认当前 PCB 图页'}};
+      scriptBody=pcbGuard(target.pcbUuid)+scriptBody;
+    }
     onProgress?.(45, 'invoking_editor', '向嘉立创 EDA 客户端提交脚本');
     const out = await invokeEditorScript(scriptBody, { sessionId, timeoutMs: 180_000, mutating: true });
     const syncVal = (out.value && typeof out.value === 'object' ? out.value : out) as Record<string, unknown>;
-    if (out.ok && syncVal.ok !== false && mode !== 'current_sch') {
+    if (out.ok && (!out.value || syncVal.ok !== true)) return {ok:false,error:{message: typeof syncVal.error === 'string' ? syncVal.error : '未收到有效提交回执，请复查客户端'}};
+    if (out.ok && syncVal.ok === true && mode !== 'current_sch') {
       if (syncVal.needsLocalRouting) {
         onProgress?.(75, 'routing', '按真实焊盘位置计算并验证本地走线');
         const routing = typeof syncVal.pcbUuid === 'string'
@@ -2143,6 +2548,16 @@ async function startServer() {
               state: 'blocked', reason: error instanceof Error ? error.message : String(error),
             }))
           : { state: 'blocked', reason: '未取得目标 PCB 图页' };
+        if (routing.state === 'blocked') return { ...out, ok: false, routing, reviewRequired: true,
+          error: { message: '布局已提交，布线未完成。' + ('reason' in routing ? routing.reason : '请检查客户端') } };
+        if (autoConverge && routing.state === 'review') {
+          try {
+            const convergence = await runAutoConvergenceLoop({ project:proj,syncValue:syncVal,sessionId,customSkill,maxRounds:4 });
+            return { ...out, routing, convergence };
+          } catch (err) {
+            return {...out, routing, reviewRequired:true, convergenceError:err instanceof Error ? err.message : '复读未完成'};
+          }
+        }
         return { ...out, routing };
       }
       if (autoConverge) {
@@ -2206,141 +2621,15 @@ async function startServer() {
         customSkill,
         maxRounds: Math.max(1, Math.min(8, Number(maxRounds) || 4)),
       });
+      if (!convergence.ok) return res.status(502).json({ok:false,error:'客户端复读不完整，未通过验收'});
       res.json({ ok: true, convergence, report: convergence.report });
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Optimize loop failed' });
     }
   });
 
-  app.post('/api/review/pre-tapeout', async (req, res) => {
-    const {
-      project: proj = null,
-      customSkill = null,
-      includeLiveBoard = true,
-      sessionId,
-    } = req.body as {
-      project?: EdaProject | null;
-      customSkill?: CustomSkillProfile | null;
-      includeLiveBoard?: boolean;
-      sessionId?: string;
-    };
-    try {
-      let liveInspection: Awaited<ReturnType<typeof inspectLiveBoardState>> | null = null;
-      if (includeLiveBoard) {
-        try {
-          liveInspection = await inspectLiveBoardState(sessionId);
-        } catch {
-          liveInspection = null;
-        }
-      }
-      const report = runPreTapeoutCrossReview({
-        project: proj,
-        customSkill,
-        liveInspection: liveInspection && liveInspection.ok ? liveInspection : null,
-      });
-      res.json({ ok: true, report });
-    } catch (err) {
-      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Pre-tapeout review failed' });
-    }
-  });
-
-  // ---- Durable Async Job Queue & Verified Manufacture Export ----------------
-  app.get('/api/jobs', async (req, res) => {
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 30));
-    res.json({ ok: true, jobs: await listJobs(limit) });
-  });
-
-  app.get('/api/jobs/:id', async (req, res) => {
-    const job = await getJob(req.params.id);
-    if (!job) return res.status(404).json({ ok: false, error: 'Job not found' });
-    res.json({ ok: true, job });
-  });
-
-  app.post('/api/jobs/:id/cancel', async (req, res) => {
-    const outcome = await cancelJob(req.params.id);
-    if (!outcome.job) return res.status(404).json({ ok: false, error: outcome.reason || 'Job not found' });
-    res.status(outcome.ok ? 200 : 409).json(outcome);
-  });
-
-  app.post('/api/jobs/sync-project', (req, res) => {
-    const {
-      project: proj,
-      mode = 'new_board',
-      sessionId,
-      target,
-      autoConverge = false,
-      customSkill = null,
-    } = req.body as {
-      project?: EdaProject;
-      mode?: 'new_board' | 'current_sch' | 'current_pcb';
-      sessionId?: string;
-      target?: { schUuid?: string; pcbUuid?: string; boardName?: string };
-      autoConverge?: boolean;
-      customSkill?: CustomSkillProfile | null;
-    };
-    if (!proj || !proj.schematic || !proj.pcb) {
-      return res.status(400).json({ ok: false, error: 'project payload is required' });
-    }
-    const job = enqueueJob({
-      projectId: proj.id || 'default',
-      type: mode === 'current_sch' ? 'schematic' : 'pcb',
-      kind: 'sync_project',
-      label: `同步到嘉立创EDA (${mode}: ${proj.name || 'Board'})`,
-      inputRef: `${mode}:${proj.name || 'Board'}`,
-      runner: async ({ setProgress }) => {
-        const out = await executeSyncProjectJob({
-          proj,
-          mode,
-          sessionId,
-          target,
-          autoConverge,
-          customSkill,
-          onProgress: setProgress,
-        });
-        if (!out.ok) {
-          throw new Error(out.error?.message || 'sync-project failed');
-        }
-        return out;
-      },
-    });
-    res.status(202).json({ ok: true, job, pollUrl: `/api/jobs/${job.id}` });
-  });
-
-  app.post('/api/jobs/export-manufacture', (req, res) => {
-    const { types = ['bom', 'gerber', 'pnp'], sessionId, outputSubdir } = req.body as {
-      types?: ManufactureArtifactKind[];
-      sessionId?: string;
-      outputSubdir?: string;
-    };
-    const job = enqueueJob({
-      projectId: 'live',
-      type: 'manufacturing',
-      kind: 'export_manufacture',
-      label: `导出并校验制造文件 (${types.join('+')})`,
-      inputRef: types.join(','),
-      runner: async ({ setProgress }) => {
-        setProgress(25, 'invoking_manufacture_export', '调用嘉立创 EDA 只读导出接口');
-        const out = await runVerifiedManufactureExport({ types, sessionId, outputSubdir });
-        setProgress(85, 'verified_layers', `导出完成，校验状态=${out.ok}`);
-        return out;
-      },
-    });
-    res.status(202).json({ ok: true, job, pollUrl: `/api/jobs/${job.id}` });
-  });
-
-  app.post('/api/export/manufacture', async (req, res) => {
-    try {
-      const { types = ['bom', 'gerber', 'pnp'], sessionId, outputSubdir } = req.body as {
-        types?: ManufactureArtifactKind[];
-        sessionId?: string;
-        outputSubdir?: string;
-      };
-      const result = await runVerifiedManufactureExport({ types, sessionId, outputSubdir });
-      res.status(result.ok ? 200 : 500).json(result);
-    } catch (err) {
-      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Manufacture export failed' });
-    }
-  });
+  // ---- Pre-Tapeout Cross Review, Durable Async Job Queue & Verified Manufacture Export (extracted module) ----
+  registerJobsAndExportRoutes(app, { executeSyncProjectJob });
 
   app.post('/api/cli/doc', async (req, res) => {
     const { mode = 'search', className, methodName, search } = req.body as {
@@ -2431,38 +2720,114 @@ async function startServer() {
    * Live capture: real editor → EdaProject (powers the audit engine)
    * ---------------------------------------------------------------- */
 
+  // Only the latest server capture can feed the local CLI. Ignore client project data.
+  let reviewSource: EdaProject | undefined;
+  let reviewRunning = false;
+  registerCad(app, () => reviewSource);
+  registerLcscAndEnclosureRoutes(app, () => reviewSource);
+  registerWarehouseRoutes(app, { getPort: () => Number(process.env.PORT || 3102) });
+  registerPcbMlRoutes(app, () => reviewSource);
+  app.post('/api/live/agent-review', async (req, res) => {
+    const origin = req.get('Origin');
+    if (!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '') ||
+        !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.get('host') ?? '') ||
+        (origin && origin !== 'http://' + req.get('host')) || !req.is('application/json') ||
+        req.body?.approveCodex !== true) return res.status(403).json({error:'需要在本机确认使用 Codex'});
+    const source = reviewSource;
+    if (!source || req.body.pcbDocumentId !== source.capture?.pcbDocumentId || req.body.ranAt !== source.capture?.officialDrc?.ranAt)
+      return res.status(409).json({error:'工作台尚无对应的实机快照，请重新采集画布'});
+    if (reviewRunning) return res.status(409).json({error:'已有交叉复核正在执行'});
+    const controller = new AbortController();
+    res.on('close', () => controller.abort());
+    reviewRunning = true;
+    try {
+      const { reviewCapture } = await import('./server/liveReview.ts');
+      const reqRunId = typeof req.body?.runId === 'string' && req.body.runId.trim() ? req.body.runId.trim().slice(0, 80) : undefined;
+      const review = await reviewCapture(source, controller.signal, req.body.multi === true, undefined, reqRunId);
+      res.json({ ok: true, runId: review.runId, review });
+    } catch (e) {
+      res.status(502).json({error:e instanceof Error && /^(本机|未获得|检查结果|主审|模型未)/.test(e.message)
+        ? e.message : 'Codex 复核未完成，请检查 CLI、登录和网络。'});
+    } finally { reviewRunning = false; }
+  });
+
+  const captureInFlight = new Set<string>();
   app.post('/api/live/capture', async (req, res) => {
+    const tReq = Date.now();
     const {
       sessionId,
+      expectedDocument,
       projectName,
       rules,
     } = req.body as {
       sessionId?: string;
+      expectedDocument?: string;
       projectName?: string;
       rules?: { minTraceMm?: number; minSpaceMm?: number; minDrillMm?: number; layers?: 2 | 4 };
     };
+    let lockedSid = '';
     try {
-      const sid = sessionId || (await discoverSession()) || undefined;
-      const invoked = await invokeEditorScript(LCEDA_CAPTURE_SCRIPT, {
+      const listing = await listSessions();
+      const live = listing.sessions.filter(s => s.status === 'alive');
+      const sid = sessionId || (live.length === 1 ? live[0].sessionId : undefined);
+      if (!listing.ok || !sid || !live.some(s => s.sessionId === sid))
+        return res.status(409).json({ok:false,error:sessionId?'所选会话已离线，请刷新会话列表':live.length?'多个工程在线，请在底栏选择采集会话':'未找到在线会话'});
+      if (captureInFlight.has(sid)) {
+        return res.status(409).json({ ok: false, error: '该会话已有实时采集正在执行，请等待完成或重试' });
+      }
+      captureInFlight.add(sid);
+      lockedSid = sid;
+      const tInvoke = Date.now();
+      const scriptToRun = expectedDocument ? buildLiveCaptureScript(expectedDocument) : LCEDA_CAPTURE_SCRIPT;
+      const invoked = await invokeEditorScript(scriptToRun, {
         sessionId: sid,
         timeoutMs: 180_000,
         mutating: false,
       });
+      const editorInvokeMs = Date.now() - tInvoke;
       if (!invoked.ok) {
         return res.status(502).json({
           ok: false,
           error: invoked.error?.message ?? 'live capture failed',
           errorCode: invoked.error?.code,
           hint: invoked.hint,
+          timingsMs: { editorInvokeMs, totalServerMs: Date.now() - tReq },
         });
       }
       const raw = invoked.value as RawLiveCapture;
+      const tBuild = Date.now();
       const built = buildProjectFromCapture(raw, { projectName, rules });
+      const buildProjectMs = Date.now() - tBuild;
+      if (built.project.capture) built.project.capture.sessionId = sid;
+      if (expectedDocument && expectedDocument !== built.project.capture?.pcbDocumentId)
+        return res.status(409).json({ok:false,error:'当前板卡与快照不匹配，请切回原图页或重新采集'});
+      if (built.project.capture?.pcbDocumentId) reviewSource = built.project;
       const readiness = assessCaptureReadiness(built);
+      const tAudit = Date.now();
+      const liveAudit = runCoDesignAudit(built.project, null);
+      const liveAuditMs = Date.now() - tAudit;
+      const checkRun = createCheckRunRecord(built.project, {
+        ruleVersion: DATASET_RULE_VERSION,
+        verifierVersion: VERIFIER_VERSION,
+        localHardErrors: liveAudit.filter((f) => f.severity === 'error').length,
+        localWarnings: liveAudit.filter((f) => f.severity === 'warning').length,
+      });
+      const checkFreshness = evaluateCheckRunFreshness(checkRun, built.project, {
+        ruleVersion: DATASET_RULE_VERSION,
+        verifierVersion: VERIFIER_VERSION,
+      });
+      const timingsMs = {
+        ...(raw.timingsMs ?? {}),
+        editorInvokeMs,
+        buildProjectMs,
+        liveAuditMs,
+        totalServerMs: Date.now() - tReq,
+      };
+      if (built.project.capture) built.project.capture.timingsMs = timingsMs;
       res.json({
         ok: true,
         project: built.project,
-        diagnostics: { ...built.diagnostics, readiness },
+        diagnostics: { ...built.diagnostics, timingsMs, readiness, checkRun, checkFreshness },
         raw: {
           editorVersion: raw.editorVersion ?? null,
           capturedAt: raw.capturedAt,
@@ -2472,6 +2837,8 @@ async function startServer() {
       });
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'live capture crashed' });
+    } finally {
+      if (lockedSid) captureInFlight.delete(lockedSid);
     }
   });
 
@@ -2498,6 +2865,61 @@ async function startServer() {
     res.json({ ok: true, count: cards.length, cards });
   });
 
+  // ---- Native EasyEDA Pro PCB Constraints (Diff Pairs, Equal-Length Groups, Auto-Silkscreen, Teardrops) ----
+  app.post('/api/v1/tools/pcb-constraints', async (req, res) => {
+    try {
+      const {
+        kind,
+        action = 'list',
+        name,
+        positiveNet,
+        negativeNet,
+        nets,
+        color,
+        clearanceMil,
+        maxMoves,
+        dryRun = false,
+        sessionId,
+      } = (req.body ?? {}) as {
+        kind?: 'diff_pair' | 'equal_length' | 'auto_silkscreen' | 'teardrops' | 'four_layer_planes';
+        action?: 'list' | 'create' | 'delete';
+        name?: string;
+        positiveNet?: string;
+        negativeNet?: string;
+        nets?: string[];
+        color?: { r: number; g: number; b: number; alpha: number };
+        clearanceMil?: number;
+        maxMoves?: number;
+        dryRun?: boolean;
+        sessionId?: string;
+      };
+      if (!kind) return res.status(400).json({ ok: false, error: 'kind 必填 (diff_pair | equal_length | auto_silkscreen | teardrops | four_layer_planes)' });
+      let script = '';
+      let mutating = action !== 'list';
+      if (kind === 'diff_pair') script = LcedaScripts.manageDifferentialPair(action, { name, positiveNet, negativeNet });
+      else if (kind === 'equal_length') script = LcedaScripts.manageEqualLengthGroup(action, { name, nets, color });
+      else if (kind === 'auto_silkscreen') { script = LcedaScripts.autoArrangeSilkscreen({ clearanceMil, maxMoves }); mutating = true; }
+      else if (kind === 'teardrops') { script = LcedaScripts.addTeardrops(); mutating = true; }
+      else if (kind === 'four_layer_planes') { script = LcedaScripts.addFourLayerInnerPlanes(positiveNet || 'GND', negativeNet || '3V3'); mutating = true; }
+      else return res.status(400).json({ ok: false, error: `Unsupported kind: ${String(kind)}` });
+
+      if (dryRun) {
+        return res.json({ ok: true, dryRun: true, kind, action, script });
+      }
+      if (mutating && (kind !== 'auto_silkscreen' || req.body.approved !== true || !gateWrite('lceda','pcb.write.transactional_group').allowed))
+        return res.status(403).json({ok:false,error:'该操作尚无经确认的事务写入路径，仅可预览。'});
+      const sid = sessionId || (await discoverSession()) || undefined;
+      if (!sid) return res.status(503).json({ ok: false, error: '未检测到运行中的嘉立创 EDA 会话', scriptPreview: script });
+      const invoked = await invokeEditorScript(script, { sessionId: sid, timeoutMs: 60_000, mutating });
+      res.status(invoked.ok ? 200 : 502).json({ ok: invoked.ok, kind, action, result: invoked.value ?? null, error: invoked.error?.message });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'pcb-constraints failed' });
+    }
+  });
+
+  // ---- Self-Evolution .epro Learning, Converged Circuit Blocks & Reserved Extension Slots (extracted module) ----
+  registerLearningAndBlockRoutes(app, { loadOfficialCatalog });
+
   // Write-back: apply reviewer decisions to the live editor, then (optionally)
   // re-capture so the UI reflects what the editor now actually contains.
   app.post('/api/live/apply', async (req, res) => {
@@ -2513,13 +2935,50 @@ async function startServer() {
       // Transactional: the whole batch becomes one editor command group, so a
       // mid-way failure is rolled back by the editor instead of leaving the
       // board half-modified. This is the same path the engine uses.
-      const script = buildTransactionalEditScript(ops, 'LCEDA Copilot 画布写回');
-      const sid = sessionId || (await discoverSession()) || undefined;
-      const invoked = await invokeEditorScript(script, {
-        sessionId: sid,
-        timeoutMs: 180_000,
-        mutating: true,
-      });
+      const allowed = new Map([['setTrackWidth','pcb.write.track_width'],['createPour','pcb.write.pour_create'],['deletePours','pcb.write.pour_delete'],['rebuildPours','pcb.write.pour_rebuild']]);
+      if (ops.some(op => !allowed.has(op?.kind) || !gateWrite('lceda',allowed.get(op.kind)!).allowed))
+        return res.status(403).json({ok:false,error:'不支持该写入能力'});
+      if (!sessionId || !req.body.expectedDocument) {
+        return res.status(409).json({ ok: false, error: '缺少会话或 PCB 图页' });
+      }
+      // R16.1: Verify target session & project identity before serialized write; block protected read-only 51 project
+      const listing = await listSessions();
+      const targetSession = listing.sessions.find((s) => s.sessionId === sessionId && s.status === 'alive');
+      if (!listing.ok || !targetSession) {
+        return res.status(409).json({ ok: false, error: '目标会话不在线或已切换，拒绝执行实机写回' });
+      }
+      const sessionProjectHint = `${targetSession.title ?? ''} ${targetSession.path ?? ''}`.trim();
+      if (/(?:^|[\\/_\s-])51(?:_copy)?(?:\.epro)?(?:$|[\\/_\s-])/i.test(sessionProjectHint)) {
+        return res.status(403).json({ ok: false, error: '目标工程命中只读保护（51 基准工程），禁止实机写回' });
+      }
+      if (
+        typeof req.body.expectedProjectName === 'string' &&
+        req.body.expectedProjectName.trim() &&
+        sessionProjectHint &&
+        !sessionProjectHint.toLowerCase().includes(req.body.expectedProjectName.trim().toLowerCase())
+      ) {
+        return res.status(409).json({
+          ok: false,
+          error: `工程目标不匹配（期望 ${req.body.expectedProjectName.trim()}，实际 ${sessionProjectHint}），已拒绝写入`,
+        });
+      }
+      const writeLockKey = `live_write_${sessionId}_${String(req.body.expectedDocument)}`;
+      const lockRes = await acquireEngineLock(writeLockKey, 'http:/api/live/apply', 180_000, 'R16.1 serialized live write');
+      if (!lockRes.ok || !lockRes.token) {
+        return res.status(409).json({ ok: false, error: lockRes.error || '目标文档正在执行其他写入，请串行等待完成后重试' });
+      }
+      const script = pcbGuard(req.body.expectedDocument) + buildTransactionalEditScript(ops, 'LCEDA Copilot 画布写回');
+      const sid = sessionId;
+      let invoked: Awaited<ReturnType<typeof invokeEditorScript>>;
+      try {
+        invoked = await invokeEditorScript(script, {
+          sessionId: sid,
+          timeoutMs: 180_000,
+          mutating: true,
+        });
+      } finally {
+        await releaseEngineLock(writeLockKey, lockRes.token);
+      }
       if (!invoked.ok) {
         return res.status(502).json({
           ok: false,
@@ -2547,6 +3006,8 @@ async function startServer() {
           });
           if (re.ok) {
             const built = buildProjectFromCapture(re.value as RawLiveCapture);
+            if(built.project.capture?.pcbDocumentId!==req.body.expectedDocument)throw Error('图页已切换');
+            if(built.project.capture)built.project.capture.sessionId=sid;
             project = built.project;
             diagnostics = { ...built.diagnostics, readiness: assessCaptureReadiness(built) };
           }
@@ -2556,7 +3017,7 @@ async function startServer() {
       }
 
       res.json({
-        ok: result.failed.length === 0 && result.committed !== false,
+        ok: result.failed.length === 0 && result.committed === true && !result.rolledBack && result.applied.length === ops.length,
         applied: result.applied,
         failed: result.failed,
         // Transaction receipt: the caller can prove the batch was one undoable
@@ -2707,6 +3168,7 @@ async function startServer() {
       if (dryRun) {
         return res.json({ ok: !issues.some((i) => i.severity === 'error'), dryRun: true, ...base, script: generated.script });
       }
+      if (generated.mutates) return res.status(403).json({ok:false,error:'通用调用不执行写入，请使用带事务校验的专用操作。'});
       if (issues.some((i) => i.severity === 'error')) {
         return res.status(400).json({ ok: false, error: '参数校验未通过，未执行', ...base });
       }
@@ -2783,6 +3245,10 @@ async function startServer() {
     const { finding, project } = req.body as { finding?: AuditFinding; project?: EdaProject };
     if (!finding || !finding.code) return res.status(400).json({ ok: false, error: 'finding.code 必填' });
     const proposal = proposeRepairForFinding(finding, project);
+    if (proposal.intents.some(i => !['setTrackWidth','createPour','deletePour','rebuildPour'].includes(i.kind))) {
+      proposal.autoApplicable = false;
+      proposal.needsHumanDecision.push('适配器未提供对应事务写入，仅可人工复核');
+    }
     const plans = proposal.intents.map((intent) => {
       const p = planRepair(intent);
       return { title: p.title, risk: p.risk, undoable: p.undoable, steps: p.steps, guidance: p.guidance, intent };
@@ -2795,7 +3261,8 @@ async function startServer() {
     const { intent } = req.body as { intent?: RepairIntent };
     if (!intent || !intent.kind) return res.status(400).json({ ok: false, error: 'intent.kind 必填' });
     const plan = planRepair(intent);
-    res.json({ ok: Boolean(plan.script), plan });
+    const { script, ...summary } = plan;
+    res.json({ ok: Boolean(script), previewOnly: true, plan: summary });
   });
 
   app.post('/api/official/repair/apply', async (req, res) => {
@@ -2815,7 +3282,19 @@ async function startServer() {
 
     try {
       const sid = sessionId || (await discoverSession()) || undefined;
-      const invoked = await invokeEditorScript(plan.script, { sessionId: sid, timeoutMs: 240_000, mutating: true });
+      const net = intent.net || intent.nets?.[0];
+      const caps: Record<string,string> = {setTrackWidth:'pcb.write.track_width',createPour:'pcb.write.pour_create',deletePour:'pcb.write.pour_delete',rebuildPour:'pcb.write.pour_rebuild'};
+      if (!caps[intent.kind] || !gateWrite('lceda',caps[intent.kind]).allowed || intent.ids?.length || (intent.nets?.length ?? 0)>1)
+        return res.status(422).json({ok:false,error:'当前操作无法按指定范围事务执行，请人工处理。'});
+      let op: LiveEditOp;
+      if (intent.kind === 'setTrackWidth' && net && typeof intent.toWidthMm === 'number' && intent.toWidthMm > 0)
+        op = { kind:'setTrackWidth', net, toWidthMm:intent.toWidthMm, fromWidthMm:intent.fromWidthMm };
+      else if (intent.kind === 'createPour' && net && (intent.layer === 1 || intent.layer === 2))
+        op = { kind:'createPour',net,layer:intent.layer,insetMm:intent.insetMm,priority:intent.priority };
+      else if (intent.kind === 'deletePour' && net) op = {kind:'deletePours',net};
+      else if (intent.kind === 'rebuildPour') op = {kind:'rebuildPours'};
+      else return res.status(422).json({ok:false,error:'缺少目标网络、层或线宽，未执行'});
+      const invoked = await invokeEditorScript(buildTransactionalEditScript([op],plan.title), { sessionId: sid, timeoutMs: 240_000, mutating: true });
       if (!invoked.ok) {
         return res.status(502).json({
           ok: false,
@@ -2825,7 +3304,11 @@ async function startServer() {
           plan: { title: plan.title, risk: plan.risk, steps: plan.steps },
         });
       }
-      const report = invoked.value as Record<string, unknown>;
+      const result = invoked.value as LiveEditResult & {committed?:boolean;rolledBack?:boolean};
+      if (result?.committed !== true || result.rolledBack || result.failed?.length !== 0 || result.applied?.length !== 1)
+        return res.status(502).json({ok:false,error:result?.rolledBack ? '修改已回滚' : '未确认事务提交，请检查客户端'});
+      const detail = result.applied[0] as Record<string, unknown>;
+      const report = { ...detail, changed:detail.changed ?? detail.removed, committed:true, error:null };
 
       let project: unknown = undefined;
       let diagnostics: unknown = undefined;
@@ -2883,7 +3366,7 @@ async function startServer() {
         return res.status(400).json({ error: '请上传芯片 Datasheet PDF/图片，或粘贴技术手册关键文本。' });
       }
 
-      const cfg = resolveLlmConfig(llmConfig);
+      const cfg = resolveRoleLlmConfig(llmConfig, 'vision');
       const isPdf = Boolean(base64Data && (mimeType === 'application/pdf' || fileName?.toLowerCase().endsWith('.pdf')));
       const isImg = Boolean(base64Data && !isPdf);
       assertMultimodalCapability(cfg, {
@@ -3022,54 +3505,28 @@ async function startServer() {
         const vrefMatch = txt.match(/vref\s*[=:：]?\s*([0-9]+(?:\.[0-9]+)?)\s*v/i);
         const absMaxMatch = txt.match(/(?:abs(?:olute)?\s*max|最大耐压|极限电压|max\s*v(?:in|dd|cc))[^\d]{0,16}([0-9]+(?:\.[0-9]+)?)\s*v/i);
         const lcscMatch = txt.match(/\b(C[0-9]{4,8})\b/);
-        const partNumber = partMatch?.[1] || fileName?.replace(/\.\w+$/, '') || 'CUSTOM_IC';
+        const partNumber = partMatch?.[1];
+        if (!partNumber) return res.status(422).json({error:'未从手册文本识别器件型号，请补充型号与原文。'});
         const vrefVolts = vrefMatch ? Number(vrefMatch[1]) : undefined;
         const absMaxV = absMaxMatch ? Number(absMaxMatch[1]) : undefined;
         const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const pinRules = ['EN', 'NRST', 'FB', 'SW', 'V3', 'BOOT', 'BST', 'SDA', 'SCL']
-          .filter((pin) => new RegExp(`\\b${pin}\\b`, 'i').test(txt))
-          .map((pin, idx) => {
-            const line = lines.find((l) => new RegExp(`\\b${pin}\\b`, 'i').test(l)) || `请核对 ${pin} 引脚外围电路`;
-            return {
-              pinNumber: String(idx + 1),
-              pinName: pin,
-              direction: pin === 'SW' ? 'OUTPUT' : 'INPUT',
-              voltageRange: absMaxV ? `<= ${absMaxV}V` : '见手册',
-              requirement: line.slice(0, 120),
-              critical: true,
-            };
-          });
+        // Unstructured text cannot establish package pin numbers, direction or limits.
         const fallbackSpec: DatasheetSpec = {
           id: `ds-local-${Date.now()}`,
           partNumber,
-          manufacturer: '本地规则提取（未配置 GEMINI_API_KEY）',
+          manufacturer: '',
           lcscPart: lcscMatch?.[1],
-          package: txt.match(/\b(SOT-23-6|SOT-223|SOP-16|SOIC-8|QFN-\d+|LQFP-\d+|DFN-\d+)\b/i)?.[1] || 'SMD',
+          package: txt.match(/\b(SOT-23-6|SOT-223|SOP-16|SOIC-8|QFN-\d+|LQFP-\d+|DFN-\d+)\b/i)?.[1] || '',
           summary: lines.slice(0, 2).join(' ').slice(0, 180),
           vrefVolts,
           absMaxRatings: absMaxV
             ? [{ parameter: 'Supply / Input Max Voltage', max: String(absMaxV), unit: 'V' }]
             : [],
           recommendedOp: [],
-          pinRules,
+          pinRules: [],
           referenceCircuitNotes: lines.filter((l) => /分压|电容|电阻|上拉|下拉|vref|buck|ldo/i.test(l)).slice(0, 5),
           pcbLayoutGuidelines: lines.filter((l) => /layout|环路|铺铜|净空|去耦|退耦|接地/i.test(l)).slice(0, 5),
-          constraints: absMaxV
-            ? [
-                {
-                  id: `dsc-local-${Date.now()}`,
-                  type: 'electrical',
-                  targetPart: partNumber,
-                  targetPinOrNet: 'VDD',
-                  assertion: `供电电压不得超过 ${absMaxV}V`,
-                  severity: 'error',
-                  consumer: 'ERC',
-                  executable: true,
-                  source: `${partNumber} 本地提取`,
-                  absMaxVolts: absMaxV,
-                },
-              ]
-            : [],
+          constraints: [],
         };
         return res.json({ datasheet: fallbackSpec, degradedMode: true });
       }
@@ -3139,7 +3596,7 @@ async function startServer() {
           }
         : null;
 
-      const cfg = resolveLlmConfig((req.body as { llmConfig?: Partial<LlmClientConfig> | null }).llmConfig);
+      const cfg = resolveRoleLlmConfig((req.body as { llmConfig?: Partial<LlmClientConfig> | null }).llmConfig, 'planner');
       const parsed = await generateStructuredJson<{
         compiledName: string;
         referenceTopologySummary: string;
@@ -3236,9 +3693,11 @@ async function startServer() {
     history: Array<{ role: 'user' | 'assistant'; content: string }> = [],
     customSkill: CustomSkillProfile | null = null,
     baseSnapshotId?: string,
-    llmConfig?: Partial<LlmClientConfig> | null
+    llmConfig?: Partial<LlmClientConfig> | null,
+    workflowMode: WorkflowMode = 'full_stack'
   ) {
-    const cfg = resolveLlmConfig(llmConfig);
+    const cfg = resolveRoleLlmConfig(llmConfig, 'executor');
+    const plannerCfg = resolveRoleLlmConfig(llmConfig, 'planner');
     let workingProject: EdaProject | null = project;
     const toolTraces: AgentToolTrace[] = [];
     const collectedPatches: DesignPatchAction[] = [];
@@ -3247,6 +3706,8 @@ async function startServer() {
     const collectedPlan: { current: DesignPlanAction | null } = { current: null };
     const collectedOpt: { current: LiveOptimizationReport | null } = { current: null };
     const collectedPreTapeout: { current: PreTapeoutReviewReport | null } = { current: null };
+    const collectedManualGuide: { current: ManualRoutingGuide | null } = { current: null };
+    const workflowModeBlock = formatWorkflowModePromptBlock(workflowMode);
 
     const activeSkillBlock = customSkill
       ? `\n\n【用户已激活专属定制硬件 Skill：${customSkill.name}】
@@ -3267,14 +3728,16 @@ ${customSkill.customRules
       project,
       maxItems: 4,
     });
+    const distilledSubcircuitBlock = formatDistilledSubcircuitHint(prompt);
+    const learnedPatternsBlock = await buildLearnedPatternsPromptBlock().catch(() => '');
 
     const systemInstruction = `你是「嘉立创EDA专业版 (EasyEDA Pro) AI 协同设计与审查智能体」，融合了以下五大技能与官方规范体系：
 严禁 AI 调用嘉立创 EDA 内置自动布线，包括同步、优化和脚本。普通板使用工作台本地路由；同步按真实焊盘计算，复读后报告飞线与 DRC。
 1. datasheet_reader_skill：结合器件手册绝对最大额定值、Vref、引脚上下拉/RC复位约束与推荐电路进行分析；
 2. eda-ai-review：执行原理图 ERC、原理图与 PCB 一致性、高速信号/电源热环路/天线净空区、以及嘉立创 JLCPCB DFM 检查；
 3. easyeda-api-skill & easyeda-cli-skill 官方 CLI (https://prodocs.lceda.cn/cn/api/guide/cli.html): 生成可直接通过 \`lceda-pro invoke --session <id> --code "..."\`（长脚本自动改 \`--code-file\`）在本地客户端执行的 \`eda.*\` 脚本（勿编造不存在的 API）；遵守渐进查询（\`doc api --search\` → \`--class-name\` → \`--method-name\`，勿整表倾倒且 \`--search\` 不与 \`--class-name\` 混用）、Source API 版本门限（\`v4.1.83+\` 原理图 Source 写入、\`v4.1.106+\` \`waitForPersistReady\` 管落盘、\`v4.1.118+\` \`waitForAllDocsConsistent\` 管画布/DRC/网表，\`PCB_Source*\` 仍为 alpha 须保留 \`PCB_Primitive*\` 回退）、文件写入仅限 \`SYS_FileSystem.getProjectsPaths()\` 且 \`saveFileToFileSystem\` 无第 4 个 \`force\` 参数、严禁混用国内版 \`lceda-pro\` 与国际版 \`easyeda-pro\` 会话；
-4. easyeda-agent：既可以作为独立硬件协同智能体分析/审查现有设计，也可以先调用 \`analyze_circuit_topology\` 读取现有原理图电源轨/总线/MCU空闲引脚，再通过 \`apply_circuit_block\`（预验证标准子电路）或 \`draw_schematic_and_pcb\` 工具进行参考原理图的增量电路设计与自动回读校验；
-5. 嘉立创官方 Wiki 全套硬件工程规范 (https://wiki.lceda.cn/zh-hans/design-production/)：在回答问题、设计电路、审查布局走线与报错纠错时，主动引用并严格执行嘉立创官方布局六步法、14 大模块指标、走线十大错误避坑、MLCC 偏压降额、防立碑/盘中孔 DFM 与 error-01~08 实测处方。${activeSkillBlock}${wikiGuidanceBlock}
+4. easyeda-agent：既可以作为独立硬件协同智能体分析/审查现有设计，也可以先调用 \`analyze_circuit_topology\` 读取现有原理图电源轨/总线/MCU空闲引脚，再通过 \`apply_circuit_block\`（内置标准子电路）或 \`draw_schematic_and_pcb\` 工具进行参考原理图的增量电路设计与自动回读校验；
+5. 嘉立创官方 Wiki 全套硬件工程规范 (https://wiki.lceda.cn/zh-hans/design-production/)：在回答问题、设计电路、审查布局走线与报错纠错时，主动引用并严格执行嘉立创官方布局六步法、14 大模块指标、走线十大错误避坑、MLCC 偏压降额、防立碑/盘中孔 DFM 与 error-01~08 实测处方。${activeSkillBlock}${wikiGuidanceBlock}${distilledSubcircuitBlock}${learnedPatternsBlock}${workflowModeBlock}
 
 重要准则：
 - **四要素动态需求梳理与 Plan-First 铁律（融合 \`pcb-prompt-helper\` 工程流程）**：
@@ -3290,14 +3753,14 @@ ${customSkill.customRules
 - 分析/审查现有工程或结合原理图设计新电路时，必须先调用工具（analyze_circuit_topology、inspect_schematic_summary、inspect_pcb_layout、query_datasheet_rules、run_erc_drc_dfm_audit、calculate_circuit_params）获取真实数据后再下结论，并明确标注验证边界（如规则审查不替代 SPICE 瞬态/热/EMC 仿真）。
 - 当已经进入整板绘制阶段（确认计划后）要生成完整多模块板卡时，**优先一次性整理完整的 \`components\` 与网络后调用一次 \`draw_schematic_and_pcb\`**，由底层统一布局布线引擎在单块整板上完成模块化摆件、双层 A* 避障走线与底层 GND 铺铜，切忌拆成 4～5 次独立的 \`apply_circuit_block\`；只有向**已有元件工程**追加单个局部电路模块时，再优先调用 \`list_circuit_blocks\` 与 \`apply_circuit_block\`。
 - **MCU 最小系统板（如 Type-C + STM32F103C8T6 + CH340C）完整规范**：
-  - 电源与供电：\`J1\` Type-C 16P（\`C2765186\`，贴左板边开口朝左外露，\`CC1/CC2\` 各接 5.1kΩ \`C25879\` 下拉到 \`GND\`，金属外壳脚接 \`GND\`）→ \`U3\` AMS1117-3.3（\`C6186\`）输出 \`3V3\`，输入/输出配 \`10uF\`(\`C15849\`) + \`100nF\`(\`C14663\`)。
+  - 电源与供电：\`J1\` Type-C 16P（\`C2765186\`，贴左板边开口朝左外露，\`CC1/CC2\` 各接 5.1kΩ \`C23186\` 下拉到 \`GND\`，金属外壳脚接 \`GND\`）→ \`U3\` AMS1117-3.3（\`C6186\`）输出 \`3V3\`，输入/输出配 \`10uF\`(\`C19702\`) + \`100nF\`(\`C14663\`)。
   - 主控与高速时钟/复位：\`U1\` STM32F103C8T6（\`C8734\`，LQFP-48）：\`PD0-OSC_IN\` 与 \`PD1-OSC_OUT\` 接 8MHz 晶振 \`Y1\`（\`C115962\`）及 2 颗 22pF（\`C1653\`）（**严禁接 \`PC14/PC15\`**）；\`NRST\` 接 10kΩ 上拉 + 100nF + 轻触按键 \`SW1\`（\`C318884\`）；\`BOOT0\` 接 10kΩ 下拉到 \`GND\`；所有 \`VDD/VDDA\` 接 \`3V3\` 并配退耦电容、所有 \`VSS/VSSA\` 接 \`GND\`。
   - 串口与调试：\`U2\` CH340C（\`C84681\`）：\`UD+\`→\`USB_DP\`、\`UD-\`→\`USB_DM\`、\`TXD\`→\`PA10\`(\`USART1_RX\`)、\`RXD\`→\`PA9\`(\`USART1_TX\`)、\`V3\` 接 \`3V3\`+100nF；\`J2\` SWD 调试 1x4P 排针（\`C5116483\`，\`3V3 / SWDIO / SWCLK / GND\`，贴右板边）。
   - **GPIO 引出排针（最小系统板必备）**：必须配置 **2 组 2.54mm GPIO 引出排针**（\`J4\`/\`J5\` 各 1x16P \`C5360903\` 或 1x20P \`C5156618\`，对称置于 PCB 上下长边，完整引出 PA0~PA15、PB0~PB15、PC13、NRST、3V3、VBUS_5V、GND），每个引脚使用规范网络名（切勿把外壳焊盘脚标成信号）。
 - 若当前已有 0 器件的空白工程，无需再调用 \`inspect_schematic_summary\` / \`analyze_circuit_topology\` 浪费轮次；若需搜多颗陌生器件，请在**同一轮并行调用** \`search_lcsc_device\`。
 - 调用 \`draw_schematic_and_pcb\` 时（无需手算坐标，schX/schY/pcbX/pcbY/schematicWires/pcbTracks 可省略，全部由底层确定性引擎自动无碰撞布局布线），务必做到：
   1. **严禁编造立创编号**：需要未知器件编号、封装或引脚定义时，先调用 \`search_lcsc_device\` 实时检索嘉立创库；已验证基础库编号可直接使用：
-     - 通用被动/LED：\`C84256\`（0805 红色 LED）、\`C2286\`（0603 红色 LED）、\`C17557\`（0805 220Ω）、\`C17513\`（0805 1kΩ）、\`C17414\`（0805 10kΩ）、\`C25879\`（0603 5.1kΩ）、\`C1644\`（0603 16pF）、\`C1653\`（0603 22pF）、\`C14663\`（0603 100nF）、\`C49678\`（0805 100nF）、\`C15849\`（0805 10uF）
+     - 通用被动/LED：\`C84256\`（0805 红色 LED）、\`C2286\`（0603 红色 LED）、\`C17557\`（0805 220Ω）、\`C17513\`（0805 1kΩ）、\`C17414\`（0805 10kΩ）、\`C23186\`（0603 5.1kΩ）、\`C1644\`（0603 16pF）、\`C1653\`（0603 22pF）、\`C14663\`（0603 100nF）、\`C49678\`（0805 100nF）、\`C15849\`（0603 1uF）、\`C19702\`（0603 10uF）
      - 常用芯片/接口/排针：\`C8734\`（STM32F103C8T6, LQFP-48）、\`C84681\` / \`C14267\`（CH340C, SOP-16）、\`C6186\`（AMS1117-3.3, SOT-223）、\`C2765186\`（TYPE-C-16P, USB-TYPE-C-16P）、\`C115962\`（8MHz 贴片晶振, SMD-3225）、\`C318884\`（贴片轻触复位按键）、\`C5156618\`（1x20P 2.54mm 排针）、\`C5360903\`（1x16P 2.54mm 排针）、\`C5116483\`（1x4P 2.54mm 排针）、\`C5116482\`（1x3P 2.54mm 排针）
      - NFC 芯片：\`C5221719\`（ST25DV04K TSSOP-8）、\`C3304276\`（ST25DV04K SO-8）、\`C2654859\`（NT3H2111 SO-8）
   2. **NFC 卡片与裸片焊盘专项规范**：若用户指定心形/圆形/圆角板框，设置 \`boardShape: "heart"\` 等；若指定圆角矩形多圈线圈（或异形板内高 Q 线圈），设置 \`includeNfcCoil: true, coilShape: "rounded_rect", coilTurns: 5, includeGndPour: false\`；若用户明确要求**不用实体 NFC 芯片、仅用两个裸片焊盘（如长 5mm、宽 2.2mm、间距 6mm 的长圆形焊盘）**，切勿在 \`components\` 中添加实体 \`U1\` 芯片，直接填入 \`customPads\`（两颗 \`OVAL\` 焊盘接 \`ANT1\`/\`ANT2\`），并将多颗 LED 反并联跨接 \`ANT1\`/\`ANT2\`（避免串联压降过高点不亮）。
@@ -3305,11 +3768,17 @@ ${customSkill.customRules
 
     const finalText = await runUnifiedToolLoop({
       cfg,
+      plannerCfg,
+      fallbackThreshold: llmConfig?.roleRouting?.fallbackAfterConsecutiveFailures ?? 2,
       systemInstruction,
       prompt,
       history,
       tools: EDA_TOOLS,
       executeTool: async (toolName, toolArgs) => {
+        const guard = checkToolCallGuardrail(toolName, toolArgs as Record<string, unknown>);
+        if (!guard.allowed) {
+          return { ok: false, blockedByGuardrail: true, error: guard.reason };
+        }
         const beforeCount = collectedDrawings.length;
         const result = await executeLocalEdaTool(
           toolName,
@@ -3323,19 +3792,29 @@ ${customSkill.customRules
           prompt,
           collectedPlan,
           collectedOpt,
-          collectedPreTapeout
+          collectedPreTapeout,
+          workflowMode,
+          collectedManualGuide
         );
         for (let i = beforeCount; i < collectedDrawings.length; i++) {
           workingProject = applyDesignDrawing(workingProject, collectedDrawings[i]).project;
+          if (workflowMode === 'sch_and_layout_human_route' && collectedDrawings[i].stage === 'placement' && workingProject) {
+            const guide = buildManualRoutingGuide(workingProject);
+            collectedDrawings[i].manualRoutingGuide = guide;
+            collectedManualGuide.current = guide;
+          }
         }
         return result;
       },
       onTrace: (toolName, toolArgs, result, durationMs, round) => {
+        const data = result as { errors?: number; readBackAudit?: { errors?: number } };
+        const errors = data?.readBackAudit?.errors ?? data?.errors;
         const s = JSON.stringify(result);
         toolTraces.push({
           id: `trace-${round}-${toolName}-${Math.random().toString(36).slice(2, 6)}`,
           toolName,
           args: toolArgs,
+          ...(Number.isSafeInteger(errors) && errors! >= 0 ? { auditErrors: errors } : {}),
           resultSummary: s.slice(0, 180) + (s.length > 180 ? '...' : ''),
           durationMs,
         });
@@ -3361,15 +3840,31 @@ ${customSkill.customRules
       confidence: project && (project.datasheets.length > 0 || customSkill) ? 'high' : 'medium',
     };
 
+    const milestoneReport = evaluateTurnMilestones({
+      prompt,
+      replyText: finalText,
+      toolTraces,
+      drawings: collectedDrawings,
+      hasPlan: Boolean(collectedPlan.current),
+      project: workingProject,
+    });
+    const guardedReply = milestoneReport.correctiveNotice
+      ? `${finalText}${milestoneReport.correctiveNotice}`
+      : finalText;
+
     return {
-      reply: finalText,
+      reply: guardedReply,
+      ...(collectedDrawings.length && workingProject ? { updatedProject: workingProject } : {}),
       toolTraces,
       designIntent,
+      milestoneReport,
       proposedPatches: collectedPatches,
       proposedDrawings: collectedDrawings,
       proposedPlan: collectedPlan.current,
       optimizationReport: collectedOpt.current,
       preTapeoutReport: collectedPreTapeout.current,
+      manualRoutingGuide: collectedManualGuide.current,
+      workflowMode,
       cliCommands: collectedCli,
       verificationScope: 'rule_based_only' as const,
       degradedMode: false,
@@ -3509,25 +4004,36 @@ ${customSkill.customRules
 
   // 2. Autonomous Schematic + PCB + Datasheet Function-Calling Agent Endpoint (UI)
   app.post('/api/agent/run', async (req, res) => {
-    const { prompt, project = null, history = [], customSkill = null, baseSnapshotId, llmConfig = null } = req.body as {
+    const {
+      prompt,
+      project = null,
+      history = [],
+      customSkill = null,
+      baseSnapshotId,
+      llmConfig = null,
+      workflowMode: rawWorkflowMode,
+    } = req.body as {
       prompt?: string;
       project?: EdaProject | null;
       history?: Array<{ role: 'user' | 'assistant'; content: string }>;
       customSkill?: CustomSkillProfile | null;
       baseSnapshotId?: string;
       llmConfig?: Partial<LlmClientConfig> | null;
+      workflowMode?: WorkflowMode;
     };
+    const workflowMode = normalizeWorkflowMode(rawWorkflowMode);
 
     if (!prompt?.trim()) {
       return res.status(400).json({ error: '缺少用户指令。' });
     }
 
     try {
-      const out = await runAgentOrchestration(prompt, project, history, customSkill, baseSnapshotId, llmConfig);
+      const out = await inEditorPreview(() => runAgentOrchestration(prompt, project, history, customSkill, baseSnapshotId, llmConfig, workflowMode));
       res.json(out);
     } catch (err) {
       // Deterministic Graceful Degradation when LLM provider is unavailable
       const errMsg = err instanceof Error ? err.message : '大模型服务暂不可用';
+      const fallbackStart = Date.now();
       const lowerPrompt = prompt.toLowerCase();
       const blockMatchMap: Array<{ id: string; re: RegExp }> = [
         { id: 'usb_typec_5v', re: /type-?c|usb-?c|cc1|cc2/i },
@@ -3541,7 +4047,7 @@ ${customSkill.customRules
       const matchedBlock = blockMatchMap.find((b) => b.re.test(lowerPrompt));
       const wantsDraw = /绘制|设计|生成|添加|追加|新建|模块|电路/.test(prompt);
 
-      if (matchedBlock && wantsDraw) {
+      if (matchedBlock && wantsDraw && workflowMode === 'full_stack') {
         const { drawing, summary } = instantiateCircuitBlock({
           blockId: matchedBlock.id,
           project,
@@ -3551,14 +4057,15 @@ ${customSkill.customRules
         const { project: previewProj } = applyDesignDrawing(project, drawing);
         const previewAudit = runCoDesignAuditWithReport(previewProj, baseSnapshotId, customSkill);
         return res.json({
-          reply: `当前未启用大模型（${errMsg}），已自动匹配本地预验证子电路引擎生成「${summary.name}」：\n- 器件：${summary.keyParts.map((p) => `${p.part} (${p.lcscPart})`).join('、')}\n- 回读自检：${previewAudit.findings.filter((f) => f.severity === 'error').length} 项错误、${previewAudit.findings.filter((f) => f.severity === 'warning').length} 项警告（布局评分 ${previewAudit.geometryMetrics.layoutScore}/100）\n- 点击下方「渲染到画布」即可写入当前工作区。`,
+          reply: `当前未启用大模型（${errMsg}），已自动匹配本地内置子电路引擎生成「${summary.name}」：\n- 器件：${summary.keyParts.map((p) => `${p.part} (${p.lcscPart})`).join('、')}\n- 本地草稿检查：${previewAudit.findings.filter((f) => f.severity === 'error').length} 项错误、${previewAudit.findings.filter((f) => f.severity === 'warning').length} 项警告（布局评分 ${previewAudit.geometryMetrics.layoutScore}/100）\n- 点击下方「渲染到画布」即可写入当前工作区。`,
           toolTraces: [
             {
               id: `local-blk-${Date.now()}`,
               toolName: 'apply_circuit_block (offline)',
               args: { blockId: matchedBlock.id },
               resultSummary: `${summary.name} · ${(drawing.schematicComponents ?? []).length} 器件`,
-              durationMs: 2,
+              durationMs: Date.now() - fallbackStart,
+              auditErrors: previewAudit.findings.filter(f => f.severity === 'error').length,
             },
           ],
           proposedPatches: [],
@@ -3588,7 +4095,8 @@ ${customSkill.customRules
               toolName: 'analyze_circuit_topology + run_erc_drc_dfm_audit (offline)',
               args: {},
               resultSummary: `${bundle.findings.length} findings, score=${bundle.geometryMetrics.layoutScore}`,
-              durationMs: 3,
+              durationMs: Date.now() - fallbackStart,
+              auditErrors: bundle.findings.filter(f => f.severity === 'error').length,
             },
           ],
           proposedPatches: bundle.findings.map((f) => f.patchAction).filter(Boolean),
@@ -3602,7 +4110,7 @@ ${customSkill.customRules
         });
       }
       return res.json({
-        reply: `当前未配置 GEMINI_API_KEY（${errMsg}）。你仍可零密钥使用：\n1. 直接点击「本地预验证电路模块」一键生成 Type-C / AMS1117-3.3 / TPS54302 Buck / CH340C / SHT30 / ESP32-S3 / WS2812B；\n2. 采集桌面端嘉立创 EDA 工程后执行 36 条确定性审查、画布高亮定位与安全写回；\n3. 在 .env 填入 GEMINI_API_KEY 开启自由对话与 PDF 芯片手册多模态解析。`,
+        reply: `当前未配置 GEMINI_API_KEY（${errMsg}）。你仍可零密钥使用：\n1. 直接点击「本地内置电路模块」一键生成 Type-C / AMS1117-3.3 / TPS54302 Buck / CH340C / SHT30 / ESP32-S3 / WS2812B；\n2. 采集桌面端嘉立创 EDA 工程后执行 本地规则审查、画布高亮定位与安全写回；\n3. 在 .env 填入 GEMINI_API_KEY 开启自由对话与 PDF 芯片手册多模态解析。`,
         toolTraces: [],
         proposedPatches: [],
         proposedDrawings: [],
@@ -3622,7 +4130,7 @@ ${customSkill.customRules
       name: 'lceda-codesign-subagent',
       version: '3.0.0',
       description:
-        'Industrial EDA Co-Design & Review Sub-Agent for EasyEDA Pro / 嘉立创EDA专业版 (Official CLI control + Live Capture + Datasheet Constraints + Schematic Topology + Verified Circuit Blocks + Custom Skill Compiler + ERC/DRC/SI/DFM).',
+        'Industrial EDA Co-Design & Review Sub-Agent for EasyEDA Pro / 嘉立创EDA专业版 (Official CLI control + Live Capture + Datasheet Constraints + Schematic Topology + Local Circuit Templates + Custom Skill Compiler + ERC/DRC/SI/DFM).',
       invocationModes: ['standalone_external_llm', 'http_subagent_api', 'stdio_mcp_server'],
       modelAdapter: {
         activeProvider: 'google-genai',
@@ -3648,14 +4156,19 @@ ${customSkill.customRules
         componentCompare: 'POST /api/v1/tools/component-compare (two independent model readings over selected-component evidence; evidence citations are filtered)',
         topologyAnalyze: 'POST /api/v1/tools/topology (returns powerRails, buses, mcuPinMap, nextDesignators, freeSlot)',
         listCircuitBlocks: 'GET /api/v1/circuit-blocks',
-        applyCircuitBlock: 'POST /api/v1/tools/apply-block (instantiates verified subcircuit + read-back audit)',
+        applyCircuitBlock: 'POST /api/v1/tools/apply-block (instantiates local catalog + read-back audit)',
         stagedDesign: 'POST /api/v1/tools/staged-design (schematic -> placement -> routing -> full deterministic pipeline + part verification)',
+        schematicPreview: 'POST /api/v1/tools/schematic-preview (exports HD PNG of live schematic + ERC + primitive stats for Visual QA)',
         preTapeoutCrossReview: 'POST /api/review/pre-tapeout (3-angle independent pre-tapeout review + 5-8 item human sign-off checklist)',
-        searchLcsc: 'POST /api/v1/tools/search-lcsc (live eda.lib_Device search + verified LCSC stock catalog)',
+        searchLcsc: 'POST /api/v1/tools/search-lcsc (live eda.lib_Device search + local catalog)',
         datasheetParse: 'POST /api/datasheet/parse (returns structured specs + executable DesignConstraint[])',
         ruleCatalog: 'GET /api/v1/rules',
         wikiSkillPacks: 'GET /api/v1/wiki-skills (6 official JLCEDA Wiki skill profiles)',
         wikiGuidanceSearch: 'POST /api/v1/wiki-guidance (contextual JLCEDA Wiki rules & error-fix retrieval)',
+        learnEpro: 'POST /api/v1/learn/epro (preview native .epro/.eprj3 learning before explicit activation)',
+        learnLibrary: 'GET /api/v1/learn/library (read learned .epro corpus + evolved design priors + golden LCSC parts)',
+        learnSyncSkill: 'POST /api/v1/learn/sync-skill (regenerate references/lceda-learned-patterns.md for Skill bundles)',
+        reservedExtensions: 'GET /api/v1/extensions & POST /api/v1/extensions/import (converged periodic import slots)',
         liveReadiness: 'GET /api/v1/live-readiness (session + capture coverage gate)',
         cliCapabilities: 'GET /api/cli/capabilities',
         cliDetect: 'GET /api/cli/detect (official cross-platform easyeda-cli detector + Source API version gates)',
@@ -3692,6 +4205,7 @@ ${customSkill.customRules
       disclaimer: bundle.disclaimer,
       coverageSummary: bundle.coverageSummary,
       geometryMetrics: bundle.geometryMetrics,
+      examRubric: bundle.examRubric,
       summary: {
         total: bundle.findings.length,
         errors: bundle.findings.filter((f) => f.severity === 'error').length,
@@ -3709,9 +4223,74 @@ ${customSkill.customRules
     res.json({ ok: true, topology: analyzeCircuitTopology(project) });
   });
 
-  app.get('/api/v1/circuit-blocks', (_req, res) => {
-    res.json({ ok: true, blocks: listCircuitBlocks() });
+  /**
+   * High-resolution Schematic Visual QA Preview exporter:
+   * Captures the live active (or first) EasyEDA Pro schematic page via `eda.sch_ManufactureData.getPngFile`,
+   * writes the PNG to `data/previews/schematic-*.png` (or caller's `savePath`), and returns
+   * ERC + geometry stats + checklist so external agents NEVER stop blindly at `erc: true`.
+   */
+  app.post('/api/v1/tools/schematic-preview', async (req, res) => {
+    try {
+      const { widthPx = 2400, sessionId, savePath, includeBase64 = false } = (req.body || {}) as {
+        widthPx?: number;
+        sessionId?: string;
+        savePath?: string;
+        includeBase64?: boolean;
+      };
+      const scriptSrc = LcedaScripts.exportSchematicPreview(widthPx);
+      const exec = await invokeEditorScript(scriptSrc, { sessionId, mutating: false, timeoutMs: 45_000 });
+      if (!exec.ok || !exec.value) {
+        return res.status(502).json({
+          ok: false,
+          error: exec.error || 'Failed to export schematic PNG preview from EasyEDA Pro.',
+        });
+      }
+      const val = exec.value as {
+        ok?: boolean;
+        pageName?: string;
+        widthPx?: number;
+        byteLength?: number;
+        componentCount?: number;
+        wireCount?: number;
+        boxCount?: number;
+        ercPassed?: boolean | null;
+        ercIssueCount?: number | null;
+        pngBase64?: string | null;
+      };
+      let savedPath: string | null = null;
+      if (val.pngBase64) {
+        const defaultDir = path.resolve(process.cwd(), 'data', 'previews');
+        const target = savePath ? path.resolve(savePath) : path.join(defaultDir, `schematic-${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, Buffer.from(val.pngBase64, 'base64'));
+        savedPath = target;
+      }
+      res.json({
+        ok: Boolean(val.ok && savedPath),
+        pageName: val.pageName || 'P1',
+        widthPx: val.widthPx || widthPx,
+        byteLength: val.byteLength || 0,
+        savedPath,
+        componentCount: val.componentCount ?? 0,
+        wireCount: val.wireCount ?? 0,
+        boxCount: val.boxCount ?? 0,
+        ercPassed: val.ercPassed ?? null,
+        ercIssueCount: val.ercIssueCount ?? null,
+        visualQaChecklist: [
+          'Check every Bento-Grid blue frame: zero symbols/text/GND flags crossing borders or titles',
+          'Check pin columns (LDO/IC/connectors): zero vertical wires slicing through unrelated pins',
+          'Check GND flags: 100% upright (rot=0), zero sideways collisions',
+          'Check passive labels: clean short values (10k/100nF), zero raw 12+ char MPN overlap',
+          'Check intra-module wiring: real power/decap/LED/divider/bus wiring, not stub soup',
+        ],
+        ...(includeBase64 && val.pngBase64 ? { pngBase64: val.pngBase64 } : {}),
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
   });
+
+  // /api/v1/circuit-blocks is registered via registerLearningAndBlockRoutes (merges built-in + learned .epro blocks)
 
   app.post('/api/v1/tools/search-lcsc', async (req, res) => {
     try {
@@ -3751,6 +4330,10 @@ ${customSkill.customRules
         preserveFootprints,
         customSkill = null,
         mode,
+        workflowMode: rawWorkflowMode,
+        runId,
+        targetNets,
+        mlOverrideMode,
       } = req.body as {
         project?: EdaProject | null;
         components?: SchematicComponent[];
@@ -3769,16 +4352,36 @@ ${customSkill.customRules
         preserveFootprints?: EdaProject['pcb']['footprints'];
         customSkill?: CustomSkillProfile | null;
         mode?: 'new_project' | 'append';
+        workflowMode?: WorkflowMode;
+        runId?: string;
+        targetNets?: string[];
+        mlOverrideMode?: MlRuntimeMode;
       };
 
+      const workflowMode = normalizeWorkflowMode(rawWorkflowMode);
       const seedComponents = Array.isArray(components) && components.length
         ? components
         : project?.schematic?.components ?? [];
       if (!seedComponents.length) {
         return res.status(400).json({ ok: false, error: 'Missing components[] or project.schematic.components.' });
       }
+      if (!['schematic','placement','routing','full'].includes(stage)) return res.status(400).json({ok:false,error:'绘制阶段无效'});
       const validStage =
         stage === 'schematic' || stage === 'placement' || stage === 'routing' || stage === 'full' ? stage : 'full';
+      const stageGuard = assertStageAllowed(workflowMode, validStage);
+      if (!stageGuard.allowed) {
+        return res.status(403).json({
+          ok: false,
+          blockedByWorkflowMode: workflowMode,
+          allowedStages:
+            workflowMode === 'sch_only'
+              ? ['schematic']
+              : workflowMode === 'sch_and_layout_human_route'
+              ? ['schematic', 'placement']
+              : [],
+          error: stageGuard.reason,
+        });
+      }
       const resolvedMode = mode === 'append' && project ? 'append' : 'new_project';
       const built = buildStagedDrawingBundle({
         project,
@@ -3798,75 +4401,69 @@ ${customSkill.customRules
         components: seedComponents,
         preserveFootprints: preserveFootprints ?? project?.pcb?.footprints,
         customSkill,
+        runId: typeof runId === 'string' && runId.trim() ? runId.trim().slice(0, 80) : undefined,
+        entryPoint: validStage === 'full' ? 'full_auto_design' : `semi_auto_${validStage}`,
+        targetNets: Array.isArray(targetNets) ? targetNets.map(String).filter(Boolean) : undefined,
+        mlOverrideMode,
       });
+      const manualRoutingGuide =
+        workflowMode === 'sch_and_layout_human_route' && validStage === 'placement'
+          ? buildManualRoutingGuide(built.updatedProject)
+          : null;
+      if (manualRoutingGuide) {
+        built.drawing.manualRoutingGuide = manualRoutingGuide;
+      }
+      // A local drawing is never proof of a measured ERC/DRC or release signoff.
       res.json({
         ok: true,
+        runId: built.runId,
+        workflowMode,
         stage: validStage,
         drawing: built.drawing,
         updatedProject: built.updatedProject,
+        schematicReview: built.schematicReview,
         partVerification: built.partVerification,
+        mlRoutingTrace: built.mlRoutingTrace,
         readBackAudit: built.readBackAudit,
+        manualRoutingGuide,
       });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Staged design failed' });
+      const status = (err as { statusCode?: number })?.statusCode ?? 400;
+      res.status(status).json({ ok: false, error: err instanceof Error ? err.message : 'Staged design failed', schematicReview:(err as {schematicReview?:unknown}).schematicReview });
     }
   });
 
-  app.post('/api/v1/tools/apply-block', (req, res) => {
+  // Read-only local PCB correction preview endpoint (linked by unified runId, zero client writes)
+  app.post('/api/v1/tools/correction-preview', (req, res) => {
     try {
-      const {
-        blockId,
-        project = null,
-        targetRail,
-        signalNetA,
-        signalNetB,
-        anchorX,
-        anchorY,
-        mode,
-        customSkill = null,
-      } = req.body as {
-        blockId?: string;
+      const { project, mode = 'auto', runId } = (req.body ?? {}) as {
         project?: EdaProject | null;
-        targetRail?: string;
-        signalNetA?: string;
-        signalNetB?: string;
-        anchorX?: number;
-        anchorY?: number;
-        mode?: 'new_project' | 'append';
-        customSkill?: CustomSkillProfile | null;
+        mode?: CorrectionMode;
+        runId?: string;
       };
-      if (!blockId) {
-        return res.status(400).json({ error: 'Missing required "blockId".' });
+      const targetProject = project ?? reviewSource;
+      if (!targetProject?.pcb) {
+        return res.status(400).json({ ok: false, error: '缺少有效工程快照，无法执行局部矫正试算' });
       }
-      const { drawing, summary, attachedToExistingRails } = instantiateCircuitBlock({
-        blockId,
-        project,
-        targetRail,
-        signalNetA,
-        signalNetB,
-        anchorX,
-        anchorY,
-        mode,
-      });
-      const { project: nextProject } = applyDesignDrawing(project, drawing);
-      const bundle = runCoDesignAuditWithReport(nextProject, undefined, customSkill);
+      const validMode: CorrectionMode = ['auto', 'guard', 'usb', 'both'].includes(String(mode)) ? mode : 'auto';
+      const effectiveRunId = typeof runId === 'string' && runId.trim() ? runId.trim().slice(0, 80) : `corr_${Date.now()}`;
+      const result = reviewCorrection(targetProject, validMode);
       res.json({
         ok: true,
-        block: summary,
-        attachedToExistingRails,
-        drawing,
-        updatedProject: nextProject,
-        readBackAudit: {
-          errors: bundle.findings.filter((f) => f.severity === 'error').length,
-          warnings: bundle.findings.filter((f) => f.severity === 'warning').length,
-          layoutScore: bundle.geometryMetrics.layoutScore,
-          findings: bundle.findings,
-        },
+        runId: effectiveRunId,
+        entryPoint: 'local_correction',
+        mode: validMode,
+        mlRuntime: getActiveMlRuntimeSnapshot(),
+        offlineOnly: true,
+        officialDrcStatus: '未执行官方DRC（离线矫正草稿，未写入客户端）',
+        result,
       });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Failed to instantiate circuit block' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Correction preview failed' });
     }
   });
+
+  // /api/v1/tools/apply-block is registered via registerLearningAndBlockRoutes (supports both built-in & learned_* blocks)
 
   app.post('/api/v1/subagent/invoke', async (req, res) => {
     try {
@@ -3875,20 +4472,25 @@ ${customSkill.customRules
         project = null,
         history = [],
         customSkill = null,
-        dry_run = false,
+        dry_run = true,
+        llmConfig = null,
         baseSnapshotId,
+        workflowMode: rawWorkflowMode,
       } = req.body as {
         task?: string;
         project?: EdaProject | null;
         history?: Array<{ role: 'user' | 'assistant'; content: string }>;
         customSkill?: CustomSkillProfile | null;
         dry_run?: boolean;
+        llmConfig?: Partial<LlmClientConfig> | null;
         baseSnapshotId?: string;
+        workflowMode?: WorkflowMode;
       };
+      const workflowMode = normalizeWorkflowMode(rawWorkflowMode);
       if (!task?.trim()) {
         return res.status(400).json({ error: 'Missing required "task" field for sub-agent invocation.' });
       }
-      const result = await runAgentOrchestration(task, project, history, customSkill, baseSnapshotId);
+      const result = await inEditorPreview(() => runAgentOrchestration(task, project, history, customSkill, baseSnapshotId, llmConfig, workflowMode));
       const affectedDesignators = Array.from(
         new Set([
           ...result.proposedPatches.flatMap((p) =>
@@ -3950,7 +4552,7 @@ ${customSkill.customRules
     const deterministic = project ? evaluateBoardSelfReview(project, customSkill) : null;
 
     try {
-      const cfg = resolveLlmConfig(llmConfig);
+      const cfg = resolveRoleLlmConfig(llmConfig, 'vision');
       const isPdf = Boolean(imageBase64 && (imageMimeType === 'application/pdf' || fileName?.toLowerCase().endsWith('.pdf')));
       const isImg = Boolean(imageBase64 && !isPdf);
       assertMultimodalCapability(cfg, {
@@ -4278,9 +4880,11 @@ ${skillContext}
     });
   }
 
-  const host = process.env.LCEDA_HOST || '127.0.0.1';
+  const host = process.env.LCEDA_HOST || '0.0.0.0';
   httpServer.listen(port, host, () => {
-    console.log(`LCEDA Co-Design Agent running on http://${host}:${port}`);
+    const { primaryUrl } = getLanUrls(port);
+    console.log(`LCEDA Co-Design Agent running on http://127.0.0.1:${port} (listen ${host}:${port})`);
+    console.log(`Mobile Warehouse Scanner LAN entry: ${primaryUrl}`);
   });
 }
 

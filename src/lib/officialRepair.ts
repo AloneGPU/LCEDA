@@ -19,6 +19,9 @@ export type RepairIntentKind =
   | 'rebuildPour'
   | 'moveComponent'
   | 'setComponentValue'
+  | 'setPinNoConnect'
+  | 'addDecouplingCap'
+  | 'addTypeCCcResistors'
   | 'importChanges'
   | 'clearRouting'
   | 'saveOnly';
@@ -31,6 +34,13 @@ export interface RepairIntent {
   nets?: string[];
   /** Designator for component-level edits. */
   designator?: string;
+  /** Target pin name/number for schematic pin-level edits. */
+  pinName?: string;
+  /** Power rail net for addDecouplingCap (default 3V3). */
+  powerNet?: string;
+  /** Target capacitance/resistance string for schematic component additions. */
+  capValue?: string;
+  resistorValue?: string;
   /** Target width for setTrackWidth, mm. */
   toWidthMm?: number;
   /** Only touch tracks whose current width is within this tolerance of `fromWidthMm`. */
@@ -484,6 +494,184 @@ try { await eda.sch_SourceDocument.waitForPersistReady({ projectId: __ctx.projec
       };
     }
 
+    case 'setPinNoConnect': {
+      const des = (intent.designator || '').toUpperCase();
+      const pinName = intent.pinName || '';
+      const script = `${PRELUDE}
+__report.plan = ${strLit(`AI 修复：标注 ${des}.${pinName || 'PIN'} 悬空/NC 复核`)};
+try {
+  const __info = await eda.dmt_Project.getCurrentProjectInfo();
+  const __b = __arr(__info && __info.data ? __info.data : __info)[0];
+  if (!__b || !__b.schematic) throw new Error('没有活动的原理图');
+  const __ctx = { projectId: __b.uuid, schematicName: __b.schematic.name, pageName: __arr(__b.schematic.page)[0].name };
+  const __des = ${strLit(des)};
+  const __pinName = ${strLit(pinName)};
+  const __all = __arr(await eda.sch_PrimitiveComponent.getAll());
+  let __hit = null;
+  for (const c of __all) {
+    if (__str(__pick(c, 'getState_Designator', 'designator', '')).toUpperCase() === __des) { __hit = c; break; }
+  }
+  if (!__hit) throw new Error('未找到器件: ' + __des);
+  const __pidV = __pid(__hit);
+  __report.matched = 1;
+  __report.before.push({ designator: __des, pinName: __pinName, primitiveId: __pidV });
+  if (eda.sch_SourcePrimitiveNoConnect && typeof eda.sch_SourcePrimitiveNoConnect.create === 'function') {
+    const __pins = __arr(await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(__pidV));
+    const __pin = __pins.find((p) => __str(__pick(p, 'getState_Name', 'name', '')).toUpperCase() === __pinName.toUpperCase() || __str(__pick(p, 'getState_Number', 'number', '')) === __pinName) || __pins[0];
+    if (__pin) {
+      const __px = __num(__pick(__pin, 'getState_X', 'x', 0), 0);
+      const __py = __num(__pick(__pin, 'getState_Y', 'y', 0), 0);
+      await eda.sch_SourcePrimitiveNoConnect.create(Object.assign({}, __ctx, { x: __px, y: __py }));
+      __report.changed = 1;
+    } else {
+      __report.notes.push('未定位到具体引脚，请在原理图画布中确认引脚名: ' + __pinName);
+    }
+  } else {
+    __report.notes.push('当前客户端未暴露 sch_SourcePrimitiveNoConnect.create，已定位目标器件，请人工在原理图放置 NC 叉号或解除误标。');
+  }
+  try { await eda.sch_SourceDocument.waitForPersistReady({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+  try { await eda.sch_SourceDocument.waitForAllDocsConsistent({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+} catch (e) {
+  __report.error = String(e && e.message ? e.message : e);
+}
+return __report;
+`;
+      return {
+        ...base,
+        title: `原理图引脚 NC 标注/复核：${des}${pinName ? `.${pinName}` : ''}`,
+        steps: [
+          { call: 'eda.sch_PrimitiveComponent.getAll()', rationale: '定位目标原理图器件与引脚坐标。', kind: 'read', params: { designator: des, pinName } },
+          { call: 'eda.sch_SourcePrimitiveNoConnect.create({ projectId, schematicName, pageName, x, y })', rationale: '在指定未用引脚坐标放置标准 No-Connect 标记（需人工确认非关键引脚）。', kind: 'write', params: { designator: des, pinName } },
+          { call: 'eda.sch_SourceDocument.waitForPersistReady + waitForAllDocsConsistent', rationale: '等待工程文件持久化与所有打开文档一致。', kind: 'verify', params: {} },
+        ],
+        risk: 'high',
+        script,
+        guidance: '官方路径：`sch_PrimitiveComponent.getAll()` + `getAllPinsByPrimitiveId` → `sch_SourcePrimitiveNoConnect.create` → `waitForPersistReady`。若为关键电源/复位/使能脚误标 NC，请改为连接正确网络而非放 NC。',
+        prerequisites: ['原理图文档存在且已保存', '人工已确认该引脚允许 NC 或需重连'],
+        limitations: ['schematic.write 处于 experimental 状态，执行前强制人工确认。'],
+      };
+    }
+
+    case 'addDecouplingCap': {
+      const des = (intent.designator || 'U1').toUpperCase();
+      const powerNet = intent.powerNet || intent.net || '3V3';
+      const capValue = intent.capValue || intent.value || '100nF';
+      const lcscPart = intent.lcscPart || 'C14663';
+      const script = `${PRELUDE}
+__report.plan = ${strLit(`AI 修复：为 ${des} (${powerNet}) 补充 ${capValue} 去耦电容`)};
+try {
+  const __info = await eda.dmt_Project.getCurrentProjectInfo();
+  const __b = __arr(__info && __info.data ? __info.data : __info)[0];
+  if (!__b || !__b.schematic) throw new Error('没有活动的原理图');
+  const __ctx = { projectId: __b.uuid, schematicName: __b.schematic.name, pageName: __arr(__b.schematic.page)[0].name };
+  const __des = ${strLit(des)};
+  const __all = __arr(await eda.sch_PrimitiveComponent.getAll());
+  let __hit = null;
+  for (const c of __all) {
+    if (__str(__pick(c, 'getState_Designator', 'designator', '')).toUpperCase() === __des) { __hit = c; break; }
+  }
+  const __baseX = __hit ? __num(__pick(__hit, 'getState_X', 'x', 200), 200) : 200;
+  const __baseY = __hit ? __num(__pick(__hit, 'getState_Y', 'y', 200), 200) : 200;
+  __report.matched = __hit ? 1 : 0;
+  const __dev = await eda.lib_Device.getByLcscIds([${strLit(lcscPart)}]);
+  const __first = __arr(__dev)[0];
+  if (!__first) throw new Error('立创商城未检索到料号: ' + ${strLit(lcscPart)});
+  const __created = await eda.sch_SourcePrimitiveComponent.create(Object.assign({}, __ctx, {
+    libraryUuid: __first.libraryUuid,
+    uuid: __first.uuid,
+    x: __baseX + 80,
+    y: __baseY - 40,
+    value: ${strLit(capValue)}
+  }));
+  __report.changed = __created ? 1 : 0;
+  __report.after.push({ nearDesignator: __des, powerNet: ${strLit(powerNet)}, capValue: ${strLit(capValue)}, lcscPart: ${strLit(lcscPart)} });
+  __report.notes.push('已在 ' + __des + ' 旁放置 ' + ${strLit(capValue)} + ' (' + ${strLit(lcscPart)} + ')，请将其两端分别连接至 ' + ${strLit(powerNet)} + ' 与 GND 并执行 ERC 复检。');
+  try { await eda.sch_SourceDocument.waitForPersistReady({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+  try { await eda.sch_SourceDocument.waitForAllDocsConsistent({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+} catch (e) {
+  __report.error = String(e && e.message ? e.message : e);
+}
+return __report;
+`;
+      return {
+        ...base,
+        title: `为 ${des} (${powerNet}) 补充 ${capValue} 去耦电容 (${lcscPart})`,
+        steps: [
+          { call: `eda.lib_Device.getByLcscIds([${strLit(lcscPart)}])`, rationale: `通过真实立创料号 ${lcscPart} 检索 0603 ${capValue} 贴片电容。`, kind: 'read', params: { lcscPart } },
+          { call: 'eda.sch_SourcePrimitiveComponent.create({ projectId, schematicName, pageName, libraryUuid, uuid, x, y, value })', rationale: `在 ${des} 电源脚附近补充去耦电容。`, kind: 'write', params: { designator: des, powerNet, capValue, lcscPart } },
+          { call: 'eda.sch_SourceDocument.waitForPersistReady + waitForAllDocsConsistent', rationale: '等待工程持久化与所有文档同步一致。', kind: 'verify', params: {} },
+        ],
+        risk: 'high',
+        script,
+        guidance: `官方路径：\`lib_Device.getByLcscIds(["${lcscPart}"])\` → \`sch_SourcePrimitiveComponent.create(...)\` → 将电容两端接 \`${powerNet}\` 与 \`GND\` → 重跑 ERC。`,
+        prerequisites: ['原理图文档存在且已保存', '需人工审核连线并决定是否同步到 PCB'],
+        limitations: ['放置后需确认网络标签连接至目标电源轨与 GND；schematic.write 需人工审批。'],
+      };
+    }
+
+    case 'addTypeCCcResistors': {
+      const des = (intent.designator || 'J1').toUpperCase();
+      const resistorValue = intent.resistorValue || intent.value || '5.1k';
+      const lcscPart = intent.lcscPart || 'C23186';
+      const script = `${PRELUDE}
+__report.plan = ${strLit(`AI 修复：为 ${des} 补充独立 CC1/CC2 5.1kΩ 下拉电阻`)};
+try {
+  const __info = await eda.dmt_Project.getCurrentProjectInfo();
+  const __b = __arr(__info && __info.data ? __info.data : __info)[0];
+  if (!__b || !__b.schematic) throw new Error('没有活动的原理图');
+  const __ctx = { projectId: __b.uuid, schematicName: __b.schematic.name, pageName: __arr(__b.schematic.page)[0].name };
+  const __des = ${strLit(des)};
+  const __all = __arr(await eda.sch_PrimitiveComponent.getAll());
+  let __hit = null;
+  for (const c of __all) {
+    if (__str(__pick(c, 'getState_Designator', 'designator', '')).toUpperCase() === __des) { __hit = c; break; }
+  }
+  const __baseX = __hit ? __num(__pick(__hit, 'getState_X', 'x', 200), 200) : 200;
+  const __baseY = __hit ? __num(__pick(__hit, 'getState_Y', 'y', 200), 200) : 200;
+  __report.matched = __hit ? 1 : 0;
+  const __dev = await eda.lib_Device.getByLcscIds([${strLit(lcscPart)}]);
+  const __first = __arr(__dev)[0];
+  if (!__first) throw new Error('立创商城未检索到料号: ' + ${strLit(lcscPart)});
+  const __r1 = await eda.sch_SourcePrimitiveComponent.create(Object.assign({}, __ctx, {
+    libraryUuid: __first.libraryUuid,
+    uuid: __first.uuid,
+    x: __baseX + 90,
+    y: __baseY + 40,
+    value: ${strLit(resistorValue)}
+  }));
+  const __r2 = await eda.sch_SourcePrimitiveComponent.create(Object.assign({}, __ctx, {
+    libraryUuid: __first.libraryUuid,
+    uuid: __first.uuid,
+    x: __baseX + 90,
+    y: __baseY + 90,
+    value: ${strLit(resistorValue)}
+  }));
+  __report.changed = (__r1 ? 1 : 0) + (__r2 ? 1 : 0);
+  __report.after.push({ connector: __des, count: __report.changed, resistorValue: ${strLit(resistorValue)}, lcscPart: ${strLit(lcscPart)} });
+  __report.notes.push('已为 ' + __des + ' 放置两颗独立 ' + ${strLit(resistorValue)} + ' (' + ${strLit(lcscPart)} + ') 电阻，请分别接 CC1->GND 与 CC2->GND（严禁 CC1 与 CC2 短接共用单电阻）。');
+  try { await eda.sch_SourceDocument.waitForPersistReady({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+  try { await eda.sch_SourceDocument.waitForAllDocsConsistent({ projectId: __ctx.projectId, timeoutMs: 60000 }); } catch (e) {}
+} catch (e) {
+  __report.error = String(e && e.message ? e.message : e);
+}
+return __report;
+`;
+      return {
+        ...base,
+        title: `为 ${des} 补充双独立 CC1/CC2 ${resistorValue} 下拉电阻 (${lcscPart})`,
+        steps: [
+          { call: `eda.lib_Device.getByLcscIds([${strLit(lcscPart)}])`, rationale: `通过真实立创料号 ${lcscPart} 检索 0603 5.1kΩ 1% 贴片电阻。`, kind: 'read', params: { lcscPart } },
+          { call: 'eda.sch_SourcePrimitiveComponent.create × 2 (CC1 & CC2)', rationale: '为 Type-C CC1 与 CC2 分别创建独立 5.1kΩ 下拉电阻，避免 C-to-C 线缆无法触发 5V 供电。', kind: 'write', params: { designator: des, resistorValue, lcscPart } },
+          { call: 'eda.sch_SourceDocument.waitForPersistReady + waitForAllDocsConsistent', rationale: '等待工程持久化与所有文档同步一致。', kind: 'verify', params: {} },
+        ],
+        risk: 'high',
+        script,
+        guidance: `官方路径：\`lib_Device.getByLcscIds(["${lcscPart}"])\` → 两次 \`sch_SourcePrimitiveComponent.create\` → 将两颗 5.1kΩ 分别接 \`CC1-GND\` 与 \`CC2-GND\`（若原先 CC1/CC2 短接需先断开）。`,
+        prerequisites: ['原理图文档存在且已保存', '需人工确认并断开原有 CC1/CC2 短接连线'],
+        limitations: ['schematic.write 处于 experimental 状态，执行前强制人工确认。'],
+      };
+    }
+
     case 'importChanges': {
       return {
         ...base,
@@ -660,6 +848,106 @@ export function proposeRepairForFinding(f: AuditFinding, project?: EdaProject): 
         intents: [{ kind: 'importChanges', reason: `${f.code}: ${f.title}` }],
         autoApplicable: true,
         needsHumanDecision: ['导入是结构性变更（会增删封装），需要确认原理图是最终版。'],
+      };
+    }
+
+    case 'ERC-TYPEC-01': {
+      const connector = des[0] || 'J1';
+      return {
+        code: f.code,
+        title: '为 Type-C 接口补充两颗独立 5.1kΩ CC1/CC2 下拉电阻',
+        howTo:
+          `官方路径：\`lib_Device.getByLcscIds(["C23186"])\` → 两次 \`sch_SourcePrimitiveComponent.create\` 在 ${connector} 旁放置两颗独立 5.1kΩ 下拉电阻，分别接 CC1→GND 与 CC2→GND（严禁 CC1 与 CC2 共用一颗电阻），随后 \`waitForPersistReady\` 并重跑 ERC。`,
+        intents: [
+          {
+            kind: 'addTypeCCcResistors',
+            designator: connector,
+            resistorValue: '5.1k',
+            lcscPart: 'C23186',
+            reason: `${f.code}: ${f.title}`,
+          },
+        ],
+        autoApplicable: false,
+        needsHumanDecision: [
+          '原理图局部修复属于 high 风险写操作，需人工确认并核对原有 CC1/CC2 短接连线已断开。',
+        ],
+      };
+    }
+
+    case 'ERC-NC-01': {
+      const targetDes = des[0] || 'U1';
+      const pinMatch = `${f.title} ${f.description}`.match(/\b(BOOT0|NRST|RESET|EN|VCC|VDD|GND|SWDIO|SWCLK|PA\d+|PB\d+|PC\d+|IO\d+)\b/i);
+      const pinName = pinMatch ? pinMatch[1] : undefined;
+      return {
+        code: f.code,
+        title: `核对并修复 ${targetDes} 的 NC / 悬空引脚标记`,
+        howTo:
+          `官方路径：\`sch_PrimitiveComponent.getAll()\` 定位 ${targetDes}${pinName ? `.${pinName}` : ''} → 确认该引脚是应当放置 No-Connect 标记还是误标 NC 的关键功能脚 → 使用 \`sch_SourcePrimitiveNoConnect\` 或连线修正后重跑 ERC。`,
+        intents: [
+          {
+            kind: 'setPinNoConnect',
+            designator: targetDes,
+            pinName,
+            reason: `${f.code}: ${f.title}`,
+          },
+        ],
+        autoApplicable: false,
+        needsHumanDecision: [
+          '关键引脚（如 EN / NRST / BOOT0 / 电源脚）误标 NC 时应补接上拉/下拉/电源，不能直接放 NC 叉号。',
+        ],
+      };
+    }
+
+    case 'DS-PWR-01':
+    case 'SCH-CAP-01':
+    case 'CO-DEC-03': {
+      const targetDes = des[0] || 'U1';
+      const powerNet = nets[0] || '3V3';
+      return {
+        code: f.code,
+        title: `为 ${targetDes} (${powerNet}) 补充 100nF (C14663) 去耦电容`,
+        howTo:
+          `官方路径：\`lib_Device.getByLcscIds(["C14663"])\` → \`sch_SourcePrimitiveComponent.create\` 在 ${targetDes} 的 ${powerNet} 电源脚旁放置 100nF 0603 去耦电容并接 GND，随后 \`waitForPersistReady\` 并重跑 ERC/协同审计。`,
+        intents: [
+          {
+            kind: 'addDecouplingCap',
+            designator: targetDes,
+            powerNet,
+            capValue: '100nF',
+            lcscPart: 'C14663',
+            reason: `${f.code}: ${f.title}`,
+          },
+        ],
+        autoApplicable: false,
+        needsHumanDecision: [
+          '确认去耦容值（默认 100nF 0603 C14663）以及是否需要并联 4.7uF/10uF 储能电容。',
+        ],
+      };
+    }
+
+    case 'DS-ABS-02':
+    case 'DS-FB-01': {
+      const targetDes = des[0] || 'R1';
+      const suggestedVal =
+        `${f.fixSuggestion || ''} ${f.description || ''}`.match(/\b(\d+(?:\.\d+)?\s*[kKmMΩuUnNpP][ΩFHF]?)\b/)?.[1] ||
+        '10k';
+      return {
+        code: f.code,
+        title: `调整 ${targetDes} 器件参数以满足芯片手册电压/绝对最大额定值`,
+        howTo:
+          `官方路径：\`sch_PrimitiveComponent.getAll()\` 取 ${targetDes} 的 primitiveId → \`sch_SourcePrimitiveComponent.update({ value: "${suggestedVal}" })\` → \`waitForPersistReady\` → 重跑分压与 AbsMax 复核。`,
+        intents: [
+          {
+            kind: 'setComponentValue',
+            designator: targetDes,
+            value: suggestedVal,
+            reason: `${f.code}: ${f.title}`,
+          },
+        ],
+        autoApplicable: false,
+        needsHumanDecision: [
+          `确认分压/限流目标阻值（当前推荐 ${suggestedVal}）及实际输出电压是否低于下游芯片 AbsMax。`,
+        ],
       };
     }
 

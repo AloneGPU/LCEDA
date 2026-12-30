@@ -23,10 +23,39 @@ export interface AsyncJobLogEntry {
   detail?: string;
 }
 
+export interface AsyncJobHandoff {
+  fromAgent: string;
+  toAgent: string;
+  scope: string;
+  at: string;
+  summary?: string;
+}
+
 export interface AsyncJobRecord extends AgentTask {
   kind: AsyncJobKind;
   label: string;
   step: string;
+  /** Backplane R17.1–R17.2: logical resource key for per-resource mutual exclusion (e.g. `project:<id>:doc:<docId>`). */
+  resourceKey?: string;
+  /** Agent/worker identifier that claimed this job. */
+  claimedBy?: string;
+  claimedAt?: string;
+  /** Advisory lease expiration timestamp (ISO); refreshed on progress ticks. */
+  leaseUntil?: string;
+  /** Structured runId shared across main-agent, sub-agent, and independent review calls. */
+  runId?: string;
+  /** Explicit handoff trail between main/sub/review agents. */
+  handoffs?: AsyncJobHandoff[];
+  /** Independent review verdict metadata (never fabricated). */
+  independentReview?: {
+    required: boolean;
+    status: 'pending' | 'passed' | 'blocked' | 'unavailable';
+    reviewer?: string;
+    reason?: string;
+    checkedAt?: string;
+  };
+  /** True when the job was recovered/interrupted cleanly after process restart. */
+  recoveredFromRestart?: boolean;
   logs: AsyncJobLogEntry[];
   result?: unknown;
   startedAt?: string;
@@ -36,6 +65,9 @@ export interface AsyncJobRecord extends AgentTask {
 export interface EnqueueJobContext {
   setProgress: (progressPct: number, step: string, detail?: string) => void;
   isCancelled: () => boolean;
+  recordHandoff: (fromAgent: string, toAgent: string, scope: string, summary?: string) => void;
+  setIndependentReview: (review: NonNullable<AsyncJobRecord['independentReview']>) => void;
+  renewLease: (ttlMs?: number) => void;
 }
 
 export interface EnqueueJobInput {
@@ -44,6 +76,10 @@ export interface EnqueueJobInput {
   kind: AsyncJobKind;
   label: string;
   inputRef: string;
+  resourceKey?: string;
+  claimedBy?: string;
+  runId?: string;
+  leaseTtlMs?: number;
   runner: (ctx: EnqueueJobContext) => Promise<unknown>;
 }
 
@@ -59,13 +95,17 @@ interface InternalQueueEntry {
 
 const jobStore = new Map<string, AsyncJobRecord>();
 const pendingQueue: InternalQueueEntry[] = [];
-let loadedFromDisk = false;
+/** Active per-resource mutex locks (`resourceKey -> jobId`) ensuring two tasks never write the same board/doc concurrently. */
+const activeResourceLocks = new Map<string, string>();
+const DEFAULT_LEASE_TTL_MS = 120_000;
+let loading: Promise<void> | undefined;
 let workerActive = false;
 let persistChain: Promise<void> = Promise.resolve();
 
 function schedulePersist(event?: { jobId: string; status: AgentTaskStatus; step: string }): void {
   persistChain = persistChain
     .then(async () => {
+      await ensureLoaded();
       const all = Array.from(jobStore.values())
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, MAX_STORED_JOBS);
@@ -79,9 +119,11 @@ function schedulePersist(event?: { jobId: string; status: AgentTaskStatus; step:
     });
 }
 
-async function ensureLoaded(): Promise<void> {
-  if (loadedFromDisk) return;
-  loadedFromDisk = true;
+function ensureLoaded() {
+  return loading ??= loadHistory();
+}
+
+async function loadHistory(): Promise<void> {
   const saved = await readJson<{ jobs?: AsyncJobRecord[] }>(JOBS_INDEX_FILE);
   if (saved && Array.isArray(saved.jobs)) {
     for (const j of saved.jobs) {
@@ -96,8 +138,17 @@ async function ensureLoaded(): Promise<void> {
                 status: 'failed',
                 step: 'interrupted',
                 error: '服务重启导致未完成任务中断',
+                recoveredFromRestart: true,
                 finishedAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
+                logs: [
+                  ...(Array.isArray(j.logs) ? j.logs : []),
+                  {
+                    ts: new Date().toISOString(),
+                    step: 'restart_recovery',
+                    detail: `已释放原认领者 ${j.claimedBy ?? 'unknown'} 与资源锁 ${j.resourceKey ?? j.projectId}`,
+                  },
+                ],
               }
             : j
         );
@@ -107,6 +158,7 @@ async function ensureLoaded(): Promise<void> {
 }
 
 async function pumpQueue(): Promise<void> {
+  await ensureLoaded();
   if (workerActive) return;
   workerActive = true;
   try {
@@ -118,12 +170,28 @@ async function pumpQueue(): Promise<void> {
       }
 
       const started = new Date().toISOString();
+      const resourceKey = rec.resourceKey || `project:${rec.projectId}`;
+      const existingHolder = activeResourceLocks.get(resourceKey);
+      if (existingHolder && existingHolder !== rec.id) {
+        rec.status = 'failed';
+        rec.step = 'resource_lock_conflict';
+        rec.error = `资源锁冲突: ${resourceKey} 正由任务 ${existingHolder} 持有`;
+        rec.finishedAt = started;
+        rec.updatedAt = started;
+        rec.logs.push({ ts: started, step: 'resource_lock_conflict', detail: rec.error });
+        schedulePersist({ jobId: rec.id, status: rec.status, step: rec.step });
+        continue;
+      }
+      activeResourceLocks.set(resourceKey, rec.id);
       rec.status = 'running';
       rec.progress = Math.max(5, rec.progress ?? 5);
       rec.step = 'running';
       rec.startedAt = started;
+      rec.claimedBy = rec.claimedBy || `worker:${process.pid}`;
+      rec.claimedAt = started;
+      rec.leaseUntil = new Date(Date.now() + DEFAULT_LEASE_TTL_MS).toISOString();
       rec.updatedAt = started;
-      rec.logs.push({ ts: started, step: 'started', detail: rec.label });
+      rec.logs.push({ ts: started, step: 'claimed', detail: `${rec.claimedBy} lock=${resourceKey}` });
       schedulePersist({ jobId: rec.id, status: rec.status, step: rec.step });
 
       const ctx: EnqueueJobContext = {
@@ -131,12 +199,31 @@ async function pumpQueue(): Promise<void> {
           const ts = new Date().toISOString();
           rec.progress = Math.min(99, Math.max(0, Math.round(progressPct)));
           rec.step = step;
+          rec.leaseUntil = new Date(Date.now() + DEFAULT_LEASE_TTL_MS).toISOString();
           rec.updatedAt = ts;
           rec.logs.push({ ts, step, ...(detail ? { detail } : {}) });
           if (rec.logs.length > 40) rec.logs = rec.logs.slice(-40);
           schedulePersist();
         },
         isCancelled: () => item.cancelled || rec.status === 'cancelled',
+        recordHandoff: (fromAgent: string, toAgent: string, scope: string, summary?: string) => {
+          const ts = new Date().toISOString();
+          rec.handoffs = [...(rec.handoffs ?? []), { fromAgent, toAgent, scope, at: ts, ...(summary ? { summary } : {}) }];
+          rec.updatedAt = ts;
+          rec.logs.push({ ts, step: 'handoff', detail: `${fromAgent} -> ${toAgent} (${scope})` });
+          schedulePersist();
+        },
+        setIndependentReview: (review: NonNullable<AsyncJobRecord['independentReview']>) => {
+          const ts = new Date().toISOString();
+          rec.independentReview = { ...review, checkedAt: review.checkedAt ?? ts };
+          rec.updatedAt = ts;
+          rec.logs.push({ ts, step: 'independent_review', detail: `${review.status}${review.reason ? `: ${review.reason}` : ''}` });
+          schedulePersist();
+        },
+        renewLease: (ttlMs = DEFAULT_LEASE_TTL_MS) => {
+          rec.leaseUntil = new Date(Date.now() + ttlMs).toISOString();
+          rec.updatedAt = new Date().toISOString();
+        },
       };
 
       try {
@@ -164,6 +251,10 @@ async function pumpQueue(): Promise<void> {
         rec.finishedAt = failTs;
         rec.updatedAt = failTs;
         rec.logs.push({ ts: failTs, step: 'failed', detail: rec.error });
+      } finally {
+        if (activeResourceLocks.get(resourceKey) === rec.id) {
+          activeResourceLocks.delete(resourceKey);
+        }
       }
       schedulePersist({ jobId: rec.id, status: rec.status, step: rec.step });
     }
@@ -183,6 +274,10 @@ export function enqueueJob(input: EnqueueJobInput): AsyncJobRecord {
     label: input.label,
     status: 'queued',
     inputRef: input.inputRef,
+    resourceKey: input.resourceKey || `project:${input.projectId || 'default'}`,
+    claimedBy: input.claimedBy,
+    runId: input.runId,
+    handoffs: [],
     progress: 0,
     step: 'queued',
     logs: [{ ts: now, step: 'queued', detail: input.label }],
@@ -195,6 +290,23 @@ export function enqueueJob(input: EnqueueJobInput): AsyncJobRecord {
   schedulePersist({ jobId: id, status: 'queued', step: 'queued' });
   void pumpQueue();
   return { ...record, logs: [...record.logs] };
+}
+
+/** Exposes active per-resource locks for diagnostics and serialization verification (R17.1). */
+export function getActiveResourceLocks(): Record<string, string> {
+  return Object.fromEntries(activeResourceLocks.entries());
+}
+
+/** Test/recovery helper: reloads durable job index from disk as on server restart (marks stale running/queued jobs interrupted). */
+export async function simulateRestartRecovery(): Promise<{ recoveredCount: number; recoveredIds: string[] }> {
+  await persistChain;
+  jobStore.clear();
+  pendingQueue.length = 0;
+  activeResourceLocks.clear();
+  loading = undefined;
+  await ensureLoaded();
+  const recovered = Array.from(jobStore.values()).filter((j) => j.recoveredFromRestart);
+  return { recoveredCount: recovered.length, recoveredIds: recovered.map((j) => j.id) };
 }
 
 export async function getJob(id: string): Promise<AsyncJobRecord | null> {

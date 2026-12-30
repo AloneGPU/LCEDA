@@ -1,0 +1,946 @@
+{
+  "ok": true,
+  "report": {
+    "id": "pretapeout-1797397687216",
+    "boardName": "STM32F103C8T6 Compact Minimum System V3",
+    "generatedAt": "2026/12/16 13:08:07",
+    "disclaimer": "ERC/DRC 0 报错 ≠ 可直接打板；请务必按以下三维交叉核对、工整度五条红线及人工终检清单逐项确认后再导出 Gerber 发板。",
+    "readinessLevel": "high_risk_block",
+    "ercDrcSummary": {
+      "deterministicErrors": 48,
+      "deterministicWarnings": 1,
+      "liveDrcCount": null,
+      "liveRatlinesCount": null,
+      "liveOutOfBoardCount": null
+    },
+    "angles": [
+      {
+        "id": "electrical_logic",
+        "title": "角度 1 · 原理图电气逻辑与上电安全",
+        "status": "fail",
+        "summary": "检出 1 项重点（P0:1 / P1:0 / P2:0），首项：Type-C 接口缺少完整 CC1/CC2 5.1kΩ 下拉识别电阻",
+        "findingCount": 1
+      },
+      {
+        "id": "symbol_footprint_polarity",
+        "title": "角度 2 · 符号-封装-极性-丝印与朝向",
+        "status": "pass",
+        "summary": "本维度未发现自动检出的风险，仍需结合实物尺寸人工终检。",
+        "findingCount": 0
+      },
+      {
+        "id": "current_decoupling_return",
+        "title": "角度 3 · 载流-去耦-净空与地回流",
+        "status": "fail",
+        "summary": "检出 49 项重点（P0:48 / P1:1 / P2:0），首项：[DRC-CLR-01] 走线安全间距违例: 3V3 与 PA0 净间距 0.000mm < 0.127mm",
+        "findingCount": 49
+      }
+    ],
+    "findings": [
+      {
+        "id": "pt-DRC-CLR-01-2",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: 3V3 与 PA0 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 3V3 与 PA0 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "3V3",
+          "PA0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 3V3 与 PA0 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-3",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: PC13 与 PC14 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 PC13 与 PC14 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "PC13",
+          "PC14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 PC13 与 PC14 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-4",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_TX 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 PC14 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "PC14",
+          "USART1_TX"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 PC14 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-5",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_RX 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 PC14 与 USART1_RX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "PC14",
+          "USART1_RX"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 PC14 与 USART1_RX 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-6",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: NRST 与 PC14 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 NRST 与 PC14 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "NRST",
+          "PC14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 NRST 与 PC14 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-7",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: XTAL_IN 与 XTAL_OUT 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 XTAL_IN 与 XTAL_OUT 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "XTAL_IN",
+          "XTAL_OUT"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 XTAL_IN 与 XTAL_OUT 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-8",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: USART1_RX 与 USART1_TX 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 USART1_RX 与 USART1_TX 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "USART1_RX",
+          "USART1_TX"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 USART1_RX 与 USART1_TX 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-9",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: USB_5V 与 USB_DM 净间距 0.117mm < 0.127mm",
+        "detail": "TOP 层上的 USB_5V 与 USB_DM 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "USB_5V",
+          "USB_DM"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 USB_5V 与 USB_DM 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-DRC-CLR-01-10",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[DRC-CLR-01] 走线安全间距违例: 3V3 与 NRST 净间距 0.000mm < 0.127mm",
+        "detail": "TOP 层上的 3V3 与 NRST 走线边缘间距低于板厂最小线距 0.127mm，存在短路或蚀刻桥连风险。",
+        "targets": [
+          "3V3",
+          "NRST"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "拉大 3V3 与 NRST 间距至 >= 0.127mm，或将其中一条移至底层走线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-11",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: USB_5V (连接 5 个器件)",
+        "detail": "原理图网络 USB_5V 连接了 J1, C1, C3, U3, U4，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J1",
+          "C1",
+          "C3",
+          "U3",
+          "U4",
+          "USB_5V"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 USB_5V 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-12",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: USB_DP (连接 3 个器件)",
+        "detail": "原理图网络 USB_DP 连接了 J1, U2, U4，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J1",
+          "U2",
+          "U4",
+          "USB_DP"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 USB_DP 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-13",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: 3V3 (连接 15 个器件)",
+        "detail": "原理图网络 3V3 连接了 J2, J4, C2, C4, C5, C6, C7, C8, C9, C10, U1, U2, U3, R3, R5，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J2",
+          "J4",
+          "C2",
+          "C4",
+          "C5",
+          "C6"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 3V3 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-14",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: SWDIO (连接 3 个器件)",
+        "detail": "原理图网络 SWDIO 连接了 J2, J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J2",
+          "J5",
+          "U1",
+          "SWDIO"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 SWDIO 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-15",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: SWCLK (连接 3 个器件)",
+        "detail": "原理图网络 SWCLK 连接了 J2, J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J2",
+          "J5",
+          "U1",
+          "SWCLK"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 SWCLK 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-16",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: USART1_TX (连接 4 个器件)",
+        "detail": "原理图网络 USART1_TX 连接了 J3, J5, U1, U2，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J3",
+          "J5",
+          "U1",
+          "U2",
+          "USART1_TX"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 USART1_TX 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-17",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: USART1_RX (连接 4 个器件)",
+        "detail": "原理图网络 USART1_RX 连接了 J3, J5, U1, U2，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J3",
+          "J5",
+          "U1",
+          "U2",
+          "USART1_RX"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 USART1_RX 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-18",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: NRST (连接 5 个器件)",
+        "detail": "原理图网络 NRST 连接了 J4, C11, U1, R3, SW1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "C11",
+          "U1",
+          "R3",
+          "SW1",
+          "NRST"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 NRST 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-19",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA1 (连接 2 个器件)",
+        "detail": "原理图网络 PA1 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA1"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA1 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-20",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA2 (连接 2 个器件)",
+        "detail": "原理图网络 PA2 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA2"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA2 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-21",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA3 (连接 2 个器件)",
+        "detail": "原理图网络 PA3 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA3 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-22",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA4 (连接 2 个器件)",
+        "detail": "原理图网络 PA4 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA4"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA4 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-23",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA5 (连接 2 个器件)",
+        "detail": "原理图网络 PA5 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA5"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA5 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-24",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA6 (连接 2 个器件)",
+        "detail": "原理图网络 PA6 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA6"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA6 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-25",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA7 (连接 2 个器件)",
+        "detail": "原理图网络 PA7 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PA7"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA7 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-26",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB0 (连接 2 个器件)",
+        "detail": "原理图网络 PB0 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PB0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB0 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-27",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB1 (连接 2 个器件)",
+        "detail": "原理图网络 PB1 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PB1"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB1 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-28",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB2 (连接 2 个器件)",
+        "detail": "原理图网络 PB2 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PB2"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB2 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-29",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB10 (连接 2 个器件)",
+        "detail": "原理图网络 PB10 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PB10"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB10 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-30",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB11 (连接 2 个器件)",
+        "detail": "原理图网络 PB11 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PB11"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB11 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-31",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PC13 (连接 3 个器件)",
+        "detail": "原理图网络 PC13 连接了 J4, U1, D1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "D1",
+          "PC13"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PC13 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-32",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PC15 (连接 2 个器件)",
+        "detail": "原理图网络 PC15 连接了 J4, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J4",
+          "U1",
+          "PC15"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PC15 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-33",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA8 (连接 2 个器件)",
+        "detail": "原理图网络 PA8 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PA8"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA8 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-34",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA11 (连接 2 个器件)",
+        "detail": "原理图网络 PA11 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PA11"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA11 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-35",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA12 (连接 2 个器件)",
+        "detail": "原理图网络 PA12 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PA12"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA12 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-36",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PA15 (连接 2 个器件)",
+        "detail": "原理图网络 PA15 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PA15"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PA15 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-37",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB3 (连接 2 个器件)",
+        "detail": "原理图网络 PB3 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB3"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB3 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-38",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB4 (连接 2 个器件)",
+        "detail": "原理图网络 PB4 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB4"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB4 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-39",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB5 (连接 2 个器件)",
+        "detail": "原理图网络 PB5 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB5"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB5 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-40",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB6 (连接 2 个器件)",
+        "detail": "原理图网络 PB6 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB6"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB6 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-41",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB7 (连接 2 个器件)",
+        "detail": "原理图网络 PB7 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB7"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB7 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-42",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB8 (连接 2 个器件)",
+        "detail": "原理图网络 PB8 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB8"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB8 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-43",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB9 (连接 2 个器件)",
+        "detail": "原理图网络 PB9 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB9"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB9 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-44",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB13 (连接 2 个器件)",
+        "detail": "原理图网络 PB13 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB13"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB13 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-45",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB14 (连接 2 个器件)",
+        "detail": "原理图网络 PB14 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB14"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB14 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-46",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: PB15 (连接 2 个器件)",
+        "detail": "原理图网络 PB15 连接了 J5, U1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "J5",
+          "U1",
+          "PB15"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 PB15 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-47",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: XTAL_IN (连接 3 个器件)",
+        "detail": "原理图网络 XTAL_IN 连接了 C12, U1, Y1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "C12",
+          "U1",
+          "Y1",
+          "XTAL_IN"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 XTAL_IN 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-48",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: XTAL_OUT (连接 3 个器件)",
+        "detail": "原理图网络 XTAL_OUT 连接了 C13, U1, Y1，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "C13",
+          "U1",
+          "Y1",
+          "XTAL_OUT"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 XTAL_OUT 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-PCB-UNROUTED-01-49",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "[PCB-UNROUTED-01] PCB 未布线飞线网络: BOOT0 (连接 2 个器件)",
+        "detail": "原理图网络 BOOT0 连接了 U1, R4，PCB 铜线和过孔尚未接通所有端点。",
+        "targets": [
+          "U1",
+          "R4",
+          "BOOT0"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "在 PCB 编辑器中完成网络 BOOT0 的全部走线并消除飞线。"
+      },
+      {
+        "id": "pt-typec-cc-check",
+        "angle": "electrical_logic",
+        "risk": "P0",
+        "title": "Type-C 接口缺少完整 CC1/CC2 5.1kΩ 下拉识别电阻",
+        "detail": "未检测到 CC1 与 CC2 两条配置通道均挂接 5.1kΩ 到 GND，Type-C 对 Type-C 供电线将无法触发 5V 输出。",
+        "targets": [
+          "J1",
+          "U2",
+          "U4"
+        ],
+        "verifyMethod": "确认 Type-C 座子 CC1 与 CC2 各自独立通过一颗 5.1kΩ 电阻接 GND（不可两脚短接共电阻）。",
+        "fixSuggestion": "为 CC1 和 CC2 分别增补独立 5.1kΩ (0603/0805) 下拉电阻至 GND。"
+      },
+      {
+        "id": "pt-redline-block",
+        "angle": "current_decoupling_return",
+        "risk": "P0",
+        "title": "触犯 1 条布线工整度红线（即使 DRC=0 亦判定布线不合格）",
+        "detail": "RL-2 总线散乱或不受控耦合: [SI-DIFF-03] 差分对 USB_DP/USB_DM 存在长度偏差 (ΔL = 51.42mm)；[DRC-CLR-01] 走线安全间距违例: 3V3 与 PA0 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC13 与 PC14 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_TX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_RX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: NRST 与 PC14 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: XTAL_IN 与 XTAL_OUT 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: USART1_RX 与 USART1_TX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: USB_5V 与 USB_DM 净间距 0.117mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: 3V3 与 NRST 净间距 0.000mm < 0.127mm",
+        "targets": [
+          "USB_DP",
+          "USB_DM",
+          "3V3",
+          "PA0",
+          "PC13"
+        ],
+        "verifyMethod": "逐条修正受影响走线/孔/丝印后再重跑验证，不得仅以“自动布线如此”豁免。",
+        "fixSuggestion": "消除红线阻塞项并确认最终真实铜形后再发板。"
+      },
+      {
+        "id": "pt-SI-DIFF-03-1",
+        "angle": "current_decoupling_return",
+        "risk": "P1",
+        "title": "[SI-DIFF-03] 差分对 USB_DP/USB_DM 存在长度偏差 (ΔL = 51.42mm)",
+        "detail": "USB_DP 总长 23.73mm，USB_DM 总长 75.15mm。建议差分线控制等长误差 < 0.5mm。",
+        "targets": [
+          "USB_DP",
+          "USB_DM"
+        ],
+        "verifyMethod": "在嘉立创EDA PCB 画布中定位对应对象，实测线宽/间距/边界余量",
+        "fixSuggestion": "使用蛇形等长绕线 (Meander Tuning) 将 ΔL 控制在 < 0.5mm（默认门限）。"
+      }
+    ],
+    "manualChecklist": [
+      {
+        "id": "chk-power-rating",
+        "category": "供电与耐压",
+        "risk": "P0",
+        "title": "核对所有输入电源、LDO/DC-DC 耐压余量及电容额定电压（建议 ≥ 2× 工作电压）",
+        "targets": [
+          "USB_5V",
+          "3V3",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "打开原理图逐个核对供电树前后级耐压、MLCC 降额余量，确认无 5V 误接入 3.3V IO 域。",
+        "checked": false
+      },
+      {
+        "id": "chk-key-pins",
+        "category": "关键引脚",
+        "risk": "P0",
+        "title": "核对 BOOT0/NRST/EN 上下拉、UART TXD↔RXD 交叉与 USB CC1/CC2 独立 5.1kΩ 下拉",
+        "targets": [
+          "J1",
+          "J3",
+          "C10",
+          "U1",
+          "U2"
+        ],
+        "howToVerify": "按芯片手册引脚真值表逐条勾选：上电默认状态确定、下载/复位可正常工作、通信线未直连同向反接。",
+        "checked": false
+      },
+      {
+        "id": "chk-footprint-polarity",
+        "category": "封装与方向",
+        "risk": "P0",
+        "title": "交叉核对器件 LCSC 料号、1脚方向、LED/二极管极性丝印与 Type-C/排针板边朝向",
+        "targets": [
+          "J1",
+          "J2",
+          "J3",
+          "J4",
+          "J5",
+          "U2"
+        ],
+        "howToVerify": "开启 PCB 3D 预览检查 Type-C 开口朝板外、LED 阴极丝印方向正确、晶振 2/4 脚对应封装一致。",
+        "checked": false
+      },
+      {
+        "id": "chk-current-via",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "确认 VBUS/电源主干线宽（≥0.4~0.8mm）、换层多过孔及芯片 100nF 去耦贴近引脚（≤5mm）",
+        "targets": [
+          "USB_5V",
+          "3V3",
+          "J1",
+          "U3"
+        ],
+        "howToVerify": "在 PCB 中用测量工具实测电源线宽与去耦回流路径，确认每颗去耦电容紧贴 VDD/VSS 引脚且地过孔就近打孔。",
+        "checked": false
+      },
+      {
+        "id": "chk-mech-pokayoke",
+        "category": "结构与防呆",
+        "risk": "P1",
+        "title": "确认定位孔/外框尺寸、丝印不压焊盘、接插件防呆与插拔不干涉相邻器件",
+        "targets": [
+          "BoardOutline",
+          "J1",
+          "J2",
+          "J3"
+        ],
+        "howToVerify": "检查 3D 模型与实物外壳/杜邦线/Type-C 公头包胶尺寸，确认无立碑焊盘不对称、无丝印压露铜焊盘。",
+        "checked": false
+      },
+      {
+        "id": "chk-rf-osc-keepout",
+        "category": "载流与过孔",
+        "risk": "P1",
+        "title": "核对天线/NFC 线圈净空区无铺铜遮挡，晶振下方地平面连续不跨分割",
+        "targets": [
+          "Y1"
+        ],
+        "howToVerify": "检查 Top/Bottom 铺铜边界是否与天线/线圈保持足够净空，高速晶振走线尽量短直且包地不穿缝。",
+        "checked": false
+      }
+    ],
+    "tidinessRedlines": [
+      {
+        "code": "RL-1",
+        "title": "无依据碎折、绕回或冗余换层",
+        "status": "warn",
+        "evidence": "7 条折点≥10段候选碎折线；单信号多次换层(USB_DM:6孔)，请结合真实拓扑核查是否确有避让/屏蔽依据。",
+        "targets": [
+          "PB12",
+          "USART1_TX",
+          "USART1_RX",
+          "USB_DM",
+          "NRST"
+        ]
+      },
+      {
+        "code": "RL-2",
+        "title": "总线散乱或不受控耦合",
+        "status": "fail",
+        "evidence": "[SI-DIFF-03] 差分对 USB_DP/USB_DM 存在长度偏差 (ΔL = 51.42mm)；[DRC-CLR-01] 走线安全间距违例: 3V3 与 PA0 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC13 与 PC14 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_TX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: PC14 与 USART1_RX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: NRST 与 PC14 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: XTAL_IN 与 XTAL_OUT 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: USART1_RX 与 USART1_TX 净间距 0.000mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: USB_5V 与 USB_DM 净间距 0.117mm < 0.127mm；[DRC-CLR-01] 走线安全间距违例: 3V3 与 NRST 净间距 0.000mm < 0.127mm",
+        "targets": [
+          "USB_DP",
+          "USB_DM",
+          "3V3",
+          "PA0",
+          "PC13"
+        ]
+      },
+      {
+        "code": "RL-3",
+        "title": "薄弱接入（焊盘交接铜宽 / 盘中孔风险）",
+        "status": "pass",
+        "evidence": "走线线宽/过孔孔径/非盘中孔校验通过（81 线 / 39 孔）。",
+        "targets": []
+      },
+      {
+        "code": "RL-4",
+        "title": "无依据的供电窄颈",
+        "status": "pass",
+        "evidence": "未检出电源同层细颈断层或载流线宽告警。",
+        "targets": []
+      },
+      {
+        "code": "RL-5",
+        "title": "丝印居中跨座歧义与同名混淆",
+        "status": "not_verified",
+        "evidence": "未采集到丝印图元：禁止用无报错自动判通过！请人工确认每个插座 1 脚/正负极独立标注、多芯片同名网络前缀与丝印不压焊盘。",
+        "targets": [
+          "J1",
+          "J2",
+          "J3",
+          "J4",
+          "J5"
+        ]
+      }
+    ],
+    "dimensionMatrix": [
+      {
+        "id": "schematic_readability",
+        "label": "1. 原理图可读性与逻辑",
+        "status": "fail",
+        "evidence": "存在 1 项 P0 电气/引脚阻塞问题"
+      },
+      {
+        "id": "routing_tidiness",
+        "label": "2. 布局与布线工整度",
+        "status": "fail",
+        "evidence": "触犯红线或存在封装碰撞/越界，判定不通过"
+      },
+      {
+        "id": "pour_return_path",
+        "label": "3. 铺铜、接地与回流",
+        "status": "pass",
+        "evidence": "GND 铺铜与回流路径检查通过（终检请核晶振下不跨缝）"
+      },
+      {
+        "id": "electrical",
+        "label": "4. 电气 ERC / DRC 连通",
+        "status": "fail",
+        "evidence": "确定性错误 48 · 真机DRC - · 飞线 -"
+      },
+      {
+        "id": "manufacturing",
+        "label": "5. 制造与 DFM / BOM 条件",
+        "status": "fail",
+        "evidence": "存在 DFM P0 违规或封装越界，暂不可制板"
+      },
+      {
+        "id": "real_board_bringup",
+        "label": "6. 实板性能与首板验证",
+        "status": "pending",
+        "evidence": "尚未执行实物打板、受控限流上电与示波器/功能实测（电脑验证不可替代实板验证）。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7693 @@
+{
+  "project": {
+    "id": "ai-drawn-1798348501625",
+    "name": "SolarDAQ",
+    "description": "",
+    "sourceFormat": "ai-generated",
+    "board": {
+      "widthMm": 110,
+      "heightMm": 82,
+      "layers": 4,
+      "minTraceMm": 0.127,
+      "minSpaceMm": 0.127,
+      "minDrillMm": 0.3,
+      "shape": "rectangle",
+      "outline": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 110,
+          "y": 0
+        },
+        {
+          "x": 110,
+          "y": 82
+        },
+        {
+          "x": 0,
+          "y": 82
+        }
+      ]
+    },
+    "schematic": {
+      "components": [
+        {
+          "id": "J1",
+          "designator": "J1",
+          "name": "B2B-XH-A",
+          "value": "PV 6V",
+          "lcscPart": "C19272845",
+          "footprint": "XH2.5-2A",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 102,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "PV_IN"
+            },
+            {
+              "x": 206,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 118,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "J2",
+          "designator": "J2",
+          "name": "B3B-PH-K-S(LF)(SN)",
+          "value": "1S + NTC",
+          "lcscPart": "C131339",
+          "footprint": "CONN-TH_B3B-PH-K-S",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 64,
+              "y": 180,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "PACK"
+            },
+            {
+              "x": 244,
+              "y": 202,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "NTC"
+            },
+            {
+              "x": 64,
+              "y": 224,
+              "number": "3",
+              "name": "3",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 80,
+          "y": 166,
+          "width": 148,
+          "height": 72
+        },
+        {
+          "id": "J3",
+          "designator": "J3",
+          "name": "HDR-M_2.54_1x4P",
+          "value": "SWD VTref",
+          "lcscPart": "C492403",
+          "footprint": "HDR-TH_4P-P2.54-V-M_1",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 64,
+              "y": 314,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 244,
+              "y": 314,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "SWDIO"
+            },
+            {
+              "x": 64,
+              "y": 358,
+              "number": "3",
+              "name": "3",
+              "type": "Undefined",
+              "net": "SWCLK"
+            },
+            {
+              "x": 244,
+              "y": 358,
+              "number": "4",
+              "name": "4",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 80,
+          "y": 300,
+          "width": 148,
+          "height": 72
+        },
+        {
+          "id": "J4",
+          "designator": "J4",
+          "name": "PZ254V-11-02P",
+          "value": "RESET",
+          "lcscPart": "C492401",
+          "footprint": "HDR2.54-M-LI-1X2P",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 102,
+              "y": 451,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "NRST"
+            },
+            {
+              "x": 206,
+              "y": 451,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 118,
+          "y": 434,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "J5",
+          "designator": "J5",
+          "name": "PZ254V-11-02P",
+          "value": "BOOT",
+          "lcscPart": "C492401",
+          "footprint": "HDR2.54-M-LI-1X2P",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 102,
+              "y": 547,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "BOOT0"
+            },
+            {
+              "x": 206,
+              "y": 547,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 118,
+          "y": 530,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "J6",
+          "designator": "J6",
+          "name": "HDR-M_2.54_1x4P",
+          "value": "UART0 3V3",
+          "lcscPart": "C492403",
+          "footprint": "HDR-TH_4P-P2.54-V-M_1",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 634,
+              "y": 84,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 814,
+              "y": 84,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "RX0"
+            },
+            {
+              "x": 634,
+              "y": 128,
+              "number": "3",
+              "name": "3",
+              "type": "Undefined",
+              "net": "TX0"
+            },
+            {
+              "x": 814,
+              "y": 128,
+              "number": "4",
+              "name": "4",
+              "type": "Undefined",
+              "net": "EN_ESP"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 650,
+          "y": 70,
+          "width": 148,
+          "height": 72
+        },
+        {
+          "id": "J7",
+          "designator": "J7",
+          "name": "PZ254V-11-02P",
+          "value": "DOWNLOAD",
+          "lcscPart": "C492401",
+          "footprint": "HDR2.54-M-LI-1X2P",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 672,
+              "y": 221,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "IO0"
+            },
+            {
+              "x": 776,
+              "y": 221,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 688,
+          "y": 204,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "J8",
+          "designator": "J8",
+          "name": "U.FL-R-SMT-1(10)",
+          "value": "Active GNSS",
+          "lcscPart": "C88373",
+          "footprint": "ANT-SMD_UFL-R-SMT-1-10",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 814,
+              "y": 314,
+              "number": "1",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 634,
+              "y": 336,
+              "number": "2",
+              "name": "SIN",
+              "type": "Undefined",
+              "net": "RF"
+            },
+            {
+              "x": 814,
+              "y": 358,
+              "number": "3",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 650,
+          "y": 300,
+          "width": 148,
+          "height": 72
+        },
+        {
+          "id": "J9",
+          "designator": "J9",
+          "name": "B4B-XH-A",
+          "value": "E+ E- A+ A-",
+          "lcscPart": "C41422491",
+          "footprint": "XH2.5-4A",
+          "category": "CONNECTOR",
+          "pins": [
+            {
+              "x": 634,
+              "y": 448,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "AVDD"
+            },
+            {
+              "x": 814,
+              "y": 448,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 634,
+              "y": 492,
+              "number": "3",
+              "name": "3",
+              "type": "Undefined",
+              "net": "SIG_P"
+            },
+            {
+              "x": 814,
+              "y": 492,
+              "number": "4",
+              "name": "4",
+              "type": "Undefined",
+              "net": "SIG_N"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 650,
+          "y": 434,
+          "width": 148,
+          "height": 72
+        },
+        {
+          "id": "R17",
+          "designator": "R17",
+          "name": "0603WAF1000T5E",
+          "value": "100Ω",
+          "lcscPart": "C22775",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 387,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "A_P"
+            },
+            {
+              "x": 491,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "SIG_P"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "width": 72,
+          "height": 34,
+          "x": 403,
+          "y": null
+        },
+        {
+          "id": "R18",
+          "designator": "R18",
+          "name": "0603WAF1000T5E",
+          "value": "100Ω",
+          "lcscPart": "C22775",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1061,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "A_N"
+            },
+            {
+              "x": 957,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "SIG_N"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": true,
+          "width": 72,
+          "height": 34,
+          "x": 973,
+          "y": null
+        },
+        {
+          "id": "C1",
+          "designator": "C1",
+          "name": "CL21A475KAQNNNE",
+          "value": "4.7uF",
+          "lcscPart": "C1779",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "PV"
+            },
+            {
+              "x": 1312,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C2",
+          "designator": "C2",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 1312,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "BAT_SYS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C3",
+          "designator": "C3",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 1312,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SYS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C4",
+          "designator": "C4",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 1312,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SYS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C5",
+          "designator": "C5",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 1312,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SYS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C6",
+          "designator": "C6",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1208,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 1312,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1224,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C7",
+          "designator": "C7",
+          "name": "GRM32ER71A226KE20L",
+          "value": "22uF",
+          "lcscPart": "C97972",
+          "footprint": "C1210_L3.2-W2.5-H2.5",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 1567,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C8",
+          "designator": "C8",
+          "name": "GRM32ER71A226KE20L",
+          "value": "22uF",
+          "lcscPart": "C97972",
+          "footprint": "C1210_L3.2-W2.5-H2.5",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 1567,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C9",
+          "designator": "C9",
+          "name": "GRM32ER71A226KE20L",
+          "value": "22uF",
+          "lcscPart": "C97972",
+          "footprint": "C1210_L3.2-W2.5-H2.5",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 1567,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C10",
+          "designator": "C10",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SH_P"
+            },
+            {
+              "x": 1567,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "SH_N"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C11",
+          "designator": "C11",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 1567,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C12",
+          "designator": "C12",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1463,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 1567,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1479,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C13",
+          "designator": "C13",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 1822,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C14",
+          "designator": "C14",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 1822,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C15",
+          "designator": "C15",
+          "name": "CL21A475KAQNNNE",
+          "value": "4.7uF",
+          "lcscPart": "C1779",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 1822,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C16",
+          "designator": "C16",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "VDDA"
+            },
+            {
+              "x": 1822,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C17",
+          "designator": "C17",
+          "name": "CL10A105KB8NNNC",
+          "value": "1uF",
+          "lcscPart": "C15849",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 1822,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "VDDA"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C18",
+          "designator": "C18",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1718,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "NRST"
+            },
+            {
+              "x": 1822,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1734,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C19",
+          "designator": "C19",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 2077,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C20",
+          "designator": "C20",
+          "name": "GRM32ER71A226KE20L",
+          "value": "22uF",
+          "lcscPart": "C97972",
+          "footprint": "C1210_L3.2-W2.5-H2.5",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 2077,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C21",
+          "designator": "C21",
+          "name": "CL10A105KB8NNNC",
+          "value": "1uF",
+          "lcscPart": "C15849",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 2077,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "EN_ESP"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C22",
+          "designator": "C22",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 2077,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "GNSS_3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C23",
+          "designator": "C23",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "GNSS_3V3"
+            },
+            {
+              "x": 2077,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C24",
+          "designator": "C24",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 1973,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 2077,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 1989,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C25",
+          "designator": "C25",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "A_P"
+            },
+            {
+              "x": 2332,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "A_N"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C26",
+          "designator": "C26",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "VBG"
+            },
+            {
+              "x": 2332,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "AGND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C27",
+          "designator": "C27",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "AVDD"
+            },
+            {
+              "x": 2332,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "AGND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C28",
+          "designator": "C28",
+          "name": "CL21A106KAYNNNE_C15850",
+          "value": "10uF",
+          "lcscPart": "C15850",
+          "footprint": "C0805_L2.0-W1.3-H1.3",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 2332,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "AVDD"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "C29",
+          "designator": "C29",
+          "name": "CC0603KRX7R9BB104",
+          "value": "100nF",
+          "lcscPart": "C14663",
+          "footprint": "C0603_L1.6-W0.8-H0.8",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 2332,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "D1",
+          "designator": "D1",
+          "name": "SS34",
+          "value": "SS34",
+          "lcscPart": "C9900023345",
+          "footprint": "SMA_L4.3-W2.6-LS5.0-RD",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2228,
+              "y": 567,
+              "number": "1",
+              "name": "K",
+              "type": "Undefined",
+              "net": "PV"
+            },
+            {
+              "x": 2332,
+              "y": 567,
+              "number": "2",
+              "name": "A",
+              "type": "Undefined",
+              "net": "PV_F"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2244,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "FB1",
+          "designator": "FB1",
+          "name": "BLM18PG221SN1D",
+          "value": "220R @100MHz",
+          "lcscPart": "C80165",
+          "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2483,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "VDDA"
+            },
+            {
+              "x": 2587,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2499,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "FB2",
+          "designator": "FB2",
+          "name": "BLM18PG221SN1D",
+          "value": "220R @100MHz",
+          "lcscPart": "C80165",
+          "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2483,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "GNSS_3V3"
+            },
+            {
+              "x": 2587,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2499,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "FB3",
+          "designator": "FB3",
+          "name": "BLM18PG221SN1D",
+          "value": "220R @100MHz",
+          "lcscPart": "C80165",
+          "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2483,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "AVDD"
+            },
+            {
+              "x": 2587,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2499,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "L1",
+          "designator": "L1",
+          "name": "MWSA0603S-1R5MT",
+          "value": "1.5uH",
+          "lcscPart": "C408444",
+          "footprint": "IND-SMD_L7.0-W6.6-H3.0",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2483,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "SW2"
+            },
+            {
+              "x": 2587,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "SW1"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2499,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "L2",
+          "designator": "L2",
+          "name": "LQW18AN47NJ00D",
+          "value": "47nH",
+          "lcscPart": "C98077",
+          "footprint": "IND-SMD_L1.6-W0.8-1",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2483,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "RF"
+            },
+            {
+              "x": 2587,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "RF_BIAS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2499,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "U1",
+          "designator": "U1",
+          "name": "BQ24074RGTR",
+          "value": "BQ24074RGTR",
+          "lcscPart": "C54313",
+          "footprint": "QFN-16_L3.0-W3.0-P0.50-EP1.7",
+          "category": "POWER",
+          "pins": [
+            {
+              "x": 2981,
+              "y": 84,
+              "number": "1",
+              "name": "TS",
+              "type": "Undefined",
+              "net": "NTC"
+            },
+            {
+              "x": 3161,
+              "y": 84,
+              "number": "2",
+              "name": "BAT",
+              "type": "Power",
+              "net": "BAT_SYS"
+            },
+            {
+              "x": 2981,
+              "y": 108.75,
+              "number": "3",
+              "name": "BAT",
+              "type": "Power",
+              "net": "BAT_SYS"
+            },
+            {
+              "x": 3161,
+              "y": 112.29,
+              "number": "4",
+              "name": "CE#",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 2981,
+              "y": 133.5,
+              "number": "5",
+              "name": "EN2",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 3161,
+              "y": 140.57,
+              "number": "6",
+              "name": "EN1",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 2981,
+              "y": 158.25,
+              "number": "7",
+              "name": "PGOOD#",
+              "type": "Undefined",
+              "net": "PGOOD"
+            },
+            {
+              "x": 3161,
+              "y": 168.86,
+              "number": "8",
+              "name": "VSS",
+              "type": "Power",
+              "net": "GND"
+            },
+            {
+              "x": 2981,
+              "y": 183,
+              "number": "9",
+              "name": "CHG#",
+              "type": "Undefined",
+              "net": "CHG"
+            },
+            {
+              "x": 3161,
+              "y": 197.14,
+              "number": "10",
+              "name": "OUT",
+              "type": "Power",
+              "net": "SYS"
+            },
+            {
+              "x": 3161,
+              "y": 225.43,
+              "number": "11",
+              "name": "OUT",
+              "type": "Power",
+              "net": "SYS"
+            },
+            {
+              "x": 2981,
+              "y": 207.75,
+              "number": "12",
+              "name": "ILIM",
+              "type": "Undefined",
+              "net": "ILIM"
+            },
+            {
+              "x": 2981,
+              "y": 232.5,
+              "number": "13",
+              "name": "IN",
+              "type": "Power",
+              "net": "PV"
+            },
+            {
+              "x": 3161,
+              "y": 253.71,
+              "number": "14",
+              "name": "TMR",
+              "type": "Undefined"
+            },
+            {
+              "x": 2981,
+              "y": 257.25,
+              "number": "15",
+              "name": "ITERM",
+              "type": "Undefined"
+            },
+            {
+              "x": 3161,
+              "y": 282,
+              "number": "16",
+              "name": "ISET",
+              "type": "Undefined",
+              "net": "ISET"
+            },
+            {
+              "x": 2981,
+              "y": 282,
+              "number": "17",
+              "name": "EP",
+              "type": "Power",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2997,
+          "y": 70,
+          "width": 148,
+          "height": 226
+        },
+        {
+          "id": "R1",
+          "designator": "R1",
+          "name": "0603WAF1501T5E",
+          "value": "1.5kΩ",
+          "lcscPart": "C22843",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 2734,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 2838,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "ILIM"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "width": 72,
+          "height": 34,
+          "x": 2750,
+          "y": null
+        },
+        {
+          "id": "R2",
+          "designator": "R2",
+          "name": "0603WAF1801T5E",
+          "value": "1.8kΩ",
+          "lcscPart": "C4177",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 3408,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 3304,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "ISET"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": true,
+          "width": 72,
+          "height": 34,
+          "x": 3320,
+          "y": null
+        },
+        {
+          "id": "U2",
+          "designator": "U2",
+          "name": "TPS63020DSJR",
+          "value": "TPS63020DSJR",
+          "lcscPart": "C15483",
+          "footprint": "VSON-14_L4.0-W3.0-H1.0-P0.50",
+          "category": "POWER",
+          "pins": [
+            {
+              "x": 2981,
+              "y": 372,
+              "number": "1",
+              "name": "VINA",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 3161,
+              "y": 372,
+              "number": "2",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 2981,
+              "y": 397.14,
+              "number": "3",
+              "name": "FB",
+              "type": "Undefined",
+              "net": "FB"
+            },
+            {
+              "x": 3161,
+              "y": 401.33,
+              "number": "4",
+              "name": "VOUT",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 3161,
+              "y": 430.67,
+              "number": "5",
+              "name": "VOUT",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 2981,
+              "y": 422.29,
+              "number": "6",
+              "name": "L2",
+              "type": "Undefined",
+              "net": "SW2"
+            },
+            {
+              "x": 2981,
+              "y": 447.43,
+              "number": "7",
+              "name": "L2",
+              "type": "Undefined",
+              "net": "SW2"
+            },
+            {
+              "x": 3161,
+              "y": 460,
+              "number": "8",
+              "name": "L1",
+              "type": "Undefined",
+              "net": "SW1"
+            },
+            {
+              "x": 2981,
+              "y": 472.57,
+              "number": "9",
+              "name": "L1",
+              "type": "Undefined",
+              "net": "SW1"
+            },
+            {
+              "x": 2981,
+              "y": 497.71,
+              "number": "10",
+              "name": "VIN",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 2981,
+              "y": 522.86,
+              "number": "11",
+              "name": "VIN",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 3161,
+              "y": 489.33,
+              "number": "12",
+              "name": "EN",
+              "type": "Undefined",
+              "net": "SYS"
+            },
+            {
+              "x": 3161,
+              "y": 518.67,
+              "number": "13",
+              "name": "PS/SYNC",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 3161,
+              "y": 548,
+              "number": "14",
+              "name": "PG",
+              "type": "Undefined"
+            },
+            {
+              "x": 2981,
+              "y": 548,
+              "number": "15",
+              "name": "PGND",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 2997,
+          "y": 358,
+          "width": 148,
+          "height": 204
+        },
+        {
+          "id": "U3",
+          "designator": "U3",
+          "name": "INA226AIDGSR",
+          "value": "INA226AIDGSR",
+          "lcscPart": "C49851",
+          "footprint": "MSOP-10_L3.0-W3.0-H1.1-LS5.0-P0.50",
+          "category": "SENSOR",
+          "pins": [
+            {
+              "x": 3798,
+              "y": 84,
+              "number": "1",
+              "name": "A1",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 3978,
+              "y": 84,
+              "number": "2",
+              "name": "A0",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 3798,
+              "y": 110.4,
+              "number": "3",
+              "name": "Alert",
+              "type": "Undefined"
+            },
+            {
+              "x": 3978,
+              "y": 128,
+              "number": "4",
+              "name": "SDA",
+              "type": "Undefined",
+              "net": "SDA"
+            },
+            {
+              "x": 3798,
+              "y": 136.8,
+              "number": "5",
+              "name": "SCL",
+              "type": "Undefined",
+              "net": "SCL"
+            },
+            {
+              "x": 3978,
+              "y": 172,
+              "number": "6",
+              "name": "VS+",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 3978,
+              "y": 216,
+              "number": "7",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 3798,
+              "y": 163.2,
+              "number": "8",
+              "name": "VBUS",
+              "type": "Undefined",
+              "net": "VBAT_MON"
+            },
+            {
+              "x": 3798,
+              "y": 189.6,
+              "number": "9",
+              "name": "VIN-",
+              "type": "Undefined",
+              "net": "SH_N"
+            },
+            {
+              "x": 3798,
+              "y": 216,
+              "number": "10",
+              "name": "VIN+",
+              "type": "Undefined",
+              "net": "SH_P"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 3814,
+          "y": 70,
+          "width": 148,
+          "height": 160
+        },
+        {
+          "id": "R21",
+          "designator": "R21",
+          "name": "0603WAF3300T5E",
+          "value": "330Ω",
+          "lcscPart": "C23138",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 3655,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "VBAT_MON"
+            },
+            {
+              "x": 3551,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "PACK"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": true,
+          "width": 72,
+          "height": 34,
+          "x": 3567,
+          "y": null
+        },
+        {
+          "id": "U4",
+          "designator": "U4",
+          "name": "STM32F103C8T6",
+          "value": "STM32F103C8T6",
+          "lcscPart": "C8734",
+          "footprint": "LQFP-48_L7.0-W7.0-H1.4-LS9.0-P0.50",
+          "category": "MCU",
+          "pins": [
+            {
+              "x": 4121,
+              "y": 84,
+              "number": "1",
+              "name": "VBAT",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 4353,
+              "y": 84,
+              "number": "2",
+              "name": "PC13-TAMPER-RTC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 106.96,
+              "number": "3",
+              "name": "PC14-OSC32_IN",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 106.96,
+              "number": "4",
+              "name": "PC15-OSC32_OUT",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 129.91,
+              "number": "5",
+              "name": "PD0-OSC_IN",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 129.91,
+              "number": "6",
+              "name": "PD1-OSC_OUT",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 152.87,
+              "number": "7",
+              "name": "NRST",
+              "type": "Undefined",
+              "net": "NRST"
+            },
+            {
+              "x": 4353,
+              "y": 152.87,
+              "number": "8",
+              "name": "VSSA",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4121,
+              "y": 175.83,
+              "number": "9",
+              "name": "VDDA",
+              "type": "Undefined",
+              "net": "VDDA"
+            },
+            {
+              "x": 4353,
+              "y": 175.83,
+              "number": "10",
+              "name": "PA0-WKUP",
+              "type": "Undefined",
+              "net": "PPS"
+            },
+            {
+              "x": 4121,
+              "y": 198.78,
+              "number": "11",
+              "name": "PA1",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 198.78,
+              "number": "12",
+              "name": "PA2",
+              "type": "Undefined",
+              "net": "GNSS_RX"
+            },
+            {
+              "x": 4121,
+              "y": 221.74,
+              "number": "13",
+              "name": "PA3",
+              "type": "Undefined",
+              "net": "GNSS_TX"
+            },
+            {
+              "x": 4353,
+              "y": 221.74,
+              "number": "14",
+              "name": "PA4",
+              "type": "Undefined",
+              "net": "HX_CLK"
+            },
+            {
+              "x": 4121,
+              "y": 244.7,
+              "number": "15",
+              "name": "PA5",
+              "type": "Undefined",
+              "net": "HX_DATA"
+            },
+            {
+              "x": 4353,
+              "y": 244.7,
+              "number": "16",
+              "name": "PA6",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 267.65,
+              "number": "17",
+              "name": "PA7",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 267.65,
+              "number": "18",
+              "name": "PB0",
+              "type": "Undefined",
+              "net": "PGOOD"
+            },
+            {
+              "x": 4121,
+              "y": 290.61,
+              "number": "19",
+              "name": "PB1",
+              "type": "Undefined",
+              "net": "CHG"
+            },
+            {
+              "x": 4353,
+              "y": 290.61,
+              "number": "20",
+              "name": "PB2",
+              "type": "Undefined",
+              "net": "BOOT1"
+            },
+            {
+              "x": 4121,
+              "y": 313.57,
+              "number": "21",
+              "name": "PB10",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 313.57,
+              "number": "22",
+              "name": "PB11",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 336.52,
+              "number": "23",
+              "name": "VSS_1",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4121,
+              "y": 336.52,
+              "number": "24",
+              "name": "VDD_1",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 4121,
+              "y": 359.48,
+              "number": "25",
+              "name": "PB12",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 359.48,
+              "number": "26",
+              "name": "PB13",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 382.43,
+              "number": "27",
+              "name": "PB14",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 382.43,
+              "number": "28",
+              "name": "PB15",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 405.39,
+              "number": "29",
+              "name": "PA8",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 405.39,
+              "number": "30",
+              "name": "PA9",
+              "type": "Undefined",
+              "net": "ESP_RX"
+            },
+            {
+              "x": 4121,
+              "y": 428.35,
+              "number": "31",
+              "name": "PA10",
+              "type": "Undefined",
+              "net": "ESP_TX"
+            },
+            {
+              "x": 4353,
+              "y": 428.35,
+              "number": "32",
+              "name": "PA11",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 451.3,
+              "number": "33",
+              "name": "PA12",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 451.3,
+              "number": "34",
+              "name": "PA13",
+              "type": "Undefined",
+              "net": "SWDIO"
+            },
+            {
+              "x": 4353,
+              "y": 474.26,
+              "number": "35",
+              "name": "VSS_2",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4121,
+              "y": 474.26,
+              "number": "36",
+              "name": "VDD_2",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 4121,
+              "y": 497.22,
+              "number": "37",
+              "name": "PA14",
+              "type": "Undefined",
+              "net": "SWCLK"
+            },
+            {
+              "x": 4353,
+              "y": 497.22,
+              "number": "38",
+              "name": "PA15",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 520.17,
+              "number": "39",
+              "name": "PB3",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 520.17,
+              "number": "40",
+              "name": "PB4",
+              "type": "Undefined"
+            },
+            {
+              "x": 4121,
+              "y": 543.13,
+              "number": "41",
+              "name": "PB5",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 543.13,
+              "number": "42",
+              "name": "PB6",
+              "type": "Undefined",
+              "net": "SCL"
+            },
+            {
+              "x": 4121,
+              "y": 566.09,
+              "number": "43",
+              "name": "PB7",
+              "type": "Undefined",
+              "net": "SDA"
+            },
+            {
+              "x": 4353,
+              "y": 566.09,
+              "number": "44",
+              "name": "BOOT0",
+              "type": "Undefined",
+              "net": "BOOT0"
+            },
+            {
+              "x": 4121,
+              "y": 589.04,
+              "number": "45",
+              "name": "PB8",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 589.04,
+              "number": "46",
+              "name": "PB9",
+              "type": "Undefined"
+            },
+            {
+              "x": 4353,
+              "y": 612,
+              "number": "47",
+              "name": "VSS_3",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4121,
+              "y": 612,
+              "number": "48",
+              "name": "VDD_3",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 4137,
+          "y": 70,
+          "width": 200,
+          "height": 556
+        },
+        {
+          "id": "R12",
+          "designator": "R12",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 4600,
+              "y": null,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 4496,
+              "y": null,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "BOOT1"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": true,
+          "width": 72,
+          "height": 34,
+          "x": 4512,
+          "y": null
+        },
+        {
+          "id": "U5",
+          "designator": "U5",
+          "name": "ESP32-WROOM-32E-N4",
+          "value": "ESP32-WROOM-32E-N4",
+          "lcscPart": "C701341",
+          "footprint": "WIFI-SMD_L25.5-W18.0-H3.1-ESP32-WROOM-32E",
+          "category": "MCU",
+          "pins": [
+            {
+              "x": 4923,
+              "y": 84,
+              "number": "1",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4743,
+              "y": 84,
+              "number": "2",
+              "name": "3V3",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 4743,
+              "y": 108.44,
+              "number": "3",
+              "name": "EN",
+              "type": "Undefined",
+              "net": "EN_ESP"
+            },
+            {
+              "x": 4923,
+              "y": 107.16,
+              "number": "4",
+              "name": "SENSOR_VP",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 132.89,
+              "number": "5",
+              "name": "SENSOR_VN",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 130.32,
+              "number": "6",
+              "name": "IO34",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 157.33,
+              "number": "7",
+              "name": "IO35",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 153.47,
+              "number": "8",
+              "name": "IO32",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 181.78,
+              "number": "9",
+              "name": "IO33",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 176.63,
+              "number": "10",
+              "name": "IO25",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 206.22,
+              "number": "11",
+              "name": "IO26",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 199.79,
+              "number": "12",
+              "name": "IO27",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 230.67,
+              "number": "13",
+              "name": "IO14",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 222.95,
+              "number": "14",
+              "name": "IO12",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 246.11,
+              "number": "15",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4743,
+              "y": 255.11,
+              "number": "16",
+              "name": "IO13",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 279.56,
+              "number": "17",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 269.26,
+              "number": "18",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 304,
+              "number": "19",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 292.42,
+              "number": "20",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 328.44,
+              "number": "21",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 315.58,
+              "number": "22",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 352.89,
+              "number": "23",
+              "name": "IO15",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 338.74,
+              "number": "24",
+              "name": "IO2",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 377.33,
+              "number": "25",
+              "name": "IO0",
+              "type": "Undefined",
+              "net": "IO0"
+            },
+            {
+              "x": 4923,
+              "y": 361.89,
+              "number": "26",
+              "name": "IO4",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 401.78,
+              "number": "27",
+              "name": "IO16",
+              "type": "Undefined",
+              "net": "ESP_RX"
+            },
+            {
+              "x": 4923,
+              "y": 385.05,
+              "number": "28",
+              "name": "IO17",
+              "type": "Undefined",
+              "net": "ESP_TX"
+            },
+            {
+              "x": 4743,
+              "y": 426.22,
+              "number": "29",
+              "name": "IO5",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 408.21,
+              "number": "30",
+              "name": "IO18",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 450.67,
+              "number": "31",
+              "name": "IO19",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 431.37,
+              "number": "32",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 475.11,
+              "number": "33",
+              "name": "IO21",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 454.53,
+              "number": "34",
+              "name": "RXD0",
+              "type": "Undefined",
+              "net": "RX0"
+            },
+            {
+              "x": 4923,
+              "y": 477.68,
+              "number": "35",
+              "name": "TXD0",
+              "type": "Undefined",
+              "net": "TX0"
+            },
+            {
+              "x": 4743,
+              "y": 499.56,
+              "number": "36",
+              "name": "IO22",
+              "type": "Undefined"
+            },
+            {
+              "x": 4743,
+              "y": 524,
+              "number": "37",
+              "name": "IO23",
+              "type": "Undefined"
+            },
+            {
+              "x": 4923,
+              "y": 500.84,
+              "number": "38",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 4923,
+              "y": 524,
+              "number": "39",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 4759,
+          "y": 70,
+          "width": 148,
+          "height": 468
+        },
+        {
+          "id": "U6",
+          "designator": "U6",
+          "name": "ATGM336H-5N31",
+          "value": "ATGM336H-5N31",
+          "lcscPart": "C90770",
+          "footprint": "GPSM-SMD_L10.1-W9.7-H2.4-P1.1",
+          "category": "INTERFACE",
+          "pins": [
+            {
+              "x": 5246,
+              "y": 84,
+              "number": "1",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 5246,
+              "y": 108.75,
+              "number": "2",
+              "name": "TXD",
+              "type": "Undefined",
+              "net": "GNSS_TX"
+            },
+            {
+              "x": 5066,
+              "y": 84,
+              "number": "3",
+              "name": "RXD",
+              "type": "Undefined",
+              "net": "GNSS_RX"
+            },
+            {
+              "x": 5066,
+              "y": 108.75,
+              "number": "4",
+              "name": "1PPS",
+              "type": "Undefined",
+              "net": "PPS"
+            },
+            {
+              "x": 5066,
+              "y": 133.5,
+              "number": "5",
+              "name": "ON/OFF",
+              "type": "Undefined"
+            },
+            {
+              "x": 5246,
+              "y": 133.5,
+              "number": "6",
+              "name": "VBAT",
+              "type": "Undefined",
+              "net": "GNSS_3V3"
+            },
+            {
+              "x": 5066,
+              "y": 158.25,
+              "number": "7",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 5066,
+              "y": 183,
+              "number": "8",
+              "name": "VCC",
+              "type": "Undefined",
+              "net": "GNSS_3V3"
+            },
+            {
+              "x": 5246,
+              "y": 158.25,
+              "number": "9",
+              "name": "NRESET",
+              "type": "Undefined"
+            },
+            {
+              "x": 5246,
+              "y": 183,
+              "number": "10",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 5066,
+              "y": 207.75,
+              "number": "11",
+              "name": "RF_IN",
+              "type": "Undefined",
+              "net": "RF"
+            },
+            {
+              "x": 5246,
+              "y": 207.75,
+              "number": "12",
+              "name": "GND",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 5066,
+              "y": 232.5,
+              "number": "13",
+              "name": "NC",
+              "type": "Undefined"
+            },
+            {
+              "x": 5066,
+              "y": 257.25,
+              "number": "14",
+              "name": "VCC_RF",
+              "type": "Undefined",
+              "net": "RF_BIAS"
+            },
+            {
+              "x": 5246,
+              "y": 232.5,
+              "number": "15",
+              "name": "Reserved",
+              "type": "Undefined"
+            },
+            {
+              "x": 5246,
+              "y": 257.25,
+              "number": "16",
+              "name": "SDA",
+              "type": "Undefined"
+            },
+            {
+              "x": 5066,
+              "y": 282,
+              "number": "17",
+              "name": "SCL",
+              "type": "Undefined"
+            },
+            {
+              "x": 5246,
+              "y": 282,
+              "number": "18",
+              "name": "Reserved",
+              "type": "Undefined"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5082,
+          "y": 70,
+          "width": 148,
+          "height": 226
+        },
+        {
+          "id": "U7",
+          "designator": "U7",
+          "name": "SHT40-AD1B-R2",
+          "value": "SHT40-AD1B-R2",
+          "lcscPart": "C2909890",
+          "footprint": "DFN-4_L1.5-W1.5-P0.8",
+          "category": "SENSOR",
+          "pins": [
+            {
+              "x": 5066,
+              "y": 372,
+              "number": "1",
+              "name": "SDA",
+              "type": "Undefined",
+              "net": "SDA"
+            },
+            {
+              "x": 5246,
+              "y": 372,
+              "number": "2",
+              "name": "SCL",
+              "type": "Undefined",
+              "net": "SCL"
+            },
+            {
+              "x": 5066,
+              "y": 405,
+              "number": "3",
+              "name": "VDD",
+              "type": "Undefined",
+              "net": "3V3"
+            },
+            {
+              "x": 5246,
+              "y": 438,
+              "number": "4",
+              "name": "VSS",
+              "type": "Undefined",
+              "net": "GND"
+            },
+            {
+              "x": 5066,
+              "y": 438,
+              "number": "5",
+              "name": "EP",
+              "type": "Undefined"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5082,
+          "y": 358,
+          "width": 148,
+          "height": 94
+        },
+        {
+          "id": "U8",
+          "designator": "U8",
+          "name": "HX711",
+          "value": "HX711",
+          "lcscPart": "C43656",
+          "footprint": "SOP-16_L9.9-W3.9-H1.5-LS6.0-P1.27",
+          "category": "SENSOR",
+          "pins": [
+            {
+              "x": 5389,
+              "y": 84,
+              "number": "1",
+              "name": "VSUP",
+              "type": "Undefined",
+              "net": "AVDD"
+            },
+            {
+              "x": 5569,
+              "y": 84,
+              "number": "2",
+              "name": "BASE",
+              "type": "Undefined"
+            },
+            {
+              "x": 5389,
+              "y": 109.14,
+              "number": "3",
+              "name": "AVDD",
+              "type": "Undefined",
+              "net": "AVDD"
+            },
+            {
+              "x": 5569,
+              "y": 109.14,
+              "number": "4",
+              "name": "VFB",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5389,
+              "y": 134.29,
+              "number": "5",
+              "name": "AGND",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5569,
+              "y": 134.29,
+              "number": "6",
+              "name": "VBG",
+              "type": "Undefined",
+              "net": "VBG"
+            },
+            {
+              "x": 5389,
+              "y": 159.43,
+              "number": "7",
+              "name": "INNA",
+              "type": "Undefined",
+              "net": "A_N"
+            },
+            {
+              "x": 5389,
+              "y": 184.57,
+              "number": "8",
+              "name": "INPA",
+              "type": "Undefined",
+              "net": "A_P"
+            },
+            {
+              "x": 5389,
+              "y": 209.71,
+              "number": "9",
+              "name": "INNB",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5389,
+              "y": 234.86,
+              "number": "10",
+              "name": "INPB",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5569,
+              "y": 159.43,
+              "number": "11",
+              "name": "PD_SCK",
+              "type": "Undefined",
+              "net": "HX_CLK"
+            },
+            {
+              "x": 5569,
+              "y": 184.57,
+              "number": "12",
+              "name": "DOUT",
+              "type": "Undefined",
+              "net": "HX_DATA"
+            },
+            {
+              "x": 5569,
+              "y": 209.71,
+              "number": "13",
+              "name": "XO",
+              "type": "Undefined"
+            },
+            {
+              "x": 5569,
+              "y": 234.86,
+              "number": "14",
+              "name": "XI",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5389,
+              "y": 260,
+              "number": "15",
+              "name": "RATE",
+              "type": "Undefined",
+              "net": "AGND"
+            },
+            {
+              "x": 5569,
+              "y": 260,
+              "number": "16",
+              "name": "DVDD",
+              "type": "Undefined",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5405,
+          "y": 70,
+          "width": 148,
+          "height": 204
+        },
+        {
+          "id": "F1",
+          "designator": "F1",
+          "name": "SMD1812P150TF/24_C209713",
+          "value": "1.5A PPTC",
+          "lcscPart": "C209713",
+          "footprint": "F1812_L4.5-W3.2-H1.0",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "PV_F"
+            },
+            {
+              "x": 5820,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "PV_IN"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "F2",
+          "designator": "F2",
+          "name": "SMD1812P200TF16",
+          "value": "2A PPTC",
+          "lcscPart": "C20812",
+          "footprint": "F1812_L4.5-W3.2-H1.0",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "PACK"
+            },
+            {
+              "x": 5820,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "BAT_S"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R3",
+          "designator": "R3",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 5820,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "PGOOD"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R4",
+          "designator": "R4",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 5820,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "CHG"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R5",
+          "designator": "R5",
+          "name": "WSL2512R0200FEA",
+          "value": "20mΩ",
+          "lcscPart": "C553969",
+          "footprint": "R2512_L6.3-W3.2-H0.6",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "Undefined",
+              "net": "BAT_SYS"
+            },
+            {
+              "x": 5820,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "Undefined",
+              "net": "BAT_S"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R6",
+          "designator": "R6",
+          "name": "0603WAF5603T5E",
+          "value": "560kΩ",
+          "lcscPart": "C23203",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5716,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "FB"
+            },
+            {
+              "x": 5820,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5732,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R7",
+          "designator": "R7",
+          "name": "0603WAF1003T5E",
+          "value": "100kΩ",
+          "lcscPart": "C25803",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 6075,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "FB"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R8",
+          "designator": "R8",
+          "name": "0603WAF100JT5E",
+          "value": "10Ω",
+          "lcscPart": "C22859",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "SH_P"
+            },
+            {
+              "x": 6075,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "BAT_S"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R9",
+          "designator": "R9",
+          "name": "0603WAF100JT5E",
+          "value": "10Ω",
+          "lcscPart": "C22859",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "SH_N"
+            },
+            {
+              "x": 6075,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "BAT_SYS"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R10",
+          "designator": "R10",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 6075,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "NRST"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R11",
+          "designator": "R11",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 6075,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "BOOT0"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R13",
+          "designator": "R13",
+          "name": "0603WAF4701T5E",
+          "value": "4.7kΩ",
+          "lcscPart": "C23162",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 5971,
+              "y": 567,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "SCL"
+            },
+            {
+              "x": 6075,
+              "y": 567,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 5987,
+          "y": 550,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R14",
+          "designator": "R14",
+          "name": "0603WAF4701T5E",
+          "value": "4.7kΩ",
+          "lcscPart": "C23162",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 6226,
+              "y": 87,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "SDA"
+            },
+            {
+              "x": 6330,
+              "y": 87,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "3V3"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 6242,
+          "y": 70,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R15",
+          "designator": "R15",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 6226,
+              "y": 183,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 6330,
+              "y": 183,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "EN_ESP"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 6242,
+          "y": 166,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R16",
+          "designator": "R16",
+          "name": "0603WAF1002T5E",
+          "value": "10kΩ",
+          "lcscPart": "C25804",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 6226,
+              "y": 279,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "3V3"
+            },
+            {
+              "x": 6330,
+              "y": 279,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "IO0"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 6242,
+          "y": 262,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R19",
+          "designator": "R19",
+          "name": "0603WAF0000T5E",
+          "value": "0Ω",
+          "lcscPart": "C21189",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 6226,
+              "y": 375,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 6330,
+              "y": 375,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "AGND"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 6242,
+          "y": 358,
+          "width": 72,
+          "height": 34
+        },
+        {
+          "id": "R20",
+          "designator": "R20",
+          "name": "0603WAF1003T5E",
+          "value": "100kΩ",
+          "lcscPart": "C25803",
+          "footprint": "R0603",
+          "category": "PASSIVE",
+          "pins": [
+            {
+              "x": 6226,
+              "y": 471,
+              "number": "2",
+              "name": "2",
+              "type": "IN",
+              "net": "GND"
+            },
+            {
+              "x": 6330,
+              "y": 471,
+              "number": "1",
+              "name": "1",
+              "type": "IN",
+              "net": "HX_CLK"
+            }
+          ],
+          "rotation": 0,
+          "reversePreviewPins": false,
+          "x": 6242,
+          "y": 454,
+          "width": 72,
+          "height": 34
+        }
+      ],
+      "wires": [
+        {
+          "id": "auto-w-1",
+          "net": "PV_IN",
+          "points": [
+            {
+              "x": 102,
+              "y": 87
+            },
+            {
+              "x": 86,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-2",
+          "net": "PV_IN",
+          "points": [
+            {
+              "x": 5820,
+              "y": 87
+            },
+            {
+              "x": 5836,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-3",
+          "net": "GND",
+          "points": [
+            {
+              "x": 206,
+              "y": 87
+            },
+            {
+              "x": 222,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-4",
+          "net": "GND",
+          "points": [
+            {
+              "x": 64,
+              "y": 224
+            },
+            {
+              "x": 48,
+              "y": 224
+            }
+          ]
+        },
+        {
+          "id": "auto-w-5",
+          "net": "GND",
+          "points": [
+            {
+              "x": 244,
+              "y": 358
+            },
+            {
+              "x": 260,
+              "y": 358
+            }
+          ]
+        },
+        {
+          "id": "auto-w-6",
+          "net": "GND",
+          "points": [
+            {
+              "x": 206,
+              "y": 451
+            },
+            {
+              "x": 222,
+              "y": 451
+            }
+          ]
+        },
+        {
+          "id": "auto-w-7",
+          "net": "GND",
+          "points": [
+            {
+              "x": 634,
+              "y": 84
+            },
+            {
+              "x": 618,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-8",
+          "net": "GND",
+          "points": [
+            {
+              "x": 776,
+              "y": 221
+            },
+            {
+              "x": 792,
+              "y": 221
+            }
+          ]
+        },
+        {
+          "id": "auto-w-9",
+          "net": "GND",
+          "points": [
+            {
+              "x": 814,
+              "y": 314
+            },
+            {
+              "x": 830,
+              "y": 314
+            }
+          ]
+        },
+        {
+          "id": "auto-w-10",
+          "net": "GND",
+          "points": [
+            {
+              "x": 814,
+              "y": 358
+            },
+            {
+              "x": 830,
+              "y": 358
+            }
+          ]
+        },
+        {
+          "id": "auto-w-11",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1312,
+              "y": 87
+            },
+            {
+              "x": 1328,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-12",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1208,
+              "y": 183
+            },
+            {
+              "x": 1192,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-13",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1208,
+              "y": 279
+            },
+            {
+              "x": 1192,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-14",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1208,
+              "y": 375
+            },
+            {
+              "x": 1192,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-15",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1208,
+              "y": 471
+            },
+            {
+              "x": 1192,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-16",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1312,
+              "y": 567
+            },
+            {
+              "x": 1328,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-17",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1567,
+              "y": 87
+            },
+            {
+              "x": 1583,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-18",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1567,
+              "y": 183
+            },
+            {
+              "x": 1583,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-19",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1567,
+              "y": 279
+            },
+            {
+              "x": 1583,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-20",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1567,
+              "y": 471
+            },
+            {
+              "x": 1583,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-21",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1567,
+              "y": 567
+            },
+            {
+              "x": 1583,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-22",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1822,
+              "y": 87
+            },
+            {
+              "x": 1838,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-23",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1822,
+              "y": 183
+            },
+            {
+              "x": 1838,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-24",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1822,
+              "y": 279
+            },
+            {
+              "x": 1838,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-25",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1822,
+              "y": 375
+            },
+            {
+              "x": 1838,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-26",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1718,
+              "y": 471
+            },
+            {
+              "x": 1702,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-27",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1822,
+              "y": 567
+            },
+            {
+              "x": 1838,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-28",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2077,
+              "y": 87
+            },
+            {
+              "x": 2093,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-29",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2077,
+              "y": 183
+            },
+            {
+              "x": 2093,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-30",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1973,
+              "y": 279
+            },
+            {
+              "x": 1957,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-31",
+          "net": "GND",
+          "points": [
+            {
+              "x": 1973,
+              "y": 375
+            },
+            {
+              "x": 1957,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-32",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2077,
+              "y": 471
+            },
+            {
+              "x": 2093,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-33",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2077,
+              "y": 567
+            },
+            {
+              "x": 2093,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-34",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2332,
+              "y": 471
+            },
+            {
+              "x": 2348,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-35",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2981,
+              "y": 282
+            },
+            {
+              "x": 2965,
+              "y": 282
+            }
+          ]
+        },
+        {
+          "id": "auto-w-36",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3161,
+              "y": 112.29
+            },
+            {
+              "x": 3177,
+              "y": 112.29
+            }
+          ]
+        },
+        {
+          "id": "auto-w-37",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3161,
+              "y": 140.57
+            },
+            {
+              "x": 3177,
+              "y": 140.57
+            }
+          ]
+        },
+        {
+          "id": "auto-w-38",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3161,
+              "y": 168.86
+            },
+            {
+              "x": 3177,
+              "y": 168.86
+            }
+          ]
+        },
+        {
+          "id": "auto-w-39",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2734,
+              "y": null
+            },
+            {
+              "x": 2718,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-40",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3408,
+              "y": null
+            },
+            {
+              "x": 3424,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-41",
+          "net": "GND",
+          "points": [
+            {
+              "x": 2981,
+              "y": 548
+            },
+            {
+              "x": 2965,
+              "y": 548
+            }
+          ]
+        },
+        {
+          "id": "auto-w-42",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3161,
+              "y": 372
+            },
+            {
+              "x": 3177,
+              "y": 372
+            }
+          ]
+        },
+        {
+          "id": "auto-w-43",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3161,
+              "y": 518.67
+            },
+            {
+              "x": 3177,
+              "y": 518.67
+            }
+          ]
+        },
+        {
+          "id": "auto-w-44",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3798,
+              "y": 84
+            },
+            {
+              "x": 3782,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-45",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3978,
+              "y": 84
+            },
+            {
+              "x": 3994,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-46",
+          "net": "GND",
+          "points": [
+            {
+              "x": 3978,
+              "y": 216
+            },
+            {
+              "x": 3994,
+              "y": 216
+            }
+          ]
+        },
+        {
+          "id": "auto-w-47",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4353,
+              "y": 152.87
+            },
+            {
+              "x": 4369,
+              "y": 152.87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-48",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4353,
+              "y": 336.52
+            },
+            {
+              "x": 4369,
+              "y": 336.52
+            }
+          ]
+        },
+        {
+          "id": "auto-w-49",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4353,
+              "y": 474.26
+            },
+            {
+              "x": 4369,
+              "y": 474.26
+            }
+          ]
+        },
+        {
+          "id": "auto-w-50",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4353,
+              "y": 612
+            },
+            {
+              "x": 4369,
+              "y": 612
+            }
+          ]
+        },
+        {
+          "id": "auto-w-51",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4600,
+              "y": null
+            },
+            {
+              "x": 4616,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-52",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4923,
+              "y": 84
+            },
+            {
+              "x": 4939,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-53",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4923,
+              "y": 246.11
+            },
+            {
+              "x": 4939,
+              "y": 246.11
+            }
+          ]
+        },
+        {
+          "id": "auto-w-54",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4923,
+              "y": 500.84
+            },
+            {
+              "x": 4939,
+              "y": 500.84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-55",
+          "net": "GND",
+          "points": [
+            {
+              "x": 4923,
+              "y": 524
+            },
+            {
+              "x": 4939,
+              "y": 524
+            }
+          ]
+        },
+        {
+          "id": "auto-w-56",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5246,
+              "y": 84
+            },
+            {
+              "x": 5262,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-57",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5246,
+              "y": 183
+            },
+            {
+              "x": 5262,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-58",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5246,
+              "y": 207.75
+            },
+            {
+              "x": 5262,
+              "y": 207.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-59",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5246,
+              "y": 438
+            },
+            {
+              "x": 5262,
+              "y": 438
+            }
+          ]
+        },
+        {
+          "id": "auto-w-60",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5971,
+              "y": 87
+            },
+            {
+              "x": 5955,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-61",
+          "net": "GND",
+          "points": [
+            {
+              "x": 5971,
+              "y": 471
+            },
+            {
+              "x": 5955,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-62",
+          "net": "GND",
+          "points": [
+            {
+              "x": 6226,
+              "y": 375
+            },
+            {
+              "x": 6210,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-63",
+          "net": "GND",
+          "points": [
+            {
+              "x": 6226,
+              "y": 471
+            },
+            {
+              "x": 6210,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-64",
+          "net": "PACK",
+          "points": [
+            {
+              "x": 64,
+              "y": 180
+            },
+            {
+              "x": 48,
+              "y": 180
+            }
+          ]
+        },
+        {
+          "id": "auto-w-65",
+          "net": "PACK",
+          "points": [
+            {
+              "x": 3551,
+              "y": null
+            },
+            {
+              "x": 3535,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-66",
+          "net": "PACK",
+          "points": [
+            {
+              "x": 5716,
+              "y": 183
+            },
+            {
+              "x": 5700,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-67",
+          "net": "NTC",
+          "points": [
+            {
+              "x": 244,
+              "y": 202
+            },
+            {
+              "x": 260,
+              "y": 202
+            }
+          ]
+        },
+        {
+          "id": "auto-w-68",
+          "net": "NTC",
+          "points": [
+            {
+              "x": 2981,
+              "y": 84
+            },
+            {
+              "x": 2965,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-69",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 64,
+              "y": 314
+            },
+            {
+              "x": 48,
+              "y": 314
+            }
+          ]
+        },
+        {
+          "id": "auto-w-70",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 206,
+              "y": 547
+            },
+            {
+              "x": 222,
+              "y": 547
+            }
+          ]
+        },
+        {
+          "id": "auto-w-71",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1463,
+              "y": 87
+            },
+            {
+              "x": 1447,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-72",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1463,
+              "y": 183
+            },
+            {
+              "x": 1447,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-73",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1463,
+              "y": 279
+            },
+            {
+              "x": 1447,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-74",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1463,
+              "y": 471
+            },
+            {
+              "x": 1447,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-75",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1463,
+              "y": 567
+            },
+            {
+              "x": 1447,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-76",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1718,
+              "y": 87
+            },
+            {
+              "x": 1702,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-77",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1718,
+              "y": 183
+            },
+            {
+              "x": 1702,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-78",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1718,
+              "y": 279
+            },
+            {
+              "x": 1702,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-79",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1973,
+              "y": 87
+            },
+            {
+              "x": 1957,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-80",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1973,
+              "y": 183
+            },
+            {
+              "x": 1957,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-81",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 1973,
+              "y": 567
+            },
+            {
+              "x": 1957,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-82",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 2228,
+              "y": 471
+            },
+            {
+              "x": 2212,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-83",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 2587,
+              "y": 87
+            },
+            {
+              "x": 2603,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-84",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 2587,
+              "y": 183
+            },
+            {
+              "x": 2603,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-85",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 2587,
+              "y": 279
+            },
+            {
+              "x": 2603,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-86",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 3161,
+              "y": 401.33
+            },
+            {
+              "x": 3177,
+              "y": 401.33
+            }
+          ]
+        },
+        {
+          "id": "auto-w-87",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 3161,
+              "y": 430.67
+            },
+            {
+              "x": 3177,
+              "y": 430.67
+            }
+          ]
+        },
+        {
+          "id": "auto-w-88",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 3978,
+              "y": 172
+            },
+            {
+              "x": 3994,
+              "y": 172
+            }
+          ]
+        },
+        {
+          "id": "auto-w-89",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 4121,
+              "y": 84
+            },
+            {
+              "x": 4105,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-90",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 4121,
+              "y": 336.52
+            },
+            {
+              "x": 4105,
+              "y": 336.52
+            }
+          ]
+        },
+        {
+          "id": "auto-w-91",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 4121,
+              "y": 474.26
+            },
+            {
+              "x": 4105,
+              "y": 474.26
+            }
+          ]
+        },
+        {
+          "id": "auto-w-92",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 4121,
+              "y": 612
+            },
+            {
+              "x": 4105,
+              "y": 612
+            }
+          ]
+        },
+        {
+          "id": "auto-w-93",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 4743,
+              "y": 84
+            },
+            {
+              "x": 4727,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-94",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5066,
+              "y": 405
+            },
+            {
+              "x": 5050,
+              "y": 405
+            }
+          ]
+        },
+        {
+          "id": "auto-w-95",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5569,
+              "y": 260
+            },
+            {
+              "x": 5585,
+              "y": 260
+            }
+          ]
+        },
+        {
+          "id": "auto-w-96",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5716,
+              "y": 279
+            },
+            {
+              "x": 5700,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-97",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5716,
+              "y": 375
+            },
+            {
+              "x": 5700,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-98",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5820,
+              "y": 567
+            },
+            {
+              "x": 5836,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-99",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 5971,
+              "y": 375
+            },
+            {
+              "x": 5955,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-100",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 6075,
+              "y": 567
+            },
+            {
+              "x": 6091,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-101",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 6330,
+              "y": 87
+            },
+            {
+              "x": 6346,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-102",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 6226,
+              "y": 183
+            },
+            {
+              "x": 6210,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-103",
+          "net": "3V3",
+          "points": [
+            {
+              "x": 6226,
+              "y": 279
+            },
+            {
+              "x": 6210,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-104",
+          "net": "SWCLK",
+          "points": [
+            {
+              "x": 64,
+              "y": 358
+            },
+            {
+              "x": 48,
+              "y": 358
+            }
+          ]
+        },
+        {
+          "id": "auto-w-105",
+          "net": "SWCLK",
+          "points": [
+            {
+              "x": 4121,
+              "y": 497.22
+            },
+            {
+              "x": 4105,
+              "y": 497.22
+            }
+          ]
+        },
+        {
+          "id": "auto-w-106",
+          "net": "SWDIO",
+          "points": [
+            {
+              "x": 244,
+              "y": 314
+            },
+            {
+              "x": 260,
+              "y": 314
+            }
+          ]
+        },
+        {
+          "id": "auto-w-107",
+          "net": "SWDIO",
+          "points": [
+            {
+              "x": 4353,
+              "y": 451.3
+            },
+            {
+              "x": 4369,
+              "y": 451.3
+            }
+          ]
+        },
+        {
+          "id": "auto-w-108",
+          "net": "NRST",
+          "points": [
+            {
+              "x": 102,
+              "y": 451
+            },
+            {
+              "x": 86,
+              "y": 451
+            }
+          ]
+        },
+        {
+          "id": "auto-w-109",
+          "net": "NRST",
+          "points": [
+            {
+              "x": 1718,
+              "y": 567
+            },
+            {
+              "x": 1702,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-110",
+          "net": "NRST",
+          "points": [
+            {
+              "x": 4121,
+              "y": 152.87
+            },
+            {
+              "x": 4105,
+              "y": 152.87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-111",
+          "net": "NRST",
+          "points": [
+            {
+              "x": 6075,
+              "y": 375
+            },
+            {
+              "x": 6091,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-112",
+          "net": "BOOT0",
+          "points": [
+            {
+              "x": 102,
+              "y": 547
+            },
+            {
+              "x": 86,
+              "y": 547
+            }
+          ]
+        },
+        {
+          "id": "auto-w-113",
+          "net": "BOOT0",
+          "points": [
+            {
+              "x": 4353,
+              "y": 566.09
+            },
+            {
+              "x": 4369,
+              "y": 566.09
+            }
+          ]
+        },
+        {
+          "id": "auto-w-114",
+          "net": "BOOT0",
+          "points": [
+            {
+              "x": 6075,
+              "y": 471
+            },
+            {
+              "x": 6091,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-115",
+          "net": "TX0",
+          "points": [
+            {
+              "x": 634,
+              "y": 128
+            },
+            {
+              "x": 618,
+              "y": 128
+            }
+          ]
+        },
+        {
+          "id": "auto-w-116",
+          "net": "TX0",
+          "points": [
+            {
+              "x": 4923,
+              "y": 477.68
+            },
+            {
+              "x": 4939,
+              "y": 477.68
+            }
+          ]
+        },
+        {
+          "id": "auto-w-117",
+          "net": "RX0",
+          "points": [
+            {
+              "x": 814,
+              "y": 84
+            },
+            {
+              "x": 830,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-118",
+          "net": "RX0",
+          "points": [
+            {
+              "x": 4923,
+              "y": 454.53
+            },
+            {
+              "x": 4939,
+              "y": 454.53
+            }
+          ]
+        },
+        {
+          "id": "auto-w-119",
+          "net": "EN_ESP",
+          "points": [
+            {
+              "x": 814,
+              "y": 128
+            },
+            {
+              "x": 830,
+              "y": 128
+            }
+          ]
+        },
+        {
+          "id": "auto-w-120",
+          "net": "EN_ESP",
+          "points": [
+            {
+              "x": 2077,
+              "y": 279
+            },
+            {
+              "x": 2093,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-121",
+          "net": "EN_ESP",
+          "points": [
+            {
+              "x": 4743,
+              "y": 108.44
+            },
+            {
+              "x": 4727,
+              "y": 108.44
+            }
+          ]
+        },
+        {
+          "id": "auto-w-122",
+          "net": "EN_ESP",
+          "points": [
+            {
+              "x": 6330,
+              "y": 183
+            },
+            {
+              "x": 6346,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-123",
+          "net": "IO0",
+          "points": [
+            {
+              "x": 672,
+              "y": 221
+            },
+            {
+              "x": 656,
+              "y": 221
+            }
+          ]
+        },
+        {
+          "id": "auto-w-124",
+          "net": "IO0",
+          "points": [
+            {
+              "x": 4743,
+              "y": 377.33
+            },
+            {
+              "x": 4727,
+              "y": 377.33
+            }
+          ]
+        },
+        {
+          "id": "auto-w-125",
+          "net": "IO0",
+          "points": [
+            {
+              "x": 6330,
+              "y": 279
+            },
+            {
+              "x": 6346,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-126",
+          "net": "RF",
+          "points": [
+            {
+              "x": 634,
+              "y": 336
+            },
+            {
+              "x": 618,
+              "y": 336
+            }
+          ]
+        },
+        {
+          "id": "auto-w-127",
+          "net": "RF",
+          "points": [
+            {
+              "x": 2483,
+              "y": 471
+            },
+            {
+              "x": 2467,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-128",
+          "net": "RF",
+          "points": [
+            {
+              "x": 5066,
+              "y": 207.75
+            },
+            {
+              "x": 5050,
+              "y": 207.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-129",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 634,
+              "y": 448
+            },
+            {
+              "x": 618,
+              "y": 448
+            }
+          ]
+        },
+        {
+          "id": "auto-w-130",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 2228,
+              "y": 279
+            },
+            {
+              "x": 2212,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-131",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 2332,
+              "y": 375
+            },
+            {
+              "x": 2348,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-132",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 2483,
+              "y": 279
+            },
+            {
+              "x": 2467,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-133",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 5389,
+              "y": 84
+            },
+            {
+              "x": 5373,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-134",
+          "net": "AVDD",
+          "points": [
+            {
+              "x": 5389,
+              "y": 109.14
+            },
+            {
+              "x": 5373,
+              "y": 109.14
+            }
+          ]
+        },
+        {
+          "id": "auto-w-135",
+          "net": "SIG_P",
+          "points": [
+            {
+              "x": 634,
+              "y": 492
+            },
+            {
+              "x": 618,
+              "y": 492
+            }
+          ]
+        },
+        {
+          "id": "auto-w-136",
+          "net": "SIG_P",
+          "points": [
+            {
+              "x": 491,
+              "y": null
+            },
+            {
+              "x": 507,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-137",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 814,
+              "y": 448
+            },
+            {
+              "x": 830,
+              "y": 448
+            }
+          ]
+        },
+        {
+          "id": "auto-w-138",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 2332,
+              "y": 183
+            },
+            {
+              "x": 2348,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-139",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 2332,
+              "y": 279
+            },
+            {
+              "x": 2348,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-140",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 2228,
+              "y": 375
+            },
+            {
+              "x": 2212,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-141",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5389,
+              "y": 134.29
+            },
+            {
+              "x": 5373,
+              "y": 134.29
+            }
+          ]
+        },
+        {
+          "id": "auto-w-142",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5389,
+              "y": 209.71
+            },
+            {
+              "x": 5373,
+              "y": 209.71
+            }
+          ]
+        },
+        {
+          "id": "auto-w-143",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5389,
+              "y": 234.86
+            },
+            {
+              "x": 5373,
+              "y": 234.86
+            }
+          ]
+        },
+        {
+          "id": "auto-w-144",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5389,
+              "y": 260
+            },
+            {
+              "x": 5373,
+              "y": 260
+            }
+          ]
+        },
+        {
+          "id": "auto-w-145",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5569,
+              "y": 109.14
+            },
+            {
+              "x": 5585,
+              "y": 109.14
+            }
+          ]
+        },
+        {
+          "id": "auto-w-146",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 5569,
+              "y": 234.86
+            },
+            {
+              "x": 5585,
+              "y": 234.86
+            }
+          ]
+        },
+        {
+          "id": "auto-w-147",
+          "net": "AGND",
+          "points": [
+            {
+              "x": 6330,
+              "y": 375
+            },
+            {
+              "x": 6346,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-148",
+          "net": "SIG_N",
+          "points": [
+            {
+              "x": 814,
+              "y": 492
+            },
+            {
+              "x": 830,
+              "y": 492
+            }
+          ]
+        },
+        {
+          "id": "auto-w-149",
+          "net": "SIG_N",
+          "points": [
+            {
+              "x": 957,
+              "y": null
+            },
+            {
+              "x": 941,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-150",
+          "net": "A_P",
+          "points": [
+            {
+              "x": 387,
+              "y": null
+            },
+            {
+              "x": 371,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-151",
+          "net": "A_P",
+          "points": [
+            {
+              "x": 2228,
+              "y": 87
+            },
+            {
+              "x": 2212,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-152",
+          "net": "A_P",
+          "points": [
+            {
+              "x": 5389,
+              "y": 184.57
+            },
+            {
+              "x": 5373,
+              "y": 184.57
+            }
+          ]
+        },
+        {
+          "id": "auto-w-153",
+          "net": "A_N",
+          "points": [
+            {
+              "x": 1061,
+              "y": null
+            },
+            {
+              "x": 1077,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-154",
+          "net": "A_N",
+          "points": [
+            {
+              "x": 2332,
+              "y": 87
+            },
+            {
+              "x": 2348,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-155",
+          "net": "A_N",
+          "points": [
+            {
+              "x": 5389,
+              "y": 159.43
+            },
+            {
+              "x": 5373,
+              "y": 159.43
+            }
+          ]
+        },
+        {
+          "id": "auto-w-156",
+          "net": "PV",
+          "points": [
+            {
+              "x": 1208,
+              "y": 87
+            },
+            {
+              "x": 1192,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-157",
+          "net": "PV",
+          "points": [
+            {
+              "x": 2228,
+              "y": 567
+            },
+            {
+              "x": 2212,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-158",
+          "net": "PV",
+          "points": [
+            {
+              "x": 2981,
+              "y": 232.5
+            },
+            {
+              "x": 2965,
+              "y": 232.5
+            }
+          ]
+        },
+        {
+          "id": "auto-w-159",
+          "net": "BAT_SYS",
+          "points": [
+            {
+              "x": 1312,
+              "y": 183
+            },
+            {
+              "x": 1328,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-160",
+          "net": "BAT_SYS",
+          "points": [
+            {
+              "x": 2981,
+              "y": 108.75
+            },
+            {
+              "x": 2965,
+              "y": 108.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-161",
+          "net": "BAT_SYS",
+          "points": [
+            {
+              "x": 3161,
+              "y": 84
+            },
+            {
+              "x": 3177,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-162",
+          "net": "BAT_SYS",
+          "points": [
+            {
+              "x": 5716,
+              "y": 471
+            },
+            {
+              "x": 5700,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-163",
+          "net": "BAT_SYS",
+          "points": [
+            {
+              "x": 6075,
+              "y": 279
+            },
+            {
+              "x": 6091,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-164",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 1312,
+              "y": 279
+            },
+            {
+              "x": 1328,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-165",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 1312,
+              "y": 375
+            },
+            {
+              "x": 1328,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-166",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 1312,
+              "y": 471
+            },
+            {
+              "x": 1328,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-167",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 1208,
+              "y": 567
+            },
+            {
+              "x": 1192,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-168",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 2981,
+              "y": 133.5
+            },
+            {
+              "x": 2965,
+              "y": 133.5
+            }
+          ]
+        },
+        {
+          "id": "auto-w-169",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 3161,
+              "y": 197.14
+            },
+            {
+              "x": 3177,
+              "y": 197.14
+            }
+          ]
+        },
+        {
+          "id": "auto-w-170",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 3161,
+              "y": 225.43
+            },
+            {
+              "x": 3177,
+              "y": 225.43
+            }
+          ]
+        },
+        {
+          "id": "auto-w-171",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 2981,
+              "y": 372
+            },
+            {
+              "x": 2965,
+              "y": 372
+            }
+          ]
+        },
+        {
+          "id": "auto-w-172",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 2981,
+              "y": 497.71
+            },
+            {
+              "x": 2965,
+              "y": 497.71
+            }
+          ]
+        },
+        {
+          "id": "auto-w-173",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 2981,
+              "y": 522.86
+            },
+            {
+              "x": 2965,
+              "y": 522.86
+            }
+          ]
+        },
+        {
+          "id": "auto-w-174",
+          "net": "SYS",
+          "points": [
+            {
+              "x": 3161,
+              "y": 489.33
+            },
+            {
+              "x": 3177,
+              "y": 489.33
+            }
+          ]
+        },
+        {
+          "id": "auto-w-175",
+          "net": "SH_P",
+          "points": [
+            {
+              "x": 1463,
+              "y": 375
+            },
+            {
+              "x": 1447,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-176",
+          "net": "SH_P",
+          "points": [
+            {
+              "x": 3798,
+              "y": 216
+            },
+            {
+              "x": 3782,
+              "y": 216
+            }
+          ]
+        },
+        {
+          "id": "auto-w-177",
+          "net": "SH_P",
+          "points": [
+            {
+              "x": 5971,
+              "y": 183
+            },
+            {
+              "x": 5955,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-178",
+          "net": "SH_N",
+          "points": [
+            {
+              "x": 1567,
+              "y": 375
+            },
+            {
+              "x": 1583,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-179",
+          "net": "SH_N",
+          "points": [
+            {
+              "x": 3798,
+              "y": 189.6
+            },
+            {
+              "x": 3782,
+              "y": 189.6
+            }
+          ]
+        },
+        {
+          "id": "auto-w-180",
+          "net": "SH_N",
+          "points": [
+            {
+              "x": 5971,
+              "y": 279
+            },
+            {
+              "x": 5955,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-181",
+          "net": "VDDA",
+          "points": [
+            {
+              "x": 1718,
+              "y": 375
+            },
+            {
+              "x": 1702,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-182",
+          "net": "VDDA",
+          "points": [
+            {
+              "x": 1822,
+              "y": 471
+            },
+            {
+              "x": 1838,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-183",
+          "net": "VDDA",
+          "points": [
+            {
+              "x": 2483,
+              "y": 87
+            },
+            {
+              "x": 2467,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-184",
+          "net": "VDDA",
+          "points": [
+            {
+              "x": 4121,
+              "y": 175.83
+            },
+            {
+              "x": 4105,
+              "y": 175.83
+            }
+          ]
+        },
+        {
+          "id": "auto-w-185",
+          "net": "GNSS_3V3",
+          "points": [
+            {
+              "x": 2077,
+              "y": 375
+            },
+            {
+              "x": 2093,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-186",
+          "net": "GNSS_3V3",
+          "points": [
+            {
+              "x": 1973,
+              "y": 471
+            },
+            {
+              "x": 1957,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-187",
+          "net": "GNSS_3V3",
+          "points": [
+            {
+              "x": 2483,
+              "y": 183
+            },
+            {
+              "x": 2467,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-188",
+          "net": "GNSS_3V3",
+          "points": [
+            {
+              "x": 5066,
+              "y": 183
+            },
+            {
+              "x": 5050,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-189",
+          "net": "GNSS_3V3",
+          "points": [
+            {
+              "x": 5246,
+              "y": 133.5
+            },
+            {
+              "x": 5262,
+              "y": 133.5
+            }
+          ]
+        },
+        {
+          "id": "auto-w-190",
+          "net": "VBG",
+          "points": [
+            {
+              "x": 2228,
+              "y": 183
+            },
+            {
+              "x": 2212,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-191",
+          "net": "VBG",
+          "points": [
+            {
+              "x": 5569,
+              "y": 134.29
+            },
+            {
+              "x": 5585,
+              "y": 134.29
+            }
+          ]
+        },
+        {
+          "id": "auto-w-192",
+          "net": "PV_F",
+          "points": [
+            {
+              "x": 2332,
+              "y": 567
+            },
+            {
+              "x": 2348,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-193",
+          "net": "PV_F",
+          "points": [
+            {
+              "x": 5716,
+              "y": 87
+            },
+            {
+              "x": 5700,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-194",
+          "net": "SW2",
+          "points": [
+            {
+              "x": 2483,
+              "y": 375
+            },
+            {
+              "x": 2467,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-195",
+          "net": "SW2",
+          "points": [
+            {
+              "x": 2981,
+              "y": 422.29
+            },
+            {
+              "x": 2965,
+              "y": 422.29
+            }
+          ]
+        },
+        {
+          "id": "auto-w-196",
+          "net": "SW2",
+          "points": [
+            {
+              "x": 2981,
+              "y": 447.43
+            },
+            {
+              "x": 2965,
+              "y": 447.43
+            }
+          ]
+        },
+        {
+          "id": "auto-w-197",
+          "net": "SW1",
+          "points": [
+            {
+              "x": 2587,
+              "y": 375
+            },
+            {
+              "x": 2603,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-198",
+          "net": "SW1",
+          "points": [
+            {
+              "x": 2981,
+              "y": 472.57
+            },
+            {
+              "x": 2965,
+              "y": 472.57
+            }
+          ]
+        },
+        {
+          "id": "auto-w-199",
+          "net": "SW1",
+          "points": [
+            {
+              "x": 3161,
+              "y": 460
+            },
+            {
+              "x": 3177,
+              "y": 460
+            }
+          ]
+        },
+        {
+          "id": "auto-w-200",
+          "net": "RF_BIAS",
+          "points": [
+            {
+              "x": 2587,
+              "y": 471
+            },
+            {
+              "x": 2603,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-201",
+          "net": "RF_BIAS",
+          "points": [
+            {
+              "x": 5066,
+              "y": 257.25
+            },
+            {
+              "x": 5050,
+              "y": 257.25
+            }
+          ]
+        },
+        {
+          "id": "auto-w-202",
+          "net": "PGOOD",
+          "points": [
+            {
+              "x": 2981,
+              "y": 158.25
+            },
+            {
+              "x": 2965,
+              "y": 158.25
+            }
+          ]
+        },
+        {
+          "id": "auto-w-203",
+          "net": "PGOOD",
+          "points": [
+            {
+              "x": 4353,
+              "y": 267.65
+            },
+            {
+              "x": 4369,
+              "y": 267.65
+            }
+          ]
+        },
+        {
+          "id": "auto-w-204",
+          "net": "PGOOD",
+          "points": [
+            {
+              "x": 5820,
+              "y": 279
+            },
+            {
+              "x": 5836,
+              "y": 279
+            }
+          ]
+        },
+        {
+          "id": "auto-w-205",
+          "net": "CHG",
+          "points": [
+            {
+              "x": 2981,
+              "y": 183
+            },
+            {
+              "x": 2965,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-206",
+          "net": "CHG",
+          "points": [
+            {
+              "x": 4121,
+              "y": 290.61
+            },
+            {
+              "x": 4105,
+              "y": 290.61
+            }
+          ]
+        },
+        {
+          "id": "auto-w-207",
+          "net": "CHG",
+          "points": [
+            {
+              "x": 5820,
+              "y": 375
+            },
+            {
+              "x": 5836,
+              "y": 375
+            }
+          ]
+        },
+        {
+          "id": "auto-w-208",
+          "net": "ILIM",
+          "points": [
+            {
+              "x": 2981,
+              "y": 207.75
+            },
+            {
+              "x": 2965,
+              "y": 207.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-209",
+          "net": "ILIM",
+          "points": [
+            {
+              "x": 2838,
+              "y": null
+            },
+            {
+              "x": 2854,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-210",
+          "net": "ISET",
+          "points": [
+            {
+              "x": 3161,
+              "y": 282
+            },
+            {
+              "x": 3177,
+              "y": 282
+            }
+          ]
+        },
+        {
+          "id": "auto-w-211",
+          "net": "ISET",
+          "points": [
+            {
+              "x": 3304,
+              "y": null
+            },
+            {
+              "x": 3288,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-212",
+          "net": "FB",
+          "points": [
+            {
+              "x": 2981,
+              "y": 397.14
+            },
+            {
+              "x": 2965,
+              "y": 397.14
+            }
+          ]
+        },
+        {
+          "id": "auto-w-213",
+          "net": "FB",
+          "points": [
+            {
+              "x": 5716,
+              "y": 567
+            },
+            {
+              "x": 5700,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-214",
+          "net": "FB",
+          "points": [
+            {
+              "x": 6075,
+              "y": 87
+            },
+            {
+              "x": 6091,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-215",
+          "net": "SCL",
+          "points": [
+            {
+              "x": 3798,
+              "y": 136.8
+            },
+            {
+              "x": 3782,
+              "y": 136.8
+            }
+          ]
+        },
+        {
+          "id": "auto-w-216",
+          "net": "SCL",
+          "points": [
+            {
+              "x": 4353,
+              "y": 543.13
+            },
+            {
+              "x": 4369,
+              "y": 543.13
+            }
+          ]
+        },
+        {
+          "id": "auto-w-217",
+          "net": "SCL",
+          "points": [
+            {
+              "x": 5246,
+              "y": 372
+            },
+            {
+              "x": 5262,
+              "y": 372
+            }
+          ]
+        },
+        {
+          "id": "auto-w-218",
+          "net": "SCL",
+          "points": [
+            {
+              "x": 5971,
+              "y": 567
+            },
+            {
+              "x": 5955,
+              "y": 567
+            }
+          ]
+        },
+        {
+          "id": "auto-w-219",
+          "net": "VBAT_MON",
+          "points": [
+            {
+              "x": 3798,
+              "y": 163.2
+            },
+            {
+              "x": 3782,
+              "y": 163.2
+            }
+          ]
+        },
+        {
+          "id": "auto-w-220",
+          "net": "VBAT_MON",
+          "points": [
+            {
+              "x": 3655,
+              "y": null
+            },
+            {
+              "x": 3671,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-221",
+          "net": "SDA",
+          "points": [
+            {
+              "x": 3978,
+              "y": 128
+            },
+            {
+              "x": 3994,
+              "y": 128
+            }
+          ]
+        },
+        {
+          "id": "auto-w-222",
+          "net": "SDA",
+          "points": [
+            {
+              "x": 4121,
+              "y": 566.09
+            },
+            {
+              "x": 4105,
+              "y": 566.09
+            }
+          ]
+        },
+        {
+          "id": "auto-w-223",
+          "net": "SDA",
+          "points": [
+            {
+              "x": 5066,
+              "y": 372
+            },
+            {
+              "x": 5050,
+              "y": 372
+            }
+          ]
+        },
+        {
+          "id": "auto-w-224",
+          "net": "SDA",
+          "points": [
+            {
+              "x": 6226,
+              "y": 87
+            },
+            {
+              "x": 6210,
+              "y": 87
+            }
+          ]
+        },
+        {
+          "id": "auto-w-225",
+          "net": "GNSS_TX",
+          "points": [
+            {
+              "x": 4121,
+              "y": 221.74
+            },
+            {
+              "x": 4105,
+              "y": 221.74
+            }
+          ]
+        },
+        {
+          "id": "auto-w-226",
+          "net": "GNSS_TX",
+          "points": [
+            {
+              "x": 5246,
+              "y": 108.75
+            },
+            {
+              "x": 5262,
+              "y": 108.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-227",
+          "net": "HX_DATA",
+          "points": [
+            {
+              "x": 4121,
+              "y": 244.7
+            },
+            {
+              "x": 4105,
+              "y": 244.7
+            }
+          ]
+        },
+        {
+          "id": "auto-w-228",
+          "net": "HX_DATA",
+          "points": [
+            {
+              "x": 5569,
+              "y": 184.57
+            },
+            {
+              "x": 5585,
+              "y": 184.57
+            }
+          ]
+        },
+        {
+          "id": "auto-w-229",
+          "net": "ESP_TX",
+          "points": [
+            {
+              "x": 4121,
+              "y": 428.35
+            },
+            {
+              "x": 4105,
+              "y": 428.35
+            }
+          ]
+        },
+        {
+          "id": "auto-w-230",
+          "net": "ESP_TX",
+          "points": [
+            {
+              "x": 4923,
+              "y": 385.05
+            },
+            {
+              "x": 4939,
+              "y": 385.05
+            }
+          ]
+        },
+        {
+          "id": "auto-w-231",
+          "net": "PPS",
+          "points": [
+            {
+              "x": 4353,
+              "y": 175.83
+            },
+            {
+              "x": 4369,
+              "y": 175.83
+            }
+          ]
+        },
+        {
+          "id": "auto-w-232",
+          "net": "PPS",
+          "points": [
+            {
+              "x": 5066,
+              "y": 108.75
+            },
+            {
+              "x": 5050,
+              "y": 108.75
+            }
+          ]
+        },
+        {
+          "id": "auto-w-233",
+          "net": "GNSS_RX",
+          "points": [
+            {
+              "x": 4353,
+              "y": 198.78
+            },
+            {
+              "x": 4369,
+              "y": 198.78
+            }
+          ]
+        },
+        {
+          "id": "auto-w-234",
+          "net": "GNSS_RX",
+          "points": [
+            {
+              "x": 5066,
+              "y": 84
+            },
+            {
+              "x": 5050,
+              "y": 84
+            }
+          ]
+        },
+        {
+          "id": "auto-w-235",
+          "net": "HX_CLK",
+          "points": [
+            {
+              "x": 4353,
+              "y": 221.74
+            },
+            {
+              "x": 4369,
+              "y": 221.74
+            }
+          ]
+        },
+        {
+          "id": "auto-w-236",
+          "net": "HX_CLK",
+          "points": [
+            {
+              "x": 5569,
+              "y": 159.43
+            },
+            {
+              "x": 5585,
+              "y": 159.43
+            }
+          ]
+        },
+        {
+          "id": "auto-w-237",
+          "net": "HX_CLK",
+          "points": [
+            {
+              "x": 6330,
+              "y": 471
+            },
+            {
+              "x": 6346,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-238",
+          "net": "BOOT1",
+          "points": [
+            {
+              "x": 4353,
+              "y": 290.61
+            },
+            {
+              "x": 4369,
+              "y": 290.61
+            }
+          ]
+        },
+        {
+          "id": "auto-w-239",
+          "net": "BOOT1",
+          "points": [
+            {
+              "x": 4496,
+              "y": null
+            },
+            {
+              "x": 4480,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "auto-w-240",
+          "net": "ESP_RX",
+          "points": [
+            {
+              "x": 4353,
+              "y": 405.39
+            },
+            {
+              "x": 4369,
+              "y": 405.39
+            }
+          ]
+        },
+        {
+          "id": "auto-w-241",
+          "net": "ESP_RX",
+          "points": [
+            {
+              "x": 4743,
+              "y": 401.78
+            },
+            {
+              "x": 4727,
+              "y": 401.78
+            }
+          ]
+        },
+        {
+          "id": "auto-w-242",
+          "net": "BAT_S",
+          "points": [
+            {
+              "x": 5820,
+              "y": 183
+            },
+            {
+              "x": 5836,
+              "y": 183
+            }
+          ]
+        },
+        {
+          "id": "auto-w-243",
+          "net": "BAT_S",
+          "points": [
+            {
+              "x": 5820,
+              "y": 471
+            },
+            {
+              "x": 5836,
+              "y": 471
+            }
+          ]
+        },
+        {
+          "id": "auto-w-244",
+          "net": "BAT_S",
+          "points": [
+            {
+              "x": 6075,
+              "y": 183
+            },
+            {
+              "x": 6091,
+              "y": 183
+            }
+          ]
+        }
+      ]
+    },
+    "pcb": {
+      "footprints": [],
+      "tracks": [],
+      "vias": [],
+      "zones": [],
+      "customPads": []
+    },
+    "datasheets": []
+  },
+  "review": {
+    "blockers": [],
+    "checkedComponents": 75,
+    "clientErcVerified": false
+  },
+  "audit": {
+    "errors": 75,
+    "warnings": 1,
+    "findings": [
+      "原理图器件 J1 (B2B-XH-A) 尚未导入 PCB",
+      "原理图器件 J2 (B3B-PH-K-S(LF)(SN)) 尚未导入 PCB",
+      "原理图器件 J3 (HDR-M_2.54_1x4P) 尚未导入 PCB",
+      "原理图器件 J4 (PZ254V-11-02P) 尚未导入 PCB",
+      "原理图器件 J5 (PZ254V-11-02P) 尚未导入 PCB",
+      "原理图器件 J6 (HDR-M_2.54_1x4P) 尚未导入 PCB",
+      "原理图器件 J7 (PZ254V-11-02P) 尚未导入 PCB",
+      "原理图器件 J8 (U.FL-R-SMT-1(10)) 尚未导入 PCB",
+      "原理图器件 J9 (B4B-XH-A) 尚未导入 PCB",
+      "原理图器件 R17 (0603WAF1000T5E) 尚未导入 PCB",
+      "原理图器件 R18 (0603WAF1000T5E) 尚未导入 PCB",
+      "原理图器件 C1 (CL21A475KAQNNNE) 尚未导入 PCB",
+      "原理图器件 C2 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C3 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C4 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C5 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C6 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C7 (GRM32ER71A226KE20L) 尚未导入 PCB",
+      "原理图器件 C8 (GRM32ER71A226KE20L) 尚未导入 PCB",
+      "原理图器件 C9 (GRM32ER71A226KE20L) 尚未导入 PCB",
+      "原理图器件 C10 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C11 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C12 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C13 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C14 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C15 (CL21A475KAQNNNE) 尚未导入 PCB",
+      "原理图器件 C16 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C17 (CL10A105KB8NNNC) 尚未导入 PCB",
+      "原理图器件 C18 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C19 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C20 (GRM32ER71A226KE20L) 尚未导入 PCB",
+      "原理图器件 C21 (CL10A105KB8NNNC) 尚未导入 PCB",
+      "原理图器件 C22 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C23 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C24 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C25 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C26 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C27 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 C28 (CL21A106KAYNNNE_C15850) 尚未导入 PCB",
+      "原理图器件 C29 (CC0603KRX7R9BB104) 尚未导入 PCB",
+      "原理图器件 D1 (SS34) 尚未导入 PCB",
+      "原理图器件 FB1 (BLM18PG221SN1D) 尚未导入 PCB",
+      "原理图器件 FB2 (BLM18PG221SN1D) 尚未导入 PCB",
+      "原理图器件 FB3 (BLM18PG221SN1D) 尚未导入 PCB",
+      "原理图器件 L1 (MWSA0603S-1R5MT) 尚未导入 PCB",
+      "原理图器件 L2 (LQW18AN47NJ00D) 尚未导入 PCB",
+      "原理图器件 U1 (BQ24074RGTR) 尚未导入 PCB",
+      "原理图器件 R1 (0603WAF1501T5E) 尚未导入 PCB",
+      "原理图器件 R2 (0603WAF1801T5E) 尚未导入 PCB",
+      "原理图器件 U2 (TPS63020DSJR) 尚未导入 PCB",
+      "原理图器件 U3 (INA226AIDGSR) 尚未导入 PCB",
+      "原理图器件 R21 (0603WAF3300T5E) 尚未导入 PCB",
+      "原理图器件 U4 (STM32F103C8T6) 尚未导入 PCB",
+      "原理图器件 R12 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 U5 (ESP32-WROOM-32E-N4) 尚未导入 PCB",
+      "原理图器件 U6 (ATGM336H-5N31) 尚未导入 PCB",
+      "原理图器件 U7 (SHT40-AD1B-R2) 尚未导入 PCB",
+      "原理图器件 U8 (HX711) 尚未导入 PCB",
+      "原理图器件 F1 (SMD1812P150TF/24_C209713) 尚未导入 PCB",
+      "原理图器件 F2 (SMD1812P200TF16) 尚未导入 PCB",
+      "原理图器件 R3 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R4 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R5 (WSL2512R0200FEA) 尚未导入 PCB",
+      "原理图器件 R6 (0603WAF5603T5E) 尚未导入 PCB",
+      "原理图器件 R7 (0603WAF1003T5E) 尚未导入 PCB",
+      "原理图器件 R8 (0603WAF100JT5E) 尚未导入 PCB",
+      "原理图器件 R9 (0603WAF100JT5E) 尚未导入 PCB",
+      "原理图器件 R10 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R11 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R13 (0603WAF4701T5E) 尚未导入 PCB",
+      "原理图器件 R14 (0603WAF4701T5E) 尚未导入 PCB",
+      "原理图器件 R15 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R16 (0603WAF1002T5E) 尚未导入 PCB",
+      "原理图器件 R19 (0603WAF0000T5E) 尚未导入 PCB",
+      "原理图器件 R20 (0603WAF1003T5E) 尚未导入 PCB",
+      "4 层板缺少内层完整 GND 参考平面（INNER1/INNER2）"
+    ]
+  },
+  "verification": [
+    {
+      "designator": "J1",
+      "requestedPart": "C19272845",
+      "status": "unverified",
+      "note": "编号 C19272845 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "F1",
+      "requestedPart": "C209713",
+      "status": "unverified",
+      "note": "编号 C209713 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "D1",
+      "requestedPart": "C9900023345",
+      "status": "unverified",
+      "note": "编号 C9900023345 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "U1",
+      "requestedPart": "C54313",
+      "status": "unverified",
+      "note": "编号 C54313 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C1",
+      "requestedPart": "C1779",
+      "status": "unverified",
+      "note": "编号 C1779 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C2",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C3",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R1",
+      "requestedPart": "C22843",
+      "status": "unverified",
+      "note": "编号 C22843 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R2",
+      "requestedPart": "C4177",
+      "status": "unverified",
+      "note": "编号 C4177 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R3",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R4",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J2",
+      "requestedPart": "C131339",
+      "status": "unverified",
+      "note": "编号 C131339 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "F2",
+      "requestedPart": "C20812",
+      "status": "unverified",
+      "note": "编号 C20812 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R5",
+      "requestedPart": "C553969",
+      "status": "unverified",
+      "note": "编号 C553969 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R21",
+      "requestedPart": "C23138",
+      "status": "unverified",
+      "note": "编号 C23138 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "U2",
+      "requestedPart": "C15483",
+      "status": "unverified",
+      "note": "编号 C15483 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "L1",
+      "requestedPart": "C408444",
+      "status": "unverified",
+      "note": "编号 C408444 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C4",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C5",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C6",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C7",
+      "requestedPart": "C97972",
+      "status": "unverified",
+      "note": "编号 C97972 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C8",
+      "requestedPart": "C97972",
+      "status": "unverified",
+      "note": "编号 C97972 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C9",
+      "requestedPart": "C97972",
+      "status": "unverified",
+      "note": "编号 C97972 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R6",
+      "requestedPart": "C23203",
+      "status": "unverified",
+      "note": "编号 C23203 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R7",
+      "requestedPart": "C25803",
+      "status": "unverified",
+      "note": "编号 C25803 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "U3",
+      "requestedPart": "C49851",
+      "status": "unverified",
+      "note": "编号 C49851 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R8",
+      "requestedPart": "C22859",
+      "status": "unverified",
+      "note": "编号 C22859 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R9",
+      "requestedPart": "C22859",
+      "status": "unverified",
+      "note": "编号 C22859 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C10",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C11",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "U4",
+      "requestedPart": "C8734",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C12",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C13",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C14",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C15",
+      "requestedPart": "C1779",
+      "status": "unverified",
+      "note": "编号 C1779 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C16",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C17",
+      "requestedPart": "C15849",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "FB1",
+      "requestedPart": "C80165",
+      "status": "unverified",
+      "note": "编号 C80165 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R10",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C18",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "R11",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R12",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J3",
+      "requestedPart": "C492403",
+      "status": "unverified",
+      "note": "编号 C492403 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J4",
+      "requestedPart": "C492401",
+      "status": "unverified",
+      "note": "编号 C492401 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J5",
+      "requestedPart": "C492401",
+      "status": "unverified",
+      "note": "编号 C492401 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R13",
+      "requestedPart": "C23162",
+      "status": "unverified",
+      "note": "编号 C23162 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R14",
+      "requestedPart": "C23162",
+      "status": "unverified",
+      "note": "编号 C23162 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "U5",
+      "requestedPart": "C701341",
+      "status": "unverified",
+      "note": "编号 C701341 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C19",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C20",
+      "requestedPart": "C97972",
+      "status": "unverified",
+      "note": "编号 C97972 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R15",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C21",
+      "requestedPart": "C15849",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "R16",
+      "requestedPart": "C25804",
+      "status": "unverified",
+      "note": "编号 C25804 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J6",
+      "requestedPart": "C492403",
+      "status": "unverified",
+      "note": "编号 C492403 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J7",
+      "requestedPart": "C492401",
+      "status": "unverified",
+      "note": "编号 C492401 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "U6",
+      "requestedPart": "C90770",
+      "status": "unverified",
+      "note": "编号 C90770 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "L2",
+      "requestedPart": "C98077",
+      "status": "unverified",
+      "note": "编号 C98077 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J8",
+      "requestedPart": "C88373",
+      "status": "unverified",
+      "note": "编号 C88373 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "FB2",
+      "requestedPart": "C80165",
+      "status": "unverified",
+      "note": "编号 C80165 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C22",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C23",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "U7",
+      "requestedPart": "C2909890",
+      "status": "unverified",
+      "note": "编号 C2909890 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C24",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "U8",
+      "requestedPart": "C43656",
+      "status": "unverified",
+      "note": "编号 C43656 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "J9",
+      "requestedPart": "C41422491",
+      "status": "unverified",
+      "note": "编号 C41422491 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R17",
+      "requestedPart": "C22775",
+      "status": "unverified",
+      "note": "编号 C22775 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R18",
+      "requestedPart": "C22775",
+      "status": "unverified",
+      "note": "编号 C22775 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C25",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C26",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C27",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "C28",
+      "requestedPart": "C15850",
+      "status": "unverified",
+      "note": "编号 C15850 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "C29",
+      "requestedPart": "C14663",
+      "status": "catalog_match",
+      "note": "本地目录收录此编号，实际型号、封装与引脚需核实"
+    },
+    {
+      "designator": "FB3",
+      "requestedPart": "C80165",
+      "status": "unverified",
+      "note": "编号 C80165 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R19",
+      "requestedPart": "C21189",
+      "status": "unverified",
+      "note": "编号 C21189 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    },
+    {
+      "designator": "R20",
+      "requestedPart": "C25803",
+      "status": "unverified",
+      "note": "编号 C25803 不在本地目录，建议调用 search_lcsc_device 实时核验"
+    }
+  ]
+}

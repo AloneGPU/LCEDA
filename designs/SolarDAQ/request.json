@@ -1,0 +1,3252 @@
+{
+  "components": [
+    {
+      "id": "J1",
+      "designator": "J1",
+      "name": "B2B-XH-A",
+      "value": "PV 6V",
+      "lcscPart": "C19272845",
+      "footprint": "XH2.5-2A",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PV_IN"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "designator": "F1",
+      "name": "SMD1812P150TF/24_C209713",
+      "value": "1.5A PPTC",
+      "lcscPart": "C209713",
+      "footprint": "F1812_L4.5-W3.2-H1.0",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "PV_F"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PV_IN"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "designator": "D1",
+      "name": "SS34",
+      "value": "SS34",
+      "lcscPart": "C9900023345",
+      "footprint": "SMA_L4.3-W2.6-LS5.0-RD",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "K",
+          "type": "Undefined",
+          "net": "PV"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "A",
+          "type": "Undefined",
+          "net": "PV_F"
+        }
+      ]
+    },
+    {
+      "id": "U1",
+      "designator": "U1",
+      "name": "BQ24074RGTR",
+      "value": "BQ24074RGTR",
+      "lcscPart": "C54313",
+      "footprint": "QFN-16_L3.0-W3.0-P0.50-EP1.7",
+      "category": "POWER",
+      "pins": [
+        {
+          "x": -60,
+          "y": 35,
+          "number": "1",
+          "name": "TS",
+          "type": "Undefined",
+          "net": "NTC"
+        },
+        {
+          "x": -60,
+          "y": 65,
+          "number": "2",
+          "name": "BAT",
+          "type": "Power",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": -60,
+          "y": 75,
+          "number": "3",
+          "name": "BAT",
+          "type": "Power",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": 60,
+          "y": 45,
+          "number": "4",
+          "name": "CE#",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": 5,
+          "number": "5",
+          "name": "EN2",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -5,
+          "number": "6",
+          "name": "EN1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -25,
+          "number": "7",
+          "name": "PGOOD#",
+          "type": "Undefined",
+          "net": "PGOOD"
+        },
+        {
+          "x": 60,
+          "y": 75,
+          "number": "8",
+          "name": "VSS",
+          "type": "Power",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -45,
+          "number": "9",
+          "name": "CHG#",
+          "type": "Undefined",
+          "net": "CHG"
+        },
+        {
+          "x": 60,
+          "y": -75,
+          "number": "10",
+          "name": "OUT",
+          "type": "Power",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -65,
+          "number": "11",
+          "name": "OUT",
+          "type": "Power",
+          "net": "SYS"
+        },
+        {
+          "x": -60,
+          "y": -55,
+          "number": "12",
+          "name": "ILIM",
+          "type": "Undefined",
+          "net": "ILIM"
+        },
+        {
+          "x": -60,
+          "y": -75,
+          "number": "13",
+          "name": "IN",
+          "type": "Power",
+          "net": "PV"
+        },
+        {
+          "x": 60,
+          "y": 25,
+          "number": "14",
+          "name": "TMR",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -5,
+          "number": "15",
+          "name": "ITERM",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 15,
+          "number": "16",
+          "name": "ISET",
+          "type": "Undefined",
+          "net": "ISET"
+        },
+        {
+          "x": 60,
+          "y": 65,
+          "number": "17",
+          "name": "EP",
+          "type": "Power",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "designator": "C1",
+      "name": "CL21A475KAQNNNE",
+      "value": "4.7uF",
+      "lcscPart": "C1779",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PV"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "designator": "C2",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BAT_SYS"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "designator": "C3",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "designator": "R1",
+      "name": "0603WAF1501T5E",
+      "value": "1.5kΩ",
+      "lcscPart": "C22843",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "ILIM"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "designator": "R2",
+      "name": "0603WAF1801T5E",
+      "value": "1.8kΩ",
+      "lcscPart": "C4177",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "ISET"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "designator": "R3",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PGOOD"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "designator": "R4",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "CHG"
+        }
+      ]
+    },
+    {
+      "id": "J2",
+      "designator": "J2",
+      "name": "B3B-PH-K-S(LF)(SN)",
+      "value": "1S + NTC",
+      "lcscPart": "C131339",
+      "footprint": "CONN-TH_B3B-PH-K-S",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -10,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PACK"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "NTC"
+        },
+        {
+          "x": -20,
+          "y": 10,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "designator": "F2",
+      "name": "SMD1812P200TF16",
+      "value": "2A PPTC",
+      "lcscPart": "C20812",
+      "footprint": "F1812_L4.5-W3.2-H1.0",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -35,
+          "y": 5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "PACK"
+        },
+        {
+          "x": 35,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "BAT_S"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "designator": "R5",
+      "name": "WSL2512R0200FEA",
+      "value": "20mΩ",
+      "lcscPart": "C553969",
+      "footprint": "R2512_L6.3-W3.2-H0.6",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "BAT_SYS"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BAT_S"
+        }
+      ]
+    },
+    {
+      "id": "R21",
+      "designator": "R21",
+      "name": "0603WAF3300T5E",
+      "value": "330Ω",
+      "lcscPart": "C23138",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "VBAT_MON"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "PACK"
+        }
+      ]
+    },
+    {
+      "id": "U2",
+      "designator": "U2",
+      "name": "TPS63020DSJR",
+      "value": "TPS63020DSJR",
+      "lcscPart": "C15483",
+      "footprint": "VSON-14_L4.0-W3.0-H1.0-P0.50",
+      "category": "POWER",
+      "pins": [
+        {
+          "x": -60,
+          "y": -40,
+          "number": "1",
+          "name": "VINA",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": -60,
+          "y": -30,
+          "number": "2",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "number": "3",
+          "name": "FB",
+          "type": "Undefined",
+          "net": "FB"
+        },
+        {
+          "x": -60,
+          "y": -10,
+          "number": "4",
+          "name": "VOUT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": 0,
+          "number": "5",
+          "name": "VOUT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": 10,
+          "number": "6",
+          "name": "L2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "number": "7",
+          "name": "L2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "number": "8",
+          "name": "L1",
+          "type": "Undefined",
+          "net": "SW1"
+        },
+        {
+          "x": 60,
+          "y": 10,
+          "number": "9",
+          "name": "L1",
+          "type": "Undefined",
+          "net": "SW1"
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "number": "10",
+          "name": "VIN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -10,
+          "number": "11",
+          "name": "VIN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "number": "12",
+          "name": "EN",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 60,
+          "y": -30,
+          "number": "13",
+          "name": "PS/SYNC",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 60,
+          "y": -40,
+          "number": "14",
+          "name": "PG",
+          "type": "Undefined"
+        },
+        {
+          "x": 0,
+          "y": 50,
+          "number": "15",
+          "name": "PGND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "designator": "L1",
+      "name": "MWSA0603S-1R5MT",
+      "value": "1.5uH",
+      "lcscPart": "C408444",
+      "footprint": "IND-SMD_L7.0-W6.6-H3.0",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SW2"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SW1"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "designator": "C4",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "designator": "C5",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "designator": "C6",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SYS"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "designator": "C7",
+      "name": "GRM32ER71A226KE20L",
+      "value": "22uF",
+      "lcscPart": "C97972",
+      "footprint": "C1210_L3.2-W2.5-H2.5",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "designator": "C8",
+      "name": "GRM32ER71A226KE20L",
+      "value": "22uF",
+      "lcscPart": "C97972",
+      "footprint": "C1210_L3.2-W2.5-H2.5",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "designator": "C9",
+      "name": "GRM32ER71A226KE20L",
+      "value": "22uF",
+      "lcscPart": "C97972",
+      "footprint": "C1210_L3.2-W2.5-H2.5",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "designator": "R6",
+      "name": "0603WAF5603T5E",
+      "value": "560kΩ",
+      "lcscPart": "C23203",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "FB"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "designator": "R7",
+      "name": "0603WAF1003T5E",
+      "value": "100kΩ",
+      "lcscPart": "C25803",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "FB"
+        }
+      ]
+    },
+    {
+      "id": "U3",
+      "designator": "U3",
+      "name": "INA226AIDGSR",
+      "value": "INA226AIDGSR",
+      "lcscPart": "C49851",
+      "footprint": "MSOP-10_L3.0-W3.0-H1.1-LS5.0-P0.50",
+      "category": "SENSOR",
+      "pins": [
+        {
+          "x": -50,
+          "y": -20,
+          "number": "1",
+          "name": "A1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -50,
+          "y": -10,
+          "number": "2",
+          "name": "A0",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -50,
+          "y": 0,
+          "number": "3",
+          "name": "Alert",
+          "type": "Undefined"
+        },
+        {
+          "x": -50,
+          "y": 10,
+          "number": "4",
+          "name": "SDA",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "number": "5",
+          "name": "SCL",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 50,
+          "y": 20,
+          "number": "6",
+          "name": "VS+",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 50,
+          "y": 10,
+          "number": "7",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 50,
+          "y": 0,
+          "number": "8",
+          "name": "VBUS",
+          "type": "Undefined",
+          "net": "VBAT_MON"
+        },
+        {
+          "x": 50,
+          "y": -10,
+          "number": "9",
+          "name": "VIN-",
+          "type": "Undefined",
+          "net": "SH_N"
+        },
+        {
+          "x": 50,
+          "y": -20,
+          "number": "10",
+          "name": "VIN+",
+          "type": "Undefined",
+          "net": "SH_P"
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "designator": "R8",
+      "name": "0603WAF100JT5E",
+      "value": "10Ω",
+      "lcscPart": "C22859",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SH_P"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BAT_S"
+        }
+      ]
+    },
+    {
+      "id": "R9",
+      "designator": "R9",
+      "name": "0603WAF100JT5E",
+      "value": "10Ω",
+      "lcscPart": "C22859",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SH_N"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BAT_SYS"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "designator": "C10",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "SH_P"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SH_N"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "designator": "C11",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "U4",
+      "designator": "U4",
+      "name": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "lcscPart": "C8734",
+      "footprint": "LQFP-48_L7.0-W7.0-H1.4-LS9.0-P0.50",
+      "category": "MCU",
+      "pins": [
+        {
+          "x": -85,
+          "y": -115,
+          "number": "1",
+          "name": "VBAT",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -85,
+          "y": -105,
+          "number": "2",
+          "name": "PC13-TAMPER-RTC",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -95,
+          "number": "3",
+          "name": "PC14-OSC32_IN",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -85,
+          "number": "4",
+          "name": "PC15-OSC32_OUT",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -75,
+          "number": "5",
+          "name": "PD0-OSC_IN",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -65,
+          "number": "6",
+          "name": "PD1-OSC_OUT",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -55,
+          "number": "7",
+          "name": "NRST",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": -85,
+          "y": -45,
+          "number": "8",
+          "name": "VSSA",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -85,
+          "y": -35,
+          "number": "9",
+          "name": "VDDA",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": -85,
+          "y": -25,
+          "number": "10",
+          "name": "PA0-WKUP",
+          "type": "Undefined",
+          "net": "PPS"
+        },
+        {
+          "x": -85,
+          "y": -15,
+          "number": "11",
+          "name": "PA1",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": -5,
+          "number": "12",
+          "name": "PA2",
+          "type": "Undefined",
+          "net": "GNSS_RX"
+        },
+        {
+          "x": -85,
+          "y": 5,
+          "number": "13",
+          "name": "PA3",
+          "type": "Undefined",
+          "net": "GNSS_TX"
+        },
+        {
+          "x": -85,
+          "y": 15,
+          "number": "14",
+          "name": "PA4",
+          "type": "Undefined",
+          "net": "HX_CLK"
+        },
+        {
+          "x": -85,
+          "y": 25,
+          "number": "15",
+          "name": "PA5",
+          "type": "Undefined",
+          "net": "HX_DATA"
+        },
+        {
+          "x": -85,
+          "y": 35,
+          "number": "16",
+          "name": "PA6",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 45,
+          "number": "17",
+          "name": "PA7",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 55,
+          "number": "18",
+          "name": "PB0",
+          "type": "Undefined",
+          "net": "PGOOD"
+        },
+        {
+          "x": -85,
+          "y": 65,
+          "number": "19",
+          "name": "PB1",
+          "type": "Undefined",
+          "net": "CHG"
+        },
+        {
+          "x": -85,
+          "y": 75,
+          "number": "20",
+          "name": "PB2",
+          "type": "Undefined",
+          "net": "BOOT1"
+        },
+        {
+          "x": -85,
+          "y": 85,
+          "number": "21",
+          "name": "PB10",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 95,
+          "number": "22",
+          "name": "PB11",
+          "type": "Undefined"
+        },
+        {
+          "x": -85,
+          "y": 105,
+          "number": "23",
+          "name": "VSS_1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -85,
+          "y": 115,
+          "number": "24",
+          "name": "VDD_1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 85,
+          "y": 115,
+          "number": "25",
+          "name": "PB12",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 105,
+          "number": "26",
+          "name": "PB13",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 95,
+          "number": "27",
+          "name": "PB14",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 85,
+          "number": "28",
+          "name": "PB15",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 75,
+          "number": "29",
+          "name": "PA8",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 65,
+          "number": "30",
+          "name": "PA9",
+          "type": "Undefined",
+          "net": "ESP_RX"
+        },
+        {
+          "x": 85,
+          "y": 55,
+          "number": "31",
+          "name": "PA10",
+          "type": "Undefined",
+          "net": "ESP_TX"
+        },
+        {
+          "x": 85,
+          "y": 45,
+          "number": "32",
+          "name": "PA11",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 35,
+          "number": "33",
+          "name": "PA12",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": 25,
+          "number": "34",
+          "name": "PA13",
+          "type": "Undefined",
+          "net": "SWDIO"
+        },
+        {
+          "x": 85,
+          "y": 15,
+          "number": "35",
+          "name": "VSS_2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 85,
+          "y": 5,
+          "number": "36",
+          "name": "VDD_2",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 85,
+          "y": -5,
+          "number": "37",
+          "name": "PA14",
+          "type": "Undefined",
+          "net": "SWCLK"
+        },
+        {
+          "x": 85,
+          "y": -15,
+          "number": "38",
+          "name": "PA15",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -25,
+          "number": "39",
+          "name": "PB3",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -35,
+          "number": "40",
+          "name": "PB4",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -45,
+          "number": "41",
+          "name": "PB5",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -55,
+          "number": "42",
+          "name": "PB6",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 85,
+          "y": -65,
+          "number": "43",
+          "name": "PB7",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": 85,
+          "y": -75,
+          "number": "44",
+          "name": "BOOT0",
+          "type": "Undefined",
+          "net": "BOOT0"
+        },
+        {
+          "x": 85,
+          "y": -85,
+          "number": "45",
+          "name": "PB8",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -95,
+          "number": "46",
+          "name": "PB9",
+          "type": "Undefined"
+        },
+        {
+          "x": 85,
+          "y": -105,
+          "number": "47",
+          "name": "VSS_3",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 85,
+          "y": -115,
+          "number": "48",
+          "name": "VDD_3",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "designator": "C12",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "designator": "C13",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "designator": "C14",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "designator": "C15",
+      "name": "CL21A475KAQNNNE",
+      "value": "4.7uF",
+      "lcscPart": "C1779",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "designator": "C16",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "designator": "C17",
+      "name": "CL10A105KB8NNNC",
+      "value": "1uF",
+      "lcscPart": "C15849",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VDDA"
+        }
+      ]
+    },
+    {
+      "id": "FB1",
+      "designator": "FB1",
+      "name": "BLM18PG221SN1D",
+      "value": "220R @100MHz",
+      "lcscPart": "C80165",
+      "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "VDDA"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "designator": "R10",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "NRST"
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "designator": "C18",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "designator": "R11",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BOOT0"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "designator": "R12",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "BOOT1"
+        }
+      ]
+    },
+    {
+      "id": "J3",
+      "designator": "J3",
+      "name": "HDR-M_2.54_1x4P",
+      "value": "SWD VTref",
+      "lcscPart": "C492403",
+      "footprint": "HDR-TH_4P-P2.54-V-M_1",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "SWDIO"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "SWCLK"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "J4",
+      "designator": "J4",
+      "name": "PZ254V-11-02P",
+      "value": "RESET",
+      "lcscPart": "C492401",
+      "footprint": "HDR2.54-M-LI-1X2P",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "NRST"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "J5",
+      "designator": "J5",
+      "name": "PZ254V-11-02P",
+      "value": "BOOT",
+      "lcscPart": "C492401",
+      "footprint": "HDR2.54-M-LI-1X2P",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "BOOT0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "designator": "R13",
+      "name": "0603WAF4701T5E",
+      "value": "4.7kΩ",
+      "lcscPart": "C23162",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SCL"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "designator": "R14",
+      "name": "0603WAF4701T5E",
+      "value": "4.7kΩ",
+      "lcscPart": "C23162",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "SDA"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "U5",
+      "designator": "U5",
+      "name": "ESP32-WROOM-32E-N4",
+      "value": "ESP32-WROOM-32E-N4",
+      "lcscPart": "C701341",
+      "footprint": "WIFI-SMD_L25.5-W18.0-H3.1-ESP32-WROOM-32E",
+      "category": "MCU",
+      "pins": [
+        {
+          "x": -60,
+          "y": -90,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": -80,
+          "number": "2",
+          "name": "3V3",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": -60,
+          "y": -70,
+          "number": "3",
+          "name": "EN",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        },
+        {
+          "x": -60,
+          "y": -60,
+          "number": "4",
+          "name": "SENSOR_VP",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -50,
+          "number": "5",
+          "name": "SENSOR_VN",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -40,
+          "number": "6",
+          "name": "IO34",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -30,
+          "number": "7",
+          "name": "IO35",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "number": "8",
+          "name": "IO32",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": -10,
+          "number": "9",
+          "name": "IO33",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 0,
+          "number": "10",
+          "name": "IO25",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 10,
+          "number": "11",
+          "name": "IO26",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "number": "12",
+          "name": "IO27",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 30,
+          "number": "13",
+          "name": "IO14",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 40,
+          "number": "14",
+          "name": "IO12",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 50,
+          "number": "15",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -60,
+          "y": 60,
+          "number": "16",
+          "name": "IO13",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 70,
+          "number": "17",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 80,
+          "number": "18",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -60,
+          "y": 90,
+          "number": "19",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 90,
+          "number": "20",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 80,
+          "number": "21",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 70,
+          "number": "22",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 60,
+          "number": "23",
+          "name": "IO15",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 50,
+          "number": "24",
+          "name": "IO2",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 40,
+          "number": "25",
+          "name": "IO0",
+          "type": "Undefined",
+          "net": "IO0"
+        },
+        {
+          "x": 60,
+          "y": 30,
+          "number": "26",
+          "name": "IO4",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "number": "27",
+          "name": "IO16",
+          "type": "Undefined",
+          "net": "ESP_RX"
+        },
+        {
+          "x": 60,
+          "y": 10,
+          "number": "28",
+          "name": "IO17",
+          "type": "Undefined",
+          "net": "ESP_TX"
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "number": "29",
+          "name": "IO5",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -10,
+          "number": "30",
+          "name": "IO18",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "number": "31",
+          "name": "IO19",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -30,
+          "number": "32",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -40,
+          "number": "33",
+          "name": "IO21",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -50,
+          "number": "34",
+          "name": "RXD0",
+          "type": "Undefined",
+          "net": "RX0"
+        },
+        {
+          "x": 60,
+          "y": -60,
+          "number": "35",
+          "name": "TXD0",
+          "type": "Undefined",
+          "net": "TX0"
+        },
+        {
+          "x": 60,
+          "y": -70,
+          "number": "36",
+          "name": "IO22",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -80,
+          "number": "37",
+          "name": "IO23",
+          "type": "Undefined"
+        },
+        {
+          "x": 60,
+          "y": -90,
+          "number": "38",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 0,
+          "y": -120,
+          "number": "39",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "designator": "C19",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "designator": "C20",
+      "name": "GRM32ER71A226KE20L",
+      "value": "22uF",
+      "lcscPart": "C97972",
+      "footprint": "C1210_L3.2-W2.5-H2.5",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -15,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "designator": "R15",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "EN_ESP"
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "designator": "C21",
+      "name": "CL10A105KB8NNNC",
+      "value": "1uF",
+      "lcscPart": "C15849",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        }
+      ]
+    },
+    {
+      "id": "R16",
+      "designator": "R16",
+      "name": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "lcscPart": "C25804",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "IO0"
+        }
+      ]
+    },
+    {
+      "id": "J6",
+      "designator": "J6",
+      "name": "HDR-M_2.54_1x4P",
+      "value": "UART0 3V3",
+      "lcscPart": "C492403",
+      "footprint": "HDR-TH_4P-P2.54-V-M_1",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "RX0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "TX0"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "EN_ESP"
+        }
+      ]
+    },
+    {
+      "id": "J7",
+      "designator": "J7",
+      "name": "PZ254V-11-02P",
+      "value": "DOWNLOAD",
+      "lcscPart": "C492401",
+      "footprint": "HDR2.54-M-LI-1X2P",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -5,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "IO0"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "U6",
+      "designator": "U6",
+      "name": "ATGM336H-5N31",
+      "value": "ATGM336H-5N31",
+      "lcscPart": "C90770",
+      "footprint": "GPSM-SMD_L10.1-W9.7-H2.4-P1.1",
+      "category": "INTERFACE",
+      "pins": [
+        {
+          "x": -65,
+          "y": -40,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -65,
+          "y": -30,
+          "number": "2",
+          "name": "TXD",
+          "type": "Undefined",
+          "net": "GNSS_TX"
+        },
+        {
+          "x": -65,
+          "y": -20,
+          "number": "3",
+          "name": "RXD",
+          "type": "Undefined",
+          "net": "GNSS_RX"
+        },
+        {
+          "x": -65,
+          "y": -10,
+          "number": "4",
+          "name": "1PPS",
+          "type": "Undefined",
+          "net": "PPS"
+        },
+        {
+          "x": -65,
+          "y": 0,
+          "number": "5",
+          "name": "ON/OFF",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": 10,
+          "number": "6",
+          "name": "VBAT",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -65,
+          "y": 20,
+          "number": "7",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": 30,
+          "number": "8",
+          "name": "VCC",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -65,
+          "y": 40,
+          "number": "9",
+          "name": "NRESET",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": 40,
+          "number": "10",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 65,
+          "y": 30,
+          "number": "11",
+          "name": "RF_IN",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": 65,
+          "y": 20,
+          "number": "12",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 65,
+          "y": 10,
+          "number": "13",
+          "name": "NC",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": 0,
+          "number": "14",
+          "name": "VCC_RF",
+          "type": "Undefined",
+          "net": "RF_BIAS"
+        },
+        {
+          "x": 65,
+          "y": -10,
+          "number": "15",
+          "name": "Reserved",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -20,
+          "number": "16",
+          "name": "SDA",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -30,
+          "number": "17",
+          "name": "SCL",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -40,
+          "number": "18",
+          "name": "Reserved",
+          "type": "Undefined"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "designator": "L2",
+      "name": "LQW18AN47NJ00D",
+      "value": "47nH",
+      "lcscPart": "C98077",
+      "footprint": "IND-SMD_L1.6-W0.8-1",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "RF_BIAS"
+        }
+      ]
+    },
+    {
+      "id": "J8",
+      "designator": "J8",
+      "name": "U.FL-R-SMT-1(10)",
+      "value": "Active GNSS",
+      "lcscPart": "C88373",
+      "footprint": "ANT-SMD_UFL-R-SMT-1-10",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -50,
+          "y": -10,
+          "number": "1",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "number": "2",
+          "name": "SIN",
+          "type": "Undefined",
+          "net": "RF"
+        },
+        {
+          "x": 50,
+          "y": -10,
+          "number": "3",
+          "name": "GND",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "FB2",
+      "designator": "FB2",
+      "name": "BLM18PG221SN1D",
+      "value": "220R @100MHz",
+      "lcscPart": "C80165",
+      "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "designator": "C22",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "designator": "C23",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "GNSS_3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "U7",
+      "designator": "U7",
+      "name": "SHT40-AD1B-R2",
+      "value": "SHT40-AD1B-R2",
+      "lcscPart": "C2909890",
+      "footprint": "DFN-4_L1.5-W1.5-P0.8",
+      "category": "SENSOR",
+      "pins": [
+        {
+          "x": -35,
+          "y": 0,
+          "number": "1",
+          "name": "SDA",
+          "type": "Undefined",
+          "net": "SDA"
+        },
+        {
+          "x": -35,
+          "y": 10,
+          "number": "2",
+          "name": "SCL",
+          "type": "Undefined",
+          "net": "SCL"
+        },
+        {
+          "x": 35,
+          "y": 10,
+          "number": "3",
+          "name": "VDD",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 35,
+          "y": 0,
+          "number": "4",
+          "name": "VSS",
+          "type": "Undefined",
+          "net": "GND"
+        },
+        {
+          "x": 35,
+          "y": -10,
+          "number": "5",
+          "name": "EP",
+          "type": "Undefined"
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "designator": "C24",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "U8",
+      "designator": "U8",
+      "name": "HX711",
+      "value": "HX711",
+      "lcscPart": "C43656",
+      "footprint": "SOP-16_L9.9-W3.9-H1.5-LS6.0-P1.27",
+      "category": "SENSOR",
+      "pins": [
+        {
+          "x": -65,
+          "y": -35,
+          "number": "1",
+          "name": "VSUP",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -65,
+          "y": -25,
+          "number": "2",
+          "name": "BASE",
+          "type": "Undefined"
+        },
+        {
+          "x": -65,
+          "y": -15,
+          "number": "3",
+          "name": "AVDD",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -65,
+          "y": -5,
+          "number": "4",
+          "name": "VFB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -65,
+          "y": 5,
+          "number": "5",
+          "name": "AGND",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -65,
+          "y": 15,
+          "number": "6",
+          "name": "VBG",
+          "type": "Undefined",
+          "net": "VBG"
+        },
+        {
+          "x": -65,
+          "y": 25,
+          "number": "7",
+          "name": "INNA",
+          "type": "Undefined",
+          "net": "A_N"
+        },
+        {
+          "x": -65,
+          "y": 35,
+          "number": "8",
+          "name": "INPA",
+          "type": "Undefined",
+          "net": "A_P"
+        },
+        {
+          "x": 65,
+          "y": 35,
+          "number": "9",
+          "name": "INNB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": 25,
+          "number": "10",
+          "name": "INPB",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": 15,
+          "number": "11",
+          "name": "PD_SCK",
+          "type": "Undefined",
+          "net": "HX_CLK"
+        },
+        {
+          "x": 65,
+          "y": 5,
+          "number": "12",
+          "name": "DOUT",
+          "type": "Undefined",
+          "net": "HX_DATA"
+        },
+        {
+          "x": 65,
+          "y": -5,
+          "number": "13",
+          "name": "XO",
+          "type": "Undefined"
+        },
+        {
+          "x": 65,
+          "y": -15,
+          "number": "14",
+          "name": "XI",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": -25,
+          "number": "15",
+          "name": "RATE",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": 65,
+          "y": -35,
+          "number": "16",
+          "name": "DVDD",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "J9",
+      "designator": "J9",
+      "name": "B4B-XH-A",
+      "value": "E+ E- A+ A-",
+      "lcscPart": "C41422491",
+      "footprint": "XH2.5-4A",
+      "category": "CONNECTOR",
+      "pins": [
+        {
+          "x": -20,
+          "y": -15,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -20,
+          "y": -5,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -20,
+          "y": 5,
+          "number": "3",
+          "name": "3",
+          "type": "Undefined",
+          "net": "SIG_P"
+        },
+        {
+          "x": -20,
+          "y": 15,
+          "number": "4",
+          "name": "4",
+          "type": "Undefined",
+          "net": "SIG_N"
+        }
+      ]
+    },
+    {
+      "id": "R17",
+      "designator": "R17",
+      "name": "0603WAF1000T5E",
+      "value": "100Ω",
+      "lcscPart": "C22775",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "A_P"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "SIG_P"
+        }
+      ]
+    },
+    {
+      "id": "R18",
+      "designator": "R18",
+      "name": "0603WAF1000T5E",
+      "value": "100Ω",
+      "lcscPart": "C22775",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "A_N"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "SIG_N"
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "designator": "C25",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "A_P"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "A_N"
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "designator": "C26",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "VBG"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "designator": "C27",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        }
+      ]
+    },
+    {
+      "id": "C28",
+      "designator": "C28",
+      "name": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "lcscPart": "C15850",
+      "footprint": "C0805_L2.0-W1.3-H1.3",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AGND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "AVDD"
+        }
+      ]
+    },
+    {
+      "id": "C29",
+      "designator": "C29",
+      "name": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "lcscPart": "C14663",
+      "footprint": "C0603_L1.6-W0.8-H0.8",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "id": "FB3",
+      "designator": "FB3",
+      "name": "BLM18PG221SN1D",
+      "value": "220R @100MHz",
+      "lcscPart": "C80165",
+      "footprint": "L0603_L1.6-W0.8-H0.5_BEAD",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "Undefined",
+          "net": "AVDD"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "Undefined",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "id": "R19",
+      "designator": "R19",
+      "name": "0603WAF0000T5E",
+      "value": "0Ω",
+      "lcscPart": "C21189",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "AGND"
+        }
+      ]
+    },
+    {
+      "id": "R20",
+      "designator": "R20",
+      "name": "0603WAF1003T5E",
+      "value": "100kΩ",
+      "lcscPart": "C25803",
+      "footprint": "R0603",
+      "category": "PASSIVE",
+      "pins": [
+        {
+          "x": 20,
+          "y": 0,
+          "number": "2",
+          "name": "2",
+          "type": "IN",
+          "net": "GND"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "number": "1",
+          "name": "1",
+          "type": "IN",
+          "net": "HX_CLK"
+        }
+      ]
+    }
+  ],
+  "label": "SolarDAQ",
+  "stage": "schematic",
+  "mode": "new_project",
+  "workflowMode": "sch_only",
+  "boardWidthMm": 110,
+  "boardHeightMm": 82,
+  "layers": 4,
+  "includeNfcCoil": false,
+  "mlOverrideMode": "off"
+}

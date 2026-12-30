@@ -51,6 +51,7 @@ export interface CaptureResult {
 }
 
 export interface ApplyResult {
+  rolledBack?: boolean;
   ok: boolean;
   applied: Array<Record<string, unknown>>;
   failed: Array<{ op: string; error: string }>;

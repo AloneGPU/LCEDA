@@ -5,28 +5,118 @@ export interface SchematicPin {
   name: string;
   type: PinElectricalType;
   net?: string;
+  /** Optional real schematic canvas coordinates (10mil units) from live capture. */
+  x?: number;
+  y?: number;
+  rotation?: number;
 }
 
 export interface SchematicComponent {
   id: string;
+  /** Original EasyEDA Pro primitiveId when captured from live editor. */
+  sourceId?: string;
+  schematicUuid?: string;
+  pageId?: string;
+  pageName?: string;
+  hierarchyPath?: string;
   designator: string;
   name: string;
   value: string;
   lcscPart?: string;
+  manufacturer?: string;
+  mpn?: string;
+  addIntoBom?: boolean;
+  addIntoPcb?: boolean;
+  supplierConflict?: string;
   footprint: string;
   category: 'MCU' | 'POWER' | 'SENSOR' | 'CONNECTOR' | 'PASSIVE' | 'CRYSTAL' | 'INTERFACE';
+  /** Preview only. Does not reorder library pins or PCB pads. */
+  reversePreviewPins?: boolean;
   x: number;
   y: number;
   width: number;
   height: number;
+  rotation?: number;
+  mirror?: boolean;
+  rawUnits?: '10mil';
+  /** Real pin bounding box captured from EasyEDA Pro schematic canvas (10mil units). */
+  pinBounds?: { minX: number; maxX: number; minY: number; maxY: number };
+  /** Visible schematic attribute labels captured for MPN clutter audit. */
+  visibleLabels?: string[];
   pins: SchematicPin[];
   datasheetId?: string;
 }
 
+export interface SchematicBoxFrame {
+  id?: string;
+  sourceId?: string;
+  pageId?: string;
+  pageName?: string;
+  x: number;
+  yTop: number;
+  width: number;
+  height: number;
+  fill?: string;
+}
+
+export interface SchematicNetFlag {
+  id?: string;
+  sourceId?: string;
+  pageId?: string;
+  pageName?: string;
+  flagType?: 'netflag' | 'netport' | 'netlabel' | 'sheet';
+  kind: 'Ground' | 'Power' | 'Other';
+  net: string;
+  x: number;
+  y: number;
+  rotation: number;
+}
+
 export interface SchematicWire {
   id: string;
+  sourceId?: string;
+  pageId?: string;
+  pageName?: string;
+  rawUnits?: '10mil';
   net: string;
   points: Array<{ x: number; y: number }>;
+}
+
+export interface SchematicText {
+  id: string;
+  sourceId?: string;
+  pageId?: string;
+  pageName?: string;
+  text: string;
+  x: number;
+  y: number;
+}
+
+export interface SchematicPageSummary {
+  index: number;
+  uuid: string;
+  name: string;
+  schematicName?: string;
+  captured: boolean;
+  verifiedUuid?: boolean;
+  error?: string;
+  durationMs?: number;
+  wireCount: number;
+  componentCount: number;
+  boxCount: number;
+  netFlagCount: number;
+  textCount: number;
+  busCount: number;
+}
+
+export interface SchematicCaptureCoverage {
+  schematicUuid?: string;
+  totalPages: number;
+  capturedPages: number;
+  failedPages: Array<{ uuid: string; name: string; reason: string }>;
+  partialCapture: boolean;
+  rawUnits: '10mil';
+  missingCategories: Array<{ category: string; reason: string }>;
 }
 
 export interface PcbPad {
@@ -39,11 +129,14 @@ export interface PcbPad {
   y: number;
   width: number;
   height: number;
+  /** Optional world-space pad orientation in degrees (0-360, CCW) when non-orthogonal. */
+  rotation?: number;
   shape: 'rect' | 'circle' | 'oval';
 }
 
 export interface PcbFootprint {
   id: string;
+  sourceId?: string;
   designator: string;
   name: string;
   package: string;
@@ -64,21 +157,47 @@ export interface PcbFootprint {
   }>;
 }
 
+export type PcbCopperLayer = 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2' | 'INNER3' | 'INNER4' | 'INNER5' | 'INNER6';
+
 export interface PcbTrack {
   id: string;
+  sourceId?: string;
   net: string;
-  layer: 'TOP' | 'BOTTOM' | 'INNER1' | 'INNER2';
+  layer: PcbCopperLayer;
   widthMm: number;
   points: Array<{ x: number; y: number }>;
 }
 
+export interface PcbArc {
+  id: string;
+  sourceId?: string;
+  net: string;
+  layer: PcbCopperLayer;
+  widthMm: number;
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  /** Signed sweep angle in degrees (native EasyEDA Pro convention). */
+  sweepAngleDeg: number;
+  centerX?: number;
+  centerY?: number;
+  radiusMm?: number;
+  arcLengthMm: number;
+}
+
 export interface PcbVia {
   id: string;
+  /** Original EasyEDA Pro primitiveId when captured from live editor. */
+  sourceId?: string;
   net: string;
   x: number;
   y: number;
   drillMm: number;
   outerMm: number;
+  viaType?: number;
+  startLayer?: string;
+  endLayer?: string;
 }
 
 export interface PcbCustomPad {
@@ -97,17 +216,48 @@ export interface PcbCustomPad {
 
 export interface PcbZone {
   id: string;
+  sourceId?: string;
   net: string;
-  layer: 'TOP' | 'BOTTOM';
+  layer: PcbCopperLayer;
+  name?: string;
+  priority?: number;
   x: number;
   y: number;
   width: number;
   height: number;
+  /** Real polygon outline vertices in board-local mm when captured from ComplexPolygon. */
+  polygon?: Array<{ x: number; y: number }>;
+  /** Number of actual filled copper islands from pcb_PrimitivePoured. */
+  fillCount?: number;
   /**
    * True when the editor could not serialise the pour outline, so the box here
    * is the whole board. The pour still exists and still counts for net/plane
    * checks, but its geometry must not be used for overlap maths.
    */
+  geometryEstimated?: boolean;
+}
+
+export interface PcbRegion {
+  id: string;
+  sourceId?: string;
+  name?: string;
+  layer: PcbCopperLayer | 'ALL';
+  /** Raw EasyEDA Pro layer IDs (e.g. 12 = multi/all layers). */
+  layerIds?: number[];
+  ruleTypes: number[];
+  /** Native geometry kind preserved without zero-box fallback. */
+  shapeType?: 'circle' | 'rect' | 'polygon' | 'unsupported';
+  /** Circle center & radius in board-local mm when shapeType === 'circle'. */
+  centerX?: number;
+  centerY?: number;
+  radiusMm?: number;
+  areaMm2?: number;
+  rawShapeTag?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  polygon?: Array<{ x: number; y: number }>;
   geometryEstimated?: boolean;
 }
 
@@ -124,6 +274,8 @@ export interface PcbSilkText {
   width: number;
   height: number;
   layer: 'TOP' | 'BOTTOM';
+  /** Optional rotation angle in degrees (0/90/180/270) for orientation consistency checks. */
+  rotation?: number;
   /** True when the box is estimated from character count rather than real geometry. */
   estimated?: boolean;
 }
@@ -212,12 +364,32 @@ export interface GeometryMetrics {
   minTrackClearanceMm: number | null;
 }
 
+export interface ExamRubricScore {
+  /** Standard: JLCEDA Primary PCB Layout Certification (100-point scale, 75 pass). */
+  standard: 'JLCEDA_PRIMARY_LAYOUT_100';
+  passThreshold: number;
+  rawScore: number;
+  finalScore: number;
+  passed: boolean;
+  vetoed: boolean;
+  vetoReasons: string[];
+  breakdown: {
+    schematic: { score: number; max: 20 };
+    rulesAndBoard: { score: number; max: 13 };
+    placement: { score: number; max: 22 };
+    routingAndPower: { score: number; max: 30 };
+    craftsmanship: { score: number; max: 15; penaltyCount: number };
+  };
+  deductions: Array<{ code: string; points: number; reason: string }>;
+}
+
 export interface AuditReportBundle {
   snapshotId: string;
   verificationScope: 'rule_based_only' | 'rule_plus_external_sim';
   disclaimer: string;
   coverageSummary: AuditCoverageItem[];
   geometryMetrics: GeometryMetrics;
+  examRubric?: ExamRubricScore;
   findings: AuditFinding[];
 }
 
@@ -314,7 +486,7 @@ export interface EdaProject {
   board: {
     widthMm: number;
     heightMm: number;
-    layers: 2 | 4;
+    layers: 2 | 4 | 6 | 8;
     minTraceMm: number;
     minSpaceMm: number;
     minDrillMm: number;
@@ -326,12 +498,26 @@ export interface EdaProject {
   schematic: {
     components: SchematicComponent[];
     wires: SchematicWire[];
+    /** Optional Bento-Grid / sheet rectangle frames from live schematic capture. */
+    boxes?: SchematicBoxFrame[];
+    /** Optional Power/Ground net flags from live schematic capture. */
+    netFlags?: SchematicNetFlag[];
+    /** Optional text annotations across schematic pages. */
+    texts?: SchematicText[];
+    /** Per-page capture summary across multi-page schematics (B01). */
+    pages?: SchematicPageSummary[];
+    /** Explicit coverage and missing-category metadata (B01). */
+    captureCoverage?: SchematicCaptureCoverage;
   };
   pcb: {
     footprints: PcbFootprint[];
     tracks: PcbTrack[];
+    /** Native PCB arc primitives (preserved without chord discretization). */
+    arcs?: PcbArc[];
     vias: PcbVia[];
     zones: PcbZone[];
+    /** Prohibited / keepout regions (e.g. relay isolation or antenna keepout). */
+    regions?: PcbRegion[];
     /** Standalone bare SMD pads (e.g. NFC COB 5×2.2mm oval pads without physical IC). */
     customPads?: PcbCustomPad[];
     /** Optional silkscreen primitives; enables `DFM-SILK-01`. */
@@ -358,6 +544,20 @@ export interface OfficialDrcViolation {
 }
 
 export interface CaptureArtifacts {
+  officialRatlines?: number;
+  schematicCheck?: {
+    pageId: string;
+    boardId: string;
+    pcbId: string;
+    ranAt: string;
+    errors: number;
+    warnings: number;
+    violations: Array<{ level: string; rule: string; net?: string; primitives: string[] }>;
+  };
+  sessionId?: string;
+  projectUuid?: string;
+  pcbDocumentId?: string;
+  timingsMs?: Record<string, number>;
   /** Official `sch_ManufactureData.getSvgFile()` output (SVG markup). */
   schSvg?: string | null;
   /** Fallback PNG snapshot when the multi-page export only yields a zip. */
@@ -384,6 +584,7 @@ export interface CaptureArtifacts {
 
 export interface OfficialRuleProfile {
   source: 'official' | 'none';
+  normalizedUnit?: 'mm';
   /** e.g. "JLCPCB Capability(Two Layers Board)" */
   configName?: string;
   /** Manual overrides win over whatever the editor reports. */
@@ -419,11 +620,36 @@ export interface OfficialRuleProfile {
 
 export type DesignStage = 'schematic' | 'placement' | 'routing' | 'full';
 
+export type WorkflowMode =
+  | 'full_stack'
+  | 'sch_only'
+  | 'sch_review_fix'
+  | 'sch_and_layout_human_route';
+
+export interface ManualRoutingGuide {
+  mode: 'sch_and_layout_human_route';
+  boardName: string;
+  layers: 2 | 4 | 6 | 8;
+  footprintCount: number;
+  tracksWritten: number;
+  stackupAdvice: string;
+  priorities: Array<{
+    order: number;
+    group: string;
+    nets: string[];
+    recommendedWidthMm: string;
+    referenceLayer: string;
+    notes: string;
+  }>;
+  keepoutWarnings: string[];
+  generatedAt: string;
+}
+
 export interface PartVerificationItem {
   designator: string;
   requestedPart?: string;
   verifiedLcscPart?: string;
-  status: 'verified' | 'enriched' | 'unverified';
+  status: 'catalog_match' | 'unverified';
   note?: string;
 }
 
@@ -433,7 +659,7 @@ export interface DesignDrawingAction {
   mode: 'new_project' | 'append';
   stage?: DesignStage;
   /** Local copper connectivity, before editor DRC and live netlist verification. */
-  routing?: { requiredConnections: number; openConnections: number; netsWithGaps: string[] };
+  routing?: { requiredConnections: number; openConnections: number; netsWithGaps: string[]; pendingPlaneNets?: string[] };
   partVerification?: PartVerificationItem[];
   projectName?: string;
   description: string;
@@ -442,7 +668,7 @@ export interface DesignDrawingAction {
   board?: {
     widthMm: number;
     heightMm: number;
-    layers: 2 | 4;
+    layers: 2 | 4 | 6 | 8;
     shape?: 'rectangle' | 'rounded' | 'circle' | 'heart';
     outline?: Array<{ x: number; y: number }>;
   };
@@ -457,6 +683,8 @@ export interface DesignDrawingAction {
   cliScript: string;
   /** Official lceda-pro script to draw the PCB (outline + footprints + coil/tracks + vias). */
   pcbCliScript?: string;
+  /** Attached automatically in `sch_and_layout_human_route` mode when placement finishes. */
+  manualRoutingGuide?: ManualRoutingGuide | null;
 }
 
 export interface DesignPlanStep {
@@ -474,7 +702,7 @@ export interface DesignPlanAction {
   boardSpec: {
     widthMm: number;
     heightMm: number;
-    layers: 2 | 4;
+    layers: 2 | 4 | 6 | 8;
     shape?: 'rectangle' | 'rounded' | 'circle' | 'heart';
     edgeNotes: string[];
   };
@@ -556,8 +784,8 @@ export interface PreTapeoutReviewReport {
   disclaimer: string;
   readinessLevel: 'ready_after_manual_check' | 'fix_before_tapeout' | 'high_risk_block';
   ercDrcSummary: {
-    deterministicErrors: number;
-    deterministicWarnings: number;
+    deterministicErrors: number | null;
+    deterministicWarnings: number | null;
     liveDrcCount: number | null;
     liveRatlinesCount: number | null;
     liveOutOfBoardCount: number | null;
@@ -565,7 +793,7 @@ export interface PreTapeoutReviewReport {
   angles: Array<{
     id: PreTapeoutAngleId;
     title: string;
-    status: 'pass' | 'warn' | 'fail';
+    status: 'pass' | 'warn' | 'fail' | 'pending';
     summary: string;
     findingCount: number;
   }>;
@@ -636,6 +864,7 @@ export interface SnapshotEntry {
 }
 
 export interface AgentToolTrace {
+  auditErrors?: number;
   id: string;
   toolName: string;
   args: Record<string, unknown>;
@@ -655,6 +884,7 @@ export interface AgentMessage {
   proposedPlan?: DesignPlanAction | null;
   optimizationReport?: LiveOptimizationReport | null;
   preTapeoutReport?: PreTapeoutReviewReport | null;
+  manualRoutingGuide?: ManualRoutingGuide | null;
   cliCommands?: Array<{ label: string; command: string }>;
   degradedMode?: boolean;
 }
@@ -701,10 +931,27 @@ export interface CustomSkillProfile {
   createdAt: string;
 }
 
-export type TerminalType = 'pc' | 'mobile';
-export type TerminalPreference = 'auto' | 'pc' | 'mobile';
 
 export type LlmProviderType = 'gemini' | 'openai_compatible';
+
+export type LlmTaskRole = 'planner' | 'executor' | 'vision';
+
+export interface RoleEndpointConfig {
+  provider?: LlmProviderType;
+  apiKey?: string;
+  baseUrl?: string;
+  model: string;
+  supportsTools?: boolean;
+  supportsVision?: boolean;
+}
+
+export interface MultiRoleLlmRouting {
+  enabled: boolean;
+  fallbackAfterConsecutiveFailures?: number;
+  planner?: RoleEndpointConfig;
+  executor?: RoleEndpointConfig;
+  vision?: RoleEndpointConfig;
+}
 
 export interface LlmClientConfig {
   provider: LlmProviderType;
@@ -720,6 +967,8 @@ export interface LlmClientConfig {
   supportsVision: boolean;
   /** Whether chatModel supports OpenAI/Gemini tool/function calling */
   supportsTools: boolean;
+  /** Optional Phase 3 three-role multi-model routing (100% backward compatible when omitted/disabled) */
+  roleRouting?: MultiRoleLlmRouting;
 }
 
 export interface BoardSelfReviewMetrics {
@@ -739,6 +988,7 @@ export interface BoardSelfReviewMetrics {
   zoneConflicts: Array<{ zoneA: string; zoneB: string; netA: string; netB: string; layer: string }>;
   hasGndPour: boolean;
   minTrackClearanceMm: number | null;
+  examRubric?: ExamRubricScore;
 }
 
 export interface BoardReviewReport {

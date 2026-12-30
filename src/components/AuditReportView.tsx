@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Info,
   AlertOctagon,
   AlertTriangle,
   CheckCircle2,
@@ -46,7 +47,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
   editorBusy,
 }) => {
   const [domainFilter, setDomainFilter] = useState<'ALL' | AuditFinding['domain']>('ALL');
-  const [severityFilter, setSeverityFilter] = useState<'ALL' | 'error' | 'warning'>('ALL');
+  const [severityFilter, setSeverityFilter] = useState<'ALL' | 'error' | 'warning' | 'info'>('ALL');
   const [search, setSearch] = useState('');
   const [showCoverage, setShowCoverage] = useState(false);
 
@@ -84,6 +85,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
             <span className="text-rose-700 font-medium">严重错误: {errorCount} 项</span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-700 font-medium">设计警告: {warnCount} 项</span>
+            <span className="text-blue-700">提示 {effectiveFindings.filter(f=>f.severity === 'info').length} 项</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono text-slate-800 font-medium">
               布局质量评分: {bundle.geometryMetrics.layoutScore}/100
@@ -103,7 +105,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
           />
 
           <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
-            {(['ALL', 'error', 'warning'] as const).map((sev) => (
+            {(['ALL', 'error', 'warning','info'] as const).map((sev) => (
               <button
                 key={sev}
                 type="button"
@@ -114,7 +116,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {sev === 'ALL' ? '全部等级' : sev === 'error' ? '仅错误' : '仅警告'}
+                {sev === 'ALL' ? '全部等级' : sev === 'error' ? '仅错误' : sev === 'info' ? '仅提示' : '仅警告'}
               </button>
             ))}
           </div>
@@ -216,11 +218,12 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
           <div className="py-16 text-center space-y-2">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
             <div className="text-sm font-medium text-slate-900">当前筛选条件下无未解决的违例项</div>
-            <p className="text-xs text-slate-500">所有检测规则均已通过，或已应用协同补丁完成修复。</p>
+            <p className="text-xs text-slate-500">可切换检查域、等级或清除搜索词，查看其他结果。</p>
           </div>
         ) : (
           filtered.map((finding, idx) => {
             const isError = finding.severity === 'error';
+            const info = finding.severity === 'info';
             return (
               <div key={`${finding.id}-${idx}`} className="p-5 hover:bg-slate-50/60 transition-colors space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -228,15 +231,15 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
-                          isError ? 'text-rose-700' : 'text-amber-700'
+                          isError ? 'text-rose-700' : info ? 'text-blue-700' : 'text-amber-700'
                         }`}
                       >
-                        {isError ? (
+                        {info ? <Info size={14}/> : isError ? (
                           <AlertOctagon className="w-3.5 h-3.5" />
                         ) : (
                           <AlertTriangle className="w-3.5 h-3.5" />
                         )}
-                        <span>{isError ? '严重错误' : '警告'}</span>
+                        <span>{isError ? '严重错误' : info ? '提示' : '警告'}</span>
                       </span>
                       <span aria-hidden="true" className="text-slate-300">·</span>
                       <span className="font-mono text-slate-600">{finding.code}</span>
@@ -293,7 +296,7 @@ export const AuditReportView: React.FC<AuditReportViewProps> = ({
                         className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap shrink-0 disabled:opacity-50"
                       >
                         <Wrench className="w-3.5 h-3.5" />
-                        <span>EDA 修复</span>
+                        <span>修复方案</span>
                       </button>
                     )}
                     {finding.patchAction && (

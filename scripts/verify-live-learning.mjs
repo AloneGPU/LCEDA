@@ -1,0 +1,56 @@
+// Exercise the real learning routes in a new isolated directory using two supplied archives.
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+const root=process.cwd();
+const input=process.argv.slice(2).map(f=>path.resolve(f));
+assert.equal(input.length,2);
+for(const file of input)assert.ok(fs.statSync(file).size&&file.endsWith('.epro'));
+const prod=path.join(root,'data/learned-patterns.json');
+const initial=fs.readFileSync(prod);
+fs.mkdirSync('.cache',{recursive:true});
+const dir=fs.mkdtempSync(path.join(root,'.cache','real-learning-'));
+process.chdir(dir);
+const {registerLearningAndBlockRoutes}=await import('../server/routes/learning.ts');
+const {getEffectiveDesignPriors}=await import('../src/lib/learnedPriorsRuntime.ts');
+const app=express();app.use(express.json({limit:'25mb'}));
+registerLearningAndBlockRoutes(app,{});
+const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+try{
+ const call=async(action,body,status=200)=>{
+   const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/v1/learn/'+action,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+   const d=await r.json();assert.equal(r.status,status,d.error);return d;
+ };
+ const start=await call('library');assert.equal(start.records.length,0);
+ const activate=(item,status)=>call('activate',{ticket:item.ticket,approved:true},status);
+ const first=await call('epro',{filePath:input[0]});
+ assert.ok(first.previewOnly&&first.record.pcb.trackCount>0);
+ assert.equal((await call('library')).revision,0);
+ await activate(first);
+ const previous=await call('library');
+ const before=getEffectiveDesignPriors();
+ const candidate=await call('epro',{fileName:path.basename(input[1]),base64Data:fs.readFileSync(input[1]).toString('base64')});
+ assert.ok(candidate.record.pcb.trackCount>0);
+ const concurrent=await call('epro',{filePath:input[1]});
+ await call('activate',{ticket:candidate.ticket},403);
+ assert.deepEqual(await call('library'),previous);
+ const active=await activate(candidate);
+ assert.equal(active.totalLearnedProjects,2);
+ assert.equal(active.revision,2);
+ const after=getEffectiveDesignPriors();
+ assert.deepEqual(after,candidate.preview.after);
+ await activate(candidate,409);await activate(concurrent,409);
+ await call('rollback',{revision:active.revision},403);
+ await call('rollback',{revision:previous.revision,approved:true},409);
+ await call('rollback',{revision:active.revision,approved:true});
+ const restored=await call('library');
+ assert.equal(restored.revision,3);
+ assert.deepEqual(restored.records,previous.records);
+ assert.deepEqual(getEffectiveDesignPriors(),{...before,revision:3});
+ assert.deepEqual(fs.readFileSync(prod),initial);
+ const report={inputs:[first.record.pcb.trackCount,candidate.record.pcb.trackCount],before,after,restored:getEffectiveDesignPriors(),compareCount:candidate.preview.compareCount,previousDeviation:candidate.preview.previousDeviation,candidateDeviation:candidate.preview.candidateDeviation,productionUnchanged:true};
+ fs.writeFileSync(path.join(root,'.cache/learning-live-review.json'),JSON.stringify(report,null,2));
+ console.log(report);
+} finally {server.close();process.chdir(root)}

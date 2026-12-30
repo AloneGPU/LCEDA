@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>泡泡 · TideBot S3 桌面交互预览</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e5eee9;color:#17383a;font:15px "Microsoft YaHei",system-ui,sans-serif}
+main{margin:4vh auto;max-width:1120px;width:95%;padding:26px 34px;background:#fbfaf3;border:1px solid #cad9d1;border-radius:28px;box-shadow:0 16px 40px -28px #1f4f5240}
+header,footer,.status-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{letter-spacing:2px;font:700 14px monospace}
+.badge{font:600 11px system-ui,sans-serif;letter-spacing:0;background:#fff4dd;color:#8a5300;border:1px solid #f0d399;padding:4px 10px;border-radius:999px}
+small,footer{font-size:12px;color:#547271}
+section{display:grid;grid-template-columns:46% 54%;align-items:center;padding:28px 0;gap:28px}
+.stage{height:470px;display:grid;place-items:center;background:radial-gradient(ellipse,#def6e9,#bfded6);border-radius:22px;position:relative;overflow:hidden}
+.bot{position:relative;transition:transform .2s;background:#fdf7e5;padding:21px 21px 32px;border-radius:78px;box-shadow:inset 1px 3px white,inset 2px -13px #dcdacb,0 4px #92aaa0,0 30px 26px -18px #285f6780}
+canvas{width:288px;height:288px;image-rendering:pixelated;display:block;border:10px solid #182d36;border-radius:58px;cursor:grab;touch-action:none}
+.bot:before{content:"";position:absolute;top:-12px;background:coral;width:70px;height:13px;border-radius:12px 12px 0 0;left:130px;box-shadow:inset 0 3px #ffb490}
+.bot:after{content:"";position:absolute;bottom:17px;left:150px;background:#329583;width:30px;height:6px;border-radius:4px}
+article{min-width:0}
+h1{font-size:34px;letter-spacing:-1.5px;line-height:1.22;margin:10px 0 8px}
+p{line-height:1.7;color:#51706b;margin:0 0 14px;font-size:14px}
+.status-bar{padding:11px 14px;background:#e5f1e8;border-radius:14px;font-size:13px;margin-bottom:14px;border:1px solid #cce0d2}
+.status-bar b{color:#104642}
+.group-label{font-size:11px;font-weight:700;color:#5c7c77;letter-spacing:1px;margin:12px 0 6px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+button{border:1px solid #c5d5ce;border-radius:11px;padding:10px 10px;background:#fffefa;font:inherit;font-size:13px;color:inherit;cursor:pointer;touch-action:none;transition:background .12s,border-color .12s}
+button:hover{background:#d8f0e4;border-color:#98c4b4}
+button:active{transform:translateY(1px)}
+button.primary{background:#164e4c;color:#fff;border-color:#164e4c}
+button.primary:hover{background:#246c64}
+button.accent{background:#fff3e0;border-color:#ebd09e;color:#7a4b00}
+button.accent:hover{background:#ffe6bf}
+.time-row{display:flex;gap:8px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+.time-row input{width:120px;padding:8px 10px;border:1px solid #c5d5ce;border-radius:10px;background:#fff;font:600 13px monospace;color:#17383a}
+.tips{font-size:12px;color:#5c7c77;line-height:1.65;margin-top:8px}
+footer{border-top:1px solid #d4dfd7;padding-top:14px;margin-top:6px}
+@media(max-width:900px){section{grid-template-columns:1fr}.stage{height:380px}main{padding:18px}.bot{scale:.86}}
+</style>
+<main>
+  <header>
+    <span>◉ TIDEBOT / 泡泡 · ESP32-S3-N16R8</span>
+    <span class="badge">软件 WASM 交互预览 · 与固件共用核心（非硬件实测）</span>
+  </header>
+  <section>
+    <div class="stage">
+      <div class="bot">
+        <canvas width="120" height="120" aria-label="单击启停，双击切页，暂停后长按1.6秒复位，拖动倾斜"></canvas>
+      </div>
+    </div>
+    <article>
+      <small>一只住在屏幕里的小海精灵 · 120×120 RGB565 像素渲染</small>
+      <h1>你好，我是泡泡。</h1>
+      <p>与 ESP32-S3 固件共用 <code>src/desk.h</code> 状态机与 <code>pet.h</code> 渲染核心。支持宠物、本地时钟、25分钟专注 / 5分钟休息与秒表。</p>
+      <div class="status-bar">
+        <span>页面 <b id="pg">宠物</b></span>
+        <span>心情 <b id="m">醒来中</b></span>
+        <span>状态 <b id="st">待机</b></span>
+        <span>累计专注 <b id="tot">0</b> 次</span>
+      </div>
+
+      <div class="group-label">桌面功能控制（对应头顶触摸电极）</div>
+      <nav>
+        <button id="pet" class="primary">♡ 长按抚摸 / 触摸</button>
+        <button id="next" class="accent">切换页面 (双击)</button>
+        <button id="tap">单击启停 / 确认</button>
+        <button id="hold">长按复位 (1.6s)</button>
+        <button id="shake">摇一摇</button>
+        <button id="nap">打盹</button>
+      </nav>
+      <nav>
+        <button id="left">↶ 左倾</button>
+        <button id="right">右倾 ↷</button>
+        <button id="syncNow">同步本机时间</button>
+      </nav>
+
+      <div class="time-row">
+        <input id="timeInput" type="text" value="09:00:00" maxlength="8" aria-label="手动校时 HH:MM:SS" placeholder="HH:MM:SS">
+        <button id="syncManual">手动校时</button>
+        <small id="timeHint">时钟无断电保持 · 计时与秒表断电清零</small>
+      </div>
+
+      <div class="tips">
+        直接操作屏幕：<strong>单击</strong>（专注/秒表启停或清除到点提醒） · <strong>双击</strong>（宠物 → 时钟 → 专注 → 秒表） · <strong>暂停后长按 1.6s</strong>（复位当前计时） · <strong>拖动</strong>（歪头看你）<br>
+        键盘：<code>Space</code> 触摸 · <code>← →</code> 倾斜 · <code>S</code> 摇晃 · <code>N</code> 切页
+      </div>
+    </article>
+  </section>
+  <footer>
+    <span>本地离线交互预览 · 专注完成总数保存在浏览器 localStorage</span>
+    <span id="fps">120 × 120 RGB565 · desk_frame WASM</span>
+  </footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),im=ctx.createImageData(120,120)
+const bytes=Uint8Array.from(atob('@@WASM@@'),q=>q.charCodeAt(0))
+const api=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+const STORE_KEY='tidebot_focus_total_v1'
+const PAGE_NAMES=['宠物','时钟','专注','秒表']
+const MOOD_NAMES=['好奇','开心','喜欢你','吓一跳！','打盹中','歪头看你']
+
+try{const saved=parseInt(localStorage.getItem(STORE_KEY)||'0',10);if(saved>0&&saved<=999999)api.desk_restore(saved)}catch{}
+
+let x=0,y=0,down=0,shake=0,sleep=0,drag=false,until=0,lastTotal=-1,pageAtTapStart=0
+const nowMs=()=>Math.floor(performance.now())>>>0
+const poll=v=>{if(typeof api.desk_poll_button==='function')api.desk_poll_button(nowMs(),v?1:0)}
+
+function tilt(v){x=v;until=Date.now()+1500}
+function touch(v){down=v;until=0;x=y=0;poll(v)}
+function reset(){down=x=y=0;drag=false;poll(0)}
+
+for(const el of [c,$('#pet')]){
+  el.onpointerdown=e=>{if(el===c&&!down)pageAtTapStart=api.desk_status()&3;try{el.setPointerCapture(e.pointerId)}catch{}touch(1);drag=el===c}
+  el.onpointerup=el.onpointercancel=reset
+}
+c.ondblclick=()=>{
+  reset()
+  api.desk_frame(nowMs(),x|0,y|0,0,shake,sleep)
+  if((api.desk_status()&3)===pageAtTapStart)api.desk_action(2)
+}
+c.onpointermove=e=>{
+  if(!drag)return
+  const b=c.getBoundingClientRect()
+  const dx=(e.clientX-b.left)/b.width-.5
+  const dy=(e.clientY-b.top)/b.height-.5
+  if(Math.hypot(dx,dy)>.12){if(down){down=0;poll(0)}x=dx*75;y=dy*75}
+}
+$('#left').onclick=()=>tilt(-30)
+$('#right').onclick=()=>tilt(30)
+$('#shake').onclick=()=>{reset();shake=1}
+$('#nap').onclick=()=>{reset();sleep=1}
+$('#next').onclick=()=>{reset();api.desk_action(2)}
+$('#tap').onclick=()=>{reset();api.desk_action(1)}
+$('#hold').onclick=()=>{reset();api.desk_action(3)}
+
+function applyClock(h,m,s,label){
+  const secs=h*3600+m*60+s
+  api.desk_sync(secs)
+  $('#timeHint').textContent=`已同步 ${label}（${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}）`
+}
+$('#syncNow').onclick=()=>{
+  const n=new Date()
+  applyClock(n.getHours(),n.getMinutes(),n.getSeconds(),'本机时间')
+}
+$('#syncManual').onclick=()=>{
+  const v=($('#timeInput').value||'').trim()
+  const match=/^(\d{2}):(\d{2}):(\d{2})$/.exec(v)
+  if(!match){$('#timeHint').textContent='格式无效，请输入 HH:MM:SS（例如 09:00:00）';return}
+  const h=+match[1],m=+match[2],s=+match[3]
+  if(h>=24||m>=60||s>=60){$('#timeHint').textContent='时间超范围（00:00:00 ~ 23:59:59）';return}
+  applyClock(h,m,s,'手动校时')
+}
+
+onkeydown=e=>{
+  if(e.target&&e.target.tagName==='INPUT')return
+  if(e.code==='Space'){e.preventDefault();if(!down)touch(1)}
+  if(e.key==='ArrowLeft')tilt(-30)
+  if(e.key==='ArrowRight')tilt(30)
+  if(e.code==='KeyS')shake=1
+  if(e.code==='KeyN')api.desk_action(2)
+}
+onkeyup=onblur=reset
+
+function run(){
+  if(until&&Date.now()>until&&!drag){x=0;until=0}
+  const t=nowMs()
+  poll(down)
+  const ptr=api.desk_frame(t,x|0,y|0,down?1:0,shake,sleep)
+  const pix=new Uint16Array(api.memory.buffer,ptr,14400)
+  shake=sleep=0
+  for(let i=0;i<pix.length;i++){
+    const w=pix[i],j=i*4
+    im.data[j]=(w>>11)*255/31
+    im.data[j+1]=(w>>5&63)*255/63
+    im.data[j+2]=(w&31)*255/31
+    im.data[j+3]=255
+  }
+  ctx.putImageData(im,0,0)
+  const st=api.desk_status()
+  const pg=st&3,running=!!(st&4),rest=!!(st&8),timing=!!(st&16),alarm=st>>5
+  $('#pg').textContent=PAGE_NAMES[pg]||'未知'
+  $('#m').textContent=MOOD_NAMES[api.mood()]||'好奇'
+  const notes=[]
+  if(alarm===1)notes.push('专注完成(请确认)')
+  else if(alarm===2)notes.push('休息结束(请确认)')
+  if(running)notes.push(rest?'休息倒计时中':'专注倒计时中')
+  if(timing)notes.push('秒表计时中')
+  $('#st').textContent=notes.length?notes.join(' · '):'待机'
+  const total=api.desk_total()
+  if(total!==lastTotal){
+    lastTotal=total
+    $('#tot').textContent=total
+    try{localStorage.setItem(STORE_KEY,String(total))}catch{}
+  }
+  $('.bot').style.transform='rotate('+(x/3)+'deg)'
+}
+run()
+setInterval(run,33)
+</script>
+</html>

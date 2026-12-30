@@ -1,0 +1,283 @@
+{
+  "boardMm": [
+    54,
+    59.99
+  ],
+  "j2": {
+    "x": 27,
+    "y": 51,
+    "rot": 180,
+    "layer": "BOTTOM",
+    "padsFrontViewUsbDown": [
+      {
+        "num": "1",
+        "net": "GND",
+        "absX": 35.89,
+        "absY": 51
+      },
+      {
+        "num": "2",
+        "net": "3V3",
+        "absX": 33.35,
+        "absY": 51
+      },
+      {
+        "num": "3",
+        "net": "SPI_SCK",
+        "absX": 30.81,
+        "absY": 51
+      },
+      {
+        "num": "4",
+        "net": "SPI_MOSI",
+        "absX": 28.27,
+        "absY": 51
+      },
+      {
+        "num": "5",
+        "net": "LCD_RST",
+        "absX": 25.73,
+        "absY": 51
+      },
+      {
+        "num": "6",
+        "net": "LCD_DC",
+        "absX": 23.19,
+        "absY": 51
+      },
+      {
+        "num": "7",
+        "net": "LCD_CS",
+        "absX": 20.65,
+        "absY": 51
+      },
+      {
+        "num": "8",
+        "net": "LCD_BLK",
+        "absX": 18.11,
+        "absY": 51
+      }
+    ]
+  },
+  "lcdProjectionProvisional": {
+    "box": {
+      "x0": 11,
+      "x1": 43,
+      "y0": 9.28,
+      "y1": 53
+    },
+    "rowOffsetNomMm": 2,
+    "sizeMm": [
+      32,
+      43.72
+    ],
+    "panelMm": [
+      32,
+      33.72
+    ],
+    "aaMm": [
+      27.72,
+      27.72
+    ]
+  },
+  "antKeepoutToLcdLeftEdgeMm": 2,
+  "bottomParts": [
+    {
+      "des": "U8",
+      "x": 34.8,
+      "y": 5,
+      "w": 2.5,
+      "h": 2.5,
+      "overlapMm": null,
+      "clearanceMm": 3.03
+    },
+    {
+      "des": "C23",
+      "x": 32.6,
+      "y": 5.78,
+      "w": 2.4,
+      "h": 1.4,
+      "overlapMm": null,
+      "clearanceMm": 2.8
+    },
+    {
+      "des": "C24",
+      "x": 37.23,
+      "y": 5.95,
+      "w": 2.4,
+      "h": 1.4,
+      "overlapMm": null,
+      "clearanceMm": 2.63
+    },
+    {
+      "des": "C25",
+      "x": 34.05,
+      "y": 2.15,
+      "w": 2.4,
+      "h": 1.4,
+      "overlapMm": null,
+      "clearanceMm": 6.43
+    }
+  ],
+  "cutoutAudit": [
+    {
+      "id": "cut-J1",
+      "des": "J1",
+      "side": "front",
+      "expectedSide": "front",
+      "pcbXY": [
+        27,
+        3.81
+      ],
+      "flippedX": 27,
+      "specOffsetMm": 27,
+      "expectedOffsetMm": 27,
+      "deltaMm": 0,
+      "zBottomMm": -5.75,
+      "heightMm": 6.1,
+      "ok": true
+    },
+    {
+      "id": "cut-J6",
+      "des": "J6",
+      "side": "front",
+      "expectedSide": "front",
+      "pcbXY": [
+        12.6,
+        3.8
+      ],
+      "flippedX": 41.4,
+      "specOffsetMm": 41.4,
+      "expectedOffsetMm": 41.4,
+      "deltaMm": 0,
+      "zBottomMm": -5.85,
+      "heightMm": 6.2,
+      "ok": true
+    },
+    {
+      "id": "cut-J4",
+      "des": "J4",
+      "side": "back",
+      "expectedSide": "back",
+      "pcbXY": [
+        18.01,
+        55.6
+      ],
+      "flippedX": 35.99,
+      "specOffsetMm": 36,
+      "expectedOffsetMm": 35.99,
+      "deltaMm": 0.01,
+      "zBottomMm": -5.15,
+      "heightMm": 5.5,
+      "ok": true
+    },
+    {
+      "id": "cut-J3",
+      "des": "J3",
+      "side": "back",
+      "expectedSide": "back",
+      "pcbXY": [
+        35.99,
+        55.6
+      ],
+      "flippedX": 18.01,
+      "specOffsetMm": 18,
+      "expectedOffsetMm": 18.01,
+      "deltaMm": -0.01,
+      "zBottomMm": -5.15,
+      "heightMm": 5.5,
+      "ok": true
+    },
+    {
+      "id": "cut-J5",
+      "des": "J5",
+      "side": "right",
+      "expectedSide": "right",
+      "pcbXY": [
+        4.39,
+        14
+      ],
+      "flippedX": 49.61,
+      "specOffsetMm": 14,
+      "expectedOffsetMm": 14,
+      "deltaMm": 0,
+      "zBottomMm": -5.15,
+      "heightMm": 5.5,
+      "ok": true
+    },
+    {
+      "id": "cut-J7",
+      "des": "J7",
+      "side": "left",
+      "expectedSide": "left",
+      "pcbXY": [
+        49.61,
+        13.49
+      ],
+      "flippedX": 4.39,
+      "specOffsetMm": 13.5,
+      "expectedOffsetMm": 13.49,
+      "deltaMm": 0.01,
+      "zBottomMm": -5.15,
+      "heightMm": 5.5,
+      "ok": true
+    },
+    {
+      "id": "cut-SW2",
+      "des": "SW2",
+      "side": "left",
+      "expectedSide": "left",
+      "pcbXY": [
+        49,
+        23.39
+      ],
+      "flippedX": 5,
+      "specOffsetMm": 23.4,
+      "expectedOffsetMm": 23.39,
+      "deltaMm": 0.01,
+      "zBottomMm": -5.85,
+      "heightMm": 6.2,
+      "ok": true
+    },
+    {
+      "id": "cut-SW1",
+      "des": "SW1",
+      "side": "left",
+      "expectedSide": "left",
+      "pcbXY": [
+        49,
+        31.8
+      ],
+      "flippedX": 5,
+      "specOffsetMm": 31.8,
+      "expectedOffsetMm": 31.8,
+      "deltaMm": 0,
+      "zBottomMm": -5.85,
+      "heightMm": 6.2,
+      "ok": true
+    }
+  ],
+  "blkPins": [
+    "U1-12",
+    "J2-8"
+  ],
+  "blkWarning": "HIGH RISK: U1-12 (GPIO8) connects directly to J2-8 (LCD_BLK) with NO external series resistor or transistor. Must verify onboard LCD backlight driver/resistor before powering GPIO8.",
+  "zStack": {
+    "note": "11.30 mm vendor side-view header height is total pin/body envelope, NOT guaranteed stand-off clearance under LCD PCB",
+    "pcbThicknessMm": 1.6,
+    "bottomHeadroomEnclosureMm": 10.5,
+    "topHeadroomEnclosureMm": 8,
+    "estimatedHeaderPlasticMm": 2.5,
+    "estimatedLcdPcbMm": 1,
+    "estimatedGlassAndFpcMm": 2.2,
+    "totalRearEnvelopeEstMm": 5.7,
+    "pendingCaliperMeasurements": [
+      "1. 4 个 Ø3.50 mm 安装孔的精确中心距（X×Y mm）与相对 8P 排针孔中心偏移",
+      "2. 屏幕背面 PCB 上 FPC/稳压/背光器件最大凸起高度（决定两板间最小净距）",
+      "3. 实购屏幕是否自带直排针、胶塑高度及针长（穿过主板顶面后需剪脚长度防顶壳/短路）",
+      "4. 屏幕 PCB 顶边到 8P 排针中心精确距，以及玻璃/AA 区相对于排针中心的真实偏移（用于校核 28.2×28.2 视窗与棱镜光轴）",
+      "5. BLK 引脚上电电路形式：用万用表确认模块板上是否自带背光限流电阻和驱动三极管/MOS，禁止未经确认直接由 GPIO8 (IO8) 上电驱动裸背光！"
+    ],
+    "prismOpticalCheck": "若屏幕上方加装 30×30×30 mm 分光/全反棱镜（单次反射镜像翻转），须在 ST7789 固件 MADCTL (0x36) 中确认 MX/MY/MV 镜像位及颜色顺序 RGB/BGR。"
+  }
+}

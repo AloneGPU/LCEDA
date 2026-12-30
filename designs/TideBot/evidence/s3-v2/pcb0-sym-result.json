@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "value": {
+    "ok": true,
+    "rectOk": true,
+    "pinResults": [
+      {
+        "num": "1",
+        "y": 35,
+        "ok": true,
+        "actualY": 35,
+        "actualX": -20
+      },
+      {
+        "num": "2",
+        "y": 25,
+        "ok": true,
+        "actualY": 25,
+        "actualX": -20
+      },
+      {
+        "num": "3",
+        "y": 15,
+        "ok": true,
+        "actualY": 15,
+        "actualX": -20
+      },
+      {
+        "num": "4",
+        "y": 5,
+        "ok": true,
+        "actualY": 5,
+        "actualX": -20
+      },
+      {
+        "num": "5",
+        "y": -5,
+        "ok": true,
+        "actualY": -5,
+        "actualX": -20
+      },
+      {
+        "num": "6",
+        "y": -15,
+        "ok": true,
+        "actualY": -15,
+        "actualX": -20
+      },
+      {
+        "num": "7",
+        "y": -25,
+        "ok": true,
+        "actualY": -25,
+        "actualX": -20
+      },
+      {
+        "num": "8",
+        "y": -35,
+        "ok": true,
+        "actualY": -35,
+        "actualX": -20
+      }
+    ],
+    "symSaved": true,
+    "symPinCheck": [
+      {
+        "num": "1",
+        "x": -20,
+        "y": 35
+      },
+      {
+        "num": "2",
+        "x": -20,
+        "y": 25
+      },
+      {
+        "num": "3",
+        "x": -20,
+        "y": 15
+      },
+      {
+        "num": "4",
+        "x": -20,
+        "y": 5
+      },
+      {
+        "num": "5",
+        "x": -20,
+        "y": -5
+      },
+      {
+        "num": "6",
+        "x": -20,
+        "y": -15
+      },
+      {
+        "num": "7",
+        "x": -20,
+        "y": -25
+      },
+      {
+        "num": "8",
+        "x": -20,
+        "y": -35
+      }
+    ],
+    "devMod": true
+  },
+  "logs": [],
+  "durationMs": 2664,
+  "stdout": "{\"ok\":true,\"value\":{\"ok\":true,\"rectOk\":true,\"pinResults\":[{\"num\":\"1\",\"y\":35,\"ok\":true,\"actualY\":35,\"actualX\":-20},{\"num\":\"2\",\"y\":25,\"ok\":true,\"actualY\":25,\"actualX\":-20},{\"num\":\"3\",\"y\":15,\"ok\":true,\"actualY\":15,\"actualX\":-20},{\"num\":\"4\",\"y\":5,\"ok\":true,\"actualY\":5,\"actualX\":-20},{\"num\":\"5\",\"y\":-5,\"ok\":true,\"actualY\":-5,\"actualX\":-20},{\"num\":\"6\",\"y\":-15,\"ok\":true,\"actualY\":-15,\"actualX\":-20},{\"num\":\"7\",\"y\":-25,\"ok\":true,\"actualY\":-25,\"actualX\":-20},{\"num\":\"8\",\"y\":-35,\"ok\":true,\"actualY\":-35,\"actualX\":-20}],\"symSaved\":true,\"symPinCheck\":[{\"num\":\"1\",\"x\":-20,\"y\":35},{\"num\":\"2\",\"x\":-20,\"y\":25},{\"num\":\"3\",\"x\":-20,\"y\":15},{\"num\":\"4\",\"x\":-20,\"y\":5},{\"num\":\"5\",\"x\":-20,\"y\":-5},{\"num\":\"6\",\"x\":-20,\"y\":-15},{\"num\":\"7\",\"x\":-20,\"y\":-25},{\"num\":\"8\",\"x\":-20,\"y\":-35}],\"devMod\":true},\"logs\":[],\"durationMs\":2664}",
+  "stderr": "",
+  "argv": [
+    "invoke",
+    "--session",
+    "da39c1b5-347e-4e4e-88ed-58192e2f33eb",
+    "--code",
+    "\nconst proj = await eda.dmt_Project.getCurrentProjectInfo();\nif (proj?.uuid !== 'e62d3a55a0bd40afa99c1502b3ee01c5') throw Error('SAFETY ABORT: wrong project');\n\n// 1. Open new personal-lib symbol & populate exact 8-pin geometry matching Header-Female-2.54_1x8\nconst symTab = await eda.lib_Symbol.openInEditor('d142f506ce7948abaa4e30301487ca7e', '511284459eea43799a7167b93da981ce');\nawait new Promise(r => setTimeout(r, 1200));\nconst symDoc = await eda.dmt_SelectControl.getCurrentDocumentInfo();\nif (symDoc?.uuid !== 'd142f506ce7948abaa4e30301487ca7e') {\n  return { ok: false, stage: 'sym_not_open', symDoc };\n}\n\n// Clear any existing primitives in NEW_SYM_UUID\nconst oldPins = await eda.sch_PrimitivePin?.getAll?.().catch(() => []) || [];\nfor (const p of oldPins) await eda.sch_PrimitivePin.delete(p.getState_PrimitiveId()).catch(() => {});\nconst oldRects = await eda.sch_PrimitiveRectangle?.getAll?.().catch(() => []) || [];\nfor (const r of oldRects) await eda.sch_PrimitiveRectangle.delete(r.getState_PrimitiveId()).catch(() => {});\n\n// Exact pin coords relative to J2 origin (760, 600) in SCH:\n//   Pin 1..8 at x = -20, y = +35, +25, +15, +5, -5, -15, -25, -35 (note: EasyEDA SCH API flips Y internally!)\n// Let's probe pin create signature & Y convention cleanly\nconst rect = await eda.sch_PrimitiveRectangle?.create?.(-10, 42, 20, 84).catch(e => String(e));\nconst pinResults = [];\nfor (let i = 0; i < 8; i++) {\n  const num = String(i + 1);\n  const py = 35 - i * 10; // pin 1 at +35 (top), pin 8 at -35 (bottom)\n  // sch_PrimitivePin.create(x, y, pinNumber, pinName, rotation, pinLength, pinType)\n  const p = await eda.sch_PrimitivePin.create(-20, py, num, num, 0, 10, 'Undefined').catch(e => ({ err: String(e?.message || e) }));\n  pinResults.push({ num, y: py, ok: !!(p && typeof p === 'object' && !p.err), actualY: p?.getState_Y?.(), actualX: p?.getState_X?.(), err: p?.err });\n}\nconst symSaved = await eda.sch_Document.save();\nconst symPinCheck = (await eda.sch_PrimitivePin.getAll()).map(p => ({ num: p.getState_PinNumber(), x: p.getState_X(), y: p.getState_Y() }));\n\n// Also verify NEW_DEV has LCSC BOM metadata (Supplier Part C28187, etc.)\nconst DESC = '1.54in IPS ST7789 240x240 8P (PCB 32.00x43.72mm, Panel 32x33.72mm, AA 27.72x27.72mm, Body 31.52x38.72mm, 4-Phi3.50mm NPTH [pitch 27.00x37.72mm photo-calibrated], Header H=11.30mm)';\nconst devMod = await eda.lib_Device.modify(\n  '47796ff8dfd44c5292c5574a89f898b7',\n  '511284459eea43799a7167b93da981ce',\n  '2.54-1*8P_LCD154_ST7789',\n  undefined,\n  {\n    symbolType: 2,\n    footprintUuid: '54ef98daecda443ea9b94b7f10735dc3',\n    footprint: { uuid: '54ef98daecda443ea9b94b7f10735dc3', libraryUuid: '511284459eea43799a7167b93da981ce' },\n  },\n  DESC,\n  {\n    designator: 'J?',\n    addIntoBom: true,\n    addIntoPcb: true,\n    manufacturer: 'XUNPU',\n    manufacturerPart: '2.54-1*8P母环保',\n    supplier: 'LCSC',\n    supplierPart: 'C28187',\n  }\n).catch(e => String(e?.message || e));\n\n// Open PCB1 tab so we leave session clean\nawait eda.dmt_EditorControl.openDocument('d5189daa2e8f9f1c');\nreturn {\n  ok: true,\n  rectOk: typeof rect === 'object',\n  pinResults,\n  symSaved,\n  symPinCheck,\n  devMod,\n};\n",
+    "--ext-uuid",
+    "eda",
+    "--timeout",
+    "120000"
+  ],
+  "display": "lceda-pro invoke --session da39c1b5-347e-4e4e-88ed-58192e2f33eb --code \"\nconst proj = await eda.dmt_Project.getCurrentProjectInfo();\nif (proj?.uuid !== 'e62d3a55a0bd40afa99c1502b3ee01c5') throw Error('SAFETY ABORT: wrong project');\n\n// 1. Open new personal-lib symbol & populate exact 8-pin geometry matching Header-Female-2.54_1x8\nconst symTab = await eda.lib_Symbol.openInEditor('d142f506ce7948abaa4e30301487ca7e', '511284459eea43799a7167b93da981ce');\nawait new Promise(r => setTimeout(r, 1200));\nconst symDoc = await eda.dmt_SelectControl.getCurrentDocumentInfo();\nif (symDoc?.uuid !== 'd142f506ce7948abaa4e30301487ca7e') {\n  return { ok: false, stage: 'sym_not_open', symDoc };\n}\n\n// Clear any existing primitives in NEW_SYM_UUID\nconst oldPins = await eda.sch_PrimitivePin?.getAll?.().catch(() => []) || [];\nfor (const p of oldPins) await eda.sch_PrimitivePin.delete(p.getState_PrimitiveId()).catch(() => {});\nconst oldRects = await eda.sch_PrimitiveRectangle?.getAll?.().catch(() => []) || [];\nfor (const r of oldRects) await eda.sch_PrimitiveRectangle.delete(r.getState_PrimitiveId()).catch(() => {});\n\n// Exact pin coords relative to J2 origin (760, 600) in SCH:\n//   Pin 1..8 at x = -20, y = +35, +25, +15, +5, -5, -15, -25, -35 (note: EasyEDA SCH API flips Y internally!)\n// Let's probe pin create signature & Y convention cleanly\nconst rect = await eda.sch_PrimitiveRectangle?.create?.(-10, 42, 20, 84).catch(e => String(e));\nconst pinResults = [];\nfor (let i = 0; i < 8; i++) {\n  const num = String(i + 1);\n  const py = 35 - i * 10; // pin 1 at +35 (top), pin 8 at -35 (bottom)\n  // sch_PrimitivePin.create(x, y, pinNumber, pinName, rotation, pinLength, pinType)\n  const p = await eda.sch_PrimitivePin.create(-20, py, num, num, 0, 10, 'Undefined').catch(e => ({ err: String(e?.message || e) }));\n  pinResults.push({ num, y: py, ok: !!(p && typeof p === 'object' && !p.err), actualY: p?.getState_Y?.(), actualX: p?.getState_X?.(), err: p?.err });\n}\nconst symSaved = await eda.sch_Document.save();\nconst symPinCheck = (await eda.sch_PrimitivePin.getAll()).map(p => ({ num: p.getState_PinNumber(), x: p.getState_X(), y: p.getState_Y() }));\n\n// Also verify NEW_DEV has LCSC BOM metadata (Supplier Part C28187, etc.)\nconst DESC = '1.54in IPS ST7789 240x240 8P (PCB 32.00x43.72mm, Panel 32x33.72mm, AA 27.72x27.72mm, Body 31.52x38.72mm, 4-Phi3.50mm NPTH [pitch 27.00x37.72mm photo-calibrated], Header H=11.30mm)';\nconst devMod = await eda.lib_Device.modify(\n  '47796ff8dfd44c5292c5574a89f898b7',\n  '511284459eea43799a7167b93da981ce',\n  '2.54-1*8P_LCD154_ST7789',\n  undefined,\n  {\n    symbolType: 2,\n    footprintUuid: '54ef98daecda443ea9b94b7f10735dc3',\n    footprint: { uuid: '54ef98daecda443ea9b94b7f10735dc3', libraryUuid: '511284459eea43799a7167b93da981ce' },\n  },\n  DESC,\n  {\n    designator: 'J?',\n    addIntoBom: true,\n    addIntoPcb: true,\n    manufacturer: 'XUNPU',\n    manufacturerPart: '2.54-1*8P母环保',\n    supplier: 'LCSC',\n    supplierPart: 'C28187',\n  }\n).catch(e => String(e?.message || e));\n\n// Open PCB1 tab so we leave session clean\nawait eda.dmt_EditorControl.openDocument('d5189daa2e8f9f1c');\nreturn {\n  ok: true,\n  rectOk: typeof rect === 'object',\n  pinResults,\n  symSaved,\n  symPinCheck,\n  devMod,\n};\n\" --ext-uuid eda --timeout 120000"
+}

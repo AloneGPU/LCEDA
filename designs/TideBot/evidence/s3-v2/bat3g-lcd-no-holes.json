@@ -1,0 +1,201 @@
+{
+  "j2Fp": {
+    "libraryUuid": "e62d3a55a0bd40afa99c1502b3ee01c5",
+    "uuid": "ac145a473dbc7cf9",
+    "name": "LCD-1.54-IPS-ST7789_32x43.72_8P"
+  },
+  "j2Pos": [
+    1063,
+    2008,
+    0
+  ],
+  "persRes": {
+    "ok": true,
+    "fpUuid": "54ef98daecda443ea9b94b7f10735dc3",
+    "libUuid": "511284459eea43799a7167b93da981ce",
+    "removedMh": 4,
+    "removedL48": 1,
+    "upd": true,
+    "padCount": 8,
+    "pads": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ]
+  },
+  "projRes": {
+    "ok": true,
+    "fpUuid": "ac145a473dbc7cf9",
+    "libUuid": "e62d3a55a0bd40afa99c1502b3ee01c5",
+    "removedMh": 4,
+    "removedL48": 1,
+    "upd": true,
+    "padCount": 8,
+    "pads": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ]
+  },
+  "delMhPads": 4,
+  "delMhRegions": 0,
+  "j2PadCount": 8,
+  "j2PadsNow": [
+    {
+      "num": "1",
+      "net": "GND"
+    },
+    {
+      "num": "2",
+      "net": "3V3"
+    },
+    {
+      "num": "3",
+      "net": "SPI_SCK"
+    },
+    {
+      "num": "4",
+      "net": "SPI_MOSI"
+    },
+    {
+      "num": "5",
+      "net": "LCD_RST"
+    },
+    {
+      "num": "6",
+      "net": "LCD_DC"
+    },
+    {
+      "num": "7",
+      "net": "LCD_CS"
+    },
+    {
+      "num": "8",
+      "net": "LCD_BLK"
+    }
+  ],
+  "remMh": 0,
+  "m3Pads": 4,
+  "saved": true,
+  "ratlines": 10,
+  "ratsItems": [
+    {
+      "net": "GND",
+      "x1": 36.76,
+      "y1": 35.66,
+      "x2": 36.76,
+      "y2": 35.16
+    },
+    {
+      "net": "GND",
+      "x1": 44.69,
+      "y1": 24.99,
+      "x2": 43.45,
+      "y2": 24.99
+    },
+    {
+      "net": "GND",
+      "x1": 24.07,
+      "y1": 42.01,
+      "x2": 25.07,
+      "y2": 41.11
+    },
+    {
+      "net": "GND",
+      "x1": 34.81,
+      "y1": 34.66,
+      "x2": 34.81,
+      "y2": 36.16
+    },
+    {
+      "net": "GND",
+      "x1": 34.81,
+      "y1": 36.16,
+      "x2": 33.25,
+      "y2": 35.56
+    },
+    {
+      "net": "GND",
+      "x1": 36.76,
+      "y1": 35.16,
+      "x2": 37.66,
+      "y2": 33.6
+    },
+    {
+      "net": "GND",
+      "x1": 22.85,
+      "y1": 8.54,
+      "x2": 24.41,
+      "y2": 9.44
+    },
+    {
+      "net": "GND",
+      "x1": 17.44,
+      "y1": 11.35,
+      "x2": 19,
+      "y2": 10.45
+    },
+    {
+      "net": "GND",
+      "x1": 39.4,
+      "y1": 19.61,
+      "x2": 42.82,
+      "y2": 17.51
+    },
+    {
+      "net": "GND",
+      "x1": 36.49,
+      "y1": 40.41,
+      "x2": 34.81,
+      "y2": 36.16
+    }
+  ],
+  "byRule": {
+    "Other Spacing|otherClearance": 46,
+    "Safe Spacing|copperThickness1oz": 1,
+    "No Connection|Common": 17
+  },
+  "j2OtherCount": 43,
+  "otherNonJ2Count": 3,
+  "otherNonJ2": [
+    {
+      "o1t": "Device",
+      "o2t": "Device",
+      "x": 24.47,
+      "y": 12.28
+    },
+    {
+      "o1t": "Device",
+      "o2t": "Device",
+      "x": 25.34,
+      "y": 12.27
+    },
+    {
+      "o1t": "Device",
+      "o2t": "Device",
+      "x": 27.66,
+      "y": 15.84
+    }
+  ],
+  "safeCount": 1,
+  "safe": [
+    {
+      "xMm": 26.5,
+      "yMm": 6.96,
+      "o1t": "Track",
+      "o2t": "SMD Pad",
+      "d": 0.015,
+      "c": 0.015
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { FunctionDeclaration, GoogleGenAI, ThinkingLevel } from '@google/genai';
-import type { LlmClientConfig } from '../types/eda.ts';
+import type { LlmClientConfig, LlmTaskRole, RoleEndpointConfig } from '../types/eda.ts';
 
 export interface ResolvedLlmConfig {
   provider: 'gemini' | 'openai_compatible';
@@ -10,6 +10,13 @@ export interface ResolvedLlmConfig {
   supportsVision: boolean;
   supportsTools: boolean;
   source: 'ui_config' | 'server_env';
+  role?: LlmTaskRole;
+}
+
+const LOCAL_OLLAMA_URL_RX = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i;
+
+export function isLocalLlmEndpoint(baseUrl?: string): boolean {
+  return Boolean(baseUrl && LOCAL_OLLAMA_URL_RX.test(baseUrl.trim()));
 }
 
 const KNOWN_TEXT_ONLY_RX =
@@ -30,7 +37,9 @@ export function inferModelSupportsVision(modelName: string): boolean {
 
 export function resolveLlmConfig(incoming?: Partial<LlmClientConfig> | null): ResolvedLlmConfig {
   const uiKey = incoming?.apiKey?.trim();
-  if (incoming && uiKey) {
+  const isLocalUi =
+    incoming?.provider === 'openai_compatible' && isLocalLlmEndpoint(incoming?.baseUrl);
+  if (incoming && (uiKey || isLocalUi)) {
     const provider = incoming.provider === 'openai_compatible' ? 'openai_compatible' : 'gemini';
     const chatModel = (
       incoming.chatModel?.trim() || (provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o')
@@ -43,7 +52,7 @@ export function resolveLlmConfig(incoming?: Partial<LlmClientConfig> | null): Re
     const supportsTools = incoming.supportsTools !== false;
     return {
       provider,
-      apiKey: uiKey,
+      apiKey: uiKey || 'ollama',
       baseUrl: incoming.baseUrl?.trim() || undefined,
       chatModel,
       visionModel,
@@ -73,6 +82,85 @@ export function resolveLlmConfig(incoming?: Partial<LlmClientConfig> | null): Re
     supportsVision: inferModelSupportsVision(visionModel),
     supportsTools: true,
     source: 'server_env',
+  };
+}
+
+/**
+ * Resolve role-specific LLM configuration (`planner` / `executor` / `vision`).
+ * Backward-compatible: when `roleRouting.enabled` is false/absent, returns the
+ * single base config unchanged so existing users experience zero breakage.
+ */
+export function resolveRoleLlmConfig(
+  incoming?: Partial<LlmClientConfig> | null,
+  role: LlmTaskRole = 'executor'
+): ResolvedLlmConfig {
+  const routing = incoming?.roleRouting;
+  const roleOverride: RoleEndpointConfig | undefined = routing?.enabled ? routing[role] : undefined;
+
+  let base: ResolvedLlmConfig | null = null;
+  try {
+    base = resolveLlmConfig(incoming);
+  } catch (err) {
+    // Allow pure-local role override (e.g. Ollama executor) even if base key is absent
+    if (roleOverride?.model?.trim() && isLocalLlmEndpoint(roleOverride.baseUrl)) {
+      const model = roleOverride.model.trim().replace(/^models\//i, '');
+      return {
+        provider: roleOverride.provider ?? 'openai_compatible',
+        apiKey: roleOverride.apiKey?.trim() || 'ollama',
+        baseUrl: roleOverride.baseUrl?.trim(),
+        chatModel: model,
+        visionModel: model,
+        supportsVision:
+          typeof roleOverride.supportsVision === 'boolean'
+            ? roleOverride.supportsVision && !KNOWN_TEXT_ONLY_RX.test(model)
+            : inferModelSupportsVision(model),
+        supportsTools: roleOverride.supportsTools !== false,
+        source: 'ui_config',
+        role,
+      };
+    }
+    throw err;
+  }
+
+  if (!roleOverride || !roleOverride.model?.trim()) {
+    return { ...base, role };
+  }
+
+  const provider = roleOverride.provider ?? base.provider;
+  const baseUrl =
+    roleOverride.baseUrl?.trim() ||
+    (provider === base.provider ? base.baseUrl : undefined);
+  const apiKey =
+    roleOverride.apiKey?.trim() ||
+    (isLocalLlmEndpoint(baseUrl) ? 'ollama' : base.apiKey);
+  const model = roleOverride.model.trim().replace(/^models\//i, '');
+
+  if (role === 'vision') {
+    const supportsVision =
+      typeof roleOverride.supportsVision === 'boolean'
+        ? roleOverride.supportsVision && !KNOWN_TEXT_ONLY_RX.test(model)
+        : inferModelSupportsVision(model);
+    return {
+      ...base,
+      provider,
+      apiKey,
+      baseUrl,
+      chatModel: model,
+      visionModel: model,
+      supportsVision,
+      supportsTools: roleOverride.supportsTools ?? base.supportsTools,
+      role,
+    };
+  }
+
+  return {
+    ...base,
+    provider,
+    apiKey,
+    baseUrl,
+    chatModel: model,
+    supportsTools: roleOverride.supportsTools ?? base.supportsTools,
+    role,
   };
 }
 
@@ -411,6 +499,9 @@ export async function generateStructuredJson<T>(opts: {
 
 export async function runUnifiedToolLoop(opts: {
   cfg: ResolvedLlmConfig;
+  /** Optional fallback planner config used automatically if executor fails 2 consecutive times. */
+  plannerCfg?: ResolvedLlmConfig;
+  fallbackThreshold?: number;
   systemInstruction: string;
   prompt: string;
   history: Array<{ role: 'user' | 'assistant'; content: string }>;
@@ -418,7 +509,28 @@ export async function runUnifiedToolLoop(opts: {
   executeTool: (name: string, args: Record<string, unknown>) => Promise<Record<string, unknown>> | Record<string, unknown>;
   onTrace: (toolName: string, args: Record<string, unknown>, result: Record<string, unknown>, durationMs: number, round: number) => void;
 }): Promise<string> {
-  const { cfg, systemInstruction, prompt, history, tools, executeTool, onTrace } = opts;
+  const { cfg, plannerCfg, systemInstruction, prompt, history, tools, executeTool, onTrace } = opts;
+  const fallbackLimit = Math.max(1, opts.fallbackThreshold ?? 2);
+  const canFallbackToPlanner = Boolean(
+    plannerCfg &&
+      (plannerCfg.provider !== cfg.provider ||
+        plannerCfg.chatModel !== cfg.chatModel ||
+        (plannerCfg.baseUrl ?? '') !== (cfg.baseUrl ?? ''))
+  );
+  const executeWithFallback = async (reason: string, round: number): Promise<string> => {
+    onTrace(
+      'llm_role_fallback',
+      { fromModel: cfg.chatModel, toModel: plannerCfg!.chatModel, threshold: fallbackLimit },
+      { ok: true, switchedTo: 'planner', reason },
+      0,
+      round
+    );
+    return runUnifiedToolLoop({
+      ...opts,
+      cfg: plannerCfg!,
+      plannerCfg: undefined,
+    });
+  };
 
   if (cfg.provider === 'gemini') {
     const ai = getGeminiClient(cfg);
@@ -471,11 +583,17 @@ export async function runUnifiedToolLoop(opts: {
       );
       return summaryResp.text ?? '已完成协同分析。';
     } catch (err) {
+      if (canFallbackToPlanner) {
+        return executeWithFallback(
+          `Executor(${cfg.chatModel}) 异常，自动降级至 Planner(${plannerCfg!.chatModel}): ${err instanceof Error ? err.message : String(err)}`,
+          0
+        );
+      }
       throw formatLlmError(err, cfg, cfg.chatModel);
     }
   }
 
-  // OpenAI-compatible multi-turn tool loop
+  // OpenAI-compatible multi-turn tool loop (with consecutive failure fallback to plannerCfg)
   const openAiTools = cfg.supportsTools ? convertToolsToOpenAi(tools) : undefined;
   const messages: Array<Record<string, unknown>> = [
     { role: 'system', content: systemInstruction },
@@ -483,20 +601,10 @@ export async function runUnifiedToolLoop(opts: {
     { role: 'user', content: prompt },
   ];
 
+  let consecutiveExecutorFailures = 0;
   for (let round = 0; round < 12; round++) {
-    const resp = await fetch(openAiEndpoint(cfg.baseUrl), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${cfg.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: cfg.chatModel,
-        messages,
-        ...(openAiTools ? { tools: openAiTools, tool_choice: 'auto' } : {}),
-      }),
-    });
-    const payload = (await resp.json().catch(() => ({}))) as {
+    let resp: Response;
+    let payload: {
       error?: { message?: string };
       choices?: Array<{
         finish_reason?: string;
@@ -512,8 +620,44 @@ export async function runUnifiedToolLoop(opts: {
         };
       }>;
     };
-    if (!resp.ok) {
-      throw new Error(payload.error?.message || `自定义模型接口返回 HTTP ${resp.status}`);
+    try {
+      resp = await fetch(openAiEndpoint(cfg.baseUrl), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cfg.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: cfg.chatModel,
+          messages,
+          ...(openAiTools ? { tools: openAiTools, tool_choice: 'auto' } : {}),
+        }),
+      });
+      payload = (await resp.json().catch(() => ({}))) as typeof payload;
+      if (!resp.ok) {
+        throw new Error(payload.error?.message || `自定义模型接口返回 HTTP ${resp.status}`);
+      }
+      consecutiveExecutorFailures = 0;
+    } catch (err) {
+      consecutiveExecutorFailures += 1;
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (canFallbackToPlanner && consecutiveExecutorFailures >= fallbackLimit) {
+        return executeWithFallback(
+          `Executor(${cfg.chatModel}) 连续失败 ${consecutiveExecutorFailures} 次，自动切换至 Planner(${plannerCfg!.chatModel})：${errMsg}`,
+          round
+        );
+      }
+      if (canFallbackToPlanner && consecutiveExecutorFailures < fallbackLimit) {
+        onTrace(
+          'llm_executor_retry',
+          { model: cfg.chatModel, attempt: consecutiveExecutorFailures, threshold: fallbackLimit },
+          { ok: false, error: errMsg },
+          0,
+          round
+        );
+        continue;
+      }
+      throw err instanceof Error ? err : new Error(errMsg);
     }
     const choice = payload.choices?.[0];
     const msg = choice?.message;

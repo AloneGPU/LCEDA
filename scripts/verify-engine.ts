@@ -111,8 +111,8 @@ async function main() {
 
   // ---- 1. 规则注册表 ----------------------------------------------------
   const stats = registryStats();
-  check('规则注册表已实现 50 条', stats.implemented === 50, `implemented=${stats.implemented}`);
-  check('目标域缺口已显式登记', stats.planned >= 3, `planned=${stats.planned}`);
+  check('规则注册表已实现 62 条', stats.implemented === 62, `implemented=${stats.implemented}`);
+  check('目标域缺口已显式登记', stats.planned === 2, `planned=${stats.planned}`);
   check('可自动修复规则有登记', stats.autoFixable > 0, `autoFixable=${stats.autoFixable}`);
   const pourRule = getRule('PCB-POUR-NONE');
   check('几何类规则缺失数据时跳过而非猜测', pourRule?.insufficientDataPolicy === 'skip');
@@ -250,7 +250,7 @@ async function main() {
     capturedBefore: project,
     approved: true,
   });
-  check('写入失败 → rolled_back', failed.status === 'rolled_back', failed.status);
+  check('未确认回滚的写入失败 → failed', failed.status === 'failed', failed.status);
   check('失败原因被记录', failed.reasons.length > 0, failed.reasons[0]);
 
   // ---- 9. 执行引擎：操作不受支持直接拒绝 --------------------------------

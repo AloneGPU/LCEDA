@@ -1,0 +1,24 @@
+{
+  "status": "placement_review_not_ready_for_manufacture",
+  "generatedAt": "2026-12-16T05:22:12.619Z",
+  "nativeAutoroutingUsed": false,
+  "board": {
+    "widthMm": 55,
+    "heightMm": 40,
+    "layers": 2,
+    "shape": "rounded"
+  },
+  "architecture": [
+    "USB-C 5V power with dual 5.1k CC pull-downs",
+    "AMS1117-3.3 with input/output bulk and high-frequency capacitors",
+    "STM32F103C8T6 with 8MHz HSE and local decoupling",
+    "SWD, NRST, BOOT0, PC13 status LED",
+    "Essential GPIO: PA0-PA5, USART1, SWDIO/SWCLK, BOOT0",
+    "USB data, CH340C and full 32-GPIO breakout intentionally omitted in this compact variant"
+  ],
+  "componentCount": 26,
+  "placementFindings": [],
+  "remainingErrors": 0,
+  "readiness": "fix_before_tapeout",
+  "nextGate": "Write schematic and placement only after human approval; complete and independently re-read all routing before any Gerber export."
+}

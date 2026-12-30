@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "value": {
+    "blankRowsCount": 145,
+    "blankTypes": [
+      "DOCHEAD",
+      "ATTR",
+      "CANVAS",
+      "LAYER",
+      "LAYER_PHYS",
+      "ACTIVE_LAYER",
+      "RULE_TEMPLATE",
+      "RULE",
+      "PRIMITIVE",
+      "SILK_OPTS",
+      "D3_ATTRIBUTE",
+      "PREFERENCE",
+      "PANELIZE"
+    ],
+    "updateRes": false,
+    "saveRes": true,
+    "vPadCount": 0,
+    "vPads": [],
+    "vPolys": 0,
+    "livePadCount": 0,
+    "createdDev": "47796ff8dfd44c5292c5574a89f898b7",
+    "devTries": [
+      {
+        "label": "nested",
+        "ok": false,
+        "props": {
+          "stack": "Error: [object Object]\n    at https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40399\n    at mf.<anonymous> (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:39839)\n    at mf.execute (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:39668)\n    at Sle.publish (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40719)\n    at https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40083",
+          "message": "[object Object]"
+        }
+      },
+      {
+        "label": "minimal",
+        "ok": true,
+        "res": "47796ff8dfd44c5292c5574a89f898b7"
+      }
+    ]
+  },
+  "logs": [],
+  "durationMs": 3358,
+  "stdout": "{\"ok\":true,\"value\":{\"blankRowsCount\":145,\"blankTypes\":[\"DOCHEAD\",\"ATTR\",\"CANVAS\",\"LAYER\",\"LAYER_PHYS\",\"ACTIVE_LAYER\",\"RULE_TEMPLATE\",\"RULE\",\"PRIMITIVE\",\"SILK_OPTS\",\"D3_ATTRIBUTE\",\"PREFERENCE\",\"PANELIZE\"],\"updateRes\":false,\"saveRes\":true,\"vPadCount\":0,\"vPads\":[],\"vPolys\":0,\"livePadCount\":0,\"createdDev\":\"47796ff8dfd44c5292c5574a89f898b7\",\"devTries\":[{\"label\":\"nested\",\"ok\":false,\"props\":{\"stack\":\"Error: [object Object]\\n    at https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40399\\n    at mf.<anonymous> (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:39839)\\n    at mf.execute (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:39668)\\n    at Sle.publish (https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40719)\\n    at https://modules.lceda.cn/pro-api/0.3.117.5bee4478/api.js:1:40083\",\"message\":\"[object Object]\"}},{\"label\":\"minimal\",\"ok\":true,\"res\":\"47796ff8dfd44c5292c5574a89f898b7\"}]},\"logs\":[],\"durationMs\":3358}",
+  "stderr": "",
+  "argv": [
+    "invoke",
+    "--session",
+    "da39c1b5-347e-4e4e-88ed-58192e2f33eb",
+    "--code-file",
+    "C:\\Users\\31569\\AppData\\Local\\Temp\\lceda-copilot\\script-88aa70209a4f.js",
+    "--ext-uuid",
+    "eda",
+    "--timeout",
+    "120000"
+  ],
+  "display": "lceda-pro invoke --session da39c1b5-347e-4e4e-88ed-58192e2f33eb --code-file \"C:\\\\Users\\\\31569\\\\AppData\\\\Local\\\\Temp\\\\lceda-copilot\\\\script-88aa70209a4f.js\" --ext-uuid eda --timeout 120000"
+}
