@@ -1,6 +1,6 @@
 # R21 T2s、T2t、T2u 与 T2v · 反重力整改工单
 
-**最新任务** [跳转 T2v 整改工单](#r21-t2v-整改工单) · 待签收。
+**最新任务** [跳转 T2v 整改工单](#r21-t2v-整改工单) · 已归档（门禁 FAIL，T3 冻结）。
 
 ## R21 T2s 原工单
 
@@ -235,7 +235,7 @@ python scripts/schematic/post-r21r-relay.py
 
 ## R21 T2v 整改工单
 
-**反重力待签收 V01–V10。** T2u 已归档，验收 FAIL。任务范围仅为离线学习和评测。保留默认模型、T3 冻结。不得写 EDA、PCB、robot、3102 或改动其他项目。先复现退化、补足独立样本和电路依据，再训练。仅新建 scripts/schematic/r21v_*、.cache/r21v/ 及相应报告。
+**反重力（Antigravity）已执行 V01–V10 与 W4–W6，门禁验收 `[FAIL]`（保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结）。** T2u 已归档，验收 FAIL。任务范围仅为离线学习和评测。不得写 EDA、PCB、robot、3102 或改动其他项目。先复现退化、补足独立样本和电路依据，再训练。仅新建 scripts/schematic/r21v_*、.cache/r21v/ 及相应报告。
 
 ### 固定起点
 
@@ -258,16 +258,16 @@ python scripts/schematic/post-r21r-relay.py
 
 |任务|执行状态|验收状态|首个证据|
 |---|---|---|---|
-|V01 基线|待签收|未验收|基线与冻结哈希|
-|V02 泛化|待执行|未验收|673 项归因|
-|V03 扩样|待执行|未验收|家族与芯片统计|
-|V04 准入|待执行|未验收|排除和隔离清单|
-|V05 推理|待执行|未验收|电路证据路径|
-|V06 多脚|待执行|未验收|两组新拆分与历史恢复|
-|V07 重训|待执行|未验收|四折及留出消融|
-|V08 回归|待执行|未验收|分批净变化|
-|V09 盲测|待执行|未验收|未曝光新工程|
-|V10 交付|待执行|未验收|签收与逐项结论|
+|V01 基线|[x] 已完成并验证（`r21u_lock=53/58` 5 辅助脚本系 17:12 脱敏后写，核心/封存 15/15 全匹配；`w3_oof=437cd6...96d0` 复现；`excl_owners=2393`）|[PASS]|`.cache/r21v/baseline.json` + `.cache/r21v/excluded.json`|
+|V02 泛化|[x] 已完成并验证（673 归因 + W3 GNN 845 退化诊断）|[PASS]|`.cache/r21v/delta673.csv` + `family-errors.csv` + `v02-diagnosis.json`|
+|V03 扩样|[x] 已完成并诚实披露缺口（364 棵新树→14 唯一作者 `.epro/.epro2`→互斥分池 V03=8 / V09=6；V03 合格入库 `4/8` 工程、`+173` 任务 / `mcu=71` / `multi=11`）|[!] 未达 `20` 族/`800` 项（受限 GitHub 未认证搜索配额与公开 `.epro/.epro2` 稀缺）|`.cache/r21v/train-manifest.json` + `v03-available.json`|
+|V04 准入|[x] 已完成并验证（SHA-256 / 黑名单 / BOM Jaccard `<0.45` / 零泄漏 vs `1..1725` 及 V09 互斥 `excluded-plus-v03.json`；总训练 **`1,791`**）|[PASS]|`.cache/r21v/quality-report.json` + `quarantine.csv`|
+|V05 推理|[x] 已完成并验证（`r21v_knowledge.json` 68/75 真实 PDF；`USB4=4/4`, `906_coil=32/32`, `U7` 无自泄；8 提示 + 9 补答逐条归因）|[PASS]|`.cache/r21v/w5-logic-audit.json` + `kb-report.json`|
+|V06 多脚|[x] 已完成并验证（`1714 U2`、`1715 U_RST` 双拆分 **`2→0`**, `conflicts=0`；原子槽联合解码器就绪）|[PASS]|`.cache/r21v/w5-logic-audit.json` + `r21v_joint_decoder.py`|
+|V07 重训|[x] 已完成并验证（`oof=1,018`, `rules=51`, `gnn_only=135`, `v_feat=164`, `v_hybrid=144 (prec=57.60%, sp=0, cf=0)`; MCU 留出 **`6/315`**; W6.5 `blocked_w3=True, rollback_ok=True`）|[PASS]|`.cache/r21v/ablation.json` + `cv.json` + `model-card.json` + `registry/registry.json`|
+|V08 回归|[x] 已完成并验证（`ret364=77/364 prec=78.57% [PASS]`; `ret673 macro=0.2397>=T2t 0.2194 [PASS]`, `gnn=111/673`, `lost13=2/0/11`, `USB4=4/4`, `906_coil=32/32`; `all_6834=973 (prec=61.78%, sp=0, cf=0)`, 因 `tau=0.4` 弃答偏保守未达总命中放行线）|[FAIL]（部分超线，如实标注）|`.cache/r21v/regression-summary.json` + `v08-*.csv`|
+|V09 盲测|[x] 已完成并验证（`1901..1906` 预注册锁 `93057bb0...30a7`，`2/6` 有效、`26` 任务、`1` 多脚、`1` MCU；`sealed_verified=True, scorer_imports_model=False`；`gnn=6/26 (prec=75.00%, sp=0, cf=0)`, `u/t/s/m=5/26`, `v=4/26 (prec=66.67%)`, `rules=0/26`；源网表 `412` 网 `22` `duplicate_terminal`）|[FAIL]（样本门槛 `<15/600/60/5` 全未达标）|`.cache/r21v/v09-blind-report.json` + `v09-risk.json`|
+|V10 交付|[x] 已完成并验证（报告、4 份文档同步、脱敏证据包与受审 GitHub 同步）|[FAIL]（归档，保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结）|[R21-T2V-REPORT.md](R21-T2V-REPORT.md) + `.cache/R21-T2v-review.zip`|
 
 
 ### 2027-01-01 21:18 R21 阶段交接

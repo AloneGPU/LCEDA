@@ -1127,3 +1127,36 @@ Codex 2027-01-01T00:48 · [T2o 实测回执](R21-T2O-REPORT.md)。已执行 O01�
 - **U09 独立盲测（`1701–1725`，已退役，`25` 锁 / `15` 有效 / `673` 任务 / `63` 多脚 / `886` 网 `0` 风险）**：`u=97/673 (iss=256, cov=38.04%, prec=37.89%, fl=13, sp=2, partial=21, macro=14.24%, drop=[93,525], cf=0)` vs `m=138, n_s=114, s=104, t=103, r=96 (sp=0)`。
 - **门禁判定**：**`FAIL`**，`1701–1725` 退役，**默认模型与 `T3` 继续冻结，未部署/未自动接线/未推远端**。
 
+
+
+#### R21 T2v 当前进度
+
+2027-01-01 20:44 [反重力 T2v 工单](R21-T2S-ANTIGRAVITY.md#r21-t2v-整改工单) 待签收 V01–V10。T2u 新盲测 97/673，MCU 留出 2/140，优先补充真实家族与电路逻辑证据，独立重训核验。T3 冻结。robot 由 Codex 单独处理。
+
+
+
+### 2027-01-01 21:18 R21 阶段交接
+
+[W1–W6 实测与后半程工单](R21-HALF-HANDOFF.md)。Codex 已执行 W1–W3。四页 225 个带线脚复核通过，客户端仍阻断。845 项折外新模型 96 对原版 131，仅补答新增 1 对 8 错，维持原模型。反重力待签收 W4 自动分页、W5 电路证据、W6 学习与新盲测，合并执行 V01–V10，不改变原验收门槛。暂停主子架构升级，不写客户工程。
+
+## [2027-01-01 22:36] Antigravity 正式签收｜R21 T2v（V01–V10）+ W4–W6 智能原理图专项整改　`status: in-progress`
+
+- **接手时间**：2027-01-01 22:36 +08:00｜**负责人**：Antigravity（反重力）
+- **基线提交**：`d3246f459029c542280f416daaadf23eec61b27a`（Codex 最后交接提交）
+- **签收范围**：[R21-HALF-HANDOFF.md](R21-HALF-HANDOFF.md)（W4–W6）+ [R21-T2S-ANTIGRAVITY.md](R21-T2S-ANTIGRAVITY.md#r21-t2v-整改工单)（V01–V10）全部任务
+- **W3 基线锚点**：`.cache/r21-graph-candidate/oof.json` 预期 SHA-256 `437cd60714c642370354fa8045b60cc6de80d712c05bfeca2db79838588c96d0`
+- **执行顺序**：`V01–V02 → W4 → W5/V05–V06 → V03–V04 → W6/V07 → V08 → V09 → V10`
+- **硬边界**：仅真实工程与真实手册，永久排除智慧交通与 51 最小系统板及其衍生；不改冻结 `r21g..r21u`、`r21_graph_candidate.py`、`r21_joint.py`、`r21_logic_review.py`、`reflow-page.mjs`、`pin-incidence.mjs`、`verify-robot-reflow.mjs`、`.cache/r21g..r21u`、`robot`、`AI蜂箱`、PCB、`:3102` 及默认生产模型（`T3` 保持冻结）；仅新增 `scripts/schematic/r21v_*`、`.cache/r21v/`、`docs/R21-T2V-REPORT.md`。
+
+
+## [2027-01-01 23:36] Antigravity｜R21 T2v（V01–V10）+ W4–W6 完成回执　`status: failed-gate-keep-default`
+
+- **验收报告**：[R21-T2V-REPORT.md](R21-T2V-REPORT.md)（含全部 18 项交付物与十问诚实总结）
+- **核心哈希**：`r21v_knowledge.json = 4a04d118d80c2dc3e8d8ad8e85e97bca15b864e6c0406e28fc11c2c4b3f47b14`；`models.json = 9dbfb0748015938a811186ef019fa44bbea842475709fc7a34bf058d7bd3774c`；`gnn-bundle.pt = 82f715d4167ca64b5be0aedfec64fc6ee0866583241c5db916a901f96a24fa32`；`V09 lock.json = 93057bb03648d58bce89136c4024746762fbe3879342a651b9ede505777930a7`；W3 基线 `oof.json = 437cd60714c642370354fa8045b60cc6de80d712c05bfeca2db79838588c96d0`。
+- **W4（`[x]`/`[PASS]` 离线）**：4/4 真实多页工程自动分页 `offlinePass=true`、`0` 碰撞、器件/引脚/网表/作用域 100% 一致（`epro_2c7f62aba0a1`: 3p→9p/105件、`epro_c8e8f1039f1b`: 2p→12p/147件、`epro_fc6c3b37089c`: 2p→7p/82件、`epro_571a9267c2ef`: 18p→38p/485件）；W1 客户端阻断（`ATTRMATCHCODE`, `Netlist Error`）保留。
+- **W5 / V05–V06（`[x]`/`[PASS]`）**：15 条 PDF 精确契约 + `68/75` `wmsc.lcsc.com` 官方元数据与 PDF URL；`1421 USB4=4/4`、`906 线圈=32/32`、`1714 U2` 与 `1715 U_RST` 拆分清零（`sp=0, cf=0`）；8 条 `u-review` 提示与 9 条 W3 补答归因并隔离。
+- **V03–V04（`[x]`/`[!]` 扩样短缺）**：`364` 树→`14` 新仓→`v03=8`（4 有效：`1802,1803,1806,1807`，`+173` 任务 / `mcu=71` / `multi=11`→总训练 `1,791`），`v09=6` 互斥冻结；零泄漏 vs `1..1725`。
+- **W6.4–W6.5 / V07（`[x]`/`[PASS]`）**：`1,018` 外部四折折外：`rules=51`、`t2u=175 (sp=2)`、`v_feat=164 (sp=1)`、`gnn_only(CircuitPinGNN+Hungarian)=135 (prec=52.12%, sp=0, cf=0)`、`v_hybrid=144 (iss=250, prec=57.60%, top3=578, fl=17/73, sp=0, cf=0, dng=0)`；MCU 留出 `6/315 (prec=42.86%, sp=0)` vs T2u `2/140`；退化拦截与自动回滚 `blocked_w3=True, synthetic_self_label_reject=True, rollback_ok=True`。
+- **V08 历史回归（`[x]`/`[FAIL]`）**：`all_6834 v=973 (iss=1575, prec=61.78%, fl=98, sp=0, cf=0, macro=0.1969)` vs `u=1207`；`ret364 v=77 [PASS>=69]`；`ret673 v=95 (prec=60.90%, macro=0.2397>=T2t 0.2194 [PASS], sp=1: 1724 X1)`、`gnn=111/673`；`ret526 v=92 (sp=1: 1607 U5)`；`p906 v=68 (prec=81.93%)`；`lost13=2/0/11`、`original17=wrong:2/abstain:13/partial:2`、`usb4_1421=[4,4]`、`coil_906=[32,35]`。
+- **V09 独立盲测（`[x]`/`[FAIL]`）**：修复 `r21v_independent_scorer.py` `.epro` v1 `.epcb` 偏移索引（`ATTR arr[3]/arr[7]/arr[8]`, `PAD_NET arr[1]/arr[2]/arr[3]`）与 `r21v_audit.py` `.epro` v1 支持（未改动任何封存预测与 `lock.json`）。`2/6` 有效（`1901, 1906`）、`26` 任务、`1` 多脚、`1` MCU；`sealed_verified=True, scorer_imports_model=False`；`gnn=6/26 (iss=8, prec=75.00%, macro=0.2727, sp=0, cf=0)`、`u/t/s/m=5/26`、`v=4/26 (prec=66.67%)`、`rules=0/26`；源网表 `412` 网 `22` `duplicate_terminal` 提示（`1901:21, 1906:1`）。样本门槛 `<15/600/60/5` 全未达标。
+- **最终结论**：**`FAIL`**，保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；不部署、不写入 EDA 客户端。
