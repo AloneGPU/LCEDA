@@ -173,21 +173,83 @@ function mergeModels(serverList: Model[], localList: Model[]): Model[] {
   });
 }
 
-function getPreferredModelIndex(list: Model[]): number {
-  if (!list.length) return 0;
-  // Prefer the newest main-agent workspace enclosure first if present, otherwise newest overall.
-  const wsIdx = list.findIndex((m) => m.source === 'workspace_agent');
-  return wsIdx >= 0 ? wsIdx : 0;
+function normProjName(raw?: string): string {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[-_]+/g, '');
+}
+
+function doesModelMatchProject(model: Model, project: EdaProject | null): boolean {
+  if (!project) return true;
+  const docId = project.capture?.pcbDocumentId?.trim();
+  const modelProj = String(model.project || '').trim();
+  const specProj = String(model.spec?.projectName || '').trim();
+
+  // 1. Exact document UUID or project ID match
+  if (docId && modelProj && docId === modelProj) return true;
+  if (project.id && modelProj && project.id === modelProj) return true;
+
+  // 2. Normalized project name match
+  const pNorm = normProjName(project.name);
+  const candidates = [modelProj, specProj].map(normProjName).filter(Boolean);
+  if (pNorm && candidates.length) {
+    for (const c of candidates) {
+      if (pNorm === c) return true;
+      // Allow clean prefix/substring match for projects like "AI蜂箱" ↔ "AI蜂箱监测板",
+      // avoiding accidental matches on tiny names or unrelated versioned suffixes
+      if (pNorm.length >= 3 && c.length >= 3 && !/stm32|minsys/i.test(pNorm) && !/stm32|minsys/i.test(c)) {
+        if (pNorm.includes(c) || c.includes(pNorm)) return true;
+      }
+    }
+  }
+
+  // 3. For main-agent workspace enclosures, allow tight board-dimension match (e.g. EasyEDA Pro "robot" 54×60mm ↔ TideBot 54×59.99mm)
+  if (
+    model.source === 'workspace_agent' &&
+    project.board &&
+    model.spec?.board &&
+    Number.isFinite(project.board.widthMm) &&
+    Number.isFinite(project.board.heightMm) &&
+    Number.isFinite(model.spec.board.widthMm) &&
+    Number.isFinite(model.spec.board.heightMm)
+  ) {
+    const dw = Math.abs(project.board.widthMm - model.spec.board.widthMm);
+    const dh = Math.abs(project.board.heightMm - model.spec.board.heightMm);
+    const dwSwap = Math.abs(project.board.widthMm - model.spec.board.heightMm);
+    const dhSwap = Math.abs(project.board.heightMm - model.spec.board.widthMm);
+    if ((dw <= 0.6 && dh <= 0.6) || (dwSwap <= 0.6 && dhSwap <= 0.6)) return true;
+  }
+
+  return false;
+}
+
+function getPreferredModel(list: Model[]): Model | undefined {
+  if (!list.length) return undefined;
+  return list.find((m) => m.source === 'workspace_agent') ?? list[0];
 }
 
 export default function CadWorkbench({ project }: { project: EdaProject | null }) {
   const [history, setHistory] = useState<Model[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
+  const projectRef = useRef<EdaProject | null>(project);
+  projectRef.current = project;
+
+  const projectModels = useMemo(
+    () => history.filter((m) => doesModelMatchProject(m, project)),
+    [history, project]
+  );
+  const otherModels = useMemo(
+    () => (project ? history.filter((m) => !doesModelMatchProject(m, project)) : []),
+    [history, project]
+  );
   const current = useMemo(
-    () => history.find((m) => m.id === selectedId) ?? history[0],
+    () => (selectedId ? history.find((m) => m.id === selectedId) : undefined),
     [history, selectedId]
   );
-  const currentIndex = Math.max(0, history.findIndex((m) => m.id === current?.id));
+  const isViewingOtherProject = Boolean(current && project && !doesModelMatchProject(current, project));
+  const currentIndex = current ? history.findIndex((m) => m.id === current.id) : -1;
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [syncConnected, setSyncConnected] = useState(false);
@@ -245,6 +307,7 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
   const [linkedName, setLinkedName] = useState('');
 
   const pcbDocumentId = project?.capture?.pcbDocumentId;
+  const projectIdentity = `${pcbDocumentId || ''}|${project?.id || ''}|${project?.name || ''}`;
   const fields = mode === 'bore' ? holeFields : shellFields;
   const key = 'cad-versions-v1:' + (pcbDocumentId || project?.id || 'local');
 
@@ -314,7 +377,7 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
   }, []);
 
   const fetchCatalogAndMerge = useCallback(
-    async (opts?: { preferId?: string; toastMsg?: string; signal?: AbortSignal }) => {
+    async (opts?: { preferId?: string; resetForProject?: boolean; toastMsg?: string; signal?: AbortSignal }) => {
       const saved: { id: string; label: string; project?: string }[] = (() => {
         try {
           return JSON.parse(localStorage.getItem(key) || '[]');
@@ -344,14 +407,22 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
       const merged = mergeModels(serverModels, localModels);
       setHistory(merged);
 
+      const activeProj = projectRef.current;
+      const matched = merged.filter((m) => doesModelMatchProject(m, activeProj));
+      const bestForProject = getPreferredModel(matched);
+
       if (opts?.preferId) {
         const target = merged.find((m) => m.id === opts.preferId);
         if (target) selectModel(target);
-      } else if (merged.length) {
+      } else if (opts?.resetForProject) {
+        if (bestForProject) selectModel(bestForProject);
+        else setSelectedId('');
+      } else {
         setSelectedId((prev) => {
-          if (prev && merged.some((m) => m.id === prev)) return prev;
-          const pick = merged[getPreferredModelIndex(merged)];
-          return pick?.id || '';
+          if (prev && merged.some((m) => m.id === prev && doesModelMatchProject(m, activeProj))) {
+            return prev;
+          }
+          return bestForProject?.id || '';
         });
       }
       if (opts?.toastMsg) showToast(opts.toastMsg);
@@ -359,14 +430,15 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
     [key, selectModel, showToast]
   );
 
-  // Initial load of server catalog (includes main-agent workspace models) + localStorage history
+  // Initial load & re-scope whenever the active project changes
   useEffect(() => {
     const controller = new AbortController();
     setPlan('');
     setError('');
     setLink(null);
+    setSelectedId('');
     setBusy('同步 3D 模型库');
-    fetchCatalogAndMerge({ signal: controller.signal })
+    fetchCatalogAndMerge({ resetForProject: true, signal: controller.signal })
       .catch(() => {
         if (!controller.signal.aborted) setError('模型库读取失败，请检查本地服务状态');
       })
@@ -374,7 +446,7 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
         if (!controller.signal.aborted) setBusy('');
       });
     return () => controller.abort();
-  }, [fetchCatalogAndMerge]);
+  }, [fetchCatalogAndMerge, projectIdentity]);
 
   // Real-time SSE sync from main agent / file watcher / dialog agent tools
   useEffect(() => {
@@ -386,8 +458,12 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
         const synced = payload.model;
         if (synced?.id) {
           setHistory((prev) => mergeModels([synced], prev));
-          selectModel(synced);
-          showToast(`已同步主 Agent 3D 模型：${synced.label || synced.id}`);
+          if (doesModelMatchProject(synced, projectRef.current)) {
+            selectModel(synced);
+            showToast(`已同步当前工程 3D 模型：${synced.label || synced.id}`);
+          } else {
+            showToast(`后台收到其他工程模型：${synced.label || synced.id}（未切换当前视图）`);
+          }
         } else {
           void fetchCatalogAndMerge({ toastMsg: '已刷新主 Agent 3D 模型列表' });
         }
@@ -419,8 +495,8 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
       const serverModels: Model[] = Array.isArray(data.models) ? data.models : [];
       setHistory((prev) => {
         const merged = mergeModels(serverModels, prev);
-        const ws = merged[getPreferredModelIndex(merged)];
-        if (ws && !selectedId) setSelectedId(ws.id);
+        const best = getPreferredModel(merged.filter((m) => doesModelMatchProject(m, projectRef.current)));
+        if (best && !selectedId) setSelectedId(best.id);
         return merged;
       });
       showToast(`已扫描到 ${serverModels.length} 个 3D 模型`);
@@ -582,8 +658,10 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
       current?.operation === 'agent_assembly'
   );
   const hasOptics = Boolean(current?.spec?.rearDisplay || current?.spec?.lcdWindow || current?.spec?.prismHolder);
-  const incompatible =
-    current?.source === 'step_edit' && current?.project && pcbDocumentId && current.project !== pcbDocumentId;
+  const isViewingCrossProject = Boolean(
+    isViewingOtherProject ||
+      (current?.source === 'step_edit' && current?.project && pcbDocumentId && current.project !== pcbDocumentId)
+  );
   const activeSpec = current?.spec;
   const badge = current?.source ? SOURCE_BADGES[current.source] : undefined;
   const previewFallbackFile = current?.files?.includes('preview.stl')
@@ -820,9 +898,23 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
             {error}
           </div>
         )}
-        {incompatible && (
-          <div className="text-xs text-amber-800 bg-amber-50 px-4 py-1.5 border-b border-amber-100">
-            所选模型来自其他 PCB，当前操作只作用于下方模型。
+        {isViewingCrossProject && (
+          <div className="text-xs text-amber-900 bg-amber-50 px-4 py-1.5 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              当前正在查看其他工程的 3D 模型（<strong>{current?.label}</strong>），并非当前工程「
+              <strong>{project?.name || '未命名'}</strong>」。
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const own = getPreferredModel(projectModels);
+                if (own) selectModel(own);
+                else setSelectedId('');
+              }}
+              className="px-2 py-0.5 rounded border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 font-medium text-[11px]"
+            >
+              {projectModels.length > 0 ? '切回当前工程模型' : '清空视图'}
+            </button>
           </div>
         )}
 
@@ -842,14 +934,54 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
               cameraPreset={cameraPreset}
             />
           ) : (
-            <div className="max-w-md text-center text-sm leading-7 px-6">
-              <Sparkles size={42} strokeWidth={1.3} className="mx-auto text-teal-300 mb-3" />
-              <h2 className="text-lg font-semibold mb-2 text-white">AI 按用途 PCB 外壳建模与 3D 装配</h2>
+            <div className="max-w-md text-center text-sm leading-7 px-6 space-y-3">
+              <Sparkles size={42} strokeWidth={1.3} className="mx-auto text-teal-300" />
+              <h2 className="text-lg font-semibold text-white">
+                {project
+                  ? `当前工程「${project.name}」暂无 3D 外壳模型`
+                  : 'AI 按用途 PCB 外壳建模与 3D 装配'}
+              </h2>
               <p className="text-xs text-slate-300 leading-6">
-                在右侧输入产品用途或选择预设一键生成外壳；当外部主 Agent 在{' '}
-                <code className="text-cyan-300">designs/&lt;工程&gt;/enclosure/</code> 完成建模或调用{' '}
-                <code className="text-cyan-300">/api/v1/tools/enclosure-sync</code> 时，本页将自动实时同步并支持分层爆炸装配预览。
+                {project ? (
+                  <>
+                    板框尺寸 <span className="font-mono text-cyan-300">{project.board.widthMm} × {project.board.heightMm} mm</span>。
+                    点击下方按钮即可按用途一键为当前工程生成外壳，不会混显其他工程的模型。
+                  </>
+                ) : (
+                  <>
+                    在右侧输入产品用途或选择预设一键生成外壳；当外部主 Agent 在{' '}
+                    <code className="text-cyan-300">designs/&lt;工程&gt;/enclosure/</code> 完成建模时，本页会自动同步。
+                  </>
+                )}
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={!!busy}
+                  onClick={() => void generateByPurpose()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-xs font-semibold disabled:opacity-45"
+                >
+                  <Sparkles size={14} /> AI 一键为当前工程生成外壳
+                </button>
+                {otherModels.length > 0 && (
+                  <select
+                    defaultValue=""
+                    onChange={(e) => {
+                      const hit = otherModels.find((m) => m.id === e.target.value);
+                      if (hit) selectModel(hit);
+                      e.target.value = '';
+                    }}
+                    className="rounded-lg bg-slate-800/90 border border-slate-600 text-slate-200 px-2.5 py-2 text-xs max-w-[230px]"
+                  >
+                    <option value="">临时查看其他工程模型 ({otherModels.length})…</option>
+                    {otherModels.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
           )}
           {busy && (
@@ -872,24 +1004,56 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
         <div className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs border-t border-slate-100 bg-slate-50/50">
           {current ? (
             <>
-              <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
+              <div className="flex items-center gap-2 min-w-0 max-w-[66%]">
                 <select
                   className="max-w-[320px] border border-slate-200 bg-white rounded-md px-2.5 py-1.5 text-xs"
                   aria-label="模型版本"
                   disabled={!!busy}
                   value={current.id}
                   onChange={(e) => {
+                    if (!e.target.value) {
+                      setSelectedId('');
+                      return;
+                    }
                     const hit = history.find((m) => m.id === e.target.value);
                     selectModel(hit);
                   }}
                 >
-                  {history.map((m, i) => (
+                  {projectModels.length > 0 && (
+                    <optgroup label={`当前工程模型 (${projectModels.length})`}>
+                      {projectModels.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.id === current.id ? '● ' : ''}
+                          {m.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {otherModels.length > 0 && (
+                    <optgroup label={`其他工程模型 (${otherModels.length})`}>
+                      {otherModels.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.id === current.id ? '● ' : ''}
+                          {m.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {!project && history.map((m, i) => (
                     <option key={m.id} value={m.id}>
                       {i === currentIndex ? '● ' : ''}
                       {m.label}
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId('')}
+                  className="shrink-0 rounded-md border border-slate-200 bg-white hover:bg-slate-100 px-2 py-1 text-[11px] text-slate-600"
+                  title="清空当前 3D 预览"
+                >
+                  清空视图
+                </button>
                 {badge && (
                   <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}>
                     {badge.text}
@@ -902,7 +1066,9 @@ export default function CadWorkbench({ project }: { project: EdaProject | null }
               </span>
             </>
           ) : (
-            <span className="text-slate-500">尚未生成或载入 3D 外壳模型</span>
+            <span className="text-slate-500">
+              {project ? `当前工程「${project.name}」尚未生成 3D 外壳模型` : '尚未生成或载入 3D 外壳模型'}
+            </span>
           )}
         </div>
       </section>

@@ -1,6 +1,7 @@
 import type express from 'express';
 import QRCode from 'qrcode';
 import { getLanUrls, WarehouseStore, type WarehouseLog } from '../warehouseStore.ts';
+import { fetchLcscPartMeta, type EnrichedPartMeta } from '../warehouseEnricher.ts';
 
 export function isLoopbackAddress(remoteAddress: string | undefined): boolean {
   if (!remoteAddress) return false;
@@ -19,11 +20,42 @@ interface SseClient {
 
 export function registerWarehouseRoutes(
   app: express.Express,
-  options?: { store?: WarehouseStore; getPort?: () => number }
+  options?: {
+    store?: WarehouseStore;
+    getPort?: () => number;
+    getHttpsPort?: () => number | null;
+    enrichPart?: (code: string) => Promise<EnrichedPartMeta | null>;
+  }
 ): { store: WarehouseStore } {
   const store = options?.store ?? new WarehouseStore();
+  const enrichPart = options?.enrichPart ?? fetchLcscPartMeta;
+  const inflightEnrich = new Set<string>();
   const clients = new Set<SseClient>();
   let nextClientId = 1;
+
+  const enrichSingle = async (code: string): Promise<boolean> => {
+    const key = code.trim().toUpperCase();
+    if (!key || inflightEnrich.has(key)) return false;
+    inflightEnrich.add(key);
+    try {
+      const timeoutGuard = new Promise<null>((resolve) => {
+        const t = setTimeout(() => resolve(null), 12_000);
+        t.unref?.();
+      });
+      const meta = await Promise.race([enrichPart(key), timeoutGuard]);
+      if (!meta) return false;
+      const updated = store.applyEnrichment(key, meta);
+      if (updated) {
+        broadcast({ type: 'item_enrich', lcscPart: key, source: 'system' });
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      inflightEnrich.delete(key);
+    }
+  };
 
   const clientCounts = () => {
     let pc = 0;
@@ -83,42 +115,47 @@ export function registerWarehouseRoutes(
     return false;
   };
 
-  app.get('/api/warehouse/connection-info', async (req, res) => {
-    if (!requireLocalOnly(req, res)) return;
+  const buildConnPayload = async (req: express.Request, token: string) => {
     const port = options?.getPort ? options.getPort() : (req.socket.localPort || Number(process.env.PORT || 3102));
-    const { primaryUrl, allUrls } = getLanUrls(port);
-    const token = store.getPairingToken();
-    const pairUrl = `${primaryUrl}?token=${encodeURIComponent(token)}`;
+    const httpsPort = options?.getHttpsPort ? options.getHttpsPort() : null;
+    const httpUrls = getLanUrls(port, 'http');
+    const activeUrls = httpsPort ? getLanUrls(httpsPort, 'https') : httpUrls;
+    const pairUrl = `${activeUrls.primaryUrl}?token=${encodeURIComponent(token)}`;
+    const httpPairUrl = `${httpUrls.primaryUrl}?token=${encodeURIComponent(token)}`;
     let qrDataUrl = '';
     try {
       qrDataUrl = await QRCode.toDataURL(pairUrl, { margin: 1, width: 220 });
     } catch {
       qrDataUrl = '';
     }
-    res.json({
+    return {
       ok: true,
       port,
+      httpsPort,
+      httpsEnabled: Boolean(httpsPort),
       pairingToken: token,
-      primaryUrl,
+      primaryUrl: activeUrls.primaryUrl,
       pairUrl,
-      allUrls: allUrls.map((u) => `${u}?token=${encodeURIComponent(token)}`),
+      httpPairUrl,
+      allUrls: activeUrls.allUrls.map((u) => `${u}?token=${encodeURIComponent(token)}`),
       qrDataUrl,
       online: clientCounts(),
-    });
+    };
+  };
+
+  app.get('/api/warehouse/https-info', (_req, res) => {
+    const httpsPort = options?.getHttpsPort ? options.getHttpsPort() : null;
+    res.json({ ok: true, httpsPort, httpsEnabled: Boolean(httpsPort) });
+  });
+
+  app.get('/api/warehouse/connection-info', async (req, res) => {
+    if (!requireLocalOnly(req, res)) return;
+    res.json(await buildConnPayload(req, store.getPairingToken()));
   });
 
   app.post('/api/warehouse/rotate-token', async (req, res) => {
     if (!requireLocalOnly(req, res)) return;
-    const port = options?.getPort ? options.getPort() : (req.socket.localPort || Number(process.env.PORT || 3102));
     const token = store.rotateToken();
-    const { primaryUrl, allUrls } = getLanUrls(port);
-    const pairUrl = `${primaryUrl}?token=${encodeURIComponent(token)}`;
-    let qrDataUrl = '';
-    try {
-      qrDataUrl = await QRCode.toDataURL(pairUrl, { margin: 1, width: 220 });
-    } catch {
-      qrDataUrl = '';
-    }
     // Kick existing mobile SSE clients so they must re-pair
     for (const c of clients) {
       if (c.kind === 'mobile') {
@@ -132,15 +169,7 @@ export function registerWarehouseRoutes(
       }
     }
     broadcast({ type: 'token_rotated', source: 'pc' });
-    res.json({
-      ok: true,
-      pairingToken: token,
-      primaryUrl,
-      pairUrl,
-      allUrls: allUrls.map((u) => `${u}?token=${encodeURIComponent(token)}`),
-      qrDataUrl,
-      online: clientCounts(),
-    });
+    res.json(await buildConnPayload(req, token));
   });
 
   app.get('/api/warehouse/verify-token', (req, res) => {
@@ -208,6 +237,10 @@ export function registerWarehouseRoutes(
     });
     if (result.ok) {
       broadcast({ type: 'scan', log: result.log, lcscPart: result.item?.lcscPart, source });
+      // Non-blocking background enrichment so scanning stays instant while filling Chinese device names/specs
+      if (result.item && (!result.item.category || !result.item.enrichedAt)) {
+        void enrichSingle(result.item.lcscPart);
+      }
       return res.json({ ...result, snapshot: store.getSnapshot(), online: clientCounts() });
     }
     res.status(result.duplicateWarning ? 409 : 400).json(result);
@@ -267,6 +300,44 @@ export function registerWarehouseRoutes(
       return res.json({ ...result, snapshot: store.getSnapshot(), online: clientCounts() });
     }
     res.status(400).json(result);
+  });
+
+  app.post('/api/warehouse/enrich', async (req, res) => {
+    if (!requireLocalOnly(req, res)) return;
+    const body = (req.body || {}) as { codes?: unknown; force?: unknown };
+    const force = Boolean(body.force);
+    const requestedCodes = Array.isArray(body.codes) && body.codes.length > 0
+      ? Array.from(new Set(body.codes.map((c) => String(c ?? '').trim().toUpperCase()).filter((c) => /^C[1-9]\d{0,14}$/.test(c))))
+      : store.getItemsNeedingEnrichment(force);
+
+    const enrichedCodes: string[] = [];
+    const failedCodes: string[] = [];
+    const concurrency = 4;
+    let cursor = 0;
+
+    const worker = async () => {
+      while (cursor < requestedCodes.length) {
+        const idx = cursor++;
+        const code = requestedCodes[idx];
+        const ok = await enrichSingle(code);
+        if (ok) enrichedCodes.push(code);
+        else failedCodes.push(code);
+      }
+    };
+
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, requestedCodes.length) }, () => worker())
+    );
+
+    res.json({
+      ok: true,
+      totalRequested: requestedCodes.length,
+      enrichedCount: enrichedCodes.length,
+      enrichedCodes,
+      failedCodes,
+      snapshot: store.getSnapshot(),
+      online: clientCounts(),
+    });
   });
 
   app.post('/api/warehouse/import', (req, res) => {

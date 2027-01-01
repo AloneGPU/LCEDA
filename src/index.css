@@ -91,3 +91,17 @@
 .start-actions svg { color:#1d64dd; width:23px; height:23px; margin-bottom:18px; }
 .start-actions button:first-child svg { color:#088874; }
 .start-actions button:last-child svg { color:#6a55c6; }
+
+@keyframes lceda-scanline {
+  0%, 100% { transform: translateY(0%); opacity: 0.9; }
+  50% { transform: translateY(100%); opacity: 0.9; }
+}
+.mobile-app-shell {
+  min-height: 100dvh;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+.mobile-scanline {
+  animation: lceda-scanline 2.2s ease-in-out infinite;
+}

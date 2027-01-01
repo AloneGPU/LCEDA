@@ -17,6 +17,8 @@ export interface ParsedLcscQr {
   lcscPart: string;
   qty: number | null;
   mpn: string;
+  name: string;
+  location: string;
   orderNo: string;
   batchNo: string;
   manufacturer: string;
@@ -53,6 +55,8 @@ function buildResult(
     lcscPart: string;
     qty: number | null;
     mpn?: string;
+    name?: string;
+    location?: string;
     orderNo?: string;
     batchNo?: string;
     manufacturer?: string;
@@ -69,6 +73,8 @@ function buildResult(
     lcscPart,
     qty,
     mpn: normStr(fields.mpn, 120),
+    name: normStr(fields.name, 120),
+    location: normStr(fields.location, 48),
     orderNo,
     batchNo,
     manufacturer: normStr(fields.manufacturer, 80),
@@ -83,6 +89,8 @@ function extractFromRecord(obj: Record<string, unknown>): {
   lcscPart: string;
   qty: number | null;
   mpn: string;
+  name: string;
+  location: string;
   orderNo: string;
   batchNo: string;
   manufacturer: string;
@@ -103,17 +111,21 @@ function extractFromRecord(obj: Record<string, unknown>): {
     '';
   const qty = normQty(lower.qty ?? lower.quantity ?? lower.count ?? lower.num ?? lower.amount);
   const mpn = normStr(lower.pm ?? lower.mpn ?? lower.model ?? lower.productmodel ?? lower.product_model ?? lower.part);
+  const name = normStr(lower.name ?? lower.desc ?? lower.description ?? lower.cat ?? lower.category ?? lower.title, 120);
+  const location = normStr(lower.loc ?? lower.location ?? lower.bin ?? lower.shelf ?? lower.slot, 48);
   const orderNo = normStr(lower.on ?? lower.orderno ?? lower.order_no ?? lower.order ?? lower.po);
   const batchNo = normStr(lower.pbn ?? lower.batch ?? lower.batchno ?? lower.batch_no ?? lower.lot);
   const manufacturer = normStr(lower.mc ?? lower.manufacturer ?? lower.brand ?? lower.mfr);
   const pkg = normStr(lower.pkg ?? lower.package ?? lower.footprint ?? lower.encapsulation);
-  return { lcscPart, qty, mpn, orderNo, batchNo, manufacturer, package: pkg };
+  return { lcscPart, qty, mpn, name, location, orderNo, batchNo, manufacturer, package: pkg };
 }
 
 function parsePseudoJsonPairs(inner: string): Record<string, string> {
   const map: Record<string, string> = {};
-  // Split on commas or semicolons/newlines that precede a known-style key:value token
-  const parts = inner.split(/[,;\r\n]+/);
+  const cleaned = inner.trim().replace(/^[,;]+|[,;]+$/g, '');
+  if (!cleaned) return map;
+  // Split only before a key:value or key=value boundary so unquoted commas inside MPNs (e.g. pm:74HC165D,653) stay intact
+  const parts = cleaned.split(/[,;\r\n]+(?=\s*["']?[a-zA-Z_][a-zA-Z0-9_]*["']?\s*[:=])/);
   for (const part of parts) {
     const trimmed = part.trim();
     if (!trimmed) continue;

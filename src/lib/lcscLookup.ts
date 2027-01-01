@@ -128,9 +128,9 @@ export const VERIFIED_LCSC_PARTS: Record<string, Omit<LcscDeviceResult, 'source'
   },
   C49678: {
     lcscPart: 'C49678',
-    name: 'CL21B104KBCNNNC (100nF 0805 电容)',
-    package: 'C0805',
-    manufacturer: 'Samsung',
+    name: 'CC0805KRX7R9BB104 (100nF 0805 电容)',
+    package: '0805',
+    manufacturer: 'YAGEO',
     description: '0805 贴片电容 100nF 50V X7R',
     pins: [
       { number: '1', name: '1', type: 'PASSIVE' },

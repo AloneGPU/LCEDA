@@ -19,3 +19,4 @@ data/designs/**/offline-plan.json
 .cad-env/
 data/learned-patterns.json.previous
 data/lcsc-session.json
+data/tls/

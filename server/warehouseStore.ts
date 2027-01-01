@@ -4,6 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { VERIFIED_LCSC_PARTS } from '../src/lib/lcscLookup.ts';
 import { parseBomTextLines, parseLcscQrPayload, type ParsedLcscQr } from '../src/lib/lcscQrParser.ts';
+import type { EnrichedPartMeta } from './warehouseEnricher.ts';
 
 export interface WarehouseItem {
   lcscPart: string;
@@ -17,6 +18,12 @@ export interface WarehouseItem {
   notes: string;
   lastOrderNo: string;
   lastBatchNo: string;
+  category?: string;
+  description?: string;
+  imageUrl?: string;
+  datasheetUrl?: string;
+  lcscUrl?: string;
+  enrichedAt?: string;
   updatedAt: string;
 }
 
@@ -118,7 +125,7 @@ export function isVirtualIface(name: string): boolean {
   return /vEthernet|WSL|Hyper-V|VMware|VirtualBox|Docker|Loopback|Teredo|Bluetooth|VPN|Clash|Tun|Tap/i.test(name);
 }
 
-export function getLanUrls(port: number): { primaryUrl: string; allUrls: string[] } {
+export function getLanIps(): string[] {
   const nets = os.networkInterfaces();
   const physical: string[] = [];
   const other: string[] = [];
@@ -131,7 +138,6 @@ export function getLanUrls(port: number): { primaryUrl: string; allUrls: string[
       else physical.push(ni.address);
     }
   }
-  // Prefer 192.168.x.x / 10.x.x.x / 172.16-31.x.x physical adapters first
   const score = (ip: string) => {
     if (ip.startsWith('192.168.')) return 3;
     if (ip.startsWith('10.')) return 2;
@@ -139,10 +145,14 @@ export function getLanUrls(port: number): { primaryUrl: string; allUrls: string[
     return 0;
   };
   physical.sort((a, b) => score(b) - score(a));
-  const ips = [...physical, ...other];
-  const allUrls = ips.map((ip) => `http://${ip}:${port}/mobile`);
+  return [...physical, ...other];
+}
+
+export function getLanUrls(port: number, protocol: 'http' | 'https' = 'http'): { primaryUrl: string; allUrls: string[] } {
+  const ips = getLanIps();
+  const allUrls = ips.map((ip) => `${protocol}://${ip}:${port}/mobile`);
   return {
-    primaryUrl: allUrls[0] || `http://127.0.0.1:${port}/mobile`,
+    primaryUrl: allUrls[0] || `${protocol}://127.0.0.1:${port}/mobile`,
     allUrls,
   };
 }
@@ -360,12 +370,12 @@ export class WarehouseStore {
     const item: WarehouseItem = {
       lcscPart: code,
       mpn: String(input.mpn || parsed?.mpn || existing?.mpn || bomHit?.name || catHit.name || '').trim().slice(0, 120),
-      name: String(input.name || existing?.name || bomHit?.name || catHit.name || parsed?.mpn || code).trim().slice(0, 120),
+      name: String(input.name || parsed?.name || existing?.name || bomHit?.name || catHit.name || parsed?.mpn || code).trim().slice(0, 120),
       value: String(input.value || existing?.value || bomHit?.value || '').trim().slice(0, 80),
       package: String(input.package || parsed?.package || existing?.package || bomHit?.package || catHit.package || '').trim().slice(0, 64),
       manufacturer: String(input.manufacturer || parsed?.manufacturer || existing?.manufacturer || catHit.manufacturer || '').trim().slice(0, 80),
       quantity: nextQty,
-      location: input.location !== undefined ? String(input.location).trim().slice(0, 48) : (existing?.location || ''),
+      location: input.location !== undefined ? String(input.location).trim().slice(0, 48) : (parsed?.location || existing?.location || ''),
       notes: input.notes !== undefined ? String(input.notes).trim().slice(0, 200) : (existing?.notes || ''),
       lastOrderNo: String(input.orderNo || parsed?.orderNo || existing?.lastOrderNo || '').trim().slice(0, 80),
       lastBatchNo: String(input.batchNo || parsed?.batchNo || existing?.lastBatchNo || '').trim().slice(0, 80),
@@ -472,6 +482,37 @@ export class WarehouseStore {
     existing.updatedAt = now;
     this.persist();
     return { ok: true, item: existing };
+  }
+
+  getItemsNeedingEnrichment(force = false): string[] {
+    return Object.values(this.db.items)
+      .filter((it) => force || !it.category || !it.enrichedAt)
+      .map((it) => it.lcscPart);
+  }
+
+  applyEnrichment(rawCode: string, meta: EnrichedPartMeta): WarehouseItem | null {
+    const code = normCode(rawCode);
+    if (!code) return null;
+    const existing = this.db.items[code];
+    if (!existing) return null;
+
+    // Update technical metadata without overwriting user's quantity, location, notes, or order/batch history
+    if (meta.category) existing.category = meta.category.slice(0, 64);
+    if (meta.name) existing.name = meta.name.slice(0, 120);
+    if (meta.value) existing.value = meta.value.slice(0, 80);
+    if (meta.description) existing.description = meta.description.slice(0, 200);
+    if (meta.package) existing.package = meta.package.slice(0, 64);
+    if (meta.manufacturer) existing.manufacturer = meta.manufacturer.slice(0, 80);
+    if (meta.mpn && (!existing.mpn || existing.mpn === existing.lcscPart || meta.source === 'wmsc_lcsc')) {
+      existing.mpn = meta.mpn.slice(0, 120);
+    }
+    if (meta.imageUrl) existing.imageUrl = meta.imageUrl;
+    if (meta.datasheetUrl) existing.datasheetUrl = meta.datasheetUrl;
+    if (meta.lcscUrl) existing.lcscUrl = meta.lcscUrl;
+    existing.enrichedAt = new Date().toISOString();
+    existing.updatedAt = existing.enrichedAt;
+    this.persist();
+    return existing;
   }
 
   deleteItem(rawCode: string): { ok: boolean; error?: string } {

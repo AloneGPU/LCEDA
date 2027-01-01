@@ -370,6 +370,7 @@ export function scanWorkspaceModels(): Model[] {
         const mtime = statSync(verPath).mtimeMs;
         const enriched: Model = {
           ...raw,
+          project: raw.project || raw.spec?.projectName,
           files: presentFiles,
           assembly: raw.assembly || buildAssemblyInfo(presentFiles),
           updatedAt: raw.updatedAt || new Date(mtime).toISOString(),

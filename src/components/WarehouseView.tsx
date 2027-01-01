@@ -5,15 +5,19 @@ import {
   ClipboardList,
   Copy,
   Download,
+  ExternalLink,
+  FileText,
   History,
   Minus,
   Plus,
+  Printer,
   RefreshCw,
   RotateCcw,
   ScanLine,
   Search,
   Send,
   Smartphone,
+  Sparkles,
   Trash2,
   Upload,
   Wifi,
@@ -27,6 +31,8 @@ import type {
   WarehouseItem,
   WarehouseLog,
 } from '../../server/warehouseStore';
+import WarehouseLabelDesigner, { warehouseItemToLabel } from './WarehouseLabelDesigner';
+import type { WarehouseLabelData } from '../lib/warehouseLabel';
 
 interface Props {
   project: EdaProject | null;
@@ -46,15 +52,18 @@ interface SnapshotData {
 
 interface ConnectionInfo {
   port: number;
+  httpsPort?: number | null;
+  httpsEnabled?: boolean;
   pairingToken: string;
   primaryUrl: string;
   pairUrl: string;
+  httpPairUrl?: string;
   allUrls: string[];
   qrDataUrl: string;
   online: { pc: number; mobile: number };
 }
 
-type SubTab = 'inventory' | 'shortage' | 'logs';
+type SubTab = 'inventory' | 'shortage' | 'logs' | 'labels';
 
 export default function WarehouseView({ project, onNotify, onSendShortageToLcsc }: Props) {
   const [subTab, setSubTab] = useState<SubTab>('inventory');
@@ -74,12 +83,15 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
   const [query, setQuery] = useState('');
   const [pkgFilter, setPkgFilter] = useState('ALL');
   const [editingCode, setEditingCode] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<{ quantity: string; location: string; mpn: string; notes: string }>({
+  const [editDraft, setEditDraft] = useState<{ quantity: string; location: string; mpn: string; name: string; notes: string }>({
     quantity: '',
     location: '',
     mpn: '',
+    name: '',
     notes: '',
   });
+  const [enriching, setEnriching] = useState(false);
+  const [brokenImgCodes, setBrokenImgCodes] = useState<Record<string, boolean>>({});
   const [showAddForm, setShowAddForm] = useState(false);
   const [addDraft, setAddDraft] = useState({ lcscPart: '', mpn: '', package: '', quantity: '1', location: '' });
 
@@ -88,6 +100,10 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
   const [spares, setSpares] = useState(0);
   const [showBomPaste, setShowBomPaste] = useState(false);
   const [bomPasteText, setBomPasteText] = useState('');
+
+  // Custom printable label designer state
+  const [labelDraft, setLabelDraft] = useState<WarehouseLabelData | null>(null);
+  const [labelQueueCount, setLabelQueueCount] = useState(0);
 
   const fileImportRef = useRef<HTMLInputElement>(null);
 
@@ -139,6 +155,8 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
         } else if (last?.type === 'undo' && last.log) {
           const msg = `↩ 已撤销 ${last.log.lcscPart} → 当前 ${last.log.afterQuantity}`;
           setLiveToast(msg);
+        } else if (last?.type === 'item_enrich' && last.lcscPart) {
+          setLiveToast(`✨ 已自动识别 ${last.lcscPart} 的中文器件名称与规格`);
         }
       } catch {
         // ignore parse error
@@ -155,6 +173,11 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
     return ['ALL', ...Array.from(set).sort()];
   }, [snapshot?.items]);
 
+  const missingMetaCount = useMemo(
+    () => (snapshot?.items || []).filter((it) => !it.category || !it.enrichedAt).length,
+    [snapshot?.items]
+  );
+
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (snapshot?.items || []).filter((it) => {
@@ -164,11 +187,43 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
         it.lcscPart.toLowerCase().includes(q) ||
         it.mpn.toLowerCase().includes(q) ||
         it.name.toLowerCase().includes(q) ||
+        (it.category || '').toLowerCase().includes(q) ||
+        (it.value || '').toLowerCase().includes(q) ||
+        (it.description || '').toLowerCase().includes(q) ||
         it.package.toLowerCase().includes(q) ||
         it.location.toLowerCase().includes(q)
       );
     });
   }, [snapshot?.items, query, pkgFilter]);
+
+  const handleEnrichAll = async (force = false) => {
+    setEnriching(true);
+    setError('');
+    try {
+      const r = await fetch('/api/warehouse/enrich', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ force }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        setError(d.error || '自动识别器件信息失败');
+        return;
+      }
+      if (d.snapshot) setSnapshot(d.snapshot);
+      if (d.totalRequested === 0) {
+        onNotify('所有在库物料都已识别完成');
+      } else if (d.failedCodes?.length > 0) {
+        onNotify(`已识别 ${d.enrichedCount} / ${d.totalRequested} 种器件（未命中：${d.failedCodes.join(', ')}）`);
+      } else {
+        onNotify(`已自动识别 ${d.enrichedCount} 种器件的中文名称、规格与封装`);
+      }
+    } catch {
+      setError('联网识别器件信息失败，请检查网络');
+    } finally {
+      setEnriching(false);
+    }
+  };
 
   const handleQuickScan = async (forceDuplicate = false) => {
     const text = scanInput.trim();
@@ -260,6 +315,7 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
           quantity: Math.round(qty),
           location: editDraft.location,
           mpn: editDraft.mpn,
+          name: editDraft.name,
           notes: editDraft.notes,
         }),
       });
@@ -596,12 +652,19 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
             </div>
           )}
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-              <Smartphone size={14} className="text-blue-600" />
-              手机扫码联动入口
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
+              <Smartphone size={14} className="text-blue-600 shrink-0" />
+              <span className="whitespace-nowrap">手机扫码联动入口</span>
+              {conn?.httpsEnabled && (
+                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                  HTTPS 实时连扫
+                </span>
+              )}
             </div>
             <div className="text-[11px] text-slate-500 leading-relaxed">
-              同一 Wi-Fi 下扫码直达<strong>极简移动端</strong>（仅含扫码、查库存、看缺料）。
+              {conn?.httpsEnabled
+                ? <>同一 Wi-Fi 下扫码直达<strong>实时连扫版</strong>（首次提示证书风险时点「高级 → 继续访问」即可自动开摄像头）。</>
+                : <>同一 Wi-Fi 下扫码直达<strong>极简移动端</strong>（仅含扫码、查库存、看缺料）。</>}
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] text-slate-500">配对码</span>
@@ -672,6 +735,20 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
             >
               <History size={13} /> 出入库流水 ({snapshot?.logs.length ?? 0})
             </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('labels')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md ${
+                subTab === 'labels' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Printer size={13} /> 打印标签
+              {labelQueueCount > 0 && (
+                <span className="px-1.5 py-0 rounded-full text-[10px] bg-blue-100 text-blue-800 font-semibold">
+                  {labelQueueCount}
+                </span>
+              )}
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -683,8 +760,8 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="搜 C 码 / 型号 / 料盒位"
-                    className="pl-8 pr-2.5 py-1 rounded-lg border border-slate-200 text-xs w-44"
+                    placeholder="搜 C 码 / 电容 / LED / 型号"
+                    className="pl-8 pr-2.5 py-1 rounded-lg border border-slate-200 text-xs w-48"
                   />
                 </div>
                 <select
@@ -696,6 +773,16 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
                     <option key={p} value={p}>{p === 'ALL' ? '全部封装' : p}</option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  disabled={enriching || (snapshot?.totalParts ?? 0) === 0}
+                  onClick={() => void handleEnrichAll(missingMetaCount === 0)}
+                  title="从立创公开器件库与客户端库自动补全中文分类、参数、封装与缩略图"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-medium hover:bg-blue-100 disabled:opacity-45"
+                >
+                  <Sparkles size={12} className={enriching ? 'animate-spin' : ''} />
+                  {enriching ? '识别中…' : missingMetaCount > 0 ? `识别器件 (${missingMetaCount})` : '刷新器件信息'}
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowAddForm((v) => !v)}
@@ -849,7 +936,7 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
               <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 z-10">
                 <tr>
                   <th className="py-2 px-3">立创编号</th>
-                  <th className="py-2 px-3">型号 / 名称</th>
+                  <th className="py-2 px-3">器件名称 / 规格 / 型号</th>
                   <th className="py-2 px-3">封装</th>
                   <th className="py-2 px-3">库存数量</th>
                   <th className="py-2 px-3">料盒位</th>
@@ -870,17 +957,73 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
                     return (
                       <tr key={it.lcscPart} className="hover:bg-slate-50/70">
                         <td className="py-2 px-3 font-mono font-semibold text-blue-700 whitespace-nowrap">{it.lcscPart}</td>
-                        <td className="py-2 px-3 min-w-[160px]">
+                        <td className="py-2 px-3 min-w-[260px]">
                           {isEditing ? (
-                            <input
-                              value={editDraft.mpn}
-                              onChange={(e) => setEditDraft((d) => ({ ...d, mpn: e.target.value }))}
-                              className="px-2 py-0.5 rounded border border-slate-300 text-xs w-full"
-                            />
+                            <div className="space-y-1">
+                              <input
+                                value={editDraft.name}
+                                onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
+                                placeholder="中文名称 / 用途（如 铝电解电容 · 220uF 16V）"
+                                className="px-2 py-0.5 rounded border border-slate-300 text-xs w-full"
+                              />
+                              <input
+                                value={editDraft.mpn}
+                                onChange={(e) => setEditDraft((d) => ({ ...d, mpn: e.target.value }))}
+                                placeholder="原厂型号 MPN"
+                                className="px-2 py-0.5 rounded border border-slate-300 text-[11px] font-mono w-full"
+                              />
+                            </div>
                           ) : (
-                            <div className="font-medium text-slate-900">{it.mpn || it.name}</div>
+                            <div className="flex items-start gap-2.5">
+                              {it.imageUrl && !brokenImgCodes[it.lcscPart] ? (
+                                <img
+                                  src={it.imageUrl}
+                                  alt={it.name || it.mpn}
+                                  referrerPolicy="no-referrer"
+                                  onError={() => setBrokenImgCodes((prev) => ({ ...prev, [it.lcscPart]: true }))}
+                                  className="w-9 h-9 rounded-md border border-slate-200 object-contain bg-white shrink-0"
+                                />
+                              ) : null}
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {it.category && (
+                                    <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold whitespace-nowrap">
+                                      {it.category}
+                                    </span>
+                                  )}
+                                  <span className="font-semibold text-slate-900">
+                                    {it.category
+                                      ? (it.value || it.name || it.mpn)
+                                      : (it.name && it.name !== it.mpn ? it.name : (it.mpn || it.lcscPart))}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2 flex-wrap text-[11px] text-slate-500">
+                                  <span className="font-mono text-slate-600">{it.mpn || it.lcscPart}</span>
+                                  {it.manufacturer && <span className="text-slate-400">{it.manufacturer}</span>}
+                                  {it.datasheetUrl && (
+                                    <a
+                                      href={it.datasheetUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-0.5 text-blue-600 hover:underline"
+                                    >
+                                      <FileText size={10} /> 手册
+                                    </a>
+                                  )}
+                                  {it.lcscUrl && (
+                                    <a
+                                      href={it.lcscUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-0.5 text-slate-500 hover:text-blue-600 hover:underline"
+                                    >
+                                      <ExternalLink size={10} /> 立创
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
                           )}
-                          {it.manufacturer && !isEditing && <div className="text-[11px] text-slate-400">{it.manufacturer}</div>}
                         </td>
                         <td className="py-2 px-3 font-mono text-slate-600 whitespace-nowrap">{it.package || '—'}</td>
                         <td className="py-2 px-3 whitespace-nowrap">
@@ -954,11 +1097,23 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
                               <button
                                 type="button"
                                 onClick={() => {
+                                  setLabelDraft(warehouseItemToLabel(it));
+                                  setSubTab('labels');
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-[11px] text-slate-700"
+                                title="生成并打印此物料二维码/条形码标签"
+                              >
+                                <Printer size={11} /> 打标
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
                                   setEditingCode(it.lcscPart);
                                   setEditDraft({
                                     quantity: String(it.quantity),
                                     location: it.location || '',
-                                    mpn: it.mpn || it.name || '',
+                                    mpn: it.mpn || '',
+                                    name: it.name || '',
                                     notes: it.notes || '',
                                   });
                                 }}
@@ -1104,6 +1259,15 @@ export default function WarehouseView({ project, onNotify, onSendShortageToLcsc 
                 )}
               </tbody>
             </table>
+          )}
+
+          {subTab === 'labels' && (
+            <WarehouseLabelDesigner
+              items={snapshot?.items || []}
+              initialDraft={labelDraft}
+              onNotify={onNotify}
+              onQueueCountChange={setLabelQueueCount}
+            />
           )}
         </div>
       </section>

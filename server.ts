@@ -2,7 +2,7 @@ import express from 'express';
 import { createPurposeEnclosureArtifact, registerCad } from './server/cad.ts';
 import { registerLcscAndEnclosureRoutes } from './server/routes/lcscAndEnclosure.ts';
 import { isLoopbackAddress, registerWarehouseRoutes } from './server/routes/warehouse.ts';
-import { getLanUrls } from './server/warehouseStore.ts';
+import { getLanIps, getLanUrls } from './server/warehouseStore.ts';
 import {
   buildSchematicReplacementPlan,
   compareProjectBomWithLcsc,
@@ -22,6 +22,8 @@ import { DATASET_PARSER_VERSION, DATASET_RULE_VERSION, type ExportedBoardGeometr
 import type { MlRuntimeMode } from './src/lib/pcbMlInference.ts';
 import { createServer as createViteServer } from 'vite';
 import http from 'node:http';
+import https from 'node:https';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -65,6 +67,7 @@ import { refineDraftRouting } from './src/lib/previewRouting';
 import { checkPcbConnectivity } from './src/lib/pcbConnectivity.ts';
 import { searchLcscParts, verifyAndEnrichDesignParts } from './src/lib/lcscLookup.ts';
 import { reviewSchematic } from './src/lib/schematicReview.ts';
+import { duplicatePadRisks } from './src/lib/standalonePadReview.ts';
 import { buildPostSyncConvergencePlan, inspectLiveBoardState, runAutoConvergenceLoop } from './src/lib/syncConvergence.ts';
 import { runPreTapeoutCrossReview } from './src/lib/preTapeoutReview.ts';
 import {
@@ -2415,6 +2418,11 @@ async function startServer() {
     onProgress?: (pct: number, step: string, detail?: string) => void;
   }) {
     const { proj, mode, target, autoConverge = false, customSkill = null, onProgress } = opts;
+    if (mode !== 'current_sch' && proj.pcb.customPads?.length) {
+      const risks=duplicatePadRisks(proj.schematic.components.filter(c=>c.addIntoPcb!==false)
+        .flatMap(c=>c.pins.map(p=>({ref:c.designator,number:p.number,net:p.net||''}))),proj.pcb.customPads);
+      if(risks.length)return {ok:false,error:{message:'同步可能重复创建独立焊盘，先核对物理绑定。'+risks.join('、')}};
+    }
     const missingCodes = proj.schematic.components.filter(c => !/^C[1-9]\d*$/i.test(c.lcscPart?.trim() || ''));
     if (missingCodes.length) return { ok: false, error: { message: '尚未指定有效立创料号，请先核实 ' + missingCodes.map(c => c.designator).join('、') } };
     const review = reviewSchematic(proj.schematic.components);
@@ -2725,7 +2733,11 @@ async function startServer() {
   let reviewRunning = false;
   registerCad(app, () => reviewSource);
   registerLcscAndEnclosureRoutes(app, () => reviewSource);
-  registerWarehouseRoutes(app, { getPort: () => Number(process.env.PORT || 3102) });
+  let activeHttpsPort: number | null = null;
+  registerWarehouseRoutes(app, {
+    getPort: () => Number(process.env.PORT || 3102),
+    getHttpsPort: () => activeHttpsPort,
+  });
   registerPcbMlRoutes(app, () => reviewSource);
   app.post('/api/live/agent-review', async (req, res) => {
     const origin = req.get('Origin');
@@ -4880,12 +4892,80 @@ ${skillContext}
     });
   }
 
+  const ensureLanHttpsCert = (ips: string[]): { key: Buffer; cert: Buffer } | null => {
+    try {
+      const tlsDir = path.resolve(__dirname, 'data', 'tls');
+      fs.mkdirSync(tlsDir, { recursive: true });
+      const keyPath = path.join(tlsDir, 'lan-key.pem');
+      const certPath = path.join(tlsDir, 'lan-cert.pem');
+      const ipsPath = path.join(tlsDir, 'lan-ips.json');
+      const normalized = Array.from(new Set(ips)).sort();
+      const prevIps = fs.existsSync(ipsPath) ? JSON.parse(fs.readFileSync(ipsPath, 'utf-8')) : null;
+      const ipsChanged = JSON.stringify(prevIps) !== JSON.stringify(normalized);
+      if (!fs.existsSync(keyPath) || !fs.existsSync(certPath) || ipsChanged) {
+        const sanItems = ['DNS:localhost', 'IP:127.0.0.1', ...normalized.map((ip) => `IP:${ip}`)];
+        const cnfPath = path.join(tlsDir, 'openssl.cnf');
+        fs.writeFileSync(
+          cnfPath,
+          [
+            '[req]',
+            'prompt = no',
+            'distinguished_name = dn',
+            'x509_extensions = v3_ext',
+            '[dn]',
+            'CN = LCEDA-LAN-Scanner',
+            '[v3_ext]',
+            'basicConstraints = critical,CA:FALSE',
+            'keyUsage = critical,digitalSignature,keyEncipherment',
+            'extendedKeyUsage = serverAuth',
+            `subjectAltName = ${sanItems.join(',')}`,
+            '',
+          ].join('\n'),
+          'utf-8'
+        );
+        execFileSync(
+          'openssl',
+          [
+            'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+            '-config', cnfPath,
+            '-keyout', keyPath,
+            '-out', certPath,
+            '-days', '365',
+          ],
+          { stdio: 'pipe', timeout: 15_000 }
+        );
+        fs.writeFileSync(ipsPath, JSON.stringify(normalized, null, 2), 'utf-8');
+      }
+      return { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) };
+    } catch (err) {
+      console.warn('[https] 无法生成局域网自签名证书，将继续仅以 HTTP 运行：', err instanceof Error ? err.message : err);
+      return null;
+    }
+  };
+
   const host = process.env.LCEDA_HOST || '0.0.0.0';
   httpServer.listen(port, host, () => {
     const { primaryUrl } = getLanUrls(port);
     console.log(`LCEDA Co-Design Agent running on http://127.0.0.1:${port} (listen ${host}:${port})`);
     console.log(`Mobile Warehouse Scanner LAN entry: ${primaryUrl}`);
   });
+
+  const httpsPort = Number(process.env.HTTPS_PORT || 3443);
+  if (httpsPort > 0) {
+    const tlsCreds = ensureLanHttpsCert(getLanIps());
+    if (tlsCreds) {
+      const httpsServer = https.createServer(tlsCreds, app);
+      httpsServer.on('error', (err) => {
+        console.warn(`[https] 端口 ${httpsPort} 启动失败：`, err.message);
+        activeHttpsPort = null;
+      });
+      httpsServer.listen(httpsPort, host, () => {
+        activeHttpsPort = httpsPort;
+        const { primaryUrl: httpsUrl } = getLanUrls(httpsPort, 'https');
+        console.log(`Mobile Warehouse HTTPS Live Scanner: ${httpsUrl}`);
+      });
+    }
+  }
 }
 
 startServer();
