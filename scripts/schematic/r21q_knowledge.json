@@ -1,0 +1,134 @@
+{
+  "C126027": [
+    "LM1117S-3.3",
+    "SOT-223-3",
+    {
+      "1": "ADJ/GND",
+      "2": "OUT",
+      "3": "IN",
+      "4": "TAB"
+    },
+    [
+      [
+        "2",
+        "4"
+      ]
+    ],
+    "https://www.icbase.com/File/PDF/HTC/HTC00231512.pdf#page=4"
+  ],
+  "C191884": [
+    "TPS54202DDCR",
+    "SOT-23-6",
+    {
+      "1": "GND",
+      "2": "SW",
+      "3": "VIN",
+      "4": "FB",
+      "5": "EN",
+      "6": "BOOT"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/tps54202.pdf#page=3"
+  ],
+  "C485810": [
+    "ISO7741FDWR",
+    "SOIC-16",
+    {
+      "1": "VCC1",
+      "2": "GND1",
+      "7": "EN1",
+      "8": "GND1",
+      "9": "GND2",
+      "10": "EN2",
+      "15": "GND2",
+      "16": "VCC2"
+    },
+    [
+      [
+        "2",
+        "8"
+      ],
+      [
+        "9",
+        "15"
+      ]
+    ],
+    "https://www.ti.com/lit/ds/symlink/iso7741.pdf#page=4"
+  ],
+  "C90964": [
+    "DRV8701ERGER",
+    "VQFN-24",
+    {
+      "1": "VM",
+      "5": "GND",
+      "7": "AVDD",
+      "8": "DVDD",
+      "16": "GND",
+      "18": "SH1",
+      "23": "SH2"
+    },
+    [
+      [
+        "5",
+        "16"
+      ]
+    ],
+    "https://www.ti.com/lit/ds/symlink/drv8701.pdf#page=3"
+  ],
+  "C8734": [
+    "STM32F103C8T6",
+    "LQFP-48",
+    {
+      "1": "VBAT",
+      "8": "VSSA",
+      "9": "VDDA",
+      "23": "VSS1",
+      "24": "VDD1",
+      "35": "VSS2",
+      "36": "VDD2",
+      "47": "VSS3",
+      "48": "VDD3"
+    },
+    [
+      [
+        "23",
+        "35",
+        "47"
+      ],
+      [
+        "24",
+        "36",
+        "48"
+      ]
+    ],
+    "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+  ],
+  "C8304": [
+    "STM32F103CBT6",
+    "LQFP-48",
+    {
+      "1": "VBAT",
+      "8": "VSSA",
+      "9": "VDDA",
+      "23": "VSS1",
+      "24": "VDD1",
+      "35": "VSS2",
+      "36": "VDD2",
+      "47": "VSS3",
+      "48": "VDD3"
+    },
+    [
+      [
+        "23",
+        "35",
+        "47"
+      ],
+      [
+        "24",
+        "36",
+        "48"
+      ]
+    ],
+    "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+  ]
+}

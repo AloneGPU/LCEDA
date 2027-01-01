@@ -49,7 +49,7 @@ function nextDesignatorForPrefix(components: SchematicComponent[], prefix: strin
   return `${prefix}${maxNum + 1}`;
 }
 
-function suggestPinRole(pinName: string): string {
+export function suggestPinRole(pinName: string): string {
   const u = pinName.toUpperCase();
   if (/SDA|SCL|I2C/.test(u)) return 'I2C 接口';
   if (/TX|RX|UART|USART/.test(u)) return 'UART 串口';

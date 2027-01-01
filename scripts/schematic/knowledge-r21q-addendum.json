@@ -1,0 +1,85 @@
+{
+  "C526360": [
+    "AL8862SP-13",
+    "SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+    {
+      "1": "SET",
+      "2": "GND",
+      "3": "NC",
+      "4": "VIN",
+      "5": "SW",
+      "6": "SW",
+      "7": "GND",
+      "8": "CTRL",
+      "9": "EP"
+    },
+    [
+      [
+        "2",
+        "7",
+        "9"
+      ],
+      [
+        "5",
+        "6"
+      ]
+    ],
+    "https://xonstorage.blob.core.windows.net/pdf/diodesincorporated_al8862sp13_apr22_xonlink.pdf#page=2"
+  ],
+  "C2866570": [
+    "AMC1311BQDWVQ1",
+    "SOIC-8_L7.5-W5.9-P1.27-LS11.5-BL",
+    {
+      "1": "VDD1",
+      "2": "IN",
+      "3": "SHTDN",
+      "4": "GND1",
+      "5": "GND2",
+      "6": "OUTN",
+      "7": "OUTP",
+      "8": "VDD2"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/amc1311-q1.pdf"
+  ],
+  "C353162": [
+    "PCA9306DCUT",
+    "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL",
+    {
+      "1": "GND",
+      "2": "VREF1",
+      "3": "SCL1",
+      "4": "SDA1",
+      "5": "SDA2",
+      "6": "SCL2",
+      "7": "VREF2",
+      "8": "EN"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/pca9306.pdf#page=16"
+  ],
+  "C9900148259": [
+    "ADA4352-2ACPZ",
+    "LFCSP-16_L3.0-W3.0-P0.50-TL",
+    {
+      "1": "\u2013INA",
+      "2": "+INA",
+      "3": "+INB",
+      "4": "\u2013INB",
+      "5": "DNC",
+      "6": "OUTB",
+      "7": "AVSS",
+      "8": "DVSS",
+      "9": "SW SEL0 B",
+      "10": "SW SEL1 B",
+      "11": "SW SEL1 A",
+      "12": "SW SEL0 A",
+      "13": "DVDD",
+      "14": "AVDD",
+      "15": "OUTA",
+      "16": "DNC"
+    },
+    [],
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/ada4352-2.pdf#page=16"
+  ]
+}
