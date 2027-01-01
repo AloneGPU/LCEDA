@@ -1,0 +1,50 @@
+{
+  "C1518762": [
+    "TPS63900DSKR",
+    "WSON-10",
+    {
+      "1": "EN",
+      "2": "SEL",
+      "3": "CFG1",
+      "4": "CFG2",
+      "5": "CFG3",
+      "6": "VOUT",
+      "7": "LX2",
+      "8": "GND",
+      "9": "LX1",
+      "10": "VIN"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/tps63900.pdf#page=3"
+  ],
+  "C49851": [
+    "INA226AIDGSR",
+    "MSOP-10",
+    {
+      "2": "A0",
+      "1": "A1",
+      "3": "ALERT",
+      "7": "GND",
+      "10": "VIN+",
+      "5": "SCL",
+      "4": "SDA",
+      "8": "VBUS",
+      "6": "VS+"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/ina226.pdf#page=3"
+  ],
+  "C473364": [
+    "TLV73312PDBVR",
+    "SOT-23-5",
+    {
+      "3": "EN",
+      "2": "GND",
+      "1": "IN",
+      "4": "NC",
+      "5": "OUT"
+    },
+    [],
+    "https://www.ti.com/lit/ds/symlink/tlv733p.pdf#page=4"
+  ]
+}
