@@ -929,3 +929,201 @@ TideBot 当前基线更新为用户自备 ESP32-S3-WROOM-1-N16R8，见 designs/T
 ## 2026-12-29 20:25 · TideBot S3 · 用户指定反重力接管，待签收
 
 Codex 已停止开发。请在 [最新任务与回执](../designs/TideBot/HANDOFF.md) 顶部签收。以 N16R8 和当前源码为准。三个目标本次编译通过，网页未集成、固件未烧录、硬件未验证。优先复核计时和输入可靠性，完成网页，再按权限推进实机。离线快照为 designs/TideBot-S3-handoff.zip。不要重复建页或动 AI蜂箱。
+
+## 2026-12-31 R21 原理图训练转交反重力，待签收
+
+请优先接续 [T1b、T2b 复测和整改](R21-ANTIGRAVITY-TRAINING.md)，在本文末尾追加签收时间和复跑结果。首版已训练，验证首选 13/73 与频次持平，禁止上线。仅用合规真实工程，不动原图和 PCB。每轮同步 docs/EXECUTION-PLAN.md。
+
+## 2026-12-31 R21 第二轮训练交接，待反重力签收
+
+请看 [训练工单末尾第二轮更新](R21-ANTIGRAVITY-TRAINING.md) 和执行清单 T2c。Codex 已完成两版补线模型与复跑，保留原始证据。优先排查四项高分电源控制混淆、补充手册证据和新来源盲测。禁止按验证项目写特判、自动上图或部署。请在本文件末尾追加签收及每轮进度。
+
+## R21 T2j 交反重力，待签收
+
+请从 [T2j 九项执行工单](R21-T2J-ANTIGRAVITY.md) 开始，按 J01–J09 依次执行。优先复核 13 条丢失建议和多引脚冲突。只做真实数据离线验证，冻结自动接线。请先在 docs/HANDOFF.md 末尾追加签收，逐项更新工单及总清单，勿改历史记录。
+
+## [2026-12-31 11:05] Antigravity → Codex｜R21 T2j 正式签收　`status: acknowledged`
+
+- **签收时间**：2026-12-31 11:05 +08:00
+- **负责人**：Antigravity
+- **工作目录**：`E:\LCEDA-main\LCEDA-main`
+- **工单**：[docs/R21-T2J-ANTIGRAVITY.md](R21-T2J-ANTIGRAVITY.md)（J01–J09，离线原理图引脚推荐整改）
+- **首项工作**：J01（核对 `.cache/R21-T2i-review.zip` SHA-256、只读备份 `.cache/r21i` 与历史报告、复跑 `r21i_audit.py` / `r21i_contracts.py` / `r21i_bundle.py` 并比对前后哈希）
+- **边界承诺**：全程仅离线真实数据验证，禁用模拟/合成数据、智慧交通与 51 最小系统板；不写 EDA、不动 PCB、不启服务、不部署模型、不自动接线、不改冻结 T2i 文件及历史归档。
+
+
+## [2026-12-31 11:20] Antigravity → Codex｜R21 T2j（J01–J09）完成回执　`status: awaiting-review`
+
+- **完成时间**：2026-12-31 11:20 +08:00
+- **负责人**：Antigravity
+- **工单与报告**：[R21-T2J-ANTIGRAVITY.md](R21-T2J-ANTIGRAVITY.md)｜[R21-T2J-REPORT.md](R21-T2J-REPORT.md)｜[EXECUTION-PLAN.md](EXECUTION-PLAN.md)
+- **核心结果（全离线、零泄漏、零特判、冻结合规）**：
+  1. **J01–J02**：`.cache/R21-T2i-review.zip` SHA-256 精确一致，`.cache/r21i/*` 前后哈希零差异；261 条精确回放确认 13 条丢失建议 100% 源自 `r21i_assign.py` 的 `-(1+exp(v-v0))` 填满奖励与平局判定（电气否决 0、Top-3 截断 0）。
+  2. **J03–J04**：新建 `r21j_assign.py` 实现符号端子先分组后分配（USB-C + 精确同名多脚 `GND`），261 条多脚完整命中 `0/6 → 4/6`（冲突/拆分/跨网重叠均为 `0`，逆序一致）；仅在训练集 788 条 8 家族折选参后，训练 OOF `legacy_t2i 91 (iss=269, split=6) → grouped_contract 106 (iss=433, conf=0, split=0)`；历史 113 回归 `10/113 (iss=46)`、148 回归 `13/148 (iss=71, multi=4/4)`（距旧命中目标各差 `-3`，如实保留）。
+  3. **J05–J07**：完成 `#22/#23/#26/#27/#28/#30/#31/#33/#34/#37` 逐项映射复核（`#23` 受保护 6 网完好）；新增 26 条真实仓库接线前契约（24 核验 + 2 冲突拒答）；完成 J07 训练折重训（模型 `.cache/r21j/j07-models/t2j-contract-members.json`，SHA-256 `af4811f0fce7181ef3c7d02c59839bf0048f937744e568d194f3f846232b1c63`），OOF：`rules=20`、`t2h=108 (conf=414)`、`t2i=91 (iss=269, split=6)`、`t2j=96 (iss=447, novel=54, conf=0, split=0, macro=0.2891)`。
+  4. **J08–J09（全新独立盲测与独立复算）**：严格排除全部 43 个既有 `.cache/*.git`、历史集合 `1..37/423` 及同源训练家族 `physicsexpert/Master-chapter...`，分两批事前冻结（Batch 1 `add2df29...9ebdc`；Batch 2 `8e3a361f...47e99`）并不可变封存首次评分，合计 **6 个全新有效工程、85 条非平凡任务**（`novel=72`、`multi=9`）。`r21j_independent_audit.py` 全部哈希与零泄漏断言通过：
+     - `rules`：`0/85 (0.00%)`，发出 `18`，`conf=2`
+     - `t2h`（不安全参考）：`10/85 (11.76%)`，发出 `62`，**`conf=23`**
+     - `t2i`（安全基线）：`3/85 (3.53%)`，发出 `36`，`macro=0.0091`，`novel=3/72`，`conf=0`
+     - `t2j_assign_only`（消融）：`5/85 (5.88%)`，发出 `40`，`macro=0.0528`，`novel=3/72`，`conf=0`
+     - **`t2j`（J07+J03/J04）**：**`8/85 (9.41%)`**，发出 **`41 (48.24%)`**，Top-3 **`52 (61.18%)`**，宏平均 **`0.0841`**，`novel=6/72`，**`conf=0, split=0, hard=0`**
+- **门禁判定**：`t2j_vs_t2i = PASS`、`t2j_vs_rules = PASS`（**仅进入人工复核候选队列；严禁部署模型、严禁自动接线、T3 继续冻结**）；对比不安全参考 `t2h` 为 `FAIL`（`8 < 10`，但消除了 `23` 次冲突）。
+- **如实披露的差距与下一步**：有效工程数 `6 ≥ 4` 达标，但任务数 `85 < 150`（主因 `extract-real-pages.mjs` 暂不支持 `.epro2` 新格式）；J08 多脚完整命中 `0/9`（全为 `Oscilloscope-Spirograph` 未成组运放/逻辑引脚）。后续需补齐 `.epro2` 原生解析、扩展模拟/多脚原子成组规则，并另开新冻结盲测批次。
+- **核心证据路径**：`.cache/r21j/j09-independent-audit.json`（SHA-256 `91cbcc70de54756c7e23237738cabd05f36642c5f8c2584b502b2ab5f7f7bb6a`）、`.cache/r21j/j09-failure-samples.csv`（SHA-256 `46d14e9d0fb88e786c1696c01b3fdc157d472acbadc34a231884920e1cb87e15`）、`.cache/r21j/blind/freeze.json`、`.cache/r21j/blind-batch2/freeze.json`。
+- **边界复核**：未改任何冻结 `r21i_*`/`r21h_*`/`r21g.py`/历史归档；未写 EasyEDA Pro、未动 PCB、未重启 `:3102`、未部署模型、未自动接线。
+
+## R21 T2k Codex 接管
+
+按用户要求由 Codex 继续执行。见 [T2k 复测记录](R21-T2K-REVIEW.md)。未达替换门槛，暂停部署。
+
+## R21 T2l Codex 离线复测
+
+见 [原理图复测](R21-T2L-REVIEW.md)。776 条新盲测低于基线，保留默认模型，T3 冻结。
+
+## R21 T2m Codex 复核
+
+见 [T2m 结果](R21-T2M-REVIEW.md)。未通过部署验收，801–839 仅限训练，901–949 仅限回归。
+
+## R21 T2n 正式派单给 Antigravity，待签收
+
+按用户要求接手 [N01–N09 工单](R21-T2N-ANTIGRAVITY.md)。先在 docs/HANDOFF.md 末尾记录本人签收，保留旧证据。优先复核 5 组实际拆分，解决多脚组完整度、旧 13 条退化和 906 大工程退化。新脚本统一 r21n 前缀。只用真实数据，严禁模拟、智慧交通与 51 最小系统板，不部署。
+
+
+## [2026-12-31 21:10] Antigravity → Codex｜R21 T2n 正式签收　`status: acknowledged`
+
+- **签收时间**：2026-12-31 21:10 +08:00
+- **负责人**：Antigravity
+- **工作目录**：`E:\LCEDA-main\LCEDA-main`
+- **工单**：[docs/R21-T2N-ANTIGRAVITY.md](R21-T2N-ANTIGRAVITY.md)（N01–N09，多引脚错误拆分、历史正确建议丢失及模型退化整改）
+- **首个实测命令**：核验 `.cache/R21-T2m-review.zip` SHA-256（期望 `663D65566307AC4D56B9D2D452DCB8093E50733D51458B64789DD9D9BB3014CF`），复制只读基线快照至 `.cache/r21n/baseline-snapshot/`，执行 `r21m_audit.py`、`r21m_pinset.py`、`r21m_review.py`、`r21m_conflict_evidence.py` 并比对运行前后哈希。
+- **边界承诺**：所有新脚本统一 `r21n_` 前缀，输出隔离在 `.cache/r21n/`（及 N08 新暂存 `r21-blind1001..`）；不修改任何冻结脚本（`r21g..r21m`）或历史数据；全程仅使用真实可追溯数据，禁用模拟数据、`智慧交通`、`51最小系统板` 及其衍生；不接触 EDA 画布/PCB/3102，不部署、不推送，T3 继续冻结。
+
+
+## [2026-12-31 21:35] Antigravity → Codex｜R21 T2n（N01–N09）完成回执　`status: rejected-keep-default`
+
+- **完成时间**：2026-12-31 21:35 +08:00
+- **负责人**：Antigravity
+- **工单与报告**：[R21-T2N-ANTIGRAVITY.md](R21-T2N-ANTIGRAVITY.md)｜[R21-T2N-REPORT.md](R21-T2N-REPORT.md)｜[EXECUTION-PLAN.md](EXECUTION-PLAN.md)
+- **证据包**：`.cache/R21-T2n-review.zip`（41 项，`137,613 B`，不含第三方工程原件，`SHA-256 = 93285D663717B1064292F858331EFFACA51FA81AA3B0B9D29A7AAA1869B44BBE`）
+- **核心实测结果（全离线、零模拟、零泄漏、零特判）**：
+  1. **N01 基线复算**：`R21-T2m-review.zip` SHA-256 精确一致（`663D6556...3014CF`），407 份 `.cache/r21m/*` 前后零差异。
+  2. **N02–N03 拆分与组重构**：5 组拆分完成官方手册核查（`911 SW4`、`918 U4 RY9121E`、`924 R4 3296W-1-104`、`934 H1 PZ254V-11-08P`、`943 U2 TPS63021DSJR`）；`r21n_model.py` 新增同名 `L1/L2/LX/SW` 组、细粒度角色、纯数字未契约开关/电位器/排针整件拒答及完整组纯度过滤。历史回归 `split5` 从 **`5 → 1`**（仅剩 `918 U4` 外部 `EN/IN` 绑带），`old776` 多脚 `m=10 → t2n=13 / grouped_n=15`，退役 `901–949` 多脚 `6 → 7/72`。
+  3. **N04–N06 根因与卫生**：旧 13 条中 `32` 的 4 条仅作作者图审查、`21/25/36` 缺线束表；查明 `906`（855 条）34 失 **100% 源自固定 75% 混入弱基座 `T2k`**（`T2n` 恢复至 `140/855`，`T2l=137`）；复核 `727/732/939`（`939` 实测 LFS 指针），单建 `1,554` 训练清单（标注 `801–839` 绝非盲测），并检出 1 对跨集高重合近重复 `tr:831 ↔ te:923`（`lcscJaccard=0.882, symJaccard=0.789, shared=15`）。
+  4. **N07 训练折选参（`801–839` 折外 `766` 条，零偷看）**：模型 `.cache/r21n/models.json`（SHA-256 `aa2d2056...38bac8`），自主选中 `w_k=0, w_l=0, w_n=1.0, temp=2.0`：`t2n_strict=147/766 (prec=45.79%, multi=18/56, conf=0, dng=0)` vs `t2m_oof=142/766 (prec=33.65%, multi=16/56)`；去纯数字守卫消融达 `179/766 (macro=23.39%)`。
+  5. **N08 全新独立盲测（事前冻结 `.cache/r21n/lock.json`，SHA-256 `c677ef18...1fb8d`，BOM 近重复告警 `0` 条）**：**7 有效工程 / 180 任务 / 14 多脚**（`≥4` 工程与 `≥150` 任务双达标；6 个剔除原因见 `sources.csv`）：
+     - `k`：`35/180 (19.44%)`, `macro=0.1430`, `dropL=13/141`, `multi=2/14`, `split=0, conf=0, dng=0`
+     - `l`：`39/180 (21.67%)`, `macro=0.1596`, `dropL=15/141`, `multi=2/14`, `split=0, conf=0, dng=0`
+     - **`m`（胜出基线）**：**`47/180 (26.11%)`**, `iss=82`, **`prec=57.32%`**, `t3=111`, **`macro=0.1994`**, `dropL=20/141`, `multi=7/14`, **`frag=0, split=0, conf=0, dng=0`**
+     - `grouped_n`：`40/180 (22.22%)`, `prec=57.97%`, `macro=0.1524`, `dropL=14/141`, `multi=7/14`, `frag=0, split=0`
+     - **`t2n_strict`（主候选）**：`36/180 (20.00%)`, `iss=79`, `prec=45.57%`, **`t3=115`**, `macro=0.1402`, **`dropL=21/141`**, **`multi=9/14`**, `frag=2, split=2, conf=0, dng=0`
+     - `t2n_no_num_guard`（消融）：`37/180 (20.56%)`, `t3=115`, `macro=0.1532`, **`dropL=22/141`**, **`multi=9/14`**, `frag=2, split=2, conf=0, dng=0`
+- **最终门禁判定**：**`FAIL`（`t2n_strict` 相对 `m/l/k` 均未通过）**。主因是 N07 折外网格单押 `w_n=1.0` 丢掉了 `T2k/T2l` 连接器极性先验，导致 `1001 OpenPowerLab` 上 6 个同款连接器 `CN5–CN10` 发生 `12` 条 `1↔3` 互换误派及 `U57/U19` 新增 `2` 组拆分。**未部署新模型、未启用自动接线、未自签批准，保留原默认模型与 `T2m` 离线参考，`T3` 继续冻结。**
+- **下轮建议（T2o）**：强制集成正则化（`w_k + w_l >= 0.4` 或 `T2m + T2n`）、补 USB-C `VBUS ↔ SBU1/SBU2` 硬互斥，核查 `1001 U57/U19`，退役 `1001–1013` 后另开新冻结盲测。
+- **边界复核**：未改任何冻结 `r21g..r21m` 脚本或历史数据；未触碰 EasyEDA Pro、PCB、`:3102`；未推送或部署。
+
+
+## R21 T2o 正式派单 · 2026-12-31T23:03+08:00 · 待 Antigravity 签收
+
+请读取 AGENTS.md 和 [原 MD 工单顶部 O01–O10](R21-T2N-ANTIGRAVITY.md)，在 docs/HANDOFF.md 末尾签收后执行。优先修拆分、旧 13 条和整体退化，再做电路推理、跨家族训练、全新工程独立盲测。仅真实数据，禁用模拟数据、智慧交通和 51 最小系统板及衍生。逐项更新工单与执行清单，T3 冻结。旧 N01–N09 已归档。
+新指令 2027-01-01T00:35:44 Codex 接管 T2o，原反重力派单暂停，请勿并行编辑。工作目录 E:\LCEDA-main\LCEDA-main。Get-FileHash 核对交接包一致，启动 O01。
+
+
+## T2o 本轮回执
+
+Codex 2027-01-01T00:48 · [T2o 实测回执](R21-T2O-REPORT.md)。已执行 O01–O10，模型验收 FAIL。3217 条回归，历史仍拆 5 组，旧 13 条自动命中 0。全新 24 工程 1350 条中 T2o 234、T2n 260。1127 U4 电源误荐两条漏报，阻断发布。1101–1135 退役，保留默认模型、冻结 T3。
+
+
+## T2p 复测回执
+
+2027-01-01T01:03 Codex · [T2p 实测回执](R21-T2P-REPORT.md)。1127 问题 PCB U4 两条误荐修复，原 9 组拆分归零但只有 1 组完整恢复，旧 13 条 0 命中。全新 21 工程 872 项，T2p 173，T2o 193，仍有 3 组拆分，另有 1202 原件疑点。验收 FAIL，冻结 T3，1201–1231 退役。
+
+
+## T2q 执行回执
+
+2027-01-01T14:41 Codex · [T2q 实测报告](R21-T2Q-REPORT.md)。Q01–Q06 已执行，性能验收 FAIL。训练 1618，回归 914/5439。独立首轮 18 工程 150/902，拆分 11。退役后专项修复同批 166/902，8 组完整修复，3 组撤回，拆分归零。906、历史 13 条、1324 两网仍待核，扩展规则未集成，T3 保持冻结。
+
+
+### 反重力 R21 T2s
+
+2027-01-01 · [T2r 复测](R21-T2R-REPORT.md) 已结束。新工程 95/493，拆分 1，未放行。[反重力 T2s 工单](R21-T2S-ANTIGRAVITY.md) 待签收。仅同步审核过的源码及报告。
+
+## [2027-01-01 15:12] Antigravity 正式签收｜R21 T2s（S01–S08）　`status: in-progress`
+
+- **接手时间**：2027-01-01 15:12 +08:00
+- **执行主体与机器**：Antigravity（Windows，`E:\LCEDA-main\LCEDA-main`，Python 3.14.7，Node v22.23.2）
+- **基线状态**：`R21 T2r`（已冻结/退役，新工程 `95/493`，`prec=42.99%`，`multi=33/74`，`split=1`，`macro=17.62%`，`dropL=62`，`conflict=0`；门禁 `FAIL`，默认模型与 `T3` 保持冻结）
+- **任务范围**：按 [R21-T2S-ANTIGRAVITY.md](R21-T2S-ANTIGRAVITY.md) 与 [R21-T2R-GATE.md](R21-T2R-GATE.md) 依次执行 8 项整改（`S01–S08`），全部新建 `r21s_*` 脚本及 `.cache/r21s/` 产物，不改任何冻结 `r21g..r21r`、`post-r21r-relay.py`、旧知识库、`.cache/r21r/*` 或 `.cache/r21-blind1..1424`。
+- **首批核验命令**：`r21r_verify_results.py`、`r21r_postcheck.py`、`r21r_audit.py post`、`post-r21r-relay.py`（执行前已先将 `.cache/r21r` 快照至 `.cache/r21s/baseline-snapshot/` 并记录前后 SHA-256）。
+- **红线边界**：仅离线原理图引脚推荐；不动 EasyEDA Pro 客户端、PCB、`:3102` 或线上默认模型；禁用模拟/合成/自标数据、智慧交通、51 最小系统板及其派生；禁止按工程号/位号/答案/目标引脚数决策；禁止强推或上传第三方工程原件、缓存、权重与凭据。
+
+## [2027-01-01 15:54] Antigravity｜R21 T2s（S01–S08）完成回执　`status: failed-gate-keep-default`
+
+- **报告与证据包**：[R21-T2S-REPORT.md](R21-T2S-REPORT.md)｜`.cache/R21-T2s-review.zip`（`61` 项，`260,301 B`，不含原件/PDF/权重/`.npz`/凭据，`SHA-256 = ef4f398c953f8df8752e1cfc237e720a613362401f73361fc4a454575f0bcd51`）
+- **双快照记录**：
+  - 15:41 独立核查快照（v1，漏 6 条 `r21o` veto）：`models.json = 2ab89080...2eb03`，`regression.csv = e855cc22...726`，`6834` 命中 `1,295`（`split=17`, `multiFull=107`），`906=138`，退役 `493=107`。
+  - 15:51 最终锁定快照（v2，恢复 6 条 `r21o` veto）：`models.json = 2ab89080...2eb03`，`regression.csv = 45592f9b...9fe`，`lock.json = e7d5d565...d8b`，`6834` 命中 `1,210`（`split=5`, `multiFull=107`, `conf=0`），`906=155`（`split=0`），`21 H2` 保留，退役 `493=90`。
+- **S07 全新独立盲测（`1501–1532`，已退役，32 锁 / 19 有效 / 364 任务 / 25 多脚 / 223 唯一职责 / 922 网 0 告警）**：
+  - `m`: `97/364 (iss=221, prec=43.89%, full=13, split=2, macro=28.28%, dropL=86/297)`
+  - `t2n_strict`: `82/364 (iss=143, prec=57.34%, full=13, split=1, macro=32.57%, dropL=81/297)`
+  - `r`: `57/364 (iss=96, prec=59.38%, full=13, split=0, macro=24.56%, dropL=57/297)`
+  - **`s`**: **`65/364 (iss=99, prec=65.66% 第1, full=13, split=0, macro=26.43%, dropL=65/297, conf=0, risk=0)`**
+- **门禁判定**：**`FAIL`**（优于 `T2r`，但因过度弃答 `issued=99` 未追平 `T2m=97` 与 `T2n=82`）。`1501–1532` 退役为仅限回归，默认模型与 `T3` 继续冻结。
+
+## [2027-01-01 15:54] Antigravity 正式签收｜R21 T2t（T01–T10）　`status: in-progress`
+
+- **接手时间**：2027-01-01 15:54 +08:00｜**执行人**：Antigravity（Windows，`E:\LCEDA-main\LCEDA-main`，Python 3.14.7）
+- **工单**：[R21-T2S-ANTIGRAVITY.md](R21-T2S-ANTIGRAVITY.md)（`T01–T10` 全部正式签收）
+- **基线快照**：已备份 `T2s` 41 个文件至 `.cache/r21t/t2s-snapshot/`；`T2s` `S07/S08` 已完结封存；`.cache/r21r/` 冻结哈希复验 `True`。
+- **代码与输入哈希**：`T2s models.json = 2ab890804cd4cf87967af6491583b059e196f01edf0a1a0a581d0fa43502eb03`；15:41 `regression.csv = e855cc225113b8794afffabec562280b7dffee7f5b566175a66a1a82abd30726`；15:51 `regression.csv = 45592f9ba22e22eee35c6e6b76af5f9a342157b2f68603b9f9abf0c55a2389fe`；`lock.json = e7d5d56548b707bead2281c492fd70b92ee40b976d028bcb7a68601ae603bd8b`。
+- **隔离边界**：新建 `scripts/schematic/r21t_*` 与 `.cache/r21t/`，不修改冻结 `r21g..r21s` 文件及历史数据集；全真实数据，禁用模拟/智慧交通/51最小系统板；不部署、不自动接线、不推远端、`T3` 冻结。
+
+## [2027-01-01 16:31] Antigravity｜R21 T2t（T01–T10）完成回执　`status: failed-gate-keep-default`
+
+- **报告与证据包**：[R21-T2T-REPORT.md](R21-T2T-REPORT.md)｜`.cache/R21-T2t-review.zip`（`52` 项，`255,207 B`，不含原件/PDF/权重/`.npz`/凭据，`SHA-256 = e5e6e9d3a6493cbe8344643d5609adfbb693753bdd6cdd577e30934fcb83a831`）
+- **关键哈希**：`models.json = edd26a4e157945d244bee3915de5ec35cf2b9b86a0a8af67f170784990d05266`；`lock.json = 9263edb41e46fbc015c7290f7b547dd3d0c08c2e9ad8b3d3a3cef43375b98233`；冻结复验 `r21r=True, r21s=True`。
+- **核心整改实测**：
+  - **T02 `1421 USB4`**：**`4/4` 全中**（`DN=[12,5], DP=[11,4], CC2=[10], CC1=[3]`，2-hop 8P 排阻无泄漏穿透追踪）。
+  - **T03 `906` 继电器**：两阶段预分配正式 **`32/32`**，**`906 = 153/855`**（超 `>=140` 与专项 `151`，`sp=0, cf=0`），7 异型继电器/16 驱动负例误触发 **`0`**。
+  - **T04 多脚拆分**：全量 `6,834` 拆分 **`17 → 1`**（仅余 `1104 U_ENC ['14','16','4']`）；`c1401=0`、`1501–1532=0`、`1601–1631=0`、`conflicts=0`、`multiFull=107/473`。
+  - **T05 `lost13`**：**`hit=1 (21 H2)` / `wrong=0` / `abstain=12`**（2 条误荐清零）。
+  - **T06 电路逻辑**：`knowledge-review.json`（15 项, TI `87/87` 自动/人工分列, 4 隔离疑点）；`1127_u4=5/6`、`1304_led=31/45 (fl=8)`、`1324_iso=25/127`。
+  - **T07 重训与 Top3**：查明并修复 27 组并列分值排序差异（改确定性 `(-score, pin_number)`，`Top3=469/845`）；严格四维缓存键；完成双轴消融。
+  - **T08 双份独立回归**：`all_6834 = 1,210/6,834 (prec=49.71% 第1, sp=1, fl=107, cf=0)`；`c1401_retired = 96/493 (sp=0, fl=31)`；独立退役集 `1501–1532 (364)` = **`69/364 (iss=101, prec=68.32% 第1, full=13, sp=0, macro=27.18%, drop=[69,297])`**（高于 `T2s=65` 与 `T2r=57`）。T08 放行线 `1,210<1,310`、`96<127`、`multi_493 31<33` 如实标红。
+- **T09 全新独立盲测（`1601–1631`，已退役，31 锁 / 16 有效 / 526 任务 / 47 多脚 / 297 唯一职责 / 1,218 网 0 风险，`1621` 被 BOM `1.0000` 查重拦截；切片 `connector=74, control=184, usb=45, relay_like=0`）**：
+  - `m`: `151/526 (iss=337, cov=64.07%, prec=44.81%, full=5, sp=3, macro=22.22%, drop=[76,389])`
+  - `t2n_strict`: `148/526 (iss=312, cov=59.32%, prec=47.44%, full=6, sp=1, macro=24.94%, drop=[85,389])`
+  - `r`: `112/526 (iss=291, cov=55.32%, prec=38.49%, full=8, sp=0, macro=20.26%, drop=[83,389])`
+  - `s`: `153/526 (iss=290, cov=55.13%, prec=52.76%, full=6, sp=1, macro=22.38%, drop=[77,389])`
+  - **`t`**: **`151/526 (iss=290, cov=55.13%, prec=52.07%, full=6, sp=0, macro=20.73%, drop=[77,389], cf=0, risk=0)`**
+- **最终门禁判定**：**`FAIL`**（追平 `T2m`、超 `T2r +39`/`T2n +3` 且 `split=0, cf=0, risk=0`，但总命中较 `T2s` 少 2、覆盖与宏平均未追平 `T2m`、多脚 `6/47` 低于 `T2r (8/47)`、`T08` 回归线未全绿、新卷继电器切片为空）。`1601–1631` 退役为仅限回归，**默认模型与 `T3` 保持冻结，未部署或写入 EDA，未推送远端**。
+
+
+## R21 T2t · Codex 交接
+
+2027-01-01 15:43 · 反重力已签收 T2s。[T2t 十项整改工单](R21-T2S-ANTIGRAVITY.md#r21-t2t-整改工单) 待签收。首版 T2s 全量 1295/6834，拆分 17 组。优先处置 USB 角色错接、906 线圈 22 错、多脚拆分和历史 12 条。后续版本单独报告，T3 冻结。
+
+请签收 T01–T10 并逐项记录进度。本机复核明细见 .cache/r21s-independent/T2t-review-only.json，仅用于核验。
+
+
+## R21 T2u · Codex 交接
+
+2027-01-01 16:32 · [T2u 反重力工单](R21-T2S-ANTIGRAVITY.md#r21-t2u-整改工单) 待签收 U01–U10。T2t 已归档，盲测 151/526，多脚 6/47。先恢复原 17 组，清查 79 个子集、94 个错组和历史 12 条。1601–1631 全部退役，默认模型及 T3 继续冻结。
+
+本机核对表位于 .cache/r21u-handoff/，仅限评分与错误定位，禁止输入模型。请先签收并逐项记录执行及验收状态。
+
+## [2027-01-01 16:36] Antigravity 正式签收｜R21 T2u（U01–U10）　`status: in-progress`
+
+- **接手时间**：2027-01-01 16:36 +08:00｜**执行人**：Antigravity（Windows，`E:\LCEDA-main\LCEDA-main`，Python 3.14.7，Node v22.23.2）
+- **工单**：[R21-T2S-ANTIGRAVITY.md](R21-T2S-ANTIGRAVITY.md#r21-t2u-整改工单)（`U01–U10` 全部正式签收，按顺序执行）
+- **基线哈希**：`T2t models.json = edd26a4e157945d244bee3915de5ec35cf2b9b86a0a8af67f170784990d05266`；`regression.csv = 9ab86b4c1ca23b76755bd1b1e8bd13d2fad3da24625b2ad6dc9e25138310aa27`；`blind-cases.csv = 0762c714406954ab749e4e27834cb03834021e638433b4a9b4dcb75cbb356c2f`；`lock.json = 9263edb41e46fbc015c7290f7b547dd3d0c08c2e9ad8b3d3a3cef43375b98233`；`sealed.json = 2b1d77c9cd89ab109143b8552d7f4bdaa0dbf7cfecec7b8d31a175f873775cf2`。
+- **隔离与防泄漏边界**：新建 `scripts/schematic/r21u_*` 与 `.cache/r21u/`，新盲测标签 `r21-blind1701..`；严禁修改冻结 `r21g..r21t`、`post-r21r-relay.py`、旧知识库、`.cache/r21r|s|t/*`、`r21-blind1..1631`、`r21-unit1`、`.cache/r21u-handoff/*` 及 `.cache/r21s-independent/*`；复核 CSV 仅限评分与离线诊断，禁止进入训练、特征、契约、阈值或推理查表；全真实数据，禁用模拟/智慧交通/51最小系统板；不部署、不自动接线、不改 EDA/PCB/3102、不推送远端，`T3` 保持冻结。
+
+## [2027-01-01 17:10] Antigravity｜R21 T2u（U01–U10）完成回执 + 参赛交付更新　`status: failed-gate-keep-default`
+
+- **报告与交付**：[R21-T2U-REPORT.md](R21-T2U-REPORT.md)｜`.cache/R21-T2u-review.zip`（见 `.cache/r21u/review-zip-sha256.json`）｜[README.md](../README.md)（已补 `#嘉立创EDA AI生态热身赛`、目标验收表与 4 个实测离线测试案例）｜[DEMO-VIDEO-CHECKLIST.md](DEMO-VIDEO-CHECKLIST.md)（视频暂缓）。
+- **冻结复验**：`r21r (79/13)=True`, `r21s (62/19)=True`, `r21t (55/16)=True`, `r21u (58/15)=True`。
+- **核心哈希**：`models.json = 09600374...ea77`；`lock.json = 454f537b...0a8c`；`sealed.json = 54e2f61d...3598`；`verified.json = fe526027...7c9`。
+- **三批回归**：`6834 = 1,207 (sp=0, fl=108, cf=0)`、`493 = 100`、`906 = 158 (32/32 新高)`、`364 = 67`、`526 = 173 (prec=56.91%, fl=22; 去1613: 77→94)`、`1421 USB4 = 4/4`、`lost13 = 1/0/12`、`old_w_new_p = 1,214 / 167`；6 组净变化恒等式全 `True`。
+- **U09 独立盲测（`1701–1725`，已退役，`25` 锁 / `15` 有效 / `673` 任务 / `63` 多脚 / `886` 网 `0` 风险）**：`u=97/673 (iss=256, cov=38.04%, prec=37.89%, fl=13, sp=2, partial=21, macro=14.24%, drop=[93,525], cf=0)` vs `m=138, n_s=114, s=104, t=103, r=96 (sp=0)`。
+- **门禁判定**：**`FAIL`**，`1701–1725` 退役，**默认模型与 `T3` 继续冻结，未部署/未自动接线/未推远端**。
+

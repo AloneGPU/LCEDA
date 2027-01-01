@@ -111,7 +111,7 @@ async function main() {
 
   // ---- 1. 规则注册表 ----------------------------------------------------
   const stats = registryStats();
-  check('规则注册表已实现 62 条', stats.implemented === 62, `implemented=${stats.implemented}`);
+  check('规则注册表已实现 67 条', stats.implemented === 67, `implemented=${stats.implemented}`);
   check('目标域缺口已显式登记', stats.planned === 2, `planned=${stats.planned}`);
   check('可自动修复规则有登记', stats.autoFixable > 0, `autoFixable=${stats.autoFixable}`);
   const pourRule = getRule('PCB-POUR-NONE');

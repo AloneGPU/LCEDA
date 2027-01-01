@@ -1,0 +1,63 @@
+{
+  "version": "r21u-unified-v1",
+  "note": "Unified verified knowledge base for R21 T2u. Extends r21t_knowledge.json without modifying frozen files. Adds USB-C SBU exclusion contract, multi-pin LED A/K parallel bundling rule, and directed circuit-path role definitions.",
+  "entries": {
+    "C126027": ["LM1117S-3.3", "SOT-223-3", {"1": "ADJ/GND", "2": "OUT", "3": "IN", "4": "TAB"}, [["2", "4"]], "https://www.icbase.com/File/PDF/HTC/HTC00231512.pdf#page=4"],
+    "C191884": ["TPS54202DDCR", "SOT-23-6", {"1": "GND", "2": "SW", "3": "VIN", "4": "FB", "5": "EN", "6": "BOOT"}, [], "https://www.ti.com/lit/ds/symlink/tps54202.pdf#page=3"],
+    "C485810": ["ISO7741FDWR", "SOIC-16", {"1": "VCC1", "2": "GND1", "7": "EN1", "8": "GND1", "9": "GND2", "10": "EN2", "15": "GND2", "16": "VCC2"}, [["2", "8"], ["9", "15"]], "https://www.ti.com/lit/ds/symlink/iso7741.pdf#page=4"],
+    "C90964": ["DRV8701ERGER", "VQFN-24", {"1": "VM", "5": "GND", "7": "AVDD", "8": "DVDD", "16": "GND", "18": "SH1", "23": "SH2"}, [["5", "16"]], "https://www.ti.com/lit/ds/symlink/drv8701.pdf#page=3"],
+    "C8734": ["STM32F103C8T6", "LQFP-48", {"1": "VBAT", "8": "VSSA", "9": "VDDA", "23": "VSS1", "24": "VDD1", "35": "VSS2", "36": "VDD2", "47": "VSS3", "48": "VDD3"}, [["23", "35", "47"], ["24", "36", "48"]], "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"],
+    "C8304": ["STM32F103CBT6", "LQFP-48", {"1": "VBAT", "8": "VSSA", "9": "VDDA", "23": "VSS1", "24": "VDD1", "35": "VSS2", "36": "VDD2", "47": "VSS3", "48": "VDD3"}, [["23", "35", "47"], ["24", "36", "48"]], "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"],
+    "C526360": ["AL8862SP-13", "SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP", {"1": "SET", "2": "GND", "3": "NC", "4": "VIN", "5": "SW", "6": "SW", "7": "GND", "8": "CTRL", "9": "EP"}, [["2", "7", "9"], ["5", "6"]], "https://xonstorage.blob.core.windows.net/pdf/diodesincorporated_al8862sp13_apr22_xonlink.pdf#page=2"],
+    "C2866570": ["AMC1311BQDWVQ1", "SOIC-8_L7.5-W5.9-P1.27-LS11.5-BL", {"1": "VDD1", "2": "IN", "3": "SHTDN", "4": "GND1", "5": "GND2", "6": "OUTN", "7": "OUTP", "8": "VDD2"}, [], "https://www.ti.com/lit/ds/symlink/amc1311-q1.pdf"],
+    "C353162": ["PCA9306DCUT", "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL", {"1": "GND", "2": "VREF1", "3": "SCL1", "4": "SDA1", "5": "SDA2", "6": "SCL2", "7": "VREF2", "8": "EN"}, [], "https://www.ti.com/lit/ds/symlink/pca9306.pdf#page=16"],
+    "C9900148259": ["ADA4352-2ACPZ", "LFCSP-16_L3.0-W3.0-P0.50-TL", {"1": "\u2013INA", "2": "+INA", "3": "+INB", "4": "\u2013INB", "5": "DNC", "6": "OUTB", "7": "AVSS", "8": "DVSS", "9": "SW SEL0 B", "10": "SW SEL1 B", "11": "SW SEL1 A", "12": "SW SEL0 A", "13": "DVDD", "14": "AVDD", "15": "OUTA", "16": "DNC"}, [], "https://www.analog.com/media/en/technical-documentation/data-sheets/ada4352-2.pdf#page=16"],
+    "C1518762": ["TPS63900DSKR", "WSON-10", {"1": "EN", "2": "SEL", "3": "CFG1", "4": "CFG2", "5": "CFG3", "6": "VOUT", "7": "LX2", "8": "GND", "9": "LX1", "10": "VIN"}, [], "https://www.ti.com/lit/ds/symlink/tps63900.pdf#page=3"],
+    "C49851": ["INA226AIDGSR", "MSOP-10", {"1": "A1", "2": "A0", "3": "ALERT", "4": "SDA", "5": "SCL", "6": "VS+", "7": "GND", "8": "VBUS", "9": "VIN-", "10": "VIN+"}, [], "https://www.ti.com/lit/ds/symlink/ina226.pdf#page=3"],
+    "C473364": ["TLV73312PDBVR", "SOT-23-5", {"1": "IN", "2": "GND", "3": "EN", "4": "NC", "5": "OUT"}, [], "https://www.ti.com/lit/ds/symlink/tlv733p.pdf#page=4"],
+    "C190558": ["TQ2-24V", "RELAY-TH_TQ2-XXV", {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10"}, [], "https://industry.panasonic.com/ac/cdn/e/control/relay/signal/catalog/mech_eng_tq.pdf#page=12"],
+    "C5252": ["ULN2803APG", "DIP-18", {"1": "I1", "2": "I2", "3": "I3", "4": "I4", "5": "I5", "6": "I6", "7": "I7", "8": "I8", "9": "GND", "10": "CD+", "11": "O8", "12": "O7", "13": "O6", "14": "O5", "15": "O4", "16": "O3", "17": "O2", "18": "O1"}, [], "https://datasheet.ersaelectronics.com/static/datasheets/toshiba-electronic-devices-and-storage-corporation/toshiba-electronic-devices-and-storage-corporation-uln2803afwg-c-el.pdf#page=1"]
+  },
+  "relay_contracts": {
+    "TQ2_ULN2803": {
+      "relay_lcsc": "C190558",
+      "relay_part": "TQ2-24V.1",
+      "relay_footprint": "RELAY-TH_TQ2-XXV",
+      "relay_pin_count": 10,
+      "coil_pos_pin": "1",
+      "coil_neg_pin": "10",
+      "driver_lcsc": "C5252",
+      "driver_part": "ULN2803APG.1",
+      "driver_clamp_pin": "10",
+      "driver_clamp_name": "CD+",
+      "driver_output_pins": ["11", "12", "13", "14", "15", "16", "17", "18"],
+      "evidence": "Panasonic TQ catalog ASCTB14E 2025-10 p.12 (single-side stable coil 1=+, 10=-) & Toshiba ULN2803APG pin config p.1 (pin 10=CD+/COM, pins 11..18=O8..O1)"
+    }
+  },
+  "resistor_array_4ch_8p": {
+    "pin_pairs": {"1": "8", "8": "1", "2": "7", "7": "2", "3": "6", "6": "3", "4": "5", "5": "4"},
+    "footprint_pattern": "RES-ARRAY-SMD_.*8P|4D03|4D02|YC124|YC164|RN_8P|EXB-?28V",
+    "note": "Standard convex/concave 4-element 8-pin isolated resistor array: element 1=(1,8), element 2=(2,7), element 3=(3,6), element 4=(4,5). NEVER shorts across elements!"
+  },
+  "usb_c_rules": {
+    "sbu_require_explicit_peer_tokens": ["SBU", "SBU1", "SBU2", "AUX", "AUX+", "AUX-", "MIC", "AGND", "SUB", "SIDEBAND", "ALT"],
+    "note": "USB Type-C Specification R2.1: SBU1 (A8) and SBU2 (B8) are reserved for low-speed sideband use (DP AUX / USB4 / audio). NEVER assign to USB2 DP/DN, CC1/CC2, VBUS, or GND."
+  },
+  "led_parallel_rules": {
+    "min_pins": 4,
+    "exact_names": ["A", "K"],
+    "note": "Multi-pin SMD LEDs with >=2 pins identically labeled exact 'A' (anode) or exact 'K' (cathode) only when package/footprint indicates LED."
+  },
+  "aliases": {
+    "C49851": {
+      "6": {"pdf": "VS", "symbol": "VS+", "auto_extracted": true, "manual_reviewed": true},
+      "9": {"pdf": "IN-", "symbol": "VIN-", "pdf_raw": "IN\u2013", "auto_extracted": true, "manual_reviewed": true},
+      "10": {"pdf": "IN+", "symbol": "VIN+", "auto_extracted": true, "manual_reviewed": true}
+    }
+  },
+  "evidence_meta": {
+    "ti_pdf_evidence": ".cache/r21s/s03-pin-evidence.json",
+    "ti_pin_coverage": "87/87",
+    "auto_vs_manual_note": "87/87 extracted programmatically with PDF SHA-256 verification; INA226 pin 9 U+2013 fix manually verified against DGS VSSOP-10 / MSOP-10 p.3 and 3 real EasyEDA symbols."
+  }
+}
