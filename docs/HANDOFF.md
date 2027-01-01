@@ -1160,3 +1160,25 @@ Codex 2027-01-01T00:48 · [T2o 实测回执](R21-T2O-REPORT.md)。已执行 O01�
 - **V08 历史回归（`[x]`/`[FAIL]`）**：`all_6834 v=973 (iss=1575, prec=61.78%, fl=98, sp=0, cf=0, macro=0.1969)` vs `u=1207`；`ret364 v=77 [PASS>=69]`；`ret673 v=95 (prec=60.90%, macro=0.2397>=T2t 0.2194 [PASS], sp=1: 1724 X1)`、`gnn=111/673`；`ret526 v=92 (sp=1: 1607 U5)`；`p906 v=68 (prec=81.93%)`；`lost13=2/0/11`、`original17=wrong:2/abstain:13/partial:2`、`usb4_1421=[4,4]`、`coil_906=[32,35]`。
 - **V09 独立盲测（`[x]`/`[FAIL]`）**：修复 `r21v_independent_scorer.py` `.epro` v1 `.epcb` 偏移索引（`ATTR arr[3]/arr[7]/arr[8]`, `PAD_NET arr[1]/arr[2]/arr[3]`）与 `r21v_audit.py` `.epro` v1 支持（未改动任何封存预测与 `lock.json`）。`2/6` 有效（`1901, 1906`）、`26` 任务、`1` 多脚、`1` MCU；`sealed_verified=True, scorer_imports_model=False`；`gnn=6/26 (iss=8, prec=75.00%, macro=0.2727, sp=0, cf=0)`、`u/t/s/m=5/26`、`v=4/26 (prec=66.67%)`、`rules=0/26`；源网表 `412` 网 `22` `duplicate_terminal` 提示（`1901:21, 1906:1`）。样本门槛 `<15/600/60/5` 全未达标。
 - **最终结论**：**`FAIL`**，保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；不部署、不写入 EDA 客户端。
+- **GitHub 远端同步核验**：`06d3ae7917328a6f92405cdc9f964359bbcfd961` → **`fdaf8f019272a932a535f3b61ac00853023fde53`**（`refs/heads/main`，非强推，`25` 文件变更，脱敏/密钥扫描 `SAFETY_SCAN_CLEAN=True`；未上传 `.cache/`、`.epro/.epro2`、`.pt/.npz`、`models.json`、PDF 或凭据）。
+- **脱敏本地证据包**：`.cache/R21-T2v-review.zip`（`14` 项，`37,202` 字节，`SHA-256 = f7c1ad7ae3910293fb4543ec42e5da9f9e860b1f0a5fd6ffae4a781f16e635f6`）。
+
+## [2027-01-02 00:17] Antigravity 正式签收｜R21 T2w（W01–W08）专项整改　`status: in-progress`
+
+- **接手时间**：2027-01-02 00:17 +08:00｜**负责人**：Antigravity（反重力）
+- **基线提交**：`fdaf8f019272a932a535f3b61ac00853023fde53`（`origin/main`）
+- **范围与六大目标**：暂停新神经网络架构堆叠，依次执行 `W01→W02→W03→W04→W05→W06→W07→W08`，集中解决：①恢复 426 条丢失正确建议、②恢复原 17 组多引脚、③解决 59 条不完整与剩余 11 条历史建议、④扩充真实训练与独立盲测规模、⑤真实官方 PDF 手册解析与外围/意图推理、⑥自然语言→完整新原理图离线生成与 ERC/W4 几何验证。
+- **硬边界**：不改冻结 `r21g..r21v*`、`.cache/r21g..r21v/*`、`.cache/r21-blind1..1906/*`、`robot`、`AI蜂箱`、PCB、`:3102` 及默认生产模型（`R21-T2u-frozen` 与 `T3` 冻结）；永久排除智慧交通与 51 最小系统板及其衍生；仅新增 `scripts/schematic/r21w_*`、`.cache/r21w/`、`docs/R21-T2W-REPORT.md`。
+
+## [2027-01-02 00:35] Antigravity｜R21 T2w（W01–W08）完成回执　`status: failed-gate-keep-default`
+
+- **验收报告**：[R21-T2W-REPORT.md](R21-T2W-REPORT.md)（零新网络架构）
+- **核心哈希**：`r21w_knowledge.json = cab915450061263a6c6381574c8a08e2b5647b5bbdea47db461e48a697bfe77e`；`W06 lock.json = 78c9e1f80a88e8b64331bc6cb6bed89884806d8e7084c136a10cd829cdb0bee8`。
+- **关键实测**：
+  - W01：`lost426` 确认 `360/426` 为弃答（`258/426` 集中 `9-64+` 脚，`gnn_hit=124`）；`partial59` 中 `u_hit=0, u_partial=55`。
+  - W02：`130` 官方 REST 元数据（`129` 带 PDF URL）+ 本地 PyMuPDF 解析 **`41/45` 官方 PDF**，纠偏 `C41365340`/`C8963` 均为 `SP3485EN-L/TR`、`C7430475` 为连接器 `ZX-MX1.25-4PLT`。
+  - W05 折外校准（`margin_hungarian`, `tau=0.25, beta=0.55, margin_min=0.15`）：原 `845` **`140/845`**（超 `T2u=131`, `prec=51.28%, sp=0, cf=0`），`1,018` **`154/1,018`**（`sp=0, cf=0`）。
+  - W05 全量分离回归（全线较 `R21v` 提升）：`all_6834=1,030 (+57, 找回 140/426, prec=52.3%, cf=0, sp=1)`、`c1401=91 (fl=31, sp=0)`、`p906=88 (线圈 32/35)`、`ret364=80 [PASS>=69]`、`ret526=104 (sp:1→0)`、`ret673=98 (fl=13 [PASS], sp=1)`、`ret1901_26=5`；**`partial59=11/59 完整恢复为 hit`**；**`lost13=4/2/7`**（新增 `36 U5 ES8311` 与 `36 H4`，`32 H3` 2 错配如实记录）；`orig17=wrong:3/abstain:12/partial:1`。
+  - W06 盲测（`2101 TickBand`，`1` 仓 / `2` 多脚）：`sealed_verified=True, scorer_imports_model=False`；**`gnn=2/2`, `v=2/2`**，`rules/m/t2n_strict/s/t/u/w=0/2`；`93` 网 `2` `duplicate_terminal`；门禁 `[FAIL]` 样本不足。
+  - W07 NL→完整新原理图生成：3 套真实 LCSC 器件多模块原理图（`nl_stm32_minsys`、`nl_buck_rs485_node`、`nl_relay_i2c_ctrl`）**首跑 3/3 `offlinePass=true`、`0` ERC 错误、`0` 碰撞、100% 网表一致**。
+- **最终结论**：**`FAIL`**，保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；不部署、不写入 EDA 客户端。

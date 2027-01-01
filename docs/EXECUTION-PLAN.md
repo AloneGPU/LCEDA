@@ -26,6 +26,10 @@
 
 
 
+#### R21 T2w 已归档（门禁 FAIL，零新网络架构，6 项全面推进）
+
+2027-01-02 00:35 · [T2w 报告](R21-T2W-REPORT.md) 已完成 `W01–W08`，脱敏证据包 `.cache/R21-T2w-review.zip`。`r21w_knowledge.json`（`130` 官方 REST + **`41/45` PyMuPDF PDF**，查明全部 `orig17` 真实型号）；`margin_hungarian` 纯折外校准达到 **`140/845`**（超 `T2u=131`）与 **`154/1,018`**（`sp=0, cf=0`）；全量分离回归较 `R21v` **全线提升**：`all_6834=1,030 (+57, 找回 140/426)`、`ret364=80 [PASS]`、`ret526=104 (sp:1→0)`、`ret673=98 (fl=13 [PASS])`、`ret1901_26=5`、`partial59=11/59 完整恢复`、`lost13=4/2/7`。W06 盲测 `2101 TickBand`（`1` 仓/`2` 多脚）：`gnn=2/2`、`v=2/2`、`w=0/2`（`[FAIL]` 样本不足）。W07 **3 套自然语言→完整新原理图首跑 3/3 `offlinePass=true`、`0` ERC 错误、`0` 碰撞**。**保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结。**
+
 #### R21 T2v 已归档（门禁 FAIL，W4–W6 离线完成）
 
 2027-01-01 23:36 · [T2v 验收报告](R21-T2V-REPORT.md) 已完成 `V01–V10` 与 `W4–W6`，脱敏证据包 `.cache/R21-T2v-review.zip`。W4 自动分页 4/4 真实多页工程 `offlinePass=true`（0 碰撞、网表 100% 一致）；W5 `r21v_knowledge.json`（15 PDF 契约 + `68/75` LCSC 官方手册）、`USB4=4/4`、`906_coil=32/32`、`1714 U2`/`1715 U_RST` 拆分清零；V03/V04 入库 `4/8` 工程 `+173` 任务（总训练 `1,791`，缺口已披露）；V07 `CircuitPinGNN+Hungarian` `1,018` 折外：`rules=51`、`gnn=135 (sp=0,cf=0)`、`v_hybrid=144 (prec=57.60%, top3=578, sp=0, cf=0)`、MCU 留出 `6/315`；W6.5 退化拦截与自动回滚 `rollback_ok=True`。V08 回归 `ret364=77 [PASS]`、`ret673 macro=0.2397>=T2t 0.2194 [PASS]`、`all_6834=973 (prec=61.78%, sp=0, cf=0)`（整体 `[FAIL]`，因 `tau=0.4` 保守弃答）；V09 独立盲测（`1901/1906`，`26` 任务，`1` 多脚，`1` MCU，`sealed_verified=True`）：`gnn=6/26 (prec=75.00%, sp=0, cf=0)`、`u/t/s/m=5/26`、`v=4/26`、`rules=0/26`（因样本不足 `[FAIL]`）。**默认模型 `R21-T2u-frozen` 与 `T3` 保持冻结。**
