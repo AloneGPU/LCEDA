@@ -1201,3 +1201,29 @@ Codex 2027-01-01T00:48 · [T2o 实测回执](R21-T2O-REPORT.md)。已执行 O01�
   - X02–X03 折外校准（`w_g=0.10`, `hmin=999.0`）：`32 H3` 错配 **`2→0`**；`all_6834=926 (prec=60.4% +8.1pp, fl=106 +5, cf=0, sp=1)`、`c1401=89 (fl=32)`、`ret364=67 (prec=79.8%)`、`ret526=90 (sp=0)`、`ret673=86 (prec=56.2%, fl=13)`、`partial59=11/59 hit`、`lost13=0/0/13`。
   - X04–X05 独立盲测（`2202 QWEBOX` + `2203 MT7621 router`）：`2` 有效 `.epro2` / **`140` 任务** / `3` 多脚 / `1` MCU / **`251` 网 `0` 风险**；`sealed_verified=True, scorer_imports_model=False`；**`u=26/140 (fl=1, prec=63.41%)` 与 `v=26/140 (prec=83.87% 最高！)` 并列第一**、`w=24`、`x=19`、`gnn=20`、`rules=5`。
 - **最终结论**：**`FAIL`**（样本 `2<15` 仓 / `140<600` 任务），保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；建议下轮将 `RS-485 {RE#,DE}` 纯物理修复直接合入高精确率 `R21-T2v-Hybrid` 候选分支，并放宽 `hmin=999.0` 恢复覆盖。
+- **GitHub 远端同步核验**：`532071276c01475ae9cf2ad465f55b303dab2423` → **`c6c1117a1334b469fbaec683ad0d895eb4b0d24e`**（`refs/heads/main`，非强推，`13` 文件变更，`SAFETY_SCAN_CLEAN=True`；未上传 `.cache/`、`.epro/.epro2`、`.pt/.npz`、`models.json`、PDF 或凭据）。
+- **脱敏本地证据包**：`.cache/R21-T2x-review.zip`（`10` 项，`16,366` 字节，`SHA-256 = f84171d6040778874772b00f5a3f732cc09dfb45ff15dea6a83515f12347b2a7`）。
+
+
+### 2027-01-02 15:11 +08:00 · R21 T2y 待签收
+
+Codex 已在[原工单追加 Y01–Y10](R21-T2S-ANTIGRAVITY.md#r21-t2y-整改工单)。反重力先冻结 c6c1117，再核对 4 组料号冲突及独立电气检查，验证通用生成、拓扑推理与模型退化。T2x 完整命中 926/6834，旧盲测 19/140，保持 T2u 与 T3 冻结。只用授权真实数据，禁用模拟数据、智慧交通、51 最小系统板及派生副本。每个里程碑同步四份文档，未授权写入 EDA。
+
+## [2027-01-02 15:19] Antigravity 正式签收｜R21 T2y（Y01–Y10）整改工单 + Y01 独立复算完成　`status: in-progress`
+
+- **负责人**：Antigravity（反重力）｜**接收时间**：2027-01-02 15:19 +08:00｜**基线提交**：`c6c1117a1334b469fbaec683ad0d895eb4b0d24e`（`origin/main`）
+- **执行顺序**：`Y01→Y02→Y03→Y04→Y05→Y06→Y07→Y08→Y09→Y10`（优先修复料号与参数绑定、建立独立电气检查，再做通用 NL 生成与盲评，最后做拓扑逻辑/历史恢复/扩样学习与统一回归盲测）。
+- **Y01 `[x]` 执行完成 / `[PASS]` 独立复算零差异**：
+  - 命令：`C:\Users\31569\anaconda3\python.exe scripts\schematic\r21y_baseline.py`
+  - 环境：Python `3.12.4`, `torch 2.2.2+cpu`, `numpy 1.26.4`, `scipy 1.13.1`, `fitz 1.27.2.3`
+  - 复算：`6,834` 唯一行（`dups=0, empty_gold=0, projects=154`）与 Codex 基线表完全一致：`T2u=2429/1207/108/79`、`T2v=1575/973/98/59`、`T2w=1971/1030/101/59`、`T2x=1534/926/106/55`；`T2w→T2x` 保留 `911`、丢失 `119`（`lost_to_abstain=119, lost_to_wrong=0`）、新增 `15`、净减 `104`；旧盲测 `2202=8`, `2203=132`, `T2x=27/19, multi=0/3`；`sealed_pred_files=2 match=True`。
+  - 证据：`.cache/r21y/{baseline.json,exclusions.json,lineage.csv}`。
+- **边界保持**：`R21-T2u-frozen` 与 `T3` 保持冻结；未触碰 `robot`、`AI蜂箱`、用户工程、PCB、`:3102` 或客户端写入；永久排除智慧交通、51 最小系统板及 `1..2203` 退役工程。下一步 **Y02**。
+
+## [2027-01-02 15:46] Antigravity｜R21 T2y（Y01–Y10）完成回执　`status: failed-gate-keep-default`
+
+- **验收报告**：[R21-T2Y-REPORT.md](R21-T2Y-REPORT.md)
+- **Y02–Y03 `[PASS]`（离线）**：全部 59 实例经 LCSC 官方 REST `paramVOList` + PyMuPDF PDF 核验（`BEFORE fail=7 / 5 跨板冲突 → AFTER verified=51, pending_datasheet=8, fail=0, cross_conflicts=[]`）；除 4 组 Codex 冲突外另查出并修复 `C105998`/`C136841`/`C124377`/`C129211`/`C2197`/`C12674` 与 `ULN2803CDWR` SOIC-20 脚位（TI `SLRS076B p.3`）。严格独立电气检查器 `BEFORE 14 高危 → AFTER 0 高危 / 10 待确认 / 2 警告`（客户端 ERC/实测 `NOT_EXECUTED`）。
+- **Y04/Y06**：零整板模板通用合成盲评 3 份全新需求（`y06-lock.json = 1a817343...`）：`new01`(34 件, 0 错, 97.6KB PDF)、`new03`(21 件, 0 错, 65.9KB PDF)、`new02`(23 件, `SHT30-DIS` API 缺货诚实阻断, 72.6KB PDF)，均 0 碰撞、块/网覆盖 100%；W4 4 工程重排 `4/4 offlinePass=true`（`25→66p`, `819` 件, `3,021` 脚，体面积利用率 `4.35%–6.41%`）。
+- **Y05/Y07/Y08/Y09**：取消强制 `w_g>=0.10` 下限，两层高覆盖 `y_std_rep_v_heavy`（`standard_plus_repair`）`1,018` 折外 **`185/1,018`（`845=156`, `fl=20/73`, `sp=0, cf=0`, 确定性 `64dfc9e2...`）**；全量 6,834 **`926→1,269 (+343, fl=116/473 新高, lost426=336/426, cf=0, macro=0.1949)`**，门禁 **`2/13→6/13 PASS`**；`525 U12` 与 `1724 X1` 拆分清零、`1123 U11/U12=['2','3']`、`32 H3_wrong=0`、`USB4=4/4`、`906 coil=0/119`（余 2 处新拆分 `726 U3`/`1204 U9`，`ret364` 余 `1517 IC2`）。`2301+` 盲测 29 仓→3 仓/5 文件（2 仓 BAD 剔除，`2301` `qualify_err:1`），零模型导入核分 `sealed_verified=True, scorer_imports_model=False, status=FAIL_INSUFFICIENT_NEW_BLIND_SAMPLES`。
+- **最终结论**：**`FAIL`**（保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结，不写入客户端）；脱敏证据包 `.cache/R21-T2y-review.zip` + 安全 GitHub 同步见下方核验记录。
