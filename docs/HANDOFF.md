@@ -1182,3 +1182,22 @@ Codex 2027-01-01T00:48 · [T2o 实测回执](R21-T2O-REPORT.md)。已执行 O01�
   - W06 盲测（`2101 TickBand`，`1` 仓 / `2` 多脚）：`sealed_verified=True, scorer_imports_model=False`；**`gnn=2/2`, `v=2/2`**，`rules/m/t2n_strict/s/t/u/w=0/2`；`93` 网 `2` `duplicate_terminal`；门禁 `[FAIL]` 样本不足。
   - W07 NL→完整新原理图生成：3 套真实 LCSC 器件多模块原理图（`nl_stm32_minsys`、`nl_buck_rs485_node`、`nl_relay_i2c_ctrl`）**首跑 3/3 `offlinePass=true`、`0` ERC 错误、`0` 碰撞、100% 网表一致**。
 - **最终结论**：**`FAIL`**，保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；不部署、不写入 EDA 客户端。
+- **GitHub 远端同步核验**：`fdaf8f019272a932a535f3b61ac00853023fde53` → **`532071276c01475ae9cf2ad465f55b303dab2423`**（`refs/heads/main`，非强推，`20` 文件变更，`SAFETY_SCAN_CLEAN=True`；未上传 `.cache/`、`.epro/.epro2`、`.pt/.npz`、`models.json`、PDF 或凭据）。
+- **脱敏本地证据包**：`.cache/R21-T2w-review.zip`（`17` 项，`31,414` 字节，`SHA-256 = 53eb84f3fd58af8458b5735fe84bc68552b109b7a0efa43ee88126eda9ed1132`）。
+
+## [2027-01-02 00:54] Antigravity 正式签收｜R21 T2x（X01–X06）专项整改　`status: in-progress`
+
+- **接手时间**：2027-01-02 00:54 +08:00｜**负责人**：Antigravity（反重力）
+- **基线提交**：`532071276c01475ae9cf2ad465f55b303dab2423`（`origin/main`）
+- **顺序任务**：①解除 `RS-485 {RE#,DE}` 上游提前 `veto`（`1123 U12`, `1401 U2`）；②在 `margin_hungarian` 折外校准中强制 **`w_g >= 0.10`** 并恢复未契约纯数字排针严格拦截（清零 `32 H3` 错配）；③通过 **GitLab 公开 API** 分页 + 冷却 GitHub 搜索构建 `2201+` 独立盲测池。
+- **硬边界**：不改冻结 `r21g..r21w*`、`.cache/r21g..r21w/*`、`.cache/r21-blind1..2101/*`、`robot`、`AI蜂箱`、PCB、`:3102` 及默认生产模型（`R21-T2u-frozen` 与 `T3` 冻结）；永久排除智慧交通、51 最小系统板及 `2101 TickBand`。
+
+## [2027-01-02 06:55] Antigravity｜R21 T2x（X01–X06）完成回执　`status: failed-gate-keep-default`
+
+- **验收报告**：[R21-T2X-REPORT.md](R21-T2X-REPORT.md)
+- **X05 锁定哈希**：`.cache/r21x/lock.json = ac9e920e2769e686414c2c6b93c999b21428f55a50f9991458e398ee34606549`
+- **关键实测**：
+  - X01 **`RS-485 {RE#,DE}` 提前 `veto` 修复 `[PASS]`**：定位 `r21u_policy._exclude_pin` 第 41 行无条件 `veto`，`r21x_policy._exclude_pin_x` 解除并严格限纯物理（控制/GPIO+2脚电阻、无 TVS/开关/连接器）；**`1123 U12` 与 `U11` 双双 `w=['6']→x=['2','3']` 精确命中（`orig17` 首例真实恢复！）**，`1401 U2` 因 `H2.14+R8` 与 `H2.16+R9` 不可区分诚实弃答 `[]`。
+  - X02–X03 折外校准（`w_g=0.10`, `hmin=999.0`）：`32 H3` 错配 **`2→0`**；`all_6834=926 (prec=60.4% +8.1pp, fl=106 +5, cf=0, sp=1)`、`c1401=89 (fl=32)`、`ret364=67 (prec=79.8%)`、`ret526=90 (sp=0)`、`ret673=86 (prec=56.2%, fl=13)`、`partial59=11/59 hit`、`lost13=0/0/13`。
+  - X04–X05 独立盲测（`2202 QWEBOX` + `2203 MT7621 router`）：`2` 有效 `.epro2` / **`140` 任务** / `3` 多脚 / `1` MCU / **`251` 网 `0` 风险**；`sealed_verified=True, scorer_imports_model=False`；**`u=26/140 (fl=1, prec=63.41%)` 与 `v=26/140 (prec=83.87% 最高！)` 并列第一**、`w=24`、`x=19`、`gnn=20`、`rules=5`。
+- **最终结论**：**`FAIL`**（样本 `2<15` 仓 / `140<600` 任务），保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结；建议下轮将 `RS-485 {RE#,DE}` 纯物理修复直接合入高精确率 `R21-T2v-Hybrid` 候选分支，并放宽 `hmin=999.0` 恢复覆盖。
