@@ -63,3 +63,9 @@ Get-FileHash .cache/r21-graph-candidate/oof.json
 - **Z02/Z03/Z08/Z10 `[FAIL]` 样本不足**：35 仓探测得 6 个已核验许可 `.epro` v1（10 文件）+ 7 个 `.epro2` v2（`<15` blind、`0/20` train），`weights_updated=false`，`lock.json` 冻结后在开包前止步（`FAIL_SAMPLE_SHORTFALL_OR_GATE`）。
 - **Z04/Z05 `[PASS]`（离线）**：`57/59` PDF+参数已验证（`C165948` 待 OCR、`C72043→C12624`、4 个 Sensirion 均为 `200/null` 目录限制、备选 `AHT20-F`）；3 份全新需求含 `DW01A` / `SMBJ15A` / `SMAJ28A` 与 `MODEL_REGEX` 校验 `3/3 PASS_OFFLINE_DRAFT`。
 - **Z06/Z07/Z09**：Z07 紧凑分页 **`66p → 20p / 443 → 313 跨页端口 (-29.3%) / 0 碰撞 0 差异`**；Z09 **9 批全量 `sp=0, cf=0, 116/116` 保护**（`726 U3`/`1204 U9`/`1517 IC2` 全消拆，`all_6834=1268/6834`, `gates=7/13`）。保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结。
+
+- **GitHub 远程提交**：`5e9db0f26c0d4f41a051bba9f4478aa5456a9e7c`（`1a64645..5e9db0f main -> main`，26 文件，安全扫描通过，无强推）
+
+### 2027-01-02 21:44 +08:00 · R21 T2z 续推闭环（`.epro2` 通用解析 + 独立 ERC 过压拦截 + `58/59` + `22p` 零重叠）
+
+- 详见 [R21-T2Z-REPORT.md](R21-T2Z-REPORT.md)。`.epro2` 通用适配器 `0/0/0/0` 验证通过；`blind-v2`（克隆前冻结 18 仓 / 17 作者）实测解析 **`28/31`（`23` v1 + `5` v2）、`14/15` 合格作者、`9/5` MCU、`1,394` 合格网 / `7,140` 端点**（差 1 作者未开包）。`2301` 完整定位 `USB1/U1/H1` + `14` 件 `bad_lcsc:EMPTY`；`Z04` `58/59`（`C165948` 视觉复核完成）；`Z05` 零模板 + 独立 ERC 实测拦截并修复 `SKU_VALUE_MISMATCH` 与 `CAP_OVERVOLTAGE`（`C19702 10V→C13585 50V`），**6/6 `err=0, hi=0`**；`Z07` **`22p` / 6 项真实渲染几何全 `0`**（视觉复核诚实保留非生产级图面缺口）。`Z08` `weights_updated=false`、`Z09` 沿用 `1268/6834, sp=0, cf=0, 116/116, 7/13`，`R21-T2u-frozen` 与 `T3` 冻结。

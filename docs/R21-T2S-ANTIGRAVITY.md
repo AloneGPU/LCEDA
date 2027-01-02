@@ -496,3 +496,14 @@ T2w → T2x 保留 911、丢失 119、新增 15、净减 104。T2x 仅通过 2/1
 - 2027-01-02 20:36 +08:00 · Codex 创建工单。已核对 T2y 证据、8 件待核清单及准入失败阶段。2301 根因尚待定位；未开始 T2z 训练或盲测。反重力待签收。
 
 - 2027-01-02 21:22 +08:00 · Antigravity 完成 R21 T2z（Z01–Z10），详见 [R21-T2Z-REPORT.md](R21-T2Z-REPORT.md)。Z01 修复 r21z_archive_views.mjs 空白 PAD_NET bug（2301: 0->42 物理/0->8 接受，干净历史板 10/10 一致，检出 blind12/blind15 同源 bug）；Z02/Z03 探测 35 仓获 6 个许可 .epro v1 + 7 个 .epro2 v2（缺样未开包）；Z04 真实 PDF 校验 57/59（C165948 待 OCR、C72043->C12624、Sensirion 200/null）；Z05 3 份全新需求含 DW01A/SMBJ15A/SMAJ28A + MODEL_REGEX 3/3 PASS_OFFLINE_DRAFT；Z07 66p->20p / 443->313 跨页端口 / 0 碰撞 0 差异；Z06/Z09 9 批全量零拆分零冲突、T2y 116/116 保护（726 U3/1204 U9/1517 IC2 全消拆，all_6834=1268/6834, 7/13 门禁，y->z=-1）；Z08 weights_updated=false；Z10 FAIL_SAMPLE_SHORTFALL_OR_GATE。保持 R21-T2u-frozen 与 T3 冻结。
+
+- **GitHub 远程提交**：`5e9db0f26c0d4f41a051bba9f4478aa5456a9e7c`（`1a64645..5e9db0f main -> main`，26 文件，安全扫描通过，无强推）
+
+- 2027-01-02 21:44 +08:00 · Antigravity 完成 T2z 续推闭环（详见 [R21-T2Z-REPORT.md](R21-T2Z-REPORT.md)）。
+  - 通用 `.epro2` 适配器（`r21z_epro2_adapter.mjs`）在 `R21-V241-before.epro2` 上验证 **`0/0/0/0` 零差异**（`18p/485件/1873脚/390网/282合格精确网/985端点`）。
+  - `blind-v2/lock.json` 克隆前冻结 **18** 仓（`17` 唯一作者），实际解析 **`28/31` 归档（`23` v1 + `5` v2）**：**`14/15` 合格唯一作者**（差 1，严格止步未开包计分）、**`9/5` MCU 作者**、`3,845` 件 / `12,879` 脚 / **`1,394` 合格精确网** / `7,140` 端点；空白 `PAD_NET` 修复另在 `makey75_v3.epro2` 救回 `420` 条。
+  - `2301` 完整诊断（`2301-diagnosis-full.json`）：`mapping=33`（仅 `USB1/U1/H1`）、`part=6`（`14` 件 `bad_lcsc:EMPTY`），永久退役。
+  - Z04 升级至 **`58/59`**（`C165948` 高清 PNG 视觉复核通过：Rev A 16P/12 焊盘 5A/20V；仅余 `C72043→C12624`）。
+  - Z05 零模板 `r21z_nl_architect.py`（3 真实外部 README + 3 回归）+ 独立 6 级 `r21z_independent_erc.py`：实测拦截并修复 `SKU_VALUE_MISMATCH`（`C22984/C22940`）与 **`CAP_OVERVOLTAGE`（`C19702 10V < 12V/24V` → `C13585 50V`）**；修正 Samsung 正则后 **6/6 `err=0, hi=0`**（`reg_z05_03` 诚实 `pend=2`）。
+  - Z07 渲染几何审计（`22p / 3,021` 标签）：`label_overlaps=0, label_vs_body=0, des_overlaps=0, wire_through_body=0, label_vs_titleblock=0, label_out_of_bounds=0`（`357` 跨页端口, `10.34%` 本体 / `45.51%` bbox）；新鲜 PNG 视觉复核诚实记录 A4 右框越界、`U4` 跨行虚线框及矩形符号差距。
+  - Z08/Z09 保持 `weights_updated=false` 及 `5e9db0f` 回归基线（`1268/6834, sp=0, cf=0, 116/116, 7/13`）；`R21-T2u-frozen` 与 `T3` 保持冻结。

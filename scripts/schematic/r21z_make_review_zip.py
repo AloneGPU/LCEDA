@@ -40,6 +40,13 @@ INCLUDE_FILES = [
     ".cache/r21z/blind/lock.json",
     ".cache/r21z/blind/sealed.json",
     ".cache/r21z/blind/blind-report.json",
+    ".cache/r21z/epro2-adapter-verify.json",
+    ".cache/r21z/epro2-parse-report.json",
+    ".cache/r21z/2301-diagnosis-full.json",
+    ".cache/r21z/nl-architect/nl-architect-summary.json",
+    ".cache/r21z/erc-independent/summary.json",
+    ".cache/r21z/layout/visual-audit.json",
+    ".cache/r21z/blind-v2/lock.json",
 ]
 
 FORBIDDEN_EXTS = {".epro", ".epro2", ".pdf", ".pt", ".pth", ".npz", ".ckpt", ".zip", ".key", ".pem", ".env"}

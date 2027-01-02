@@ -108,13 +108,25 @@ function measureSymbol(comp) {
   const desText = String(comp.designator || 'U?');
   const nameText = String(comp.name || comp.value || '').slice(0, 22);
   bodyW = Math.max(bodyW, Math.ceil(Math.max(estimateTextWidth(desText, 9), estimateTextWidth(nameText, 7.5)) + 12));
-  const maxNetLen = pins.reduce((m, p) => Math.max(m, String(p.net || '').length), 0);
-  const leftStub = pins.length >= 2 ? Math.min(72, Math.max(28, estimateTextWidth('A'.repeat(Math.min(maxNetLen, 10)), 7) + 14)) : 24;
-  const rightStub = leftStub;
-  const topPad = 20;
+  // Compute TRUE rendered net-label width (up to 12 chars + ellipsis at 6.2px) + wire stub length!
+  // Prevents ALL label-vs-label, label-vs-body, and label-out-of-bounds collisions without shrinking fonts!
+  let maxLblW = 0;
+  for (const p of pins) {
+    const nc = Boolean(p.noConnectId) || String(p.net || '').toUpperCase() === 'NC';
+    if (nc) { maxLblW = Math.max(maxLblW, 10); continue; }
+    const rawLbl = p.net ? String(p.net).trim() : (p.wireGroup ? `${p.wireGroup}@xxxxxx` : '');
+    if (!rawLbl) continue;
+    const shown = rawLbl.length > 12 ? rawLbl.slice(0, 12) + '…' : rawLbl;
+    maxLblW = Math.max(maxLblW, Math.ceil(estimateTextWidth(shown, 6.2)));
+  }
+  const stubWire = 14;
+  const sidePad = Math.max(28, stubWire + 8 + maxLblW + 6);
+  const leftStub = sidePad;
+  const rightStub = sidePad;
+  const topPad = 24;
   const botPad = 14;
   return {
-    bodyW, bodyH, leftStub, rightStub, topPad, botPad,
+    bodyW, bodyH, leftStub, rightStub, stubWire, topPad, botPad,
     totalW: bodyW + leftStub + rightStub,
     totalH: bodyH + topPad + botPad,
   };
@@ -232,7 +244,7 @@ function layoutComponentAt(c, cursorX, cursorY) {
     list.forEach((p, idx) => {
       const py = Math.round(startY + idx * step);
       const px = side === 'left' ? bodyX : bodyX + d.bodyW;
-      const stubLen = side === 'left' ? Math.max(12, Math.min(d.leftStub - 8, d.leftStub - 2)) : Math.max(12, Math.min(d.rightStub - 8, d.rightStub - 2));
+      const stubLen = c._dims.stubWire ?? 14;
       const wx = side === 'left' ? px - stubLen : px + stubLen;
       const netLabel = getEffectiveNetLabel(c._scope, c._pageId, p);
       const nc = Boolean(p.noConnectId) || String(p.net || '').toUpperCase() === 'NC';
@@ -259,7 +271,7 @@ function layoutComponentAt(c, cursorX, cursorY) {
     scope: c._scope, module: c._module,
     body: { x: bodyX, y: bodyY, w: d.bodyW, h: actualBodyH },
     bbox: { x: cursorX, y: cursorY, w: d.totalW, h: actualTotalH },
-    labelBox: { x: bodyX, y: bodyY - 17, w: Math.max(desW, valW), h: 15 },
+    labelBox: { x: bodyX, y: bodyY - 21, w: Math.max(desW, valW), h: 18 },
     pins: placedPins, wires,
   };
 }
@@ -355,7 +367,11 @@ function packComponentsOnSheet(comps, frame, scopeShort, moduleGroupMode = false
       const minY = Math.min(...runPlaced.map((p) => p.bbox.y));
       const maxX = Math.max(...runPlaced.map((p) => p.bbox.x + p.bbox.w));
       const maxY = Math.max(...runPlaced.map((p) => p.bbox.y + p.bbox.h));
-      moduleBoxes.push({ name: run.name, count: runPlaced.length, x: minX - 4, y: minY - 4, w: maxX - minX + 8, h: maxY - minY + 8 });
+      const mbX = Math.max(usableLeft - 6, minX - 6);
+      const mbY = Math.max(usableTop - 16, minY - 10);
+      const mbW = Math.min(usableRight + 6, maxX + 6) - mbX;
+      const mbH = Math.min(usableBot + 6, maxY + 6) - mbY;
+      moduleBoxes.push({ name: run.name, count: runPlaced.length, x: mbX, y: mbY, w: mbW, h: mbH });
     }
   }
 
@@ -672,20 +688,30 @@ function renderSheetSvg(pg, boardTitle) {
   parts.push(`<text x="${m.margin + 10}" y="${m.margin + 20}" font-size="13" font-weight="700" font-family="sans-serif" fill="#0f172a">${escapeXml(m.moduleTitle.slice(0, 72))}</text>`);
   parts.push(`<text x="${m.frameW - m.margin - 10}" y="${m.margin + 19}" text-anchor="end" font-size="10" font-family="monospace" fill="#475569">${escapeXml(`Scope:${m.scopeShort} | Sheet ${m.pageNumber}/${m.totalPages} (${m.frame})`)}</text>`);
   for (const mb of m.moduleBoxes || []) {
-    parts.push(`<rect x="${mb.x}" y="${mb.y}" width="${mb.w}" height="${mb.h}" fill="#f8fafc" fill-opacity="0.35" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="0.9"/>`);
+    parts.push(`<rect x="${mb.x}" y="${mb.y}" width="${mb.w}" height="${mb.h}" rx="3" fill="#f8fafc" fill-opacity="0.32" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="0.9"/>`);
+    const badge = `${mb.name} (${mb.count})`;
+    const bw = Math.min(mb.w - 4, Math.ceil(estimateTextWidth(badge, 6.8)) + 8);
+    parts.push(`<rect x="${mb.x + 2}" y="${mb.y + 1}" width="${bw}" height="10" rx="2" fill="#e2e8f0" fill-opacity="0.9"/>`);
+    parts.push(`<text x="${mb.x + 6}" y="${mb.y + 8.2}" font-size="6.8" font-weight="600" font-family="sans-serif" fill="#334155">${escapeXml(badge.slice(0, 32))}</text>`);
   }
   const tb = m.titleBlock;
   parts.push(`<rect x="${tb.x}" y="${tb.y}" width="${tb.w}" height="${tb.h}" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>`);
-  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 28}" font-size="12" font-weight="700" font-family="sans-serif" fill="#0f172a">${escapeXml(boardTitle)}</text>`);
-  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 52}" font-size="9.5" font-family="sans-serif" fill="#334155">${escapeXml('模块: ' + m.moduleTitle.slice(0, 34))}</text>`);
-  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 74}" font-size="9" font-family="monospace" fill="#475569">${escapeXml(`图幅: ${m.frame} | 页码: ${m.pageNumber} / ${m.totalPages}`)}</text>`);
-  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 94}" font-size="9" font-family="monospace" fill="#64748b">${escapeXml('Z07 紧凑分页 (未写入客户端)')}</text>`);
-  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 112}" font-size="8" font-family="monospace" fill="#64748b">${escapeXml(`作用域: ${m.scopeShort} | 器件: ${pg.components.length}`)}</text>`);
+  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 26}" font-size="12" font-weight="700" font-family="sans-serif" fill="#0f172a">${escapeXml(boardTitle)}</text>`);
+  const modList = m.moduleTitle.split(' + ');
+  const modLine1 = modList.slice(0, 2).join(' · ');
+  const modLine2 = modList.length > 2 ? modList.slice(2).join(' · ') : '';
+  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 46}" font-size="8.8" font-family="sans-serif" fill="#334155">${escapeXml('模块: ' + modLine1.slice(0, 34))}</text>`);
+  if (modLine2) {
+    parts.push(`<text x="${tb.x + 36}" y="${tb.y + 59}" font-size="8.5" font-family="sans-serif" fill="#475569">${escapeXml(modLine2.slice(0, 34) + (modLine2.length > 34 ? '…' : ''))}</text>`);
+  }
+  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 78}" font-size="9" font-family="monospace" fill="#475569">${escapeXml(`图幅: ${m.frame} | 页码: ${m.pageNumber} / ${m.totalPages}`)}</text>`);
+  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 97}" font-size="9" font-family="monospace" fill="#64748b">${escapeXml('Z07 紧凑分页 (未写入客户端)')}</text>`);
+  parts.push(`<text x="${tb.x + 12}" y="${tb.y + 115}" font-size="8" font-family="monospace" fill="#64748b">${escapeXml(`作用域: ${m.scopeShort} | 器件: ${pg.components.length}`)}</text>`);
   for (const c of pg.components) {
     const b = c.body;
     parts.push(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="#fffef5" stroke="#7c2d12" stroke-width="1.2"/>`);
-    parts.push(`<text x="${b.x}" y="${b.y - 9}" font-size="9" font-weight="700" font-family="monospace" fill="#0f172a">${escapeXml(c.designator)}</text>`);
-    parts.push(`<text x="${b.x}" y="${b.y - 1.5}" font-size="7" font-family="sans-serif" fill="#475569">${escapeXml(String(c.name || '').slice(0, 22))}</text>`);
+    parts.push(`<text x="${b.x}" y="${b.y - 13}" font-size="9" font-weight="700" font-family="monospace" fill="#0f172a">${escapeXml(c.designator)}</text>`);
+    parts.push(`<text x="${b.x}" y="${b.y - 4.5}" font-size="7" font-family="sans-serif" fill="#475569">${escapeXml(String(c.name || '').slice(0, 22))}</text>`);
     for (const w of c.wires) {
       parts.push(`<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="#15803d" stroke-width="1.1"/>`);
     }
@@ -693,10 +719,10 @@ function renderSheetSvg(pg, boardTitle) {
       const col = p.isGnd ? '#334155' : (p.isPower ? '#dc2626' : '#15803d');
       parts.push(`<circle cx="${p.x}" cy="${p.y}" r="1.5" fill="${p.noConnect ? '#94a3b8' : col}"/>`);
       if (p.noConnect) {
-        parts.push(`<text x="${p.side === 'left' ? p.x - 4 : p.x + 4}" y="${p.y + 3}" text-anchor="${p.side === 'left' ? 'end' : 'start'}" font-size="7" fill="#dc2626">×</text>`);
+        parts.push(`<text x="${p.side === 'left' ? p.x - 5 : p.x + 5}" y="${p.y + 3}" text-anchor="${p.side === 'left' ? 'end' : 'start'}" font-size="7" fill="#dc2626">×</text>`);
       } else if (p.net) {
         const lbl = p.net.length > 12 ? p.net.slice(0, 12) + '…' : p.net;
-        const tx = p.side === 'left' ? p.stubX - 2 : p.stubX + 2;
+        const tx = p.side === 'left' ? p.stubX - 6 : p.stubX + 6;
         const anc = p.side === 'left' ? 'end' : 'start';
         parts.push(`<text x="${tx}" y="${p.y + 2.5}" text-anchor="${anc}" font-size="6.2" font-family="monospace" fill="${col}">${escapeXml(lbl)}</text>`);
       }
