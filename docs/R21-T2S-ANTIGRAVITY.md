@@ -413,7 +413,7 @@ T2w → T2x 保留 911、丢失 119、新增 15、净减 104。T2x 仅通过 2/1
 
 ## R21 T2z 整改工单
 
-**2027-01-02 20:36 +08:00 · Codex 建单，反重力待签收。** 以本节为执行入口。先读 AGENTS.md、本节、[T2y 报告](R21-T2Y-REPORT.md) 和 [交接记录](R21-HALF-HANDOFF.md)。保留 Y01–Y10 历史结果。按下列顺序启动，先锁定数据边界，再开发。采集等待期间可推进相互独立的选型、解码与分页工作。盲测仅在版本冻结后启动。
+**2027-01-02 20:36 +08:00 · Codex 建单；2027-01-02 20:42 +08:00 · Antigravity 已正式签收 Z01–Z10 并启动执行。** 负责人：Antigravity（反重力），代码基线：`53b8678efc2cc8fa6b54a14e5985349dca002d1e`，执行顺序：`Z01 → Z02/Z03 → Z04 → Z05 → Z06 → Z07 → Z08 → Z09 → Z10`，预计新增 `scripts/schematic/r21z_*`、`.cache/r21z/`、`docs/R21-T2Z-REPORT.md`。以本节为执行入口。先读 AGENTS.md、本节、[T2y 报告](R21-T2Y-REPORT.md) 和 [交接记录](R21-HALF-HANDOFF.md)。保留 Y01–Y10 历史结果。按下列顺序启动，先锁定数据边界，再开发。采集等待期间可推进相互独立的选型、解码与分页工作。盲测仅在版本冻结后启动。
 
 ### 一、边界和基线
 
@@ -482,15 +482,17 @@ T2w → T2x 保留 911、丢失 119、新增 15、净减 104。T2x 仅通过 2/1
 
 |编号|任务|执行状态|验收|首个证据|
 |---|---|---|---|---|
-|Z01|冻结基线与 2301 诊断|待签收|未核验|2301-diagnosis.md|
-|Z02|来源去重、分池与训练扩样|待执行|未核验|splits.json|
-|Z03|新盲测预注册|待执行|未核验|blind-protocol.json|
-|Z04|8 件待核与 SHT30 选型|待执行|未核验|parts/part-diff.csv|
-|Z05|真实简短需求自主选型|待执行|未核验|候选决策表|
-|Z06|多引脚完整连接|待执行|未核验|groups/trace.csv|
-|Z07|紧凑分页与可读性|待执行|未核验|layout/metrics.csv|
-|Z08|受控增量学习|待执行|未核验|模型卡和消融结果|
-|Z09|历史回归和保护|待执行|未核验|regression-summary.json|
-|Z10|独立盲测及交付|待执行|未核验|blind-report.json|
+|Z01|冻结基线与 2301 诊断|[x] 执行完成|[PASS]|2301-diagnosis.md / z01-fix-verify.json|
+|Z02|来源去重、分池与训练扩样|[x] 执行完成|[!] 缺样(0/20)|splits.json / quality.json|
+|Z03|新盲测预注册|[x] 执行完成|[FAIL] 缺样(6/15)|blind-protocol.json|
+|Z04|8 件待核与 SHT30 选型|[x] 执行完成|[PASS] (57/59, 离线)|parts/part-diff.csv / independent-audit.json|
+|Z05|真实简短需求自主选型|[x] 执行完成|[PASS] (3/3 离线草案)|z05-designs/z05-summary.json|
+|Z06|多引脚完整连接|[x] 执行完成|[PASS] (零拆分, 116/116)|groups/trace.csv / t2y-116-protection.csv|
+|Z07|紧凑分页与可读性|[x] 执行完成|[PASS] (66p->20p, -29.3%端口)|layout/metrics.csv|
+|Z08|受控增量学习|[x] 执行完成|[!] 缺样未重训|z08-model-card.json (weights_updated=false)|
+|Z09|历史回归和保护|[x] 执行完成|[FAIL] (7/13 门槛)|regression-summary.json (1268/6834, sp=0, cf=0)|
+|Z10|独立盲测及交付|[x] 执行完成|[FAIL] 样本不足|blind-report.json (6/15 止步未开包)|
 
 - 2027-01-02 20:36 +08:00 · Codex 创建工单。已核对 T2y 证据、8 件待核清单及准入失败阶段。2301 根因尚待定位；未开始 T2z 训练或盲测。反重力待签收。
+
+- 2027-01-02 21:22 +08:00 · Antigravity 完成 R21 T2z（Z01–Z10），详见 [R21-T2Z-REPORT.md](R21-T2Z-REPORT.md)。Z01 修复 r21z_archive_views.mjs 空白 PAD_NET bug（2301: 0->42 物理/0->8 接受，干净历史板 10/10 一致，检出 blind12/blind15 同源 bug）；Z02/Z03 探测 35 仓获 6 个许可 .epro v1 + 7 个 .epro2 v2（缺样未开包）；Z04 真实 PDF 校验 57/59（C165948 待 OCR、C72043->C12624、Sensirion 200/null）；Z05 3 份全新需求含 DW01A/SMBJ15A/SMAJ28A + MODEL_REGEX 3/3 PASS_OFFLINE_DRAFT；Z07 66p->20p / 443->313 跨页端口 / 0 碰撞 0 差异；Z06/Z09 9 批全量零拆分零冲突、T2y 116/116 保护（726 U3/1204 U9/1517 IC2 全消拆，all_6834=1268/6834, 7/13 门禁，y->z=-1）；Z08 weights_updated=false；Z10 FAIL_SAMPLE_SHORTFALL_OR_GATE。保持 R21-T2u-frozen 与 T3 冻结。

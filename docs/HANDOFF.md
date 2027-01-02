@@ -1226,4 +1226,21 @@ Codex 已在[原工单追加 Y01–Y10](R21-T2S-ANTIGRAVITY.md#r21-t2y-整改工
 - **Y02–Y03 `[PASS]`（离线）**：全部 59 实例经 LCSC 官方 REST `paramVOList` + PyMuPDF PDF 核验（`BEFORE fail=7 / 5 跨板冲突 → AFTER verified=51, pending_datasheet=8, fail=0, cross_conflicts=[]`）；除 4 组 Codex 冲突外另查出并修复 `C105998`/`C136841`/`C124377`/`C129211`/`C2197`/`C12674` 与 `ULN2803CDWR` SOIC-20 脚位（TI `SLRS076B p.3`）。严格独立电气检查器 `BEFORE 14 高危 → AFTER 0 高危 / 10 待确认 / 2 警告`（客户端 ERC/实测 `NOT_EXECUTED`）。
 - **Y04/Y06**：零整板模板通用合成盲评 3 份全新需求（`y06-lock.json = 1a817343...`）：`new01`(34 件, 0 错, 97.6KB PDF)、`new03`(21 件, 0 错, 65.9KB PDF)、`new02`(23 件, `SHT30-DIS` API 缺货诚实阻断, 72.6KB PDF)，均 0 碰撞、块/网覆盖 100%；W4 4 工程重排 `4/4 offlinePass=true`（`25→66p`, `819` 件, `3,021` 脚，体面积利用率 `4.35%–6.41%`）。
 - **Y05/Y07/Y08/Y09**：取消强制 `w_g>=0.10` 下限，两层高覆盖 `y_std_rep_v_heavy`（`standard_plus_repair`）`1,018` 折外 **`185/1,018`（`845=156`, `fl=20/73`, `sp=0, cf=0`, 确定性 `64dfc9e2...`）**；全量 6,834 **`926→1,269 (+343, fl=116/473 新高, lost426=336/426, cf=0, macro=0.1949)`**，门禁 **`2/13→6/13 PASS`**；`525 U12` 与 `1724 X1` 拆分清零、`1123 U11/U12=['2','3']`、`32 H3_wrong=0`、`USB4=4/4`、`906 coil=0/119`（余 2 处新拆分 `726 U3`/`1204 U9`，`ret364` 余 `1517 IC2`）。`2301+` 盲测 29 仓→3 仓/5 文件（2 仓 BAD 剔除，`2301` `qualify_err:1`），零模型导入核分 `sealed_verified=True, scorer_imports_model=False, status=FAIL_INSUFFICIENT_NEW_BLIND_SAMPLES`。
-- **最终结论**：**`FAIL`**（保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结，不写入客户端）；脱敏证据包 `.cache/R21-T2y-review.zip` + 安全 GitHub 同步见下方核验记录。
+- **最终结论**：**`FAIL`**（保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结，不写入客户端）；脱敏证据包 `.cache/R21-T2y-review.zip`（`49` 项，`297,177` B，`SHA-256 = 1b4d7973013b8931d8a5402baa5fc15baa82a242e6a45dcd4599070edb06c4d6`）。
+- **GitHub 远端同步核验**：`c6c1117a1334b469fbaec683ad0d895eb4b0d24e` → **`53b8678efc2cc8fa6b54a14e5985349dca002d1e`**（`refs/heads/main`，非强推，`23` 文件变更，`SAFETY_SCAN_CLEAN=True`）。
+
+
+### 2027-01-02 20:36 +08:00 · R21 T2z 交接
+
+Codex 已追加 [T2z 整改工单 Z01–Z10](R21-T2S-ANTIGRAVITY.md#r21-t2z-整改工单)，反重力待签收。基线 53b8678，先诊断 2301、划分训练与独立盲测池，再处理真实需求自主选型、多引脚完整连接和紧凑分页。只用经授权的真实数据，排除模拟数据、智慧交通、51 最小系统板及所有衍生。保持生产模型和用户工程冻结。按工单每一里程碑更新四份进度记录，执行和验收分列。
+
+## [2027-01-02 21:22] Antigravity 完成交接｜R21 T2z（Z01–Z10）执行完成（`7/13` 门禁 / 盲测缺样 `[FAIL]`）　`status: completed-with-gaps`
+
+- 详见 [R21-T2Z-REPORT.md](R21-T2Z-REPORT.md)。
+- **关键进展**：Z01 定位并修复 `r21z_archive_views.mjs` 空白 `PAD_NET` 隐藏 bug（`2301`: `0→42` 物理/`0→8` 接受）；Z04 真实 PDF 验证 `57/59`；Z05 3 份全新简短需求（`DW01A`/`SMBJ15A`/`SMAJ28A` + `MODEL_REGEX`）`3/3 PASS_OFFLINE_DRAFT`；Z07 `66p→20p / 443→313 跨页端口 / 0 碰撞 0 差异`；Z06/Z09 9 批全量 **`sp=0, cf=0, T2y 116/116` 保护**（`726 U3`/`1204 U9`/`1517 IC2` 全消拆，`all_6834=1268/6834`, 门禁 `6/13→7/13`）。
+- **诚实缺口（未部署）**：Z02/Z03 获 `6` 许可 `.epro` v1 + `7` `.epro2` v2，仍低于 `15` blind / `20` train 门槛，`weights_updated=false`，`Z10` 在开包前止步（`FAIL_SAMPLE_SHORTFALL_OR_GATE`）。保持 `R21-T2u-frozen` 默认模型与 `T3` 冻结。
+
+- **负责人**：Antigravity（反重力）｜**接收时间**：2027-01-02 20:42 +08:00｜**基线提交**：`53b8678efc2cc8fa6b54a14e5985349dca002d1e`（`origin/main`）
+- **执行顺序**：`Z01 → Z02/Z03 → Z04 → Z05 → Z06 → Z07 → Z08 → Z09 → Z10`
+- **预计新增**：`scripts/schematic/r21z_*`、`.cache/r21z/`、`docs/R21-T2Z-REPORT.md`（不改历史 `r21g..r21y*`、`robot`、`AI蜂箱`、PCB、`:3102` 或冻结默认模型 `R21-T2u-frozen` / `T3`）。
+- **数据红线**：100% 授权真实数据；永久排除智慧交通、51 最小系统板及其派生/副本/缓存；禁止模拟数据、编造报价、自标注与硬编码特判。
